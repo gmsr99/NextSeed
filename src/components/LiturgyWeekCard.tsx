@@ -17,12 +17,17 @@ export default function LiturgyWeekCard({ liturgy, catechism = null }: { liturgy
           {liturgy.celebrations.length > 0 ? (
             <ul className="text-xs text-muted-foreground space-y-0.5">
               {liturgy.celebrations.map((c) => (
-                <li key={c.day + c.name}><span className="text-foreground">{c.day} · {c.name}.</span> {c.desafio}</li>
+                <li key={c.day + c.name}>
+                  <span className="text-foreground">{c.day} · {c.name}.</span>{" "}
+                  {c.revisto ? c.desafio : <span className="italic">Por confirmar.</span>}
+                </li>
               ))}
             </ul>
-          ) : (
+          ) : null}
+          {liturgy.hasUnreviewed && (
             <p className="text-xs text-muted-foreground">
-              As celebrações da semana, com um desafio curto, aparecem aqui depois de as fichas estarem revistas.
+              As celebrações ainda estão a ser confirmadas por famílias que vivem a tradição. Se virem algum erro, digam-nos
+              em Ajuda › Falar connosco.
             </p>
           )}
           {catechism && (

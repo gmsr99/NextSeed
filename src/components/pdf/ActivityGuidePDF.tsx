@@ -91,8 +91,13 @@ export default function ActivityGuidePDF({ children, planItems, weekStart, famil
             <Text style={S.boxTitle}>Esta semana na liturgia: {liturgy.label}</Text>
             {liturgy.antiphon ? <Text style={S.boxLine}>Antífona do tempo: {liturgy.antiphon}</Text> : null}
             {liturgy.celebrations.map((c) => (
-              <Text key={c.day + c.name} style={S.boxLine}>{c.day} · {c.name}. {c.texto} Desafio: {c.desafio}</Text>
+              <Text key={c.day + c.name} style={S.boxLine}>
+                {c.revisto ? `${c.day} · ${c.name}. ${c.texto} Desafio: ${c.desafio}` : `${c.day} · ${c.name} (por confirmar).`}
+              </Text>
             ))}
+            {liturgy.hasUnreviewed ? (
+              <Text style={S.boxLine}>Estas celebrações ainda estão a ser confirmadas. Se virem algum erro, digam-nos na app.</Text>
+            ) : null}
           </View>
         ) : null}
 

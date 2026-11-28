@@ -43,6 +43,7 @@ describe("ano litúrgico (I-08)", () => {
 });
 
 import { allCelebrations, weekCelebrations } from "../tradicao/celebrations";
+import { weekLiturgy } from "../tradicao/week";
 
 describe("celebrações do Advento e do Natal (I-08)", () => {
   it("datas no calendário atual (2026-27)", () => {
@@ -65,8 +66,21 @@ describe("celebrações do Advento e do Natal (I-08)", () => {
     expect(list.find((c) => c.id === "1-janeiro")?.name).toBe("Oitava do Natal");
   });
 
-  it("sem ficha revista, a app não mostra nenhuma celebração", () => {
-    expect(weekCelebrations(d("2026-12-07"), "atual")).toEqual([]);
+  it("sem ficha revista, a celebração aparece só com o nome, por confirmar", () => {
+    const week = weekCelebrations(d("2026-12-07"), "atual");
+    const ic = week.find((c) => c.id === "imaculada-conceicao");
+    expect(ic && iso(ic.date)).toBe("2026-12-08");
+    expect(ic?.revisto).toBe(false);
+    expect(ic?.ficha).toBeUndefined();
+  });
+
+  it("a semana de 7 de dezembro mostra a Imaculada Conceição por confirmar", () => {
+    const w = weekLiturgy(d("2026-12-07"), { calendar: "atual", proprio_pt: true })!;
+    expect(w.label).toBe("2.ª semana do Advento");
+    expect(w.hasUnreviewed).toBe(true);
+    const ic = w.celebrations.find((c) => c.name.startsWith("Imaculada"));
+    expect(ic?.revisto).toBe(false);
+    expect(ic?.desafio).toBeUndefined();
   });
 
   it("sem o próprio de Portugal, a Imaculada Conceição perde o título de padroeira", () => {

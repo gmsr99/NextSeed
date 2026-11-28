@@ -72,6 +72,9 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
   - `V-117 | Agenda › Minha família | Ver uma semana com plano guardado que tenha Ver Mundo (ou uma saída) e uma semana sem saídas | A Ver Mundo aparece a roxo no dia em que o plano a pôs, uma vez (não uma por criança), com o título da saída; uma semana sem saídas no plano não mostra nenhuma; sem plano, também não (P-24)`
   - `V-118 | Agenda › Perto de nós › encontro semanal (só depois da migração 041) | Tocar em "Todas as semanas" | O encontro aparece em "Minha família" em todas as semanas até ao fim da repetição; "Só esta vez" põe só o próximo (I-03a)`
 
+### NexSeed | Backlog (3 dez, entrega 7: I-08)
+- **I-08**, coluna Estado, acrescentar no fim: `3 dez: trabalho de 28 nov publicado (celebrações "por confirmar", entrada discreta em Metodologias e Definições), mas abrir a todas as famílias fica atrás de um interruptor desligado até ao parecer do jurista (pergunta 12, Art. 9.º) e ao parágrafo da Política de Privacidade, que não foi publicado. Para ligar: o jurista revê, o Elton aprova o texto, muda-se o interruptor.`
+
 ## Aplicado
 
 - **3 dez (sincronização pelo Claude com os conectores Google):** Sheet de proveniência: linhas `b22b4d2921` (merge do modo autónomo) e `395957bf52` (chore do modo autónomo), no topo.

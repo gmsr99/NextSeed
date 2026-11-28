@@ -153,7 +153,7 @@ export default function Metodologias() {
               />
             </section>
 
-            {/* Tradição da família (I-08): ao lado das metodologias; só aparece a quem tem o convite */}
+            {/* Tradição da família (I-08): ao lado das metodologias, para todas as famílias, fechada numa linha */}
             <div id="tradicao" className="scroll-mt-20">
               <FamilyTraditionCard />
             </div>
