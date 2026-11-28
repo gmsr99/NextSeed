@@ -1,11 +1,12 @@
 // Tradição da família (I-08, fase 1). Tabelas family_traditions e
-// pilot_features (migração 032). Em piloto: só aparece a quem tem o convite
-// (pilot_features 'tradicao') ou é da equipa. Convicção religiosa é categoria
-// especial: guarda-se só ao nível da família, com o consentimento, e desligar apaga.
+// pilot_features (migração 032). Desde 28 nov (Elton) aparece a todas as
+// famílias, sem convite: discreta, mas encontrável em Metodologias e Definições.
+// O convite (pilot_features 'tradicao') só serve para o aviso no Início.
+// Convicção religiosa é categoria especial: guarda-se só ao nível da família,
+// com o consentimento, e desligar apaga.
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
-import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import type { LiturgicalCalendar } from "@/lib/tradicao/liturgical";
 
 /** Versão do texto do consentimento mostrado no ecrã (muda se o texto mudar). */
@@ -43,7 +44,6 @@ export async function fetchFamilyTradition(familyId: string): Promise<FamilyTrad
 
 export function useFamilyTradition() {
   const { family } = useAuth();
-  const { isAdmin } = useIsTeamAdmin();
   const qc = useQueryClient();
   const key = ["family-tradition", family?.id];
 
@@ -81,8 +81,8 @@ export function useFamilyTradition() {
   return {
     tradition: data?.tradition ?? null,
     available: !!data?.available,
-    /** Pode ver a opção: convidada para o piloto, da equipa, ou já a tem ligada */
-    canSee: !!data?.available && (!!data?.invited || isAdmin || !!data?.tradition),
+    /** Pode ver a opção: todas as famílias, desde que a migração 032 exista */
+    canSee: !!data?.available,
     /** Convidada para o piloto (sem contar a equipa) */
     invited: !!data?.invited,
     isLoading,

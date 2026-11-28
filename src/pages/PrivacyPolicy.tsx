@@ -12,7 +12,7 @@ export default function PrivacyPolicy() {
         </div>
 
         <h1 className="text-3xl font-heading font-bold mb-2">Política de Privacidade</h1>
-        <p className="text-sm text-muted-foreground mb-8">Última atualização: 27 de novembro de 2026</p>
+        <p className="text-sm text-muted-foreground mb-8">Última atualização: 28 de novembro de 2026</p>
 
         <div className="prose prose-sm max-w-none space-y-8 text-foreground">
 
@@ -37,6 +37,7 @@ export default function PrivacyPolicy() {
               <li><strong>Dados técnicos:</strong> endereço IP e logs de acesso, necessários para a segurança do serviço</li>
               <li><strong>Dados de utilização e feedback:</strong> durante a fase piloto, registamos internamente eventos de uso da aplicação (por exemplo, quando é gerado um plano) e as respostas que dás, de forma voluntária, aos questionários de feedback. Servem apenas para melhorar o produto, são medidos com meios próprios (na nossa base de dados, na União Europeia) e não recorrem a cookies de rastreamento nem a serviços de publicidade de terceiros. Os questionários pedem-te para não incluíres dados pessoais dos teus filhos nas respostas.</li>
               <li><strong>Agenda da comunidade (opcional):</strong> o concelho da família, se decidires guardá-lo, e as preferências de tipos de eventos ("O que preferimos"), para mostrarmos primeiro o que está perto e o que preferem. Se usares "Usar a minha localização", a localização serve só para encontrar o concelho dentro do próprio dispositivo: não é enviada nem guardada. Enquanto criador de eventos, os eventos que propões, incluindo o contacto público que indicares, ficam visíveis a todos os utilizadores depois de publicados. Podes mudar ou apagar o concelho e as preferências nas Definições.</li>
+              <li><strong>Tradição da família (opcional):</strong> se a ligares, guardamos que a família escolheu a tradição católica, o calendário (atual ou tradicional) e se inclui as celebrações próprias de Portugal, a lista de perguntas do catecismo que colares (só números e títulos) e a data e a versão do consentimento. Esta escolha revela uma convicção religiosa, que o RGPD trata como categoria especial: só a tratamos com o teu consentimento explícito (art. 9.º, n.º 2, al. a) do RGPD), pedido num ecrã próprio antes de ligar. Serve apenas para mostrar o tempo litúrgico, as celebrações, o catecismo e as pausas no plano da família. Fica guardada só ao nível da família, nunca por criança; não é enviada à inteligência artificial; não aparece em portefólios, relatórios nem partilhas. Podes retirar o consentimento a qualquer momento desligando a tradição nas Definições: nesse momento apagamos a escolha, o catecismo e o registo do consentimento.</li>
               <li><strong>Consentimento:</strong> data e hora de aceitação destes termos aquando do registo</li>
             </ul>
           </section>
@@ -53,6 +54,10 @@ export default function PrivacyPolicy() {
                 <li>
                   <strong>Segurança e prevenção de fraude</strong> — interesse legítimo (art. 6.º, n.º 1, al. f) do RGPD):
                   proteção da plataforma e dos utilizadores.
+                </li>
+                <li>
+                  <strong>Tradição da família (opcional)</strong> — consentimento explícito (art. 6.º, n.º 1, al. a) e
+                  art. 9.º, n.º 2, al. a) do RGPD), que podes retirar a qualquer momento desligando-a.
                 </li>
                 <li>
                   <strong>Cumprimento de obrigações legais</strong> — obrigação legal (art. 6.º, n.º 1, al. c) do RGPD).
