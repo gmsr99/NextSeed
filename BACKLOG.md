@@ -89,9 +89,9 @@ Elton: segue a ordem, com uma conta de duas crianças do 1.º ao 4.º ano. Na co
 | V-82 | Plano Semanal › Descarregar PDFs (depois de gerar um plano novo, com interesses) | Abrir "nexseed-mapa-criancas" | Por criança: título "Semana de [interesses]" com "A semana de [nome]" por baixo; "A grande pergunta" ou "O tema da semana"; no 1.º–2.º "O que quero descobrir esta semana", no 3.º–4.º "O meu objetivo da semana"; atividades com títulos simples; em baixo, as tarefas e o canto "Esta semana aprendi… / E construí…" (no pré-escolar, "Desenha…"). Tudo numa página (R-13) |  |
 | V-83 | Início › Hoje | Tocar em "Mostrar à criança" | Abre "A semana de…" no ecrã, uma criança de cada vez (botões com os nomes), dias com caixas grandes, o dia de hoje destacado e "No fim da semana" em baixo. Sem pontos nem percentagens (R-14) |  |
 | V-84 | A semana da criança | Marcar uma caixa e voltar ao Início | A mesma atividade aparece feita no Hoje (é o mesmo "feito"); ao marcar todas as do núcleo de um dia, aparece "Dia feito" |  |
+| V-85 | Plano Semanal › interesses de cada criança | Abrir "Para ajudar a escolher" | Três perguntas para o adulto (ex.: "O que pediu para ver ou fazer mais de 5 vezes esta semana?"); na semana seguinte são outras (P-31) |  |
 | V-86 | Missões do Mundo | Abrir a página; tocar em "O caminho de…"; concluir uma missão | Aparece uma vez a nota "As Missões deixaram de ter pontos e prémios" ("Percebi" fecha-a). Não há separador Recompensas, pontos, nível nem "Faltam N pontos". O caminho mostra as qualidades e as missões já feitas, sem números. No fim da missão: "Ficou guardado" e "Para celebrar juntos", sem "+N pontos" (I-29, versão mínima) |  |
 | V-87 | Crianças › Adicionar criança | Ver o campo da escola | Diz "Escola / Agrupamento (opcional)"; guardar sem o preencher funciona (Q-06) |  |
-| V-85 | Plano Semanal › interesses de cada criança | Abrir "Para ajudar a escolher" | Três perguntas para o adulto (ex.: "O que pediu para ver ou fazer mais de 5 vezes esta semana?"); na semana seguinte são outras (P-31) |  |
 
 ## Ordem de implementação
 
