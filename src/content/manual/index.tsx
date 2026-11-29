@@ -263,7 +263,7 @@ export const MANUAL_SECTIONS: ManualSection[] = [
       { type: "ol", items: [
         "Escolham uma missão à medida da idade e do espaço que têm.",
         "No fim, a criança diz o que aprendeu e como se sentiu: uma pequena reflexão que vale muito.",
-        "Em **O caminho de…** veem as qualidades que ela está a cultivar e as missões que já fez.",
+        "Em **O caminho de…** veem o título em que ela vai (Explorador do Espaço, Guardião da Casa, Cuidador da Família, Construtor do Mundo), as qualidades que está a cultivar e as missões que já fez. O título sobe com missões novas, feitas e conversadas; repetir a mesma não conta.",
       ]},
       { type: "callout", text: "As Missões já não têm pontos nem prémios. A criança aprende a pôr a mesa porque já sabe e gosta de o fazer, não pelo que recebe em troca, tal como a semanada no Financinhas nunca é prémio. Celebrem o passo: \"Lembras-te de quando precisavas de ajuda para isto?\"" },
     ],
