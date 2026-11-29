@@ -12,6 +12,7 @@ import {
   type Mission,
 } from "@/lib/worldMissionsContent";
 import { useWorldMissions } from "@/hooks/useWorldMissions";
+import { PATH_STEPS, distinctMissions, nextStep, stepAfterCompleting, stepFor } from "@/lib/missionPath";
 import { useChildren } from "@/hooks/useChildren";
 import { ReflectionDialog } from "@/components/ReflectionDialog";
 import { toast } from "@/hooks/use-toast";
@@ -20,6 +21,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 // I-29 (versão mínima, D-027 e D-028): sem pontos, níveis por pontos nem
 // prémios. Fica o catálogo, a reflexão e o caminho da criança em palavras.
+// Ponte até janeiro (29 nov): o caminho de títulos volta, a subir com missões
+// diferentes feitas e conversadas (src/lib/missionPath.ts), sem números.
 // As tabelas mission_rewards e reward_redemptions ficam na BD, sem uso.
 const NOTICE_KEY = "nexseed:missoes-sem-premios-visto";
 
@@ -184,6 +187,12 @@ export default function WorldMissions() {
     }
     return out;
   }, [state.completed]);
+  const distinct = distinctMissions(state.completed);
+  const step = stepFor(distinct);
+  const upcoming = nextStep(distinct);
+  const titleAfter = (childId: string, missionId: string) =>
+    childId === effectiveChildId ? stepAfterCompleting(state.completed, missionId) : null;
+
   const qualities = useMemo(
     () => Array.from(new Set(doneMissions.flatMap((m) => m.benefits))),
     [doneMissions],
@@ -241,7 +250,7 @@ export default function WorldMissions() {
                   : "bg-card border-border text-foreground hover:border-foreground/40"
               }`}
             >
-              <span className="text-base">🌱</span>
+              <span className="text-base">{step.icon}</span>
               O caminho{childFirstName ? ` de ${childFirstName}` : ""}
             </button>
           </div>
@@ -257,7 +266,7 @@ export default function WorldMissions() {
               transition={{ duration: 0.4 }}
               className="overflow-hidden"
             >
-              <div className="rounded-3xl border border-emerald-200 p-6 bg-gradient-to-br from-emerald-50 to-teal-50 space-y-6">
+              <div className={`rounded-3xl border p-6 bg-gradient-to-br ${step.color} ${step.borderColor} space-y-6`}>
                 {/* Child tabs (only when multiple children) */}
                 {children.length > 1 && (
                   <div className="flex gap-2">
@@ -276,6 +285,35 @@ export default function WorldMissions() {
                     ))}
                   </div>
                 )}
+
+                {/* Título do caminho: sobe com missões diferentes feitas e conversadas */}
+                <div className="flex items-center gap-4">
+                  <span className="text-5xl">{step.icon}</span>
+                  <div className="flex-1">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">No caminho</p>
+                    <h2 className={`font-heading text-2xl font-bold ${step.textColor}`}>{step.name}</h2>
+                    <p className="text-sm text-muted-foreground mt-0.5">{step.description}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 overflow-x-auto pb-1">
+                  {PATH_STEPS.map((s, i) => {
+                    const reached = distinct >= s.minMissions;
+                    return (
+                      <div key={s.id} className="flex items-center gap-1 shrink-0">
+                        <div className={`flex flex-col items-center gap-1 px-3 py-2 rounded-xl border text-center transition-all ${reached ? "bg-white/70 border-white/60 shadow-sm" : "bg-white/20 border-white/20 opacity-50"}`}>
+                          <span className="text-xl">{s.icon}</span>
+                          <span className="text-[10px] font-semibold text-foreground leading-tight max-w-[72px]">{s.name}</span>
+                        </div>
+                        {i < PATH_STEPS.length - 1 && <div className={`h-px w-4 shrink-0 ${reached ? "bg-foreground/30" : "bg-foreground/10"}`} />}
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {upcoming
+                    ? `O próximo é ${upcoming.name}: chega-se lá experimentando missões novas e conversando sobre elas.`
+                    : "Chegou ao fim deste caminho. Em janeiro, cada missão passa a ter os seus passos: com ajuda, com uma dica, sozinho, ensino alguém."}
+                </p>
 
                 <div className="space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -454,6 +492,7 @@ export default function WorldMissions() {
           }
         }}
         children={children}
+        titleAfter={titleAfter}
       />
     </AppLayout>
   );

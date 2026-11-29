@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { type Mission } from "@/lib/worldMissionsContent";
+import { type PathStep } from "@/lib/missionPath";
 
 const FEELINGS = [
   { emoji: "😊", label: "Feliz" },
@@ -24,6 +25,8 @@ interface ReflectionDialogProps {
   onComplete: (childId: string, feeling: string, learning: string) => void;
   children: Child[];
   defaultChildId?: string;
+  /** Ponte I-29: título novo do caminho se esta missão o fizer atingir. */
+  titleAfter?: (childId: string, missionId: string) => PathStep | null;
 }
 
 export function ReflectionDialog({
@@ -33,13 +36,16 @@ export function ReflectionDialog({
   onComplete,
   children,
   defaultChildId,
+  titleAfter,
 }: ReflectionDialogProps) {
   const [step, setStep] = useState<"reflect" | "done">("reflect");
   const [selectedChild, setSelectedChild] = useState(defaultChildId ?? children[0]?.id ?? "");
   const [selectedFeeling, setSelectedFeeling] = useState("");
   const [learning, setLearning] = useState("");
+  const [newTitle, setNewTitle] = useState<PathStep | null>(null);
 
   const handleSubmit = () => {
+    setNewTitle(mission && titleAfter ? titleAfter(selectedChild, mission.id) : null);
     onComplete(selectedChild, selectedFeeling, learning);
     setStep("done");
   };
@@ -49,6 +55,7 @@ export function ReflectionDialog({
     setSelectedChild(defaultChildId ?? children[0]?.id ?? "");
     setSelectedFeeling("");
     setLearning("");
+    setNewTitle(null);
     onClose();
   };
 
@@ -174,6 +181,19 @@ export function ReflectionDialog({
                   O que conta é o passo que deu, não o que ganha com ele.
                 </p>
               </div>
+
+              {newTitle && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.2 }}
+                  className="rounded-2xl border-2 border-primary/40 p-4"
+                >
+                  <p className="text-4xl">{newTitle.icon}</p>
+                  <p className="font-heading text-xl font-bold text-foreground mt-1">Chegaste a {newTitle.name}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{newTitle.description}</p>
+                </motion.div>
+              )}
 
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
