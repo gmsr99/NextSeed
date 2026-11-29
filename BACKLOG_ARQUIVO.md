@@ -7,6 +7,20 @@ Itens feitos e confirmados, retirados do `BACKLOG.md` para o manter curto. Os ID
 | ID | Item | Secção de origem | Estado final |
 |---|---|---|---|
 | V-09 a V-20, V-25, V-26, V-29, V-30, V-32, V-34 | Testes do plano gerado, do formulário e dos manuais | Para testar | Confirmados pelo Elton a 22 nov (Testes NexSeed) |
+| V-40 | Financinhas | Para testar | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
+| V-41 | Financinhas | Para testar | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
+| V-43 | Financinhas | Para testar | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
+| V-62 | Financinhas | Para testar | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
+| V-90 | Financinhas › Kit de arranque (PDF) | Para testar | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
+| V-91 | Financinhas › Esta semana | Para testar | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
+| V-92 | Financinhas › Competências | Para testar | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
+| V-93 | Financinhas › Ritual da semanada (com a criança mais nova) | Para testar | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
+| V-94 | Financinhas (criança no trilho, com histórico importado) | Para testar | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
+| I-36 | Ver as observações confirmadas: em Competências, o histórico de cada competência (data, nível, o que o adulto escreveu) | E11 · Financinhas | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
+| I-37 | Depois de marcar a aula como dada, mostrar "O que observar" antes da "Próxima aula" | E11 · Financinhas | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
+| I-38 | Sinais do ritual visíveis: o cartão do ritual diz que sinais propôs (DC1, GP3) e leva a "O que observar" | E11 · Financinhas | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
+| I-40 | Depois de importar um histórico com aulas e níveis, propor passar ao ciclo semanal em vez de começar o trilho. Uma criança avançada não deve receber c… | E11 · Financinhas | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
+| T-14 | Kit do Financinhas: as folhas soltas dão erro ao descarregar (o kit completo funciona) | Qualidade técnica | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
 | I-19 | Importar o histórico de aulas pela própria app (colar o JSON, associar as crianças, pré-visualizar, sem duplicados, aulas sem data ficam "por dar") | E11 · Financinhas | Confirmado pelo Elton a 28 nov (V-42): a importação funcionou. Melhorias em I-39, I-41 a I-44 |
 | I-30 | Kit de arranque com o desenho original: o kit de 26 nov tinha sido redesenhado com outra ferramenta e ficou muito mais pobre. Caderninho (6 p.), Etiquetas e Fol… | E11 · Financinhas | Confirmado pelo Elton a 28 nov (V-62): "corretos e esteticamente impecáveis". O erro das folhas soltas segue em T-14 |
 | R-08 | Horário de todas as crianças num só documento, com cor por criança | E7 · Impressão e documentos | Já existia (SchedulePDF, cor por criança e legenda); confirmado no código a 26 nov |
