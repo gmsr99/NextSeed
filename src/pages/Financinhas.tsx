@@ -47,6 +47,9 @@ function ChildPanel({ child, age, tier, fin, isAdmin, familyNames }: { child: Ch
   const [profileOpen, setProfileOpen] = useState(false);
   const [exitAnswers, setExitAnswers] = useState<Record<string, string>>({});
   const [entryAnswers, setEntryAnswers] = useState<Record<string, string>>({});
+  const [keepTrackDismissed, setKeepTrackDismissed] = useState(() => {
+    try { return localStorage.getItem(`nexseed:financinhas-manter-trilho:${child.id}`) === "1"; } catch { return false; }
+  });
 
   const profile = data.profiles.find((p) => p.child_id === child.id) ?? null;
   const lessons = useMemo(() => data.lessons.filter((l) => l.child_id === child.id), [data.lessons, child.id]);
@@ -111,6 +114,15 @@ function ChildPanel({ child, age, tier, fin, isAdmin, familyNames }: { child: Ch
 
   const showEntrySnapshot = profile.stage === "trilho" && !entry && trackDone < 2;
   const showExitSnapshot = (basePlan.trackComplete || trackDone >= TRACK_SESSIONS.length) && profile.stage === "trilho";
+  // I-40: depois de importar um histórico com aulas dadas, propor o ciclo semanal
+  // (o adulto decide; "Continuar no trilho" esconde a proposta neste aparelho).
+  const importedGiven = lessons.filter((l) => l.source === "importada" && l.status === "dada").length;
+  const keepTrackKey = `nexseed:financinhas-manter-trilho:${child.id}`;
+  const keepTrack = () => {
+    setKeepTrackDismissed(true);
+    try { localStorage.setItem(keepTrackKey, "1"); } catch { /* sem armazenamento: volta a aparecer */ }
+  };
+  const suggestCycle = profile.stage === "trilho" && importedGiven > 0 && !keepTrackDismissed && !showExitSnapshot;
 
   return (
     <div className="space-y-4">
@@ -161,8 +173,33 @@ function ChildPanel({ child, age, tier, fin, isAdmin, familyNames }: { child: Ch
             </Card>
           )}
 
+          {suggestCycle && (
+            <Card className="border-primary/40">
+              <CardHeader>
+                <CardTitle>{firstName(child.name)} já tem caminho feito</CardTitle>
+                <CardDescription>
+                  O histórico que importaste tem {importedGiven} aula{importedGiven === 1 ? "" : "s"} dada{importedGiven === 1 ? "" : "s"}. Quem já fez este caminho não precisa de recomeçar pelo Trilho de Iniciação: no ciclo semanal, a aula de cada semana parte das competências mais frágeis e não repete o que já conhece.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-wrap gap-2">
+                <Button disabled={fin.saveProfile.isPending} onClick={() => fin.saveProfile.mutate({ child_id: child.id, stage: "ciclo", allowance_cents: profile.allowance_cents, ritual_weekday: profile.ritual_weekday, character_mode: profile.character_mode }, { onSuccess: () => toast({ title: "Passou ao ciclo semanal" }), onError: onError("Não foi possível mudar") })}>Passar ao ciclo semanal</Button>
+                <Button variant="ghost" onClick={keepTrack}>Continuar no trilho</Button>
+              </CardContent>
+            </Card>
+          )}
+
           <div className="grid lg:grid-cols-5 gap-4 items-start">
             <div className="lg:col-span-3 space-y-4">
+              {/* I-37: com sinais por confirmar (por exemplo, logo depois de dar a aula),
+                  "O que observar" vem antes da próxima aula. */}
+              {pendingSignals.length > 0 && (
+                <SignalsCard
+                  signals={pendingSignals}
+                  levels={levels}
+                  busy={fin.resolveSignal.isPending}
+                  onResolve={(s, confirm, date, note) => fin.resolveSignal.mutate({ signal: s, confirm, date, note }, { onError: onError("Não foi possível guardar") })}
+                />
+              )}
               <NextLessonCard
                 key={`${child.id}-${pendingLesson?.id ?? "new"}-${profile.stage}`}
                 makePlan={makePlan}
@@ -175,12 +212,14 @@ function ChildPanel({ child, age, tier, fin, isAdmin, familyNames }: { child: Ch
                 onMarkGiven={markGiven}
                 onDelete={del}
               />
-              <SignalsCard
-                signals={pendingSignals}
-                levels={levels}
-                busy={fin.resolveSignal.isPending}
-                onResolve={(s, confirm, date, note) => fin.resolveSignal.mutate({ signal: s, confirm, date, note }, { onError: onError("Não foi possível guardar") })}
-              />
+              {pendingSignals.length === 0 && (
+                <SignalsCard
+                  signals={pendingSignals}
+                  levels={levels}
+                  busy={fin.resolveSignal.isPending}
+                  onResolve={(s, confirm, date, note) => fin.resolveSignal.mutate({ signal: s, confirm, date, note }, { onError: onError("Não foi possível guardar") })}
+                />
+              )}
             </div>
             <div className="lg:col-span-2">
               {profile.stage === "trilho" && !lessons.some((l) => (l.track_session ?? 0) >= 2) ? (
@@ -194,9 +233,12 @@ function ChildPanel({ child, age, tier, fin, isAdmin, familyNames }: { child: Ch
                 <RitualCard
                   tier={tier} weekday={profile.ritual_weekday} allowanceCents={profile.allowance_cents}
                   weekStart={week} current={currentRitual} previous={previousRitual}
+                  ritualSignals={pendingSignals.filter((x) => x.origin === "ritual")}
                   saving={fin.saveRitual.isPending}
                   onSave={(entry) => fin.saveRitual.mutate({ childId: child.id, weekStart: week, entry }, {
-                    onSuccess: () => toast({ title: "Ritual registado", description: "Se houver sinais para confirmar, aparecem em \"O que observar\"." }),
+                    onSuccess: (n) => toast(n
+                      ? { title: "Ritual registado", description: `${n === 1 ? "Há 1 sinal" : `Há ${n} sinais`} para confirmar em "O que observar", no topo desta página.` }
+                      : { title: "Ritual registado", description: "Desta vez não há sinais para confirmar. Aparecem quando ela diz o que escolheu em vez de quê, ou quando usa o chão e o repõe." }),
                     onError: onError("Não foi possível registar"),
                   })}
                 />
@@ -207,7 +249,7 @@ function ChildPanel({ child, age, tier, fin, isAdmin, familyNames }: { child: Ch
 
         <TabsContent value="competencias">
           <SkillsCard
-            levels={levels} lastEvents={lastEvents} busy={fin.addEvent.isPending}
+            levels={levels} lastEvents={lastEvents} events={events} busy={fin.addEvent.isPending}
             onSave={(e) => fin.addEvent.mutate({ ...e, child_id: child.id }, {
               onSuccess: () => toast({ title: "Guardado" }),
               onError: onError("Não foi possível guardar"),

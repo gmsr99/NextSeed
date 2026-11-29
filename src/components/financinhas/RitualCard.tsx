@@ -9,11 +9,11 @@ import { ChevronDown, Loader2 } from "lucide-react";
 import { FLOOR_BY_TIER, NOTEBOOK_BY_TIER, PIGGY_BANKS, RITUAL_STEPS, type Tier } from "@/lib/financinhas/catalog";
 import { formatEuros } from "@/lib/financinhas/engine";
 import { floorPending, type RitualEntry } from "@/lib/financinhas/ritual";
-import type { FinRitual } from "@/lib/types";
+import type { FinRitual, FinSignal } from "@/lib/types";
 import { WEEKDAYS, parseEuros } from "./StartProfileCard";
 
 export default function RitualCard({
-  tier, weekday, allowanceCents, weekStart, current, previous, saving, onSave,
+  tier, weekday, allowanceCents, weekStart, current, previous, ritualSignals = [], saving, onSave,
 }: {
   tier: Tier;
   weekday: number;
@@ -21,6 +21,8 @@ export default function RitualCard({
   weekStart: string;
   current: FinRitual | null;
   previous: FinRitual | null;
+  /** I-38: sinais que o ritual propôs e ainda estão por confirmar. */
+  ritualSignals?: FinSignal[];
   saving: boolean;
   onSave: (e: RitualEntry) => void;
 }) {
@@ -77,12 +79,14 @@ export default function RitualCard({
             <Input id="rit-question" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="o que é que quase compraste e não compraste?" />
           </div>
         </div>
-        {!young && (
-          <div className="space-y-1.5">
-            <Label htmlFor="rit-choice">"Escolhi ___ em vez de ___" (o que ela escreveu, se escreveu)</Label>
-            <Input id="rit-choice" value={choice} onChange={(e) => setChoice(e.target.value)} placeholder="escolhi o livro em vez dos cromos" />
-          </div>
-        )}
+        {/* Também nos 5–6 anos: a criança não escreve, mas diz em voz alta o que
+            escolheu, e é essa frase que dá o sinal de DC1 (V-41). */}
+        <div className="space-y-1.5">
+          <Label htmlFor="rit-choice">
+            {young ? "O que ela disse que escolheu, e em vez de quê (se disse)" : "\"Escolhi ___ em vez de ___\" (o que ela escreveu, se escreveu)"}
+          </Label>
+          <Input id="rit-choice" value={choice} onChange={(e) => setChoice(e.target.value)} placeholder={young ? "guardei para o carrinho em vez de gastar nos chupas" : "escolhi o livro em vez dos cromos"} />
+        </div>
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-6">
           <div className="flex items-center gap-2">
             <Switch id="rit-floor" checked={floorUsed} onCheckedChange={(v) => { setFloorUsed(v); if (!v) setFloorRestored(false); }} />
@@ -96,6 +100,17 @@ export default function RitualCard({
           )}
         </div>
         <p className="text-xs text-muted-foreground">Tu não escreves no caderninho nem corriges as contas. Isto fica só na app, para veres a evolução.</p>
+        <p className="text-xs text-muted-foreground">
+          O registo não sobe níveis: propõe sinais para confirmares. A frase da escolha propõe DC1 (escolher entre opções); usar o chão e repô-lo propõe GP3 (poupar para proteção).
+        </p>
+        {ritualSignals.length > 0 && (
+          <div className="rounded-lg border border-primary/40 p-3 text-sm space-y-1">
+            <p className="font-medium">Por confirmar em "O que observar":</p>
+            <ul className="list-disc pl-5">
+              {ritualSignals.map((x) => <li key={x.id}>{x.skill_code} · {x.description}</li>)}
+            </ul>
+          </div>
+        )}
         <Button
           disabled={saving}
           onClick={() => onSave({ done: true, amount_cents: parseEuros(amount), choice_text: choice, floor_used: floorUsed, floor_restored: floorRestored, question })}

@@ -8,6 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Download, FileText } from "lucide-react";
 
 const BASE = "/financinhas/kit/";
+// T-14: as folhas descarregam-se (atributo download), como o kit completo.
+// Abertas num separador novo, a app instalada (service worker) respondia com
+// a própria app em vez do PDF. Ver também navigateFallbackDenylist no
+// vite.config.ts.
 
 const SHEETS: { file: string; title: string; who: string; pages: string }[] = [
   { file: "etiquetas-mealheiros.pdf", title: "Etiquetas dos mealheiros", who: "Três jogos para os frascos e a faixa do chão.", pages: "1 página" },
@@ -37,8 +41,8 @@ export default function KitDialog({ open, onOpenChange }: { open: boolean; onOpe
                 <p className="text-sm font-medium">{s.title} <span className="text-xs text-muted-foreground font-normal">· {s.pages}</span></p>
                 <p className="text-xs text-muted-foreground">{s.who}</p>
               </div>
-              <Button asChild size="sm" variant="ghost" aria-label={`Abrir ${s.title}`}>
-                <a href={BASE + s.file} target="_blank" rel="noopener noreferrer"><Download className="h-4 w-4" /></a>
+              <Button asChild size="sm" variant="ghost" aria-label={`Descarregar ${s.title}`}>
+                <a href={BASE + s.file} download={`nexseed-financinhas-${s.file}`}><Download className="h-4 w-4" /></a>
               </Button>
             </li>
           ))}
