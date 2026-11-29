@@ -225,7 +225,7 @@ export default function Children() {
                 </div>
                 <SchoolYearScopeNotice schoolYear={form.schoolYear} />
                 <div className="space-y-2">
-                  <Label>Escola / Agrupamento</Label>
+                  <Label>Escola / Agrupamento (opcional)</Label>
                   <Input value={form.school} onChange={(e) => setForm({ ...form, school: e.target.value })} placeholder="Nome da escola ou agrupamento" />
                 </div>
                 <div className="space-y-2">
@@ -409,7 +409,7 @@ export default function Children() {
             </div>
             <SchoolYearScopeNotice schoolYear={editForm.schoolYear} />
             <div className="space-y-2">
-              <Label>Escola / Agrupamento</Label>
+              <Label>Escola / Agrupamento (opcional)</Label>
               <Input value={editForm.school} onChange={(e) => setEditForm({ ...editForm, school: e.target.value })} placeholder="Nome da escola ou agrupamento" />
             </div>
             <div className="space-y-2">
