@@ -45,7 +45,7 @@ export default defineConfig(({ mode }) => ({
         // pré-cacheia o shell da app.
         globPatterns: ["**/*.{js,css,html,png,svg,ico,woff2}"],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-        navigateFallbackDenylist: [/^\/functions\//],
+        navigateFallbackDenylist: [/^\/functions\//, /^\/financinhas\/kit\//],
       },
     }),
   ].filter(Boolean),

@@ -22,9 +22,32 @@ function LevelDots({ level }: { level: number | undefined }) {
   );
 }
 
-export default function SkillsCard({ levels, lastEvents, busy, onSave }: {
+const ORIGIN_LABEL: Record<string, string> = { observacao: "Observação", ajuste: "Correção", fotografia: "Ponto de partida" };
+
+/** I-36: o que o adulto viu, com data e nível. Mais recente primeiro. */
+function EventList({ events, showCode }: { events: FinSkillEvent[]; showCode?: boolean }) {
+  if (!events.length) return <p className="text-xs text-muted-foreground">Ainda não há observações registadas.</p>;
+  return (
+    <ul className="space-y-2">
+      {events.map((e) => (
+        <li key={e.id} className="text-sm border-l-2 border-primary/40 pl-3">
+          <p className="text-xs text-muted-foreground">
+            {fmt(e.observed_on)} · {showCode ? `${e.skill_code} · ` : ""}{ORIGIN_LABEL[e.origin] ?? e.origin} · nível {e.level} ({LEVEL_LABELS[e.level]})
+          </p>
+          {e.note && <p className="whitespace-pre-line">{e.note}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const byRecent = (a: FinSkillEvent, b: FinSkillEvent) =>
+  b.observed_on.localeCompare(a.observed_on) || String(b.created_at).localeCompare(String(a.created_at));
+
+export default function SkillsCard({ levels, lastEvents, events = [], busy, onSave }: {
   levels: Record<string, number>;
   lastEvents: Record<string, FinSkillEvent>;
+  events?: FinSkillEvent[];
   busy: boolean;
   onSave: (e: { skill_code: string; level: number; origin: "observacao" | "ajuste"; note: string; observed_on: string }) => void;
 }) {
@@ -43,6 +66,8 @@ export default function SkillsCard({ levels, lastEvents, busy, onSave }: {
   };
 
   const assessed = Object.keys(levels).length;
+  const recent = [...events].sort(byRecent);
+  const skillHistory = editing ? recent.filter((e) => e.skill_code === editing.code) : [];
   const current = editing ? levels[editing.code] : undefined;
   const lowersByObservation = origin === "observacao" && current !== undefined && Number(level) < current;
 
@@ -77,6 +102,11 @@ export default function SkillsCard({ levels, lastEvents, busy, onSave }: {
             </ul>
           </div>
         ))}
+        <div className="space-y-2 pt-2 border-t">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Últimas observações</p>
+          <EventList events={recent.slice(0, 8)} showCode />
+          {recent.length > 8 && <p className="text-xs text-muted-foreground">Toca numa competência para ver o histórico dela.</p>}
+        </div>
       </CardContent>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
@@ -111,6 +141,10 @@ export default function SkillsCard({ levels, lastEvents, busy, onSave }: {
                 <Textarea id="sk-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
               </div>
             </div>
+          </div>
+          <div className="space-y-2 border-t pt-3 max-h-48 overflow-y-auto">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">O que já viste</p>
+            <EventList events={skillHistory} />
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setEditing(null)}>Cancelar</Button>

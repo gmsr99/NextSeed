@@ -198,6 +198,7 @@ export function useFinancinhas() {
         if (sErr) throw sErr;
       }
       track("financinhas_ritual_logged", { done: entry.done });
+      return proposed.length;
     },
     onSuccess: invalidate,
   });
