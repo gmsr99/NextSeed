@@ -2,7 +2,6 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { type Mission } from "@/lib/worldMissionsContent";
-import { type MissionPoints } from "@/hooks/useWorldMissions";
 
 const FEELINGS = [
   { emoji: "😊", label: "Feliz" },
@@ -23,7 +22,6 @@ interface ReflectionDialogProps {
   open: boolean;
   onClose: () => void;
   onComplete: (childId: string, feeling: string, learning: string) => void;
-  previewPoints: MissionPoints | null;
   children: Child[];
   defaultChildId?: string;
 }
@@ -33,7 +31,6 @@ export function ReflectionDialog({
   open,
   onClose,
   onComplete,
-  previewPoints,
   children,
   defaultChildId,
 }: ReflectionDialogProps) {
@@ -41,11 +38,9 @@ export function ReflectionDialog({
   const [selectedChild, setSelectedChild] = useState(defaultChildId ?? children[0]?.id ?? "");
   const [selectedFeeling, setSelectedFeeling] = useState("");
   const [learning, setLearning] = useState("");
-  const [earnedPoints, setEarnedPoints] = useState<MissionPoints | null>(null);
 
   const handleSubmit = () => {
     onComplete(selectedChild, selectedFeeling, learning);
-    setEarnedPoints(previewPoints);
     setStep("done");
   };
 
@@ -54,15 +49,10 @@ export function ReflectionDialog({
     setSelectedChild(defaultChildId ?? children[0]?.id ?? "");
     setSelectedFeeling("");
     setLearning("");
-    setEarnedPoints(null);
     onClose();
   };
 
   if (!mission) return null;
-
-  const totalEarned = earnedPoints
-    ? Object.values(earnedPoints).reduce((a, b) => a + b, 0)
-    : 0;
 
   const canSubmit = selectedChild && selectedFeeling;
 
@@ -146,21 +136,6 @@ export function ReflectionDialog({
                 />
               </div>
 
-              {/* Points preview */}
-              {previewPoints && (
-                <div className="bg-muted/40 rounded-2xl p-3 flex items-center gap-3">
-                  <span className="text-2xl">✨</span>
-                  <div>
-                    <p className="text-xs font-semibold text-foreground">
-                      Vais ganhar {Object.values(previewPoints).reduce((a, b) => a + b, 0)} pontos
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Responsabilidade · Autonomia · Cooperação
-                    </p>
-                  </div>
-                </div>
-              )}
-
               {/* Actions */}
               <div className="flex gap-3">
                 <button
@@ -191,12 +166,12 @@ export function ReflectionDialog({
                 transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.1 }}
                 className="text-6xl"
               >
-                🌟
+                🌱
               </motion.div>
               <div className="space-y-1">
-                <h2 className="font-heading text-2xl font-bold text-foreground">Fantástico!</h2>
+                <h2 className="font-heading text-2xl font-bold text-foreground">Ficou guardado</h2>
                 <p className="text-muted-foreground text-sm">
-                  Cada missão que completas muda o teu mundo um pouco mais.
+                  O que conta é o passo que deu, não o que ganha com ele.
                 </p>
               </div>
 
@@ -204,12 +179,12 @@ export function ReflectionDialog({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="bg-primary/10 rounded-2xl p-4"
+                className="bg-primary/10 rounded-2xl p-4 text-left"
               >
-                <p className="font-heading text-3xl font-bold text-primary">
-                  +{totalEarned} pontos
+                <p className="text-xs font-semibold text-foreground">Para celebrar juntos</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  "Lembras-te de quando precisavas de ajuda para isto? Hoje fizeste-o tu."
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">adicionados ao portfólio</p>
               </motion.div>
 
               <button

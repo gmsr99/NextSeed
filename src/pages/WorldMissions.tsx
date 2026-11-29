@@ -11,16 +11,17 @@ import {
   type MissionMode,
   type Mission,
 } from "@/lib/worldMissionsContent";
-import { useWorldMissions, LEVELS } from "@/hooks/useWorldMissions";
+import { useWorldMissions } from "@/hooks/useWorldMissions";
 import { useChildren } from "@/hooks/useChildren";
 import { ReflectionDialog } from "@/components/ReflectionDialog";
 import { toast } from "@/hooks/use-toast";
 import { Clock, Users, Home, TreePine, CheckCircle2, ChevronRight } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { RewardsManager } from '@/components/missions/RewardsManager';
-import { ChildRewardsProgress } from '@/components/missions/ChildRewardsProgress';
-import { RedemptionRequests } from '@/components/missions/RedemptionRequests';
+
+// I-29 (versão mínima, D-027 e D-028): sem pontos, níveis por pontos nem
+// prémios. Fica o catálogo, a reflexão e o caminho da criança em palavras.
+// As tabelas mission_rewards e reward_redemptions ficam na BD, sem uso.
+const NOTICE_KEY = "nexseed:missoes-sem-premios-visto";
 
 // ─── Filter chip ──────────────────────────────────────────────
 const FilterChip = ({
@@ -42,24 +43,6 @@ const FilterChip = ({
   >
     {children}
   </button>
-);
-
-// ─── Progress bar ─────────────────────────────────────────────
-const ProgressBar = ({
-  value,
-  color = "bg-primary",
-}: {
-  value: number;
-  color?: string;
-}) => (
-  <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
-    <motion.div
-      initial={{ width: 0 }}
-      animate={{ width: `${value}%` }}
-      transition={{ duration: 0.8, ease: "easeOut" }}
-      className={`h-full rounded-full ${color}`}
-    />
-  </div>
 );
 
 // ─── Mission Card ─────────────────────────────────────────────
@@ -156,31 +139,6 @@ const MissionCard = ({
   </motion.div>
 );
 
-// ─── Weekly bar chart ─────────────────────────────────────────
-const WeeklyChart = ({ data }: { data: { date: string; count: number }[] }) => {
-  const max = Math.max(...data.map((d) => d.count), 1);
-  const dayLabels = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-  return (
-    <div className="flex items-end gap-2 h-20">
-      {data.map((d, i) => {
-        const dayOfWeek = new Date(d.date + "T12:00:00").getDay();
-        return (
-          <div key={d.date} className="flex-1 flex flex-col items-center gap-1">
-            <motion.div
-              initial={{ height: 0 }}
-              animate={{ height: `${(d.count / max) * 64}px` }}
-              transition={{ duration: 0.6, delay: i * 0.05 }}
-      className={`w-full rounded-t-md ${d.count > 0 ? "bg-primary" : "bg-secondary"}`}
-              style={{ minHeight: d.count > 0 ? 8 : 4 }}
-            />
-            <span className="text-[10px] text-muted-foreground">{dayLabels[dayOfWeek]}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
-};
-
 // ─── Age groups filter list ───────────────────────────────────
 const ageGroups: { value: AgeGroup | "all"; label: string }[] = [
   { value: "all", label: "Todas as idades" },
@@ -203,18 +161,33 @@ export default function WorldMissions() {
   // Inicializa com a primeira criança quando carregarem
   const effectiveChildId = selectedChildId || children[0]?.id || "";
 
-  const {
-    completeMission,
-    isMissionCompleted,
-    currentLevel,
-    nextLevel,
-    totalPointsSum,
-    progressToNext,
-    weeklyStats,
-    skillBreakdown,
-    getPreviewPoints,
-    state,
-  } = useWorldMissions(effectiveChildId);
+  const { completeMission, isMissionCompleted, state } = useWorldMissions(effectiveChildId);
+  const childFirstName = children.find((c) => c.id === effectiveChildId)?.name.split(" ")[0] ?? "";
+
+  const [showNotice, setShowNotice] = useState(() => {
+    try { return localStorage.getItem(NOTICE_KEY) !== "1"; } catch { return true; }
+  });
+  const dismissNotice = () => {
+    setShowNotice(false);
+    try { localStorage.setItem(NOTICE_KEY, "1"); } catch { /* sem armazenamento: volta a aparecer */ }
+  };
+
+  // Missões feitas por esta criança (uma vez cada, a mais recente primeiro)
+  // e as qualidades que trabalham, sem números.
+  const doneMissions = useMemo(() => {
+    const seen = new Set<string>();
+    const out: Mission[] = [];
+    for (const c of state.completed) {
+      if (!c.missionId || seen.has(c.missionId)) continue;
+      const m = missions.find((x) => x.id === c.missionId);
+      if (m) { seen.add(m.id); out.push(m); }
+    }
+    return out;
+  }, [state.completed]);
+  const qualities = useMemo(
+    () => Array.from(new Set(doneMissions.flatMap((m) => m.benefits))),
+    [doneMissions],
+  );
 
   const filtered = useMemo(() => {
     return missions.filter((m) => {
@@ -224,8 +197,6 @@ export default function WorldMissions() {
       return true;
     });
   }, [selectedAge, selectedType, selectedMode]);
-
-  const previewPoints = activeMission ? getPreviewPoints(activeMission) : null;
 
   return (
     <AppLayout>
@@ -270,8 +241,8 @@ export default function WorldMissions() {
                   : "bg-card border-border text-foreground hover:border-foreground/40"
               }`}
             >
-              <span className="text-base">{currentLevel.icon}</span>
-              {currentLevel.name}
+              <span className="text-base">🌱</span>
+              O caminho{childFirstName ? ` de ${childFirstName}` : ""}
             </button>
           </div>
         </motion.div>
@@ -286,7 +257,7 @@ export default function WorldMissions() {
               transition={{ duration: 0.4 }}
               className="overflow-hidden"
             >
-              <div className={`rounded-3xl border p-6 bg-gradient-to-br ${currentLevel.color} ${currentLevel.borderColor} space-y-6`}>
+              <div className="rounded-3xl border border-emerald-200 p-6 bg-gradient-to-br from-emerald-50 to-teal-50 space-y-6">
                 {/* Child tabs (only when multiple children) */}
                 {children.length > 1 && (
                   <div className="flex gap-2">
@@ -296,8 +267,8 @@ export default function WorldMissions() {
                         onClick={() => setSelectedChildId(c.id)}
                         className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all duration-200 ${
                           effectiveChildId === c.id
-                            ? "bg-white/80 border-white/60 text-foreground shadow-sm"
-                            : "bg-white/20 border-white/30 text-foreground/60 hover:bg-white/40"
+                            ? "bg-white border-emerald-300 text-foreground shadow-sm"
+                            : "bg-white/40 border-emerald-100 text-foreground/60 hover:bg-white/70"
                         }`}
                       >
                         {c.name.split(" ")[0]}
@@ -306,131 +277,67 @@ export default function WorldMissions() {
                   </div>
                 )}
 
-                {/* Level header */}
-                <div className="flex items-center gap-4">
-                  <span className="text-5xl">{currentLevel.icon}</span>
-                  <div className="flex-1">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-                      Nível atual
-                    </p>
-                    <h2 className={`font-heading text-2xl font-bold ${currentLevel.textColor}`}>
-                      {currentLevel.name}
-                    </h2>
-                    <p className="text-sm text-muted-foreground mt-0.5">
-                      {currentLevel.description}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className={`font-heading text-3xl font-bold ${currentLevel.textColor}`}>
-                      {totalPointsSum}
-                    </p>
-                    <p className="text-xs text-muted-foreground">pontos totais</p>
-                  </div>
-                </div>
-
-                {/* Progress to next level */}
-                {nextLevel ? (
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-xs text-muted-foreground">
-                      <span>Progresso para <strong>{nextLevel.name}</strong></span>
-                      <span>{progressToNext}%</span>
-                    </div>
-                    <ProgressBar value={progressToNext} />
-                    <p className="text-xs text-muted-foreground">
-                      Faltam {nextLevel.minPoints - totalPointsSum} pontos para o próximo nível
-                    </p>
-                  </div>
-                ) : (
-                  <div className="text-sm font-medium text-muted-foreground text-center py-2">
-                    🏆 Atingiste o nível máximo! O teu impacto é real.
-                  </div>
-                )}
-
-                {/* Level path */}
-                <div className="flex items-center gap-1 overflow-x-auto pb-1">
-                  {LEVELS.map((level, i) => {
-                    const reached = totalPointsSum >= level.minPoints;
-                    return (
-                      <div key={level.id} className="flex items-center gap-1 shrink-0">
-                        <div
-                          className={`flex flex-col items-center gap-1 px-3 py-2 rounded-xl border text-center transition-all ${
-                            reached
-                              ? "bg-white/70 border-white/60 shadow-sm"
-                              : "bg-white/20 border-white/20 opacity-50"
-                          }`}
-                        >
-                          <span className="text-xl">{level.icon}</span>
-                          <span className="text-[10px] font-semibold text-foreground leading-tight max-w-[64px]">
-                            {level.name.split(" ").slice(0, 2).join(" ")}
-                          </span>
-                        </div>
-                        {i < LEVELS.length - 1 && (
-                          <div className={`h-px w-4 shrink-0 ${reached ? "bg-foreground/30" : "bg-foreground/10"}`} />
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Stats grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {[
-                    { label: "Missões concluídas", value: state.completed.length, icon: "🎯" },
-                    { label: "Esta semana", value: weeklyStats.reduce((a, d) => a + d.count, 0), icon: "📅" },
-                    { label: "Em equipa", value: state.completed.filter((c) => missions.find((m) => m.id === c.missionId)?.mode === "equipa").length, icon: "🤝" },
-                    { label: "Individuais", value: state.completed.filter((c) => missions.find((m) => m.id === c.missionId)?.mode === "individual").length, icon: "👤" },
-                  ].map((s) => (
-                    <div key={s.label} className="bg-white/60 rounded-2xl p-3 text-center">
-                      <div className="text-xl mb-1">{s.icon}</div>
-                      <div className="font-heading text-2xl font-bold text-foreground">{s.value}</div>
-                      <div className="text-[11px] text-muted-foreground">{s.label}</div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Skills breakdown */}
-                {totalPointsSum > 0 && (
-                  <div className="space-y-3">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Competências desenvolvidas
-                    </p>
-                    {skillBreakdown.map((s) => (
-                      <div key={s.label} className="space-y-1">
-                        <div className="flex justify-between text-xs">
-                          <span className="font-medium text-foreground">{s.label}</span>
-                          <span className="text-muted-foreground">{s.value} pts</span>
-                        </div>
-                        <ProgressBar value={s.pct} color={s.color} />
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Weekly chart */}
                 <div className="space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Histórico semanal
+                    Qualidades que está a cultivar
                   </p>
-                  <WeeklyChart data={weeklyStats} />
+                  {qualities.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      Ainda nenhuma missão registada. Comecem por uma pequena, feita juntos.
+                    </p>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {qualities.map((b) => (
+                        <span key={b} className={`text-xs px-2.5 py-1 rounded-full font-medium ${benefitColors[b]}`}>
+                          🌱 {benefitLabels[b]}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
+                {doneMissions.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Missões que já fez
+                    </p>
+                    <ul className="flex flex-wrap gap-2">
+                      {doneMissions.map((m) => (
+                        <li key={m.id} className="flex items-center gap-1.5 bg-white/70 rounded-full px-3 py-1 text-sm">
+                          <span>{m.icon}</span> {m.name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 {/* Philosophy note */}
-                <p className="text-xs text-muted-foreground text-center italic border-t border-white/30 pt-4">
-                  Não há ranking entre crianças. O único caminho é o teu próprio crescimento. 🌱
+                <p className="text-xs text-muted-foreground text-center italic border-t border-emerald-100 pt-4">
+                  Sem pontos nem comparações entre irmãos. Celebrem o passo: "Lembras-te de quando precisavas de ajuda para isto?"
                 </p>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* ── Tabs ── */}
-        <Tabs defaultValue="missoes">
-          <TabsList className="bg-muted/60">
-            <TabsTrigger value="missoes">🌍 Missões</TabsTrigger>
-            <TabsTrigger value="recompensas">🎁 Recompensas</TabsTrigger>
-          </TabsList>
+        {/* ── Nota única sobre a mudança (sem pontos nem prémios) ── */}
+        {showNotice && (
+          <div className="rounded-2xl border border-border bg-card p-4 flex gap-3 items-start">
+            <span className="text-xl">🌱</span>
+            <div className="flex-1 text-sm space-y-1">
+              <p className="font-semibold text-foreground">As Missões deixaram de ter pontos e prémios</p>
+              <p className="text-muted-foreground">
+                Queremos que a criança arrume o quarto porque já sabe e gosta de o fazer, não pelo que recebe em troca.
+                O truque de hoje: quando uma missão correr bem, digam-lhe o que viram mudar ("Hoje fizeste sozinho").
+              </p>
+            </div>
+            <button onClick={dismissNotice} className="text-xs text-muted-foreground hover:text-foreground shrink-0">
+              Percebi
+            </button>
+          </div>
+        )}
 
-          <TabsContent value="missoes" className="space-y-6 mt-6">
+        <div className="space-y-6">
             {/* ── Filters ── */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -527,26 +434,7 @@ export default function WorldMissions() {
                 e à personalidade de cada criança.
               </p>
             </motion.div>
-          </TabsContent>
-
-          <TabsContent value="recompensas" className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="space-y-4">
-                <RewardsManager />
-                <RedemptionRequests />
-              </div>
-              <div className="space-y-4">
-                <h3 className="font-semibold text-lg">Progresso por criança</h3>
-                {children.map(child => (
-                  <div key={child.id} className="border rounded-xl p-4 space-y-2">
-                    <p className="font-medium">{child.name}</p>
-                    <ChildRewardsProgress child={child} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </TabsContent>
-        </Tabs>
+        </div>
 
       </div>
 
@@ -565,7 +453,6 @@ export default function WorldMissions() {
             setShowProgress(true);
           }
         }}
-        previewPoints={previewPoints}
         children={children}
       />
     </AppLayout>
