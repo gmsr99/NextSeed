@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseIndex, formatIndex, distributeManual, sliceLabel, hasUsablePages, countGroups, applyCurrentPage, applyCurrentTopic, currentPageOf, currentTopicOf, remainingEntries, NEXT_LESSON_ENTRIES, isNextLesson, hasNextLesson, indexEntries, lessonsPerWeek, withNextLesson } from "../manualIndex";
+import { parseIndex, formatIndex, distributeManual, sliceLabel, hasUsablePages, countGroups, applyCurrentPage, applyCurrentTopic, currentPageOf, currentTopicOf, remainingEntries, NEXT_LESSON_ENTRIES, isNextLesson, hasNextLesson, indexEntries, lessonsPerWeek, withNextLesson, splitStoredEntries, topicGroup } from "../manualIndex";
 import { buildAnnualPlan, weekFocus, weeksFor, planWeekFor, planningMonday, isoDay, type AnnualContent } from "../annualPlan";
 
 describe("parseIndex", () => {
@@ -262,5 +262,47 @@ describe("fecho da semana com páginas (nota do Elton, 29 nov)", () => {
     // retomar a seguir à página dada: o que falta começa aí
     const resumed = parseIndex("Unidade 1 ... 5\nUnidade 2 ... 90").map((e, i) => (i === 0 ? { ...e, from: first.pageTo! + 1 } : e));
     expect(remainingEntries(resumed)[0].entry.page).toBe(first.pageTo! + 1);
+  });
+});
+
+describe("unidade inteira numa linha (nota de 30 nov)", () => {
+  const u0 = "Unidade 0: Ditongos (p. 6) · al, el, il (p. 7) · Sons da letra r (p. 8) · Sons da letra x · p. 17";
+  const u1 = "Unidade 1: Texto de abertura (p. 20) · Ordem alfabética (p. 21) · Testa os teus conhecimentos! · p. 46";
+
+  it("parte cada tema numa linha, com a unidade à frente e a sua página", () => {
+    const e = parseIndex(`${u0}\n${u1}`);
+    expect(e).toHaveLength(7);
+    expect(e[0]).toEqual({ title: "Unidade 0: Ditongos", page: 6 });
+    expect(e[1]).toEqual({ title: "Unidade 0 — al, el, il", page: 7 });
+    expect(e[3]).toEqual({ title: "Unidade 0 — Sons da letra x", page: 17 });
+    expect(e[6]).toEqual({ title: "Unidade 1 — Testa os teus conhecimentos!", page: 46 });
+    expect(countGroups(e)).toBe(2);
+    expect(hasUsablePages(e)).toBe(true);
+  });
+
+  it("não parte títulos com '·' que não são temas com página", () => {
+    expect(parseIndex("Frações · Decimais · Percentagens")).toHaveLength(1);
+    expect(parseIndex("Cap. 1 · Leitura, p. 3")).toEqual([{ title: "Cap. 1 · Leitura", page: 3 }]);
+  });
+
+  it("manuais já guardados partem-se ao ler, mantendo o que estava feito", () => {
+    const stored = [
+      { title: u0.replace(" · p. 17", ""), page: 17, done: true },
+      { title: u1.replace(" · p. 46", ""), page: 46, from: 22 },
+    ];
+    const s = splitStoredEntries(stored);
+    expect(s).toHaveLength(7);
+    expect(s.slice(0, 4).every((x) => x.done)).toBe(true);
+    expect(s[4].done).toBe(true); // p. 20, a seguinte começa na 21
+    expect(s[5]).toEqual({ title: "Unidade 1 — Ordem alfabética", page: 21, from: 22 });
+    expect(s[6].done).toBeUndefined();
+    const plain = [{ title: "Números", page: 3 }];
+    expect(splitStoredEntries(plain)).toBe(plain);
+  });
+
+  it("topicGroup separa a unidade do tema", () => {
+    expect(topicGroup("Unidade 1 — Ordem alfabética")).toEqual({ group: "Unidade 1", rest: "Ordem alfabética" });
+    expect(topicGroup("Unidade 0: Ditongos")).toEqual({ group: "Unidade 0", rest: "Ditongos" });
+    expect(topicGroup("Frações")).toEqual({ group: null, rest: "Frações" });
   });
 });
