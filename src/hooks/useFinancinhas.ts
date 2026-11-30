@@ -4,6 +4,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
+import { callGemini } from "@/lib/geminiCall";
 import { track } from "@/lib/analytics";
 import type { FinLesson, FinProfile, FinRitual, FinSignal, FinSkillEvent, FinSnapshot, Json } from "@/lib/types";
 import { generateLesson, type GenerationContext, type InvokeModel } from "@/lib/financinhas/generator";
@@ -47,12 +48,7 @@ async function fetchAll(familyId: string): Promise<FinData> {
 
 /** Pedido ao Gemini através do proxy autenticado (nunca a partir do cliente diretamente). */
 export const invokeGemini: InvokeModel = async (prompt, schema) => {
-  const { data, error } = await supabase.functions.invoke("generate-weekly-plan", {
-    body: { prompt, responseSchema: schema, temperature: 0.9 },
-  });
-  if (error) throw new Error(error.message);
-  if (data?.error) throw new Error(`${data.error}${data.detail ? ` — ${data.detail}` : ""}`);
-  return String(data?.text ?? "");
+  return callGemini({ prompt, responseSchema: schema, temperature: 0.9 });
 };
 
 const today = () => new Date().toISOString().slice(0, 10);

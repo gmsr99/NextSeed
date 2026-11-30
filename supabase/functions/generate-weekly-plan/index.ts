@@ -9,6 +9,10 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 // no corpo, para o chamador garantir o formato exato da resposta.
 
 const GEMINI_MODEL = "gemini-2.5-flash";
+// P-37 (30 nov): quando o Flash recusa por limite (429) ou está ocupado (503),
+// tenta o Flash-Lite, que tem quota própria. Melhor uma atividade um pouco mais
+// simples do que a família ficar sem conseguir regenerar.
+const FALLBACK_MODEL = "gemini-2.5-flash-lite";
 const MAX_PROMPT_CHARS = 80_000;
 
 const corsHeaders = {
@@ -25,9 +29,9 @@ function json(body: unknown, status: number) {
 }
 
 // deno-lint-ignore no-explicit-any
-async function callGemini(apiKey: string, prompt: string, generationConfig: Record<string, any>) {
+async function callGemini(apiKey: string, prompt: string, generationConfig: Record<string, any>, model = GEMINI_MODEL) {
   return await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -84,13 +88,28 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const busy = (r: Response) => r.status === 429 || r.status === 503;
+    // Ordem: Flash (chave 1, chave 2), depois Flash-Lite (chave 1, chave 2)
+    const tries: [string, string][] = [[key1, GEMINI_MODEL]];
+    if (key2) tries.push([key2, GEMINI_MODEL]);
+    tries.push([key1, FALLBACK_MODEL]);
+    if (key2) tries.push([key2, FALLBACK_MODEL]);
     let res = await callGemini(key1, prompt, generationConfig);
-    if (res.status === 429 && key2) {
-      res = await callGemini(key2, prompt, generationConfig);
+    for (const [key, model] of tries.slice(1)) {
+      if (!busy(res)) break;
+      await res.body?.cancel();
+      res = await callGemini(key, prompt, generationConfig, model);
     }
     if (!res.ok) {
-      const detail = (await res.text()).slice(0, 300);
-      return json({ error: `Gemini ${res.status}`, detail }, 502);
+      const raw = await res.text();
+      // O Gemini diz quanto esperar ("retryDelay": "37s") quando o limite é por minuto
+      const retry = Number(raw.match(/"retryDelay":\s*"(\d+(?:\.\d+)?)s"/)?.[1] ?? NaN);
+      const code = res.status === 429 ? "quota" : res.status === 503 || res.status >= 500 ? "busy" : "other";
+      const status = code === "quota" ? 429 : code === "busy" ? 503 : 502;
+      return json({
+        error: `Gemini ${res.status}`, code, detail: raw.slice(0, 300),
+        ...(Number.isFinite(retry) ? { retryAfter: retry } : {}),
+      }, status);
     }
     const data = await res.json();
     return json({ text: extractText(data) }, 200);

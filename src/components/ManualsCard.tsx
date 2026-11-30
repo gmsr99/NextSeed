@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useToast } from "@/hooks/use-toast";
 import { GC_DISCIPLINE_LABELS } from "@/lib/gcConstants";
 import {
-  MANUAL_DISCIPLINES, applyCurrentPage, applyCurrentTopic, countGroups, currentPageOf, currentTopicOf, formatIndex,
+  MANUAL_DISCIPLINES, topicGroup, applyCurrentPage, applyCurrentTopic, countGroups, currentPageOf, currentTopicOf, formatIndex,
   hasNextLesson, hasUsablePages, indexEntries, isNextLesson, lessonsPerWeek,
   parseIndex, withNextLesson, type ManualEntry,
 } from "@/lib/manualIndex";
@@ -150,6 +150,13 @@ export default function ManualsCard({ child }: { child: Child }) {
     if (next.has(i)) next.delete(i); else next.add(i);
     return next;
   });
+  // Unidade inteira: se já estão todos marcados, desmarca; senão marca todos
+  const toggleGroup = (lines: number[]) => setDoneLines((prev) => {
+    const next = new Set(prev);
+    const all = lines.every((i) => next.has(i));
+    for (const i of lines) if (all) next.delete(i); else next.add(i);
+    return next;
+  });
   const onSaveMarks = async () => {
     if (!marking) return;
     try {
@@ -268,16 +275,29 @@ export default function ManualsCard({ child }: { child: Child }) {
                 </span>
               </div>
               <ul className="space-y-1">
-                {indexEntries(marking.entries).map((e, i) => (
-                  <li key={i}>
-                    <label className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted/50">
-                      <Checkbox checked={doneLines.has(i)} onCheckedChange={() => toggleLine(i)} className="mt-0.5" />
-                      <span className={doneLines.has(i) ? "text-muted-foreground line-through decoration-muted-foreground/40" : ""}>
-                        {e.title}{e.page ? ` · p. ${e.page}` : ""}
-                      </span>
-                    </label>
-                  </li>
-                ))}
+                {indexEntries(marking.entries).map((e, i, all) => {
+                  // Temas da mesma unidade ficam juntos, com "toda" para marcar a unidade de uma vez
+                  const { group, rest } = topicGroup(e.title);
+                  const lines = group ? all.flatMap((x, j) => (topicGroup(x.title).group === group ? [j] : [])) : [];
+                  const grouped = lines.length > 1;
+                  const startsGroup = grouped && lines[0] === i;
+                  return (
+                    <li key={i}>
+                      {startsGroup && (
+                        <label className="mt-2 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-sm font-medium hover:bg-muted/50">
+                          <Checkbox checked={lines.every((j) => doneLines.has(j))} onCheckedChange={() => toggleGroup(lines)} />
+                          <span>{group} · toda</span>
+                        </label>
+                      )}
+                      <label className={`flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted/50 ${grouped ? "ml-6" : ""}`}>
+                        <Checkbox checked={doneLines.has(i)} onCheckedChange={() => toggleLine(i)} className="mt-0.5" />
+                        <span className={doneLines.has(i) ? "text-muted-foreground line-through decoration-muted-foreground/40" : ""}>
+                          {grouped ? rest : e.title}{e.page ? ` · p. ${e.page}` : ""}
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
               </ul>
             </>
           )}
