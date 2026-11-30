@@ -7,6 +7,7 @@ Itens feitos e confirmados, retirados do `BACKLOG.md` para o manter curto. Os ID
 | ID | Item | Secção de origem | Estado final |
 |---|---|---|---|
 | V-09 a V-20, V-25, V-26, V-29, V-30, V-32, V-34 | Testes do plano gerado, do formulário e dos manuais | Para testar | Confirmados pelo Elton a 22 nov (Testes NexSeed) |
+| V-61 | Plano Semanal (conta com perfil no Financinhas) | Para testar | Confirmado pelo Elton a 30/11 (Testes NexSeed) |
 | V-40 | Financinhas | Para testar | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
 | V-41 | Financinhas | Para testar | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
 | V-43 | Financinhas | Para testar | Confirmado pelo Elton a 29/11 (Testes NexSeed) |
