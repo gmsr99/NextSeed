@@ -28,6 +28,8 @@ export interface AnnualContent {
   sort_order: number | null;
   /** Vem do índice de um manual da família (não tem estado nas Áreas de Aprendizagem) */
   fromManual?: boolean;
+  /** Manual com páginas: última página desta fatia (o fecho da semana retoma a seguir) */
+  pageTo?: number;
 }
 
 export interface SchoolWeek {
@@ -321,7 +323,12 @@ export function buildAnnualPlan(
     const started = manual.start_date ? planningMonday(new Date(`${manual.start_date}T12:00:00`)).getTime() : 0;
     const from = next ? Math.max(started, planningMonday(now).getTime()) : started;
     const remaining = teaching.filter((w) => w.monday.getTime() >= from);
-    const span = remaining.length > 0 ? remaining : teaching;
+    let span = remaining.length > 0 ? remaining : teaching;
+    // "Lição seguinte" (nota do Elton, 29 nov): pelo menos uma lição inteira por
+    // semana. Com menos lições do que semanas, uma lição partia-se em várias
+    // semanas e a parte 1 nunca fechava no fecho da semana, por isso a mesma
+    // matéria voltava semana após semana. Sobram semanas livres no fim do ano.
+    if (next && left.length < span.length) span = span.slice(0, left.length);
     distributeManual(left.map((x) => x.entry), span.length).forEach((slices, i) => {
       if (slices.length === 0) return;
       const list = (span[i].byDiscipline[manual.discipline] ??= []);
@@ -337,6 +344,7 @@ export function buildAnnualPlan(
             : several ? `${manual.title}: ${sliceLabel(s)}` : sliceLabel(s),
           sort_order: k * 1000 + line,
           fromManual: true,
+          ...(s.pageTo ? { pageTo: s.pageTo } : {}),
         });
       }
     });

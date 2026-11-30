@@ -1,7 +1,7 @@
 // Rumo do ano (P-13 fase 1): o ano letivo semana a semana, calculado a partir
 // do currículo. A família vê o ano inteiro de uma vez e o plano semanal segue
 // este rumo, sem lhe perguntar o que quer ensinar (doc 10, INS-14).
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { Map as MapIcon, CheckCircle2, Circle, Clock, CalendarDays, Sparkles, BookMarked, Download, Users } from "lucide-react";
 import { motion } from "framer-motion";
@@ -17,6 +17,7 @@ import { useChildren } from "@/hooks/useChildren";
 import { useAnnualPlans } from "@/hooks/useAnnualPlan";
 import ManualsCard from "@/components/ManualsCard";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
 import WeekCloseDialog from "@/components/WeekCloseDialog";
 import { paceUntil } from "@/lib/weekClose";
 import FamilyCalendarCard from "@/components/FamilyCalendarCard";
@@ -43,14 +44,34 @@ function StatusIcon({ status }: { status?: string }) {
   return <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/40" />;
 }
 
+/**
+ * Nota do Elton (29 nov): a mãe marca no Rumo do ano as matérias que já deu.
+ * Só na vista de uma criança; tocar no círculo alterna entre "já demos"
+ * (dominado) e "por dar". Os manuais marcam-se em "Já demos", no cartão dos manuais.
+ */
+const MarkContext = createContext<((c: AnnualContent, status?: string) => void) | null>(null);
+
 function ContentList({ items, status }: { items: AnnualContent[]; status: Status }) {
+  const mark = useContext(MarkContext);
   return (
     <ul className="space-y-1">
       {items.map((c) => (
         <li key={c.id} className="flex gap-2 text-sm">
           {c.fromManual
             ? <BookMarked className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary/60" />
-            : <StatusIcon status={status[c.id]} />}
+            : mark
+              ? (
+                <button
+                  type="button"
+                  onClick={() => mark(c, status[c.id])}
+                  className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-label={status[c.id] === "dominado" ? `Voltar a pôr por dar: ${c.content}` : `Já demos: ${c.content}`}
+                  title={status[c.id] === "dominado" ? "Já demos (toca para desfazer)" : "Toca para marcar que já deram"}
+                >
+                  <StatusIcon status={status[c.id]} />
+                </button>
+              )
+              : <StatusIcon status={status[c.id]} />}
           <span className={cn(status[c.id] === "dominado" && "text-muted-foreground line-through decoration-muted-foreground/40")}>
             {c.content}
           </span>
@@ -294,6 +315,7 @@ export default function RoteiroAnual() {
   const [closing, setClosing] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const { family } = useAuth();
+  const { toast } = useToast();
 
   // P-24: PDF do ano da criança escolhida (o módulo de PDF só é carregado aqui)
   const downloadYear = async () => {
@@ -325,6 +347,23 @@ export default function RoteiroAnual() {
   const selected = familyView ? undefined : children.find((c) => c.id === selectedId) ?? withPlan[0] ?? children[0];
   const plan = selected ? plans[selected.id] : undefined;
   const status: Status = selected ? progress[selected.id] ?? {} : {};
+  const qc = useQueryClient();
+  const markContent = async (c: AnnualContent, current?: string) => {
+    if (!selected) return;
+    const next = current === "dominado" ? "a_aprender" : "dominado";
+    const { error } = await supabase.from("child_content_progress").upsert(
+      { child_id: selected.id, content_id: c.id, status: next, updated_at: new Date().toISOString() },
+      { onConflict: "child_id,content_id" },
+    );
+    if (error) {
+      toast({ title: "Não foi possível marcar", description: "Tenta outra vez daqui a pouco.", variant: "destructive" });
+      return;
+    }
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ["children-progress"] }),
+      qc.invalidateQueries({ queryKey: ["child_content_progress", selected.id] }),
+    ]);
+  };
   const currentMonday = mondayOf(today).getTime();
   const anyPlan = plan ?? (withPlan[0] ? plans[withPlan[0].id] : undefined);
   const currentWeek = anyPlan ? planWeekFor(anyPlan, today) : null;
@@ -467,6 +506,10 @@ export default function RoteiroAnual() {
         )}
 
         {!isLoading && plan && (
+          <MarkContext.Provider value={markContent}>
+          <p className="text-xs text-muted-foreground">
+            Já deram alguma destas matérias? Toquem no círculo ao lado para a marcar: deixa de voltar ao plano semanal.
+          </p>
           <Tabs defaultValue="semanas">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <TabsList>
@@ -516,6 +559,7 @@ export default function RoteiroAnual() {
               <ByDiscipline plan={plan} status={status} />
             </TabsContent>
           </Tabs>
+          </MarkContext.Provider>
         )}
 
         <WeekCloseDialog open={closing} onClose={() => setClosing(false)} familyChildren={children} date={today} />

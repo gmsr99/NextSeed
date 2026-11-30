@@ -1,7 +1,8 @@
 // Manuais de uma criança (I-01): a família escreve o índice e o Rumo do ano
 // passa a seguir o manual nessa disciplina. Só títulos e páginas (INS-05).
 import { useMemo, useState } from "react";
-import { BookMarked, Pencil, Plus, Trash2 } from "lucide-react";
+import { BookMarked, ListChecks, Pencil, Plus, Trash2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,6 +55,10 @@ export default function ManualsCard({ child }: { child: Child }) {
   const [topicIdx, setTopicIdx] = useState<string>("");
   // Como estava guardado, para não mexer na data quando nada mudou
   const [savedMarks, setSavedMarks] = useState<string>("");
+  // Nota do Elton (29 nov): marcar, linha a linha, o que já deram. O rumo e o
+  // plano semanal deixam de voltar a essas lições e repartem o que falta.
+  const [marking, setMarking] = useState<ChildManual | null>(null);
+  const [doneLines, setDoneLines] = useState<Set<number>>(new Set());
 
   const entries = useMemo(() => parseIndex(text), [text]);
   const paged = hasUsablePages(entries);
@@ -136,6 +141,41 @@ export default function ManualsCard({ child }: { child: Child }) {
     }
   };
 
+  const openMarking = (m: ChildManual) => {
+    setMarking(m);
+    setDoneLines(new Set(indexEntries(m.entries).flatMap((e, i) => (e.done ? [i] : []))));
+  };
+  const toggleLine = (i: number) => setDoneLines((prev) => {
+    const next = new Set(prev);
+    if (next.has(i)) next.delete(i); else next.add(i);
+    return next;
+  });
+  const onSaveMarks = async () => {
+    if (!marking) return;
+    try {
+      const index = indexEntries(marking.entries).map((e, i) => {
+        const rest: ManualEntry = e.page ? { title: e.title, page: e.page } : { title: e.title };
+        // Linha marcada: dada. Desmarcada: volta a contar desde o início do tema.
+        // Uma linha que já tinha página de retoma e continua por dar mantém-na.
+        return doneLines.has(i) ? { ...rest, done: true } : e.from && !e.done ? { ...rest, from: e.from } : rest;
+      });
+      const entries = hasNextLesson(marking.entries) ? withNextLesson(index) : index;
+      const changed = JSON.stringify(entries) !== JSON.stringify(marking.entries);
+      await save.mutateAsync({
+        id: marking.id, child_id: child.id, discipline: marking.discipline, title: marking.title, entries,
+        // O que falta reparte-se a partir da semana que estão a preparar
+        start_date: changed || !marking.start_date ? isoDay(planningMonday(new Date())) : marking.start_date,
+      });
+      setMarking(null);
+      toast({
+        title: "Guardado",
+        description: changed ? `O rumo continua com o que falta, a partir da semana de ${startWeek}.` : "Nada mudou.",
+      });
+    } catch {
+      toast({ title: "Não foi possível guardar", description: "Tenta outra vez daqui a pouco.", variant: "destructive" });
+    }
+  };
+
   const onRemove = async (m: ChildManual) => {
     try {
       await remove.mutateAsync(m.id);
@@ -179,6 +219,11 @@ export default function ManualsCard({ child }: { child: Child }) {
                         {` · ${progressLabel(m.entries)}`}
                       </p>
                     </div>
+                    {!isNextLesson(m.entries) && (
+                      <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => openMarking(m)} aria-label={`Marcar o que já deram em ${m.title}`}>
+                        <ListChecks className="mr-1 h-4 w-4" /> Já demos
+                      </Button>
+                    )}
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(m)} aria-label={`Editar ${m.title}`}>
                       <Pencil className="h-4 w-4" />
                     </Button>
@@ -203,6 +248,45 @@ export default function ManualsCard({ child }: { child: Child }) {
           </>
         )}
       </CardContent>
+
+      <Dialog open={!!marking} onOpenChange={(o) => !o && setMarking(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>O que já deram · {marking?.title}</DialogTitle>
+            <DialogDescription>
+              Marquem as lições ou temas que já trabalharam, pela ordem que for. Não voltam ao plano semanal, e o que
+              falta reparte-se pelas semanas que faltam.
+            </DialogDescription>
+          </DialogHeader>
+          {marking && (
+            <>
+              <div className="flex flex-wrap gap-2 text-xs">
+                <Button type="button" variant="outline" size="sm" onClick={() => setDoneLines(new Set(indexEntries(marking.entries).map((_, i) => i)))}>Marcar todos</Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setDoneLines(new Set())}>Limpar</Button>
+                <span className="self-center text-muted-foreground">
+                  {doneLines.size} de {indexEntries(marking.entries).length} já dados
+                </span>
+              </div>
+              <ul className="space-y-1">
+                {indexEntries(marking.entries).map((e, i) => (
+                  <li key={i}>
+                    <label className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted/50">
+                      <Checkbox checked={doneLines.has(i)} onCheckedChange={() => toggleLine(i)} className="mt-0.5" />
+                      <span className={doneLines.has(i) ? "text-muted-foreground line-through decoration-muted-foreground/40" : ""}>
+                        {e.title}{e.page ? ` · p. ${e.page}` : ""}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <DialogFooter className="flex-col gap-2 sm:flex-row">
+            <Button variant="outline" onClick={() => setMarking(null)}>Cancelar</Button>
+            <Button onClick={onSaveMarks} disabled={save.isPending}>{save.isPending ? "A guardar…" : "Guardar"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">

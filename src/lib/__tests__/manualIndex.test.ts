@@ -236,9 +236,31 @@ describe("lição seguinte com índice: ritmo estimado (Elton, 23 nov)", () => {
     const plan = buildAnnualPlan([], weeks, [{ discipline: "matematica", title: "Mat", entries, start_date: "2026-09-14" }], now);
     expect(planWeekFor(plan, now)!.byDiscipline.matematica[0].content).toBe("Lição seguinte · Lição 15");
   });
+  it("com menos lições do que semanas, cada semana tem lições inteiras (sem «parte 1 de 2» que nunca fecha)", () => {
+    // Nota do Elton (29 nov): a mesma matéria voltava semana após semana
+    const now = new Date("2026-11-30T12:00:00");
+    const few = withNextLesson(Array.from({ length: 8 }, (_, i) => ({ title: `Lição ${i + 1}` })));
+    const plan = buildAnnualPlan([], weeks, [{ discipline: "portugues", title: "Port", entries: few, start_date: "2026-09-14" }], now);
+    const slices = plan.weeks.flatMap((w) => w.byDiscipline.portugues ?? []);
+    expect(slices.every((c) => !/parte \d+ de \d+/.test(c.content))).toBe(true);
+    expect(slices).toHaveLength(8);
+    expect(planWeekFor(plan, now)!.byDiscipline.portugues[0].content).toBe("Lição seguinte · Lição 1");
+  });
   it("ritmo por semana", () => {
     expect(lessonsPerWeek(40, 25)).toBe(2);
     expect(lessonsPerWeek(3, 25)).toBe(1);
     expect(lessonsPerWeek(0, 25)).toBe(0);
+  });
+});
+
+describe("fecho da semana com páginas (nota do Elton, 29 nov)", () => {
+  it("cada fatia com páginas leva a última página, para o rumo retomar a seguir", () => {
+    const weeks = weeksFor(new Date("2026-11-23T12:00:00"));
+    const plan = buildAnnualPlan([], weeks, [{ discipline: "portugues", title: "Port", entries: parseIndex("Unidade 1 ... 5\nUnidade 2 ... 90"), start_date: "2026-11-23" }]);
+    const first = plan.weeks.flatMap((w) => w.byDiscipline.portugues ?? [])[0];
+    expect(first.pageTo).toBeGreaterThanOrEqual(5);
+    // retomar a seguir à página dada: o que falta começa aí
+    const resumed = parseIndex("Unidade 1 ... 5\nUnidade 2 ... 90").map((e, i) => (i === 0 ? { ...e, from: first.pageTo! + 1 } : e));
+    expect(remainingEntries(resumed)[0].entry.page).toBe(first.pageTo! + 1);
   });
 });

@@ -84,7 +84,7 @@ export default function FamilyRoutineCard() {
       </CardContent>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+        <DialogContent className="max-h-[90vh] w-[calc(100%-1.5rem)] overflow-y-auto overflow-x-hidden rounded-lg sm:max-w-lg [&>*]:min-w-0">
           <DialogHeader>
             <DialogTitle>A nossa semana</DialogTitle>
             <DialogDescription>
@@ -96,7 +96,7 @@ export default function FamilyRoutineCard() {
             <div className="space-y-2">
               {DAYS.map((day, i) => (
                 <div key={day} className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
-                  <Label htmlFor={`day-${i}`} className="w-20 shrink-0">{day}</Label>
+                  <Label htmlFor={`day-${i}`} className="w-full shrink-0 sm:w-20">{day}</Label>
                   <Select value={draft.days[i]} onValueChange={(v) => setDay(i, v as DayMode)}>
                     <SelectTrigger id={`day-${i}`} className="min-w-0 flex-1"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -144,11 +144,13 @@ export default function FamilyRoutineCard() {
             </p>
           </div>
 
-          <DialogFooter className="gap-2 sm:justify-between">
+          {/* Nota do Elton (29 nov): os três botões lado a lado não cabiam e cortavam
+              a janela à direita. Em ecrãs estreitos ficam em coluna. */}
+          <DialogFooter className="flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
             {routine ? (
               <Button variant="ghost" onClick={onReset} disabled={reset.isPending}>Repor a semana de sempre</Button>
-            ) : <span />}
-            <div className="flex gap-2">
+            ) : <span className="hidden sm:block" />}
+            <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
               <Button onClick={onSave} disabled={noStudy || save.isPending}>
                 {save.isPending ? "A guardar…" : "Guardar"}

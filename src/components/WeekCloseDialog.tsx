@@ -19,6 +19,7 @@ import { GC_DISCIPLINE_LABELS } from "@/lib/gcConstants";
 import { DISCIPLINE_LABELS } from "@/lib/planGenerator";
 import { useAnnualPlans } from "@/hooks/useAnnualPlan";
 import { useChildManuals } from "@/hooks/useChildManuals";
+import { hasNextLesson } from "@/lib/manualIndex";
 import { planWeekFor, formatWeekShort, mondayOf, isoDay, type AnnualContent, type AnnualPlan } from "@/lib/annualPlan";
 import { WEEK_CLOSE_TITLE } from "@/lib/weekClose";
 import { closeStatus, closeSummary, isOnHold, nextReviewCount, REVIEW_HOLD_AFTER } from "@/lib/dashboard";
@@ -50,6 +51,8 @@ interface CloseItem {
   line?: number;
   /** Manual: é a última parte da unidade (marcar dado fecha a unidade) */
   lastPart?: boolean;
+  /** Manual com páginas: última página desta parte (dada, o rumo retoma a seguir) */
+  pageTo?: number;
 }
 
 const MAX_REVIEWS = 2;
@@ -124,6 +127,7 @@ export default function WeekCloseDialog({ open, onClose, familyChildren, date, t
             items.push({
               key: `${child.id}|${c.id}`, childId: child.id, discipline: c.discipline, label: c.content, kind: "manual",
               manualId: (m as { id: string }).id, line: Number(line), lastPart: !parts || parts[1] === parts[2],
+              pageTo: c.pageTo,
             });
           } else if (status[c.id] !== "dominado") {
             items.push({ key: `${child.id}|${c.id}`, childId: child.id, discipline: c.discipline, label: c.content, kind: "tema", contentId: c.id });
@@ -190,16 +194,29 @@ export default function WeekCloseDialog({ open, onClose, familyChildren, date, t
         const { error: e } = await supabase.from("child_content_progress").upsert(upserts, { onConflict: "child_id,content_id" });
         if (e) throw e;
       }
-      // Manual: unidade dada (na última parte) fica feita no índice
-      const byManual = new Map<string, number[]>();
+      // Manual: unidade dada (na última parte) fica feita no índice. Uma parte
+      // dada que não é a última avança a página onde vão (o rumo retoma a
+      // seguir), para a mesma parte não voltar na semana seguinte (nota de 29 nov).
+      const byManual = new Map<string, { done: number[]; resume: Map<number, number> }>();
       for (const i of allItems) {
-        if (i.kind !== "manual" || !given[i.key] || !i.lastPart || i.manualId === undefined) continue;
-        byManual.set(i.manualId, [...(byManual.get(i.manualId) ?? []), i.line!]);
+        if (i.kind !== "manual" || !given[i.key] || i.manualId === undefined) continue;
+        const acc = byManual.get(i.manualId) ?? { done: [], resume: new Map<number, number>() };
+        if (i.lastPart) acc.done.push(i.line!);
+        else if (i.pageTo) acc.resume.set(i.line!, Math.max(acc.resume.get(i.line!) ?? 0, i.pageTo + 1));
+        else continue;
+        byManual.set(i.manualId, acc);
       }
-      for (const [id, lines] of byManual) {
+      for (const [id, { done, resume }] of byManual) {
         const m = manuals.find((x) => (x as { id?: string }).id === id);
         if (!m) continue;
-        const entries = m.entries.map((e, idx) => (lines.includes(idx) ? { ...e, done: true, from: undefined } : e));
+        // Só na "lição seguinte" o rumo parte do que falta; no índice normal o
+        // calendário avança sozinho e retomar a página saltaria matéria.
+        const follows = hasNextLesson(m.entries);
+        const entries = m.entries.map((e, idx) => {
+          if (done.includes(idx)) return { ...e, done: true, from: undefined };
+          const at = follows ? resume.get(idx) : undefined;
+          return at && at > (e.from ?? 0) ? { ...e, from: at } : e;
+        });
         const { error: e } = await supabase.from("child_manuals").update({ entries: entries as unknown as Json, updated_at: now }).eq("id", id);
         if (e) throw e;
       }
