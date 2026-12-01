@@ -13,7 +13,15 @@
 alter table weekly_plans drop constraint if exists weekly_plans_family_id_week_start_key;
 drop index if exists weekly_plans_family_id_week_start_key;
 
+-- Na produção a regra nova já existia com outro nome
+-- (weekly_plans_family_week_version_unique): só se cria se não houver uma igual.
 do $$ begin
-  alter table weekly_plans
-    add constraint weekly_plans_family_week_version_key unique (family_id, week_start, version);
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.weekly_plans'::regclass and contype = 'u'
+      and pg_get_constraintdef(oid) = 'UNIQUE (family_id, week_start, version)'
+  ) then
+    alter table weekly_plans
+      add constraint weekly_plans_family_week_version_key unique (family_id, week_start, version);
+  end if;
 exception when duplicate_object or duplicate_table then null; end $$;
