@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { fetchAll, isServiceCaller } from "./lib.ts";
 
 // Lembrete de domingo (DASH fase 5, P-26; migração 033).
 // Chamado pelo pg_cron ao domingo às 19h e 20h UTC. Só envia quando em Lisboa
@@ -11,7 +12,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 //     habituais do Natal e do verão quando não há calendário);
 //   - tem o arranque feito e pelo menos uma criança.
 // Não envia nada sobre as crianças: nem nomes, nem conteúdos.
-// verify_jwt=true; além disso, só aceita a service role key (o pedido do cron).
+// verify_jwt=true; além disso, só aceita uma chave de serviço (o pedido do cron; ver lib.ts).
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
 const FROM_EMAIL = Deno.env.get("FROM_EMAIL") ?? "geral@nexseed.pt";
@@ -77,12 +78,32 @@ const html = () => `
     </p>
   </div>`;
 
+/** Envia e devolve 200, o código do erro, ou 0 se a rede falhou. Espera e repete no limite de envios. */
+async function sendEmail(to: string): Promise<number> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: FROM_EMAIL, to: [to], subject: "A semana que vem já tem rumo 🌱", html: html() }),
+      });
+      await res.body?.cancel();
+      if (res.ok) return 200;
+      if (res.status !== 429 || attempt >= 2) return res.status;
+    } catch {
+      return 0;
+    }
+    await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+  }
+}
+
 serve(async (req) => {
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
-  if (!token || token !== SERVICE_KEY) return json({ error: "Unauthorized" }, 401);
+  if (!(await isServiceCaller(token, SERVICE_KEY, Deno.env.get("SUPABASE_URL")!))) return json({ error: "Unauthorized" }, 401);
 
   const now = lisbonNow();
-  // ?teste=<family_id>: envia já, só para essa família (para experimentar)
+  // ?teste=<family_id>: envia já, só para essa família (para experimentar),
+  // sem contar como o lembrete desta semana
   const onlyFamily = new URL(req.url).searchParams.get("teste");
   if (!onlyFamily && (now.weekday !== "Sun" || now.hour !== 20)) return json({ ok: true, skipped: "fora de horas", now });
 
@@ -90,23 +111,33 @@ serve(async (req) => {
   const nextMonday = addDaysIso(now.date, 7 - idx);
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, SERVICE_KEY);
 
-  const [{ data: families }, { data: prefs }, { data: plans }, { data: sent }, { data: calendars }, { data: kids }] = await Promise.all([
-    admin.from("families").select("id, email, onboarding_completed_at"),
-    admin.from("family_notification_prefs").select("family_id, sunday_reminder"),
-    admin.from("weekly_plans").select("family_id").eq("week_start", nextMonday),
-    admin.from("sunday_reminders_sent").select("family_id").eq("week_start", nextMonday),
-    admin.from("family_calendars").select("family_id, year_start, year_end, breaks"),
-    admin.from("children").select("family_id"),
-  ]);
+  const load = () =>
+    Promise.all([
+      fetchAll((a, b) => admin.from("families").select("id, email, onboarding_completed_at").order("id").range(a, b)),
+      fetchAll((a, b) => admin.from("family_notification_prefs").select("family_id, sunday_reminder").order("family_id").range(a, b)),
+      fetchAll((a, b) => admin.from("weekly_plans").select("family_id").eq("week_start", nextMonday).order("id").range(a, b)),
+      fetchAll((a, b) => admin.from("sunday_reminders_sent").select("family_id").eq("week_start", nextMonday).order("family_id").range(a, b)),
+      fetchAll((a, b) => admin.from("family_calendars").select("family_id, year_start, year_end, breaks").order("family_id").range(a, b)),
+      fetchAll((a, b) => admin.from("children").select("family_id").order("id").range(a, b)),
+    ]);
+  let rows: Awaited<ReturnType<typeof load>>;
+  try {
+    rows = await load();
+  } catch (e) {
+    // Sem todos os dados não se envia a ninguém
+    console.error("lembrete de domingo: leitura falhou", (e as Error).message);
+    return json({ error: "leitura falhou" }, 500);
+  }
+  const [families, prefs, plans, sent, calendars, kids] = rows;
 
-  const off = new Set((prefs ?? []).filter((p) => p.sunday_reminder === false).map((p) => p.family_id));
-  const planned = new Set((plans ?? []).map((p) => p.family_id));
-  const already = new Set((sent ?? []).map((s) => s.family_id));
-  const withKids = new Set((kids ?? []).map((k) => k.family_id));
-  const calBy = new Map((calendars ?? []).map((c) => [c.family_id, c as Calendar]));
+  const off = new Set(prefs.filter((p) => p.sunday_reminder === false).map((p) => p.family_id));
+  const planned = new Set(plans.map((p) => p.family_id));
+  const already = new Set(sent.map((s) => s.family_id));
+  const withKids = new Set(kids.map((k) => k.family_id));
+  const calBy = new Map(calendars.map((c) => [c.family_id, c as Calendar]));
 
   const results: { family: string; result: string }[] = [];
-  for (const f of families ?? []) {
+  for (const f of families) {
     if (onlyFamily && f.id !== onlyFamily) continue;
     const skip =
       !f.email ? "sem email"
@@ -114,23 +145,21 @@ serve(async (req) => {
       : !withKids.has(f.id) ? "sem crianças"
       : off.has(f.id) ? "desligado"
       : planned.has(f.id) ? "já tem plano"
-      : already.has(f.id) ? "já enviado"
+      : !onlyFamily && already.has(f.id) ? "já enviado"
       : isPause(nextMonday, calBy.get(f.id) ?? null) ? "pausa"
       : null;
     if (skip) { results.push({ family: f.id, result: skip }); continue; }
 
     // Regista antes de enviar: se o cron correr duas vezes, a segunda falha aqui
-    const { error: logErr } = await admin.from("sunday_reminders_sent").insert({ family_id: f.id, week_start: nextMonday });
-    if (logErr) { results.push({ family: f.id, result: "já enviado" }); continue; }
+    if (!onlyFamily) {
+      const { error: logErr } = await admin.from("sunday_reminders_sent").insert({ family_id: f.id, week_start: nextMonday });
+      if (logErr) { results.push({ family: f.id, result: "já enviado" }); continue; }
+    }
 
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { "Authorization": `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM_EMAIL, to: [f.email], subject: "A semana que vem já tem rumo 🌱", html: html() }),
-    });
-    if (!res.ok) {
-      await admin.from("sunday_reminders_sent").delete().eq("family_id", f.id).eq("week_start", nextMonday);
-      results.push({ family: f.id, result: `erro ${res.status}` });
+    const status = await sendEmail(f.email);
+    if (status !== 200) {
+      if (!onlyFamily) await admin.from("sunday_reminders_sent").delete().eq("family_id", f.id).eq("week_start", nextMonday);
+      results.push({ family: f.id, result: `erro ${status || "de rede"}` });
     } else {
       results.push({ family: f.id, result: "enviado" });
     }

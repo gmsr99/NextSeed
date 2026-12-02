@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import InfoTip from "@/components/InfoTip";
 import { useFamilyTradition } from "@/hooks/useFamilyTradition";
 import { useFamilyCalendar } from "@/hooks/useFamilyCalendar";
 import { officialCalendar, schoolYearStartFor } from "@/lib/annualPlan";
@@ -92,6 +93,10 @@ export default function FamilyTraditionCard() {
       <div className="flex items-center gap-2">
         <Sparkles className="h-5 w-5 text-muted-foreground" />
         <h2 className="text-lg font-semibold">Tradição da família (opcional)</h2>
+        <InfoTip label="Tradição da família">
+          É uma escolha da família e pode ser desligada em qualquer altura; ao desligar, apagamos o que foi guardado.
+          Não é enviada à inteligência artificial nem aparece em relatórios.
+        </InfoTip>
       </div>
 
       {!tradition ? (

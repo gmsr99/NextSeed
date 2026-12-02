@@ -38,3 +38,8 @@ Thumbs.db
 .env.backup
 *.dump
 *.dump.gpg
+
+# Dados reais e documentos internos (o repositório é público; nunca commitar)
+supabase/private/
+3. Documentos_auxiliares/
+.claude/CLAUDE.md

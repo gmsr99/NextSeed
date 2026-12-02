@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import InfoTip from "@/components/InfoTip";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useToast } from "@/hooks/use-toast";
 import { useChildren } from "@/hooks/useChildren";
@@ -69,7 +70,13 @@ export default function EventPreferencesCard() {
 
       <div className="space-y-3">
         <div>
-          <h3 className="font-medium">O que preferimos</h3>
+          <h3 className="flex items-center gap-1 font-medium">
+            O que preferimos
+            <InfoTip label="O que preferimos">
+              A distância vem sempre primeiro; a preferência ordena dentro de cada distância. Para ver o que esconderam,
+              liguem "Mostrar tudo" na Agenda.
+            </InfoTip>
+          </h3>
           <p className="text-xs text-muted-foreground">
             {usingSuggested
               ? "Sugerido a partir dos interesses das crianças. Mudem o que quiserem."

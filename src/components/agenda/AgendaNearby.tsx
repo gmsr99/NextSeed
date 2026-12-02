@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, Inbox, LocateFixed, Loader2, Plus, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import InfoTip from "@/components/InfoTip";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -149,7 +150,13 @@ export default function AgendaNearby({ children }: { children: Child[] }) {
       {/* Território */}
       <section className="rounded-xl border bg-card p-4 space-y-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <Label htmlFor="agenda-territorio" className="shrink-0 text-sm font-medium">Ver perto de</Label>
+          <div className="flex shrink-0 items-center gap-1">
+            <Label htmlFor="agenda-territorio" className="text-sm font-medium">Ver perto de</Label>
+            <InfoTip label="Ver perto de">
+              A lista fica por distância: até 15 km, até 40 km, até 80 km e mais longe. Com "Usar a minha localização", o
+              concelho é descoberto no vosso aparelho e as coordenadas não saem dele.
+            </InfoTip>
+          </div>
           <MunicipalityPicker id="agenda-territorio" value={territory} onChange={choose} className="sm:w-64" />
           <Button variant="ghost" size="sm" onClick={locateMe} disabled={locating} className="sm:ml-1">
             {locating ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <LocateFixed className="h-4 w-4 mr-1" />}
@@ -235,6 +242,9 @@ export default function AgendaNearby({ children }: { children: Child[] }) {
             </span>
           );
         })}
+        <InfoTip label="Como entram os eventos na agenda" className="-my-1">
+          As famílias propõem e a equipa vê cada proposta antes de a publicar.
+        </InfoTip>
       </div>
 
       {/* Lista */}

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import InfoTip from "@/components/InfoTip";
 import { useFamilyCatechism } from "@/hooks/useFamilyCatechism";
 import { catechismToText, parseCatechism, weekCatechism } from "@/lib/tradicao/catechism";
 
@@ -52,7 +53,12 @@ export default function CatechismSettings() {
 
   return (
     <div className="rounded-lg border border-border/60 p-3 space-y-2">
-      <p className="text-sm font-medium text-foreground">Catecismo em família</p>
+      <div className="flex items-center gap-1">
+        <p className="text-sm font-medium text-foreground">Catecismo em família</p>
+        <InfoTip label="Catecismo em família">
+          A pergunta da semana aparece no Planeador e no Guia de Atividades. Só avança quando tocarem em "Já sabem de cor".
+        </InfoTip>
+      </div>
 
       {!editing && !catechism && (
         <>

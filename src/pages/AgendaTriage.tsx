@@ -5,6 +5,7 @@ import { Link, Navigate } from "react-router-dom";
 import { ArrowLeft, Check, Loader2, X } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
+import InfoTip from "@/components/InfoTip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
@@ -72,7 +73,13 @@ export default function AgendaTriage() {
           <Button asChild variant="ghost" size="sm" className="-ml-2 mb-2">
             <Link to="/calendar?separador=perto"><ArrowLeft className="h-4 w-4 mr-1" />Agenda</Link>
           </Button>
-          <h1 className="text-2xl font-heading font-bold">Triagem da Agenda</h1>
+          <h1 className="flex items-center gap-1 text-2xl font-heading font-bold">
+            Triagem da Agenda
+            <InfoTip label="Triagem da Agenda">
+              Publicar mostra o evento a todas as famílias. Para recusar, escolham primeiro o motivo: quem propôs vê-o em
+              "As nossas propostas".
+            </InfoTip>
+          </h1>
           <ul className="mt-2 grid gap-1 text-sm text-muted-foreground sm:grid-cols-2">
             {CRITERIA.map((c) => <li key={c}>· {c}</li>)}
           </ul>

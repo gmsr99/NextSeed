@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import AppLayout from "@/components/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import InfoTip from "@/components/InfoTip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -203,7 +204,12 @@ const Activities = () => {
 
             {/* R-04: outras áreas que a atividade também trabalhou */}
             <div className="space-y-2">
-              <Label>Também trabalhou (opcional)</Label>
+              <div className="flex items-center gap-1">
+                <Label>Também trabalhou (opcional)</Label>
+                <InfoTip label="Também trabalhou">
+                  Uma receita pode ser Matemática e Português. Escolham as outras áreas que a atividade trabalhou e ela conta para todas.
+                </InfoTip>
+              </div>
               <div className="flex flex-wrap gap-1.5">
                 {DISCIPLINES.filter((d) => d.id !== discipline).map((d) => (
                   <button

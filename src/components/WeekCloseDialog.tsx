@@ -11,6 +11,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, RotateCcw, StickyNote } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import InfoTip from "@/components/InfoTip";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -263,7 +264,10 @@ export default function WeekCloseDialog({ open, onClose, familyChildren, date, t
           <p className="text-sm text-muted-foreground">O que não foi dado entra no plano da semana que vem, sem pressa.</p>
           {holdNotice.length > 0 && (
             <p className="rounded-lg bg-muted/60 px-3 py-2 text-sm text-foreground">
-              <span className="font-medium">Com atenção:</span> {holdNotice.join(", ")}. Já voltou {REVIEW_HOLD_AFTER} vezes e ainda
+              <span className="font-medium">Com atenção</span>
+              <InfoTip label="Com atenção">
+                O tema fica guardado no Rumo do ano, em "Esta semana". Quando quiserem, "Voltar a propor" põe-no outra vez nas revisões.
+              </InfoTip>: {holdNotice.join(", ")}. Já voltou {REVIEW_HOLD_AFTER} vezes e ainda
               precisa de mais, por isso deixa de voltar sozinho. Experimentem outra abordagem (material concreto, outra explicação,
               ou uma pausa de umas semanas). Podem voltar a propô-lo no Rumo do ano.
             </p>
