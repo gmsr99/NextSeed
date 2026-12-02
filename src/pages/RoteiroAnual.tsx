@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import InfoTip from "@/components/InfoTip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useChildren } from "@/hooks/useChildren";
@@ -277,7 +278,7 @@ function OnHoldLine({ childId, plan, status, counts }: {
   };
   return (
     <div className="mb-2 rounded-md bg-muted/50 px-2.5 py-2 text-xs">
-      <p className="text-foreground"><span className="font-medium">Com atenção:</span> voltaram {REVIEW_HOLD_AFTER} vezes e ainda pedem mais. Deixaram de voltar sozinhos; experimentem outra abordagem (material concreto, outra explicação, ou uma pausa de umas semanas).</p>
+      <p className="text-foreground"><span className="font-medium">Com atenção</span><InfoTip label="Com atenção">"Voltar a propor" recomeça a contagem: o tema pode voltar às revisões curtas do plano.</InfoTip>: voltaram {REVIEW_HOLD_AFTER} vezes e ainda pedem mais. Deixaram de voltar sozinhos; experimentem outra abordagem (material concreto, outra explicação, ou uma pausa de umas semanas).</p>
       <ul className="mt-1 space-y-0.5">
         {held.map((c) => (
           <li key={c.id} className="flex flex-wrap items-center gap-2">

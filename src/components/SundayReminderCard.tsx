@@ -4,6 +4,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { BellRing } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import InfoTip from "@/components/InfoTip";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
 
@@ -41,6 +42,9 @@ export default function SundayReminderCard() {
         <div className="flex items-center gap-2">
           <BellRing className="h-5 w-5 text-muted-foreground" />
           <h2 className="text-lg font-semibold">Lembrete de domingo</h2>
+          <InfoTip label="Lembrete de domingo">
+            O email não leva nomes nem dados das crianças. Não é enviado se já houver plano para a semana seguinte.
+          </InfoTip>
         </div>
         <Switch
           checked={data.on}

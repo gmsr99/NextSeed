@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import InfoTip from "@/components/InfoTip";
 import { useFamilyRoutine } from "@/hooks/useFamilyRoutine";
 import { DAY_MODE_LABELS, DEFAULT_ROUTINE, OUTING_LABELS, routineOutings, routineSummary, type DayMode, type OutingPart, type WeekRoutine } from "@/lib/familyRoutine";
 
@@ -131,6 +132,9 @@ export default function FamilyRoutineCard() {
               />
               <div>
                 <Label htmlFor="routine-hours">Mostrar horas no horário</Label>
+                <InfoTip label="Mostrar horas no horário">
+                  Muda o horário e a folha da semana que imprimem. As atividades do plano são as mesmas, com ou sem horas.
+                </InfoTip>
                 <p className="text-xs text-muted-foreground">
                   {draft.hours
                     ? "O horário sugere horas para cada bloco."

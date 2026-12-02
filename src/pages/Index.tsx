@@ -9,6 +9,7 @@ import { pt } from 'date-fns/locale';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, CalendarCheck, ChevronDown, Plus, Star, Sparkles, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import InfoTip from '@/components/InfoTip';
 import { Checkbox } from '@/components/ui/checkbox';
 import AppLayout from '@/components/AppLayout';
 import WeekCloseDialog, { closeShownKey } from '@/components/WeekCloseDialog';
@@ -452,7 +453,12 @@ function Attention({ rows }: { rows: { name: string; n: number }[] }) {
   if (withAny.length === 0) return null;
   return (
     <div className="space-y-1">
-      <p className="text-sm font-medium">Com atenção esta semana</p>
+      <p className="flex items-center gap-1 text-sm font-medium">
+        Com atenção esta semana
+        <InfoTip label="Com atenção esta semana">
+          Temas marcados "Precisa de mais" no fecho da semana. Voltam em revisões curtas, dentro do plano.
+        </InfoTip>
+      </p>
       {withAny.map((r) => (
         <p key={r.name} className="text-sm text-muted-foreground">
           {rows.length > 1 ? `${r.name}: ` : ''}{r.n} {r.n === 1 ? 'tema volta' : 'temas voltam'} em revisão curta
