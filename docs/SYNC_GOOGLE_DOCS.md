@@ -66,6 +66,12 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 - Linha nova a seguir à T-19: `T-20 | Ajuda curta ("i") em toda a app: um só componente, acessível por teclado e leitor de ecrã, que abre ao toque; em conceitos da NexSeed e estados | Pedido do Elton, 2 e 3 dez | M/A | S | Feito a 3 dez: em 18 sítios (Início, Rumo do ano, Planeador, Diário, Portefólio, Fecho da semana, Agenda, Definições). Chega às famílias quando a Vercel publicar (B-11). V-115`
 - Tabela "Para testar", linha nova: `V-115 | Rumo do ano, Início e Planeador (também no telemóvel) | Tocar no "i" junto de "Rumo do ano", "Semana leve", "Fechar a semana" e dos PDF | Abre uma explicação curta; fecha ao tocar outra vez ou com Esc (T-20)`
 
+### NexSeed | Backlog (3 dez, entrega 6: Agenda Minha família)
+- Tabela "Para testar", linhas novas (trabalho de 27 nov, agora publicado):
+  - `V-116 | Agenda › Minha família (com um desporto ou atelier ao sábado ou ao domingo, em Extracurriculares) | Abrir o mês | O desporto aparece em todos os sábados (ou domingos) do mês, a laranja; antes só apareciam de segunda a sexta (P-24)`
+  - `V-117 | Agenda › Minha família | Ver uma semana com plano guardado que tenha Ver Mundo (ou uma saída) e uma semana sem saídas | A Ver Mundo aparece a roxo no dia em que o plano a pôs, uma vez (não uma por criança), com o título da saída; uma semana sem saídas no plano não mostra nenhuma; sem plano, também não (P-24)`
+  - `V-118 | Agenda › Perto de nós › encontro semanal (só depois da migração 041) | Tocar em "Todas as semanas" | O encontro aparece em "Minha família" em todas as semanas até ao fim da repetição; "Só esta vez" põe só o próximo (I-03a)`
+
 ## Aplicado
 
 - **3 dez (sincronização pelo Claude com os conectores Google):** Sheet de proveniência: linhas `b22b4d2921` (merge do modo autónomo) e `395957bf52` (chore do modo autónomo), no topo.
