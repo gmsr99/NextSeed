@@ -3,7 +3,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
 const FROM_EMAIL = Deno.env.get("FROM_EMAIL") ?? "geral@nexseed.pt";
-const SITE_URL = Deno.env.get("SITE_URL") ?? "https://nexseed.vercel.app";
+const SITE_URL = Deno.env.get("SITE_URL") ?? "https://nexseed.pt";
+const EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i;
+const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const MAX_INVITES_PER_DAY = 10;
 
 const corsHeaders = {
@@ -62,17 +64,40 @@ serve(async (req) => {
       );
     }
 
+    // T-19 (3 dez): só o responsável da conta convida
     const { data: familyData } = await supabaseUser
       .from("families")
-      .select("name")
+      .select("name, user_id, email")
       .eq("id", familyId)
       .single();
-    const familyName = familyData?.name ?? "a família";
+    if (!familyData || familyData.user_id !== user.id) {
+      return new Response(JSON.stringify({ error: "Só o responsável da conta pode convidar." }), { status: 403, headers: corsHeaders });
+    }
+    const familyName = escapeHtml(familyData.name ?? "a família");
 
-    const { email } = await req.json();
-    if (!email || typeof email !== "string") {
+    const body = await req.json().catch(() => ({}));
+    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (!EMAIL_RE.test(email) || email.length > 254) {
       return new Response(JSON.stringify({ error: "Email inválido" }), { status: 400, headers: corsHeaders });
     }
+    if (email === (user.email ?? "").toLowerCase() || email === (familyData.email ?? "").toLowerCase()) {
+      return new Response(JSON.stringify({ error: "Este email já é o da conta." }), { status: 400, headers: corsHeaders });
+    }
+    const { count: already } = await supabaseAdmin
+      .from("family_members").select("id", { count: "exact", head: true })
+      .eq("family_id", familyId).eq("email", email);
+    if ((already ?? 0) > 0) {
+      return new Response(JSON.stringify({ error: "Esta pessoa já faz parte da família." }), { status: 409, headers: corsHeaders });
+    }
+
+    // T-16/T-19: o convite fica registado ANTES de criar a conta (generateLink),
+    // para o trigger da 043 não lhe dar uma família própria
+    await supabaseAdmin.from("family_invites").upsert({
+      family_id: familyId,
+      email: email.toLowerCase(),
+      invited_by: user.id,
+      status: "pending",
+    }, { onConflict: "family_id,email" });
 
     // Gera o link de convite sem enviar email (Supabase Admin)
     const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
@@ -85,9 +110,14 @@ serve(async (req) => {
     });
 
     if (linkErr || !linkData?.properties?.action_link) {
+      console.error("generateLink:", linkErr?.status, linkErr?.message);
+      // Conta que já existe: o convite por link não serve; a pessoa entra e aceita na app
+      const exists = /already|registered|exists/i.test(linkErr?.message ?? "");
       return new Response(
-        JSON.stringify({ error: linkErr?.message ?? "Não foi possível gerar o link de convite." }),
-        { status: 400, headers: corsHeaders }
+        JSON.stringify({ error: exists
+          ? "Este email já tem conta na NexSeed. Para juntar contas, falem connosco."
+          : "Não foi possível preparar o convite. Tentem outra vez daqui a pouco." }),
+        { status: exists ? 409 : 400, headers: corsHeaders }
       );
     }
 
@@ -103,7 +133,7 @@ serve(async (req) => {
       body: JSON.stringify({
         from: FROM_EMAIL,
         to: [email],
-        subject: `Convite para juntar-te à família ${familyName} no NexSeed`,
+        subject: `Convite para juntar-te à família ${familyData.name ?? ""} no NexSeed`,
         html: `
           <div style="font-family:sans-serif;max-width:600px;margin:0 auto;">
             <h1 style="color:#2D4A2D;">NexSeed 🌱</h1>
@@ -127,24 +157,18 @@ serve(async (req) => {
     });
 
     if (!res.ok) {
-      const err = await res.text();
-      throw new Error(`Resend error: ${err}`);
+      console.error("Resend", res.status, (await res.text()).slice(0, 300));
+      return new Response(JSON.stringify({ error: "O email do convite não saiu. Tentem outra vez daqui a pouco." }), { status: 502, headers: corsHeaders });
     }
 
-    // Regista o convite na tabela
-    await supabaseAdmin.from("family_invites").upsert({
-      family_id: familyId,
-      email: email.toLowerCase(),
-      invited_by: user.id,
-      status: "pending",
-    }, { onConflict: "family_id,email" });
 
     return new Response(JSON.stringify({ ok: true }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ error: (e as Error).message }), {
+    console.error("invite-family-member:", String((e as Error)?.message ?? e));
+    return new Response(JSON.stringify({ error: "Não foi possível enviar o convite. Tentem outra vez daqui a pouco." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
