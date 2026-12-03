@@ -74,6 +74,11 @@ export function useTodayDashboard() {
     mutationFn: async (on: boolean) => {
       const items = planData?.allItems ?? [];
       const changes = lightWeekChanges(items, Math.min(5, Math.max(1, todayDow)), on);
+      if (changes.length === 0) return 0;
+      // Um só pedido (migração 046); sem ela, um pedido por atividade, como antes
+      const { error: rpcErr } = await supabase.rpc('set_plan_item_titles', { p_changes: changes });
+      if (!rpcErr) return changes.length;
+      if (rpcErr.code !== 'PGRST202' && rpcErr.code !== '42883') throw rpcErr;
       for (const c of changes) {
         const { error } = await supabase.from('weekly_plan_items').update({ title: c.title }).eq('id', c.id);
         if (error) throw error;
