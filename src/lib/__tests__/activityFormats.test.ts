@@ -5,7 +5,8 @@ const slot = (child_id: string, day_of_week: number, time_slot: string, discipli
   ({ child_id, day_of_week, time_slot, discipline });
 
 describe("assignFormats (P-06)", () => {
-  const week = [1, 2, 3, 4].flatMap((d) => [
+  type Slot = ReturnType<typeof slot> & { is_friday_world?: boolean };
+  const week: Slot[] = [1, 2, 3, 4].flatMap((d): Slot[] => [
     slot("a", d, "09:45-10:10", "language"), slot("a", d, "10:17-10:42", "math"),
     slot("b", d, "09:45-10:10", "language"), slot("b", d, "11:05-11:50", "world"),
     slot("a", d, "11:05-11:50", "world"), slot("a", d, "14:45-15:15", "reading"),
