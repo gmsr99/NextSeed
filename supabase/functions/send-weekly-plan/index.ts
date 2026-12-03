@@ -62,6 +62,7 @@ serve(async (req) => {
   if (family.email) recipients.add(family.email);
   for (const m of members ?? []) if (m.email) recipients.add(m.email);
   if (recipients.size === 0) return json({ error: "A família não tem email." }, 400);
+  // Cópia oculta para a equipa: mantém-se (decisão do Elton, 3 dez 2026)
   const bcc = [ADMIN_EMAIL, ADMIN_EMAIL_2].filter((e): e is string => !!e && !recipients.has(e));
 
   const name = escapeHtml(family.name ?? "");

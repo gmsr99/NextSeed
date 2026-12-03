@@ -96,6 +96,9 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 - Secção 6, B-11, acrescentar: `3 dez à tarde: o repositório voltou a abrir e a Vercel publicou o main. Obrigado. Falta decidir a solução de fundo (Pro ou organização).`
 - Secção 7, Feito, linhas novas: `Migrações 043 a 046 aplicadas e verificadas · feito a 3/12 pelo Claude` · `Funções generate-weekly-plan, send-weekly-plan, invite-family-member e delete-family-account publicadas · feito a 3/12` · `Selo de novembro (tag selo-2026-11) · feito a 3/12; bundle por copiar para o Drive`
 
+### NexSeed | Backlog (3 dez: decisão)
+- **T-19**, coluna Estado, acrescentar: `Decisão do Elton (3 dez): o email do plano continua a seguir em cópia oculta para os emails da equipa, com os PDF.`
+
 ## Aplicado
 
 - **3 dez (sincronização pelo Claude com os conectores Google):** Sheet de proveniência: linhas `b22b4d2921` (merge do modo autónomo) e `395957bf52` (chore do modo autónomo), no topo.
