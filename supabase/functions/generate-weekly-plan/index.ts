@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "jsr:@supabase/supabase-js@2";
 
 // Proxy autenticado para a API Gemini.
 // O cliente (src/lib/geminiPlanner.ts e CreativeEngine.tsx) constrói o prompt e
@@ -14,6 +15,9 @@ const GEMINI_MODEL = "gemini-2.5-flash";
 // simples do que a família ficar sem conseguir regenerar.
 const FALLBACK_MODEL = "gemini-2.5-flash-lite";
 const MAX_PROMPT_CHARS = 80_000;
+// T-18 (3 dez): pedidos à IA por família e por dia (plano, regenerações e
+// Financinhas). Protege a quota do Gemini de todas as famílias.
+const DAILY_LIMIT = Number(Deno.env.get("AI_DAILY_LIMIT") ?? 300);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -72,7 +76,30 @@ Deno.serve(async (req) => {
 
   const key1 = Deno.env.get("GEMINI_API_KEY");
   const key2 = Deno.env.get("GEMINI_API_KEY_2");
-  if (!key1) return json({ error: "GEMINI_API_KEY não configurada no servidor" }, 500);
+  if (!key1) {
+    console.error("GEMINI_API_KEY em falta");
+    return json({ error: "O assistente não está disponível neste momento.", code: "other" }, 500);
+  }
+
+  // A família vem do login (JWT), nunca do pedido
+  const auth = req.headers.get("Authorization") ?? "";
+  const userClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: auth } },
+  });
+  const { data: quota, error: quotaErr } = await userClient.rpc("ai_quota_take", { p_limit: DAILY_LIMIT });
+  if (quotaErr) {
+    // Sem a migração 044 a função ainda não existe: segue sem quota
+    if (!/ai_quota_take|PGRST202|42883/.test(`${quotaErr.code} ${quotaErr.message}`)) {
+      console.error("quota:", quotaErr.code);
+      return json({ error: "Não foi possível confirmar a conta. Tentem outra vez.", code: "other" }, 503);
+    }
+  } else if (quota && quota.ok === false) {
+    if (quota.reason === "sem_familia") return json({ error: "Sem família associada a esta conta.", code: "other" }, 403);
+    return json({
+      error: "Chegaram ao limite de pedidos ao assistente por hoje. Amanhã volta a estar disponível.",
+      code: "daily_limit",
+    }, 429);
+  }
 
   // deno-lint-ignore no-explicit-any
   const generationConfig: Record<string, any> = {
@@ -106,14 +133,16 @@ Deno.serve(async (req) => {
       const retry = Number(raw.match(/"retryDelay":\s*"(\d+(?:\.\d+)?)s"/)?.[1] ?? NaN);
       const code = res.status === 429 ? "quota" : res.status === 503 || res.status >= 500 ? "busy" : "other";
       const status = code === "quota" ? 429 : code === "busy" ? 503 : 502;
+      console.error("Gemini", res.status, raw.slice(0, 300));
       return json({
-        error: `Gemini ${res.status}`, code, detail: raw.slice(0, 300),
+        error: `Gemini ${res.status}`, code,
         ...(Number.isFinite(retry) ? { retryAfter: retry } : {}),
       }, status);
     }
     const data = await res.json();
     return json({ text: extractText(data) }, 200);
   } catch (e) {
-    return json({ error: `Falha ao contactar o Gemini: ${String((e as Error)?.message ?? e)}` }, 500);
+    console.error("Falha ao contactar o Gemini:", String((e as Error)?.message ?? e));
+    return json({ error: "Não foi possível contactar o assistente. Tentem outra vez daqui a pouco.", code: "busy" }, 503);
   }
 });

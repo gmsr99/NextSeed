@@ -6,7 +6,7 @@
 // que se passa em linguagem simples.
 import { supabase } from "@/lib/supabase";
 
-export type GeminiFailure = "quota" | "busy" | "session" | "other";
+export type GeminiFailure = "quota" | "daily" | "busy" | "session" | "other";
 
 export class GeminiError extends Error {
   readonly kind: GeminiFailure;
@@ -22,6 +22,7 @@ export class GeminiError extends Error {
 export const GEMINI_MESSAGES: Record<GeminiFailure, string> = {
   quota:
     "O assistente da NexSeed chegou ao limite de pedidos por agora. Esperem um ou dois minutos e tentem outra vez; o plano que já têm não se perde. Se continuar, o limite do dia acabou e volta a funcionar amanhã.",
+  daily: "A vossa família chegou ao limite de pedidos ao assistente por hoje. Amanhã volta a estar disponível; o plano que já têm não se perde.",
   busy: "O assistente da NexSeed está com muita procura neste momento. Tentem outra vez daqui a pouco; o plano que já têm não se perde.",
   session: "A sessão expirou. Recarreguem a página e tentem outra vez.",
   other: "O assistente da NexSeed não respondeu como devia. Tentem outra vez.",
@@ -42,7 +43,8 @@ export function classifyFailure(status: number | undefined, body: unknown, fallb
   const delay = Number(b.retryAfter ?? text.match(/retry in ([\d.]+)\s*s/i)?.[1] ?? text.match(/"retryDelay":\s*"(\d+)s"/)?.[1] ?? NaN);
   const retryAfter = Number.isFinite(delay) && delay > 0 ? delay : undefined;
   let kind: GeminiFailure = "other";
-  if (b.code === "quota" || status === 429 || gemini === 429 || /RESOURCE_EXHAUSTED|quota/i.test(text)) kind = "quota";
+  if (b.code === "daily_limit") kind = "daily";
+  else if (b.code === "quota" || status === 429 || gemini === 429 || /RESOURCE_EXHAUSTED|quota/i.test(text)) kind = "quota";
   else if (b.code === "busy" || status === 503 || gemini === 503 || gemini === 500 || /UNAVAILABLE|overloaded|Falha ao contactar/i.test(text)) kind = "busy";
   else if (status === 401) kind = "session";
   return { kind, retryAfter, detail: text.slice(0, 300) };
@@ -50,7 +52,7 @@ export function classifyFailure(status: number | undefined, body: unknown, fallb
 
 /** Quanto esperar antes da tentativa seguinte (null = não voltar a tentar). */
 export function retryDelayMs(c: Classified, attempt: number): number | null {
-  if (c.kind === "session") return null;
+  if (c.kind === "session" || c.kind === "daily") return null;
   if (c.kind === "other") return attempt === 0 ? 1000 : null;
   // Limite por minuto ou serviço ocupado: espera curta, duas vezes no máximo.
   // Se o Gemini pede mais de 30 s, é quase sempre o limite do dia: não vale a pena esperar.
