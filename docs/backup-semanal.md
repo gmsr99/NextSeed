@@ -20,6 +20,14 @@ O Supabase gratuito não faz backups. Este guia é para o dono do repositório f
    BACKUP_PASSPHRASE=a frase longa do gestor de passwords
    ```
 
+## 1b. Antes do primeiro: verificar
+
+```
+./scripts/backup-semanal.sh --verificar
+```
+
+Confirma que o `.env.backup` está fora do git, que as três variáveis existem, que o `pg_dump` é da versão 17 ou mais, e que a pasta de destino existe e não fica dentro do repositório. Não exporta nada nem mostra segredos.
+
 ## 2. Todas as semanas: correr
 
 ```

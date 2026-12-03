@@ -10,6 +10,31 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+
+# --verificar: confirma que está tudo pronto, sem exportar nada nem mostrar segredos
+if [ "${1:-}" = "--verificar" ]; then
+  ok=1
+  say() { printf '%s %s\n' "$1" "$2"; }
+  if git check-ignore -q .env.backup; then say "✓" ".env.backup está fora do git"; else say "✗" ".env.backup NÃO está no .gitignore"; ok=0; fi
+  [ -f .env.backup ] && set -a && . ./.env.backup && set +a
+  for v in SUPABASE_DB_URL BACKUP_DIR BACKUP_PASSPHRASE; do
+    if [ -n "${!v:-}" ]; then say "✓" "$v definida"; else say "✗" "falta $v (em .env.backup)"; ok=0; fi
+  done
+  for t in pg_dump pg_restore gpg; do
+    if command -v "$t" >/dev/null 2>&1; then say "✓" "$t: $("$t" --version | head -1)"; else say "✗" "falta $t (ver docs/backup-semanal.md)"; ok=0; fi
+  done
+  if command -v pg_dump >/dev/null 2>&1; then
+    major=$(pg_dump --version | grep -oE '[0-9]+' | head -1)
+    if [ "${major:-0}" -ge 17 ]; then say "✓" "pg_dump ${major} serve (produção em Postgres 17)"; else say "✗" "pg_dump ${major:-?}: precisa da versão 17 ou mais"; ok=0; fi
+  fi
+  if [ -n "${BACKUP_DIR:-}" ]; then
+    if mkdir -p "$BACKUP_DIR" 2>/dev/null && [ -w "$BACKUP_DIR" ]; then say "✓" "pasta de destino com escrita"; else say "✗" "não consigo escrever em BACKUP_DIR"; ok=0; fi
+    case "$BACKUP_DIR" in "$PWD"*) say "✗" "BACKUP_DIR está dentro do repositório: use uma pasta fora dele"; ok=0;; esac
+  fi
+  [ $ok = 1 ] && echo "Pronto para o primeiro backup: ./scripts/backup-semanal.sh" || echo "Falta o que está marcado com ✗."
+  exit $((1 - ok))
+fi
+
 [ -f .env.backup ] && set -a && . ./.env.backup && set +a
 
 : "${SUPABASE_DB_URL:?Falta SUPABASE_DB_URL}"

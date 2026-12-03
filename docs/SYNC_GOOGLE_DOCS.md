@@ -79,6 +79,13 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 - Por baixo de V-68, V-69, V-70 e V-71: `Nota (3 dez): este teste passou a ter um teste automático que reproduz o "Deve acontecer"; o V-68 corre também na app, com uma conta de demonstração. Continua a valer a pena confirmares na tua conta.`
 - Por baixo de V-69: `Atualização (3 dez): desde o P-43, todas as saídas são Ver Mundo. Em vez de "Saída (tarde)" e "Saída (manhã)", o horário mostra a Ver Mundo nesses dias; o resumo diz "Ver Mundo à terça à tarde, à quarta de manhã".`
 
+### NexSeed | Backlog (3 dez, entrega 9: T-13, B-05)
+- **T-13**, coluna Estado: `Feito a 3 dez: tag selo-2026-11 no commit 51350ea (último de novembro no main), no GitHub. O git bundle completo está em Desktop/Projetos/NexSeed App/Proveniencia/NexSeed_selo-2026-11_2026-12-03.bundle: falta copiá-lo para a pasta Proveniência do Drive e marcá-lo só de leitura.`
+- **B-05**, coluna Estado, acrescentar: `3 dez: o script tem o modo ./scripts/backup-semanal.sh --verificar, que confirma ferramentas, variáveis e pasta sem exportar nada. Continua à espera do Gil (pg_dump 17, gpg, .env.backup com a password da BD e a frase de cifra).`
+
+### Sheet de proveniência
+- Linha nova para o selo: `2026-12-03 · selo-2026-11 · Claude · Tag anotada do selo mensal de novembro (commit 51350ea) e bundle completo · T-13 · Sim · Claude Opus 5.5 · — · selo · https://github.com/gmsr99/NextSeed/releases/tag/selo-2026-11 · CLAUDE.md (proveniência) · Elton (modo autónomo, 3 dez) · 2026-12-03`
+
 ## Aplicado
 
 - **3 dez (sincronização pelo Claude com os conectores Google):** Sheet de proveniência: linhas `b22b4d2921` (merge do modo autónomo) e `395957bf52` (chore do modo autónomo), no topo.
