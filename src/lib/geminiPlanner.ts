@@ -345,7 +345,7 @@ ${skeletonSection}
 7. **Encerramento Reflexivo** (14:45-15:15): partilha emocional e síntese do dia.
 8. **Pré-escolar**: atividades lúdicas, sensoriais e muito curtas (os minutos indicados, cerca de 10), sem escrita formal.
 9. Títulos específicos e criativos, escritos para a própria criança ler no mapa da semana: começam por um verbo de ação e não usam termos do programa (ex.: "Contar golos com dezenas", não "Numeração: dezenas"). NUNCA genéricos. Máx. 8 palavras.
-10. Descrições CURTAS: máx. 2 frases diretas com passos concretos (ver regra 19).
+10. Descrições CURTAS: "Objetivo: …", depois máx. 2 frases diretas com passos concretos (ver regra 19), e no fim o "Para explicar: …" (regra 14).
 11. **Materiais sem preparação**: máx. 4 itens que já existem em qualquer casa (papel, lápis, tesoura, cola, objetos da cozinha, coisas apanhadas na rua, os livros e manuais da criança). NUNCA peças fichas, cartões, tabuleiros, jogos ou imagens para imprimir, recortar ou fabricar antes da atividade. Se a atividade precisa de cartões ou de um registo, é a criança que os faz, como parte da atividade.
 12. **FORMATO**: quando a atividade tem FORMATO indicado, usa esse formato (ex.: "manipulação de objetos" → a criança mexe em objetos; "conversa e narração oral" → não há escrita). Nunca transformes todas as atividades de uma disciplina no mesmo tipo de tarefa (ex.: "encontra as personagens principais" todos os dias).
 13. **TEXTO INLINE — leitura+compreensão** (Português e Estudo do Meio): quando o formato é "leitura e compreensão", NUNCA escrevas "Lê um texto sobre X" nem deixes o educador à procura de um livro. Em vez disso:
@@ -354,7 +354,8 @@ ${skeletonSection}
     - Exemplo para 1º ano: "A Marta foi à quinta com o avô e viu muitos animais. O cavalo comia feno e a cabra saltava nas pedras. No fim, o avô ordenhou a vaca e Marta provou leite fresquinho. | Pergunta: Que animal comia feno?"
     - Exemplo para 3º ano: "Os polvos são animais marinhos com oito tentáculos e um cérebro surpreendente. Conseguem mudar de cor em menos de um segundo para se camuflar dos predadores. Alguns polvos usam conchas como casas portáteis. | Pergunta: Para que serve a mudança de cor no polvo?"
     - Neste caso a \`description\` pode ter mais de 2 frases — ignora a regra 10 apenas para este formato.
-14. **COMO EXPLICAR**: ${hasModes ? "nas atividades COM O ADULTO" : "na primeira atividade de cada disciplina na semana"}, acaba a descrição com uma frase que comece por "Para explicar:" e dê ao adulto uma forma simples de explicar o conteúdo, diferente da do manual (uma comparação com o dia a dia ou um objeto de casa). Ex.: "Para explicar: a dezena é como uma caixa de ovos cheia, dez de uma vez."
+14. ${EXPLAIN_RULE}${hasModes ? " Nas atividades SOZINHO(A), o \"Para explicar\" é o que o adulto diz em 1 frase antes de a criança começar." : ""}
+14b. ${GOAL_RULE}
 15. **DIFICULDADE AO NÍVEL DA CRIANÇA**: parte sempre do passo mais simples do conteúdo e sobe um degrau de cada vez ao longo da semana. Com ritmo "Calmo" ou no 1.º ano, no máximo um passo novo por atividade e instruções de uma frase. Pré-escolar: sem leitura nem escrita formal.
 16. **PORTEFÓLIO** (campo \`portfolio\`): para cada criança, escolhe 3 a 4 atividades da semana que deixam uma boa evidência para o portefólio (um texto, um desenho, uma construção, o registo de uma experiência ou de uma saída), de disciplinas DIFERENTES. Nessas, escreve em \`portfolio\` o que guardar, em 12 palavras no máximo (ex.: "Foto da maquete e a legenda escrita pela criança"). Em todas as outras atividades e nos episódios de leitura, \`portfolio\` fica "".
 
@@ -390,6 +391,12 @@ const PLAN_RESPONSE_SCHEMA = {
 };
 
 /** P-36: a mesma regra de simplicidade no plano e na regeneração. */
+// P-39 e P-45 (3 dez): a mãe precisa de saber para que serve a atividade e o
+// que tem de ensinar. Uma comparação sozinha ("o g é escorregadio como uma
+// gota") não ensina nada: primeiro a regra, com exemplos reais.
+export const GOAL_RULE = `**OBJETIVO PRIMEIRO (P-39)**: a descrição começa por "Objetivo:" e o que a criança aprende ou pratica, em 6 a 12 palavras (ex.: "Objetivo: distinguir quando o g soa como j."). Só depois vêm os passos.`;
+export const EXPLAIN_RULE = `**O QUE O ADULTO ENSINA (P-45)**: em TODAS as atividades (menos os episódios de leitura e a leitura com texto), a descrição acaba com uma frase que começa por "Para explicar:" e ENSINA ao adulto o conteúdo desta atividade: a regra ou o conceito concreto, dito como se diz a uma criança desta idade, com 2 ou 3 exemplos reais (palavras, números, objetos de casa). Máx. 2 frases. Uma comparação com o dia a dia só pode vir DEPOIS da regra, nunca em vez dela. Bom: "Para explicar: antes de e e i, o g soa como j (gelado, girafa); antes de a, o e u, soa como em gato (gato, gota, agulha). O j soa sempre igual (janela, jogo)." Mau (não ensina nada): "Para explicar: o som do g e do j pode ser escorregadio, como uma gota de água."`;
+
 const SIMPLICITY_RULE = `**SIMPLICIDADE (P-36)**: as crianças são pequenas e a mãe tem pouco tempo. Cada atividade é UMA ação simples que a criança percebe numa frase e começa logo, sem preparação: no máximo 3 passos curtos, nunca uma cadeia de etapas (construir → etiquetar → escrever uma história é demais). As fichas do manual e do caderno já são o trabalho principal; as atividades da NexSeed são pequenas, práticas e intuitivas, para introduzir ou praticar de forma leve, e acabam dentro dos minutos indicados contando com arrumar. Teste antes de escreveres: "uma criança desta idade faz isto em N minutos, com um adulto cansado ao lado?" Se não, corta para metade. Exemplo a evitar: "constrói um cenário com peças, cola post-its com tipos de palavras em cada zona e escreve uma história com uma palavra de cada tipo por frase". Melhor: "Diz três palavras de ação sobre o teu brinquedo preferido e faz cada uma com o corpo."`;
 
 // ─── Regeneração de UMA atividade do plano (FASE 3.2.1) ────────────────────────
@@ -436,7 +443,9 @@ export async function regenerateActivity(
 1. Mantém a disciplina (${disciplineLabel}); muda o FORMATO da atividade — se era jogo propõe escrita, observação, experiência, construção… nunca uma variação da mesma.
 1b. Duração: cabe em cerca de ${targetMinutes(child.school_year)} minutos, contando com arrumar. ${SIMPLICITY_RULE}
 2. Usa os interesses apenas para tematizar, nunca como objetivo.
-3. Título específico e criativo, máx. 8 palavras. Descrição CURTA: máx. 2 frases diretas com passos concretos. Materiais: máx. 4 itens que já existem em casa; nada para imprimir, recortar ou fabricar antes.
+3. Título específico e criativo, máx. 8 palavras. Descrição CURTA: "Objetivo: …", depois máx. 2 frases diretas com passos concretos, e no fim "Para explicar: …". Materiais: máx. 4 itens que já existem em casa; nada para imprimir, recortar ou fabricar antes.
+3b. ${GOAL_RULE}
+3c. ${EXPLAIN_RULE}
 4. Se optares por leitura+compreensão (Português/Estudo do Meio): escreve o próprio texto na descrição (1 parágrafo, 4-6 frases adequadas à idade, português de Portugal), seguido de " | Pergunta: [1 pergunta de compreensão concreta]" — só neste formato podes ignorar o limite de 2 frases.${modeRule}
 
 ${AI_NAME_RULE}
