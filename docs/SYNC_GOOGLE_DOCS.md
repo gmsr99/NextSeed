@@ -23,8 +23,25 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 - Linha nova a seguir à T-16 (Qualidade técnica): `T-18 | Base de dados mais rápida e mais fechada: 31 chaves estrangeiras sem índice, políticas RLS a recalcular o login em cada linha, funções SECURITY DEFINER abertas a quem não tem sessão, e o assistente sem limite por família | Revisão técnica de 3 dez | A/A | S | Feito a 3 dez: migração 044 (índices, políticas com "(select …)", sem execução anónima, quota diária de IA por família, 300 pedidos) e função generate-weekly-plan sem detalhes internos nas respostas.`
 - Tabela "Para testar", linha nova: `V-104 | Plano Semanal | Gerar um plano novo e abrir duas atividades de Português e uma de Matemática | Cada descrição começa por "Objetivo: …" e acaba com "Para explicar: …", que diz a regra com exemplos (ex.: quando o g soa como j: gelado, girafa), não só uma comparação (P-39, P-45) |`
 
-### Testes NexSeed
+### Testes NexSeed (entrega 1)
 - Secção 1, por baixo da nota sobre o "Para explicar" (g e j): `Resposta (3 dez): feito. Em todas as atividades, a descrição passa a começar por "Objetivo:" e a acabar com "Para explicar:" com a regra e exemplos reais (no teu exemplo: antes de e e i, o g soa como j, gelado, girafa; antes de a, o, u, soa como em gato). Chega à app quando a Vercel voltar a publicar (B-11, à espera do Gil). Teste V-104.`
+
+### NexSeed | Backlog (3 dez, entrega 2: P-43, P-44, T-17)
+- Linha nova a seguir à P-45: `P-43 | Ver Mundo em qualquer dia, de manhã, à tarde ou o dia todo, um ou vários dias por semana, em vez de "Sexta-feira" fixa | Elton, nota de 2 dez no Testes NexSeed; especificação de 27 nov (VM_01) | A/A | M | Feito a 3 dez: cartão "Ver Mundo esta semana" no Planeador com cada dia e a parte do dia; "A vossa semana" é o ponto de partida; sem nada escolhido não há Ver Mundo. Chega às famílias quando a Vercel publicar (B-11). V-105 a V-108`
+- Linha nova a seguir à P-43: `P-44 | Início › "Ver o dia": ver as atividades de hoje em detalhe, como no guia do email | Elton, nota de 2 dez no Testes NexSeed | A/A | S | Feito a 3 dez: janela com modo, objetivo, como se faz, "Para explicar", materiais, duração e portefólio. Chega às famílias quando a Vercel publicar (B-11). V-109`
+- Linha nova a seguir à T-18: `T-17 | "Mostrar à criança": cada atividade ficava com uma palavra por linha e a caixa de marcar saía do cartão | Elton, imagem no Testes NexSeed | A/A | S | Feito a 3 dez: os dias só ficam lado a lado com largura para o texto. Chega às famílias quando a Vercel publicar (B-11). V-110`
+- Tabela "Para testar", linhas novas:
+  - `V-105 | Planeador › Ver Mundo esta semana (família que nunca mexeu em "A vossa semana") | Abrir o Planeador e gerar o plano | Sem nada escolhido, não há Ver Mundo: a sexta é um dia de estudo como os outros (P-43)`
+  - `V-106 | Planeador › Ver Mundo esta semana | Pôr Ver Mundo à quarta "à tarde" e à sexta "o dia todo"; escrever o que está planeado; gerar | A quarta tem estudo de manhã e a Ver Mundo à tarde; a sexta é só a Ver Mundo, com o registo e o encerramento (P-43)`
+  - `V-107 | Planeador › Ver Mundo esta semana | Tocar em "Esta semana não" e gerar | Nenhuma saída no plano; na semana seguinte volta o que está em "A vossa semana" (P-43)`
+  - `V-108 | Planeador › Descarregar PDFs, com o plano da V-106 | Abrir o Horário | A quarta à tarde e a sexta mostram a Ver Mundo nos dias certos; os planos antigos imprimem como antes (P-43)`
+  - `V-109 | Início, num dia de aulas com plano | Tocar em "Ver o dia" | Abre o dia com cada atividade em detalhe: objetivo, como se faz, "Para explicar", materiais e portefólio (P-44)`
+  - `V-110 | Início › Mostrar à criança, no portátil e no telemóvel | Abrir a semana | Cada atividade lê-se em linhas normais e a caixa de marcar fica dentro do cartão (T-17)`
+
+### Testes NexSeed (entrega 2)
+- Nota "Tira o sexta-feira…": `Resposta (3 dez): feito. No Planeador, o cartão passa a "Ver Mundo esta semana": escolhem o dia (ou os dias) e a parte do dia (manhã, tarde, dia todo). Sem nada escolhido não há Ver Mundo. Chega à app quando a Vercel voltar a publicar (B-11). Testes V-105 a V-108.`
+- Nota "No Dashboard, quando clicamos em ver o dia…": `Resposta (3 dez): feito. "Ver o dia" abre as atividades de hoje com o objetivo, como se faz, o que explicar, os materiais e o que guardar para o portefólio. Teste V-109.`
+- Nota "Esta página está com erro de leitura da imagem": `Resposta (3 dez): corrigido. Era a página "Mostrar à criança": em ecrãs médios os cinco dias ficavam espremidos. Agora só ficam lado a lado quando há largura. Teste V-110.`
 
 ## Aplicado
 

@@ -46,3 +46,5 @@ supabase/private/
 
 # Fontes de trabalho (podem ter dados reais; repositório público)
 docs/fontes/
+test-results/
+playwright-report/
