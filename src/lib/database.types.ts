@@ -2383,6 +2383,7 @@ export type Database = {
       is_team_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_family_id: { Args: Record<PropertyKey, never>; Returns: string }
       remove_family_member: { Args: { p_user_id: string }; Returns: undefined }
+      set_plan_item_titles: { Args: { p_changes: Json }; Returns: number }
       usage_take: { Args: { p_kind: string; p_limit: number }; Returns: Json }
     }
     Enums: {
@@ -2516,4 +2517,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-

@@ -75,6 +75,10 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 ### NexSeed | Backlog (3 dez, entrega 7: I-08)
 - **I-08**, coluna Estado, acrescentar no fim: `3 dez: trabalho de 28 nov publicado (celebrações "por confirmar", entrada discreta em Metodologias e Definições), mas abrir a todas as famílias fica atrás de um interruptor desligado até ao parecer do jurista (pergunta 12, Art. 9.º) e ao parágrafo da Política de Privacidade, que não foi publicado. Para ligar: o jurista revê, o Elton aprova o texto, muda-se o interruptor.`
 
+### Testes NexSeed (entrega 8: Missão desta semana)
+- Por baixo de V-68, V-69, V-70 e V-71: `Nota (3 dez): este teste passou a ter um teste automático que reproduz o "Deve acontecer"; o V-68 corre também na app, com uma conta de demonstração. Continua a valer a pena confirmares na tua conta.`
+- Por baixo de V-69: `Atualização (3 dez): desde o P-43, todas as saídas são Ver Mundo. Em vez de "Saída (tarde)" e "Saída (manhã)", o horário mostra a Ver Mundo nesses dias; o resumo diz "Ver Mundo à terça à tarde, à quarta de manhã".`
+
 ## Aplicado
 
 - **3 dez (sincronização pelo Claude com os conectores Google):** Sheet de proveniência: linhas `b22b4d2921` (merge do modo autónomo) e `395957bf52` (chore do modo autónomo), no topo.
