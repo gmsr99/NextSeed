@@ -285,7 +285,10 @@ export default function WeekCloseDialog({ open, onClose, familyChildren, date, t
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{title ?? "Fechar a semana"}</DialogTitle>
+          <DialogTitle className="flex items-center gap-1">
+            {title ?? "Fechar a semana"}
+            <InfoTip label="Fecho da semana">Cinco minutos à sexta: o que ficou aprendido sai do rumo; o que precisa de mais volta em revisões curtas. Nada se perde.</InfoTip>
+          </DialogTitle>
           <DialogDescription>
             {week ? `Semana ${week.number}, de ${formatWeekShort(week.monday)}. ` : ""}
             Marca o que foi dado. Se precisar de mais, diz: volta mais tarde, em revisão curta.

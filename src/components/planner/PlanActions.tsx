@@ -1,5 +1,6 @@
 import { ChevronLeft, Loader2, Download, Mail, CheckCircle2, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import InfoTip from "@/components/InfoTip";
 
 interface PlanActionsProps {
   planId: string | null;
@@ -54,6 +55,7 @@ export function PlanActions({
           )}
           {sent ? "Email enviado!" : "Enviar por Email"}
         </Button>
+        <InfoTip label="O que vai nos PDF">Horário, guia de atividades, mapa de cada criança, folha da semana, Financinhas (se houver aula) e leitura. O email vai para quem faz parte da família.</InfoTip>
       </div>
     </div>
   );
