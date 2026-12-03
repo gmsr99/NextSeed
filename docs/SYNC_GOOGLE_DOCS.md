@@ -13,18 +13,11 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
-### Sheet de proveniência: 2 linhas novas, no topo (logo abaixo do cabeçalho)
-Colunas: Data · Commit · Autor · Descrição · IDs do backlog · Coautoria IA · Modelo IA · Sessão Claude · Tipo · Link · Spec (link) · Aprovado por · Data de aprovação.
-
-O commit tem a mensagem indicada; o identificador curto aparece no GitHub (ou pede-o ao agente na próxima sessão).
-
-1. `2026-12-03` · (merge com a mensagem "Merge: modo autónomo no CLAUDE.md e sincronização dos Google Docs") · Elton Malta · Merge: modo autónomo no CLAUDE.md e sincronização dos Google Docs · — · Sim · Claude Opus 5.5 <noreply@anthropic.com> · — · merge · (link do commit) · CLAUDE.md, secção "Modo autónomo" · Elton ("faz commit e push do CLAUDE.md atualizado (modo autónomo) num ramo chore/modo-autonomo e faz merge para o main", 3 dez 2026) · 2026-12-03
-2. `2026-12-03` · (commit com a mensagem "chore: modo autónomo no CLAUDE.md; Google Docs passam por docs/SYNC_GOOGLE_DOCS.md") · Elton Malta · chore: modo autónomo no CLAUDE.md; Google Docs passam por docs/SYNC_GOOGLE_DOCS.md · — · Sim · Claude Opus 5.5 <noreply@anthropic.com> · — · chore · (link do commit) · CLAUDE.md · — · —
-
-### NexSeed | Backlog, Testes NexSeed e Missões do Gil
 Nada por aplicar.
 
 ## Aplicado
+
+- **3 dez (sincronização pelo Claude com os conectores Google):** Sheet de proveniência: linhas `b22b4d2921` (merge do modo autónomo) e `395957bf52` (chore do modo autónomo), no topo.
 
 Feito diretamente nos Docs pelo agente, antes do modo autónomo (registo para consulta):
 
