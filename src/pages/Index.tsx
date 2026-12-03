@@ -20,6 +20,7 @@ import { useDashboardYear } from '@/hooks/useDashboardYear';
 import { useWeekFocus } from '@/hooks/useAnnualPlan';
 import { useFamilyTradition } from '@/hooks/useFamilyTradition';
 import { isOptional, isLightWeek } from '@/lib/essentialPlan';
+import DayDetailDialog from '@/components/DayDetailDialog';
 import { GC_DISCIPLINE_LABELS } from '@/lib/gcConstants';
 import { DISCIPLINE_LABELS } from '@/lib/planGenerator';
 import { cn } from '@/lib/utils';
@@ -83,6 +84,7 @@ export default function Index() {
     familyName, toggleItemDone, setLightWeek,
   } = useTodayDashboard();
   const [askLight, setAskLight] = useState(false);
+  const [dayOpen, setDayOpen] = useState(false);
   const { children } = useChildren();
   const { milestones: recentMilestones } = useChildMilestones();
   const today = useMemo(() => new Date(), []);
@@ -196,7 +198,7 @@ export default function Index() {
 
             {!isWeekend && hasPlan && (
               <div className="flex flex-wrap gap-2 pt-1">
-                <Button variant="outline" size="sm" onClick={() => navigate('/weekly-planner')}>Ver o dia <ArrowRight className="w-4 h-4 ml-1" /></Button>
+                <Button variant="outline" size="sm" onClick={() => setDayOpen(true)} disabled={todayItems.length === 0}>Ver o dia <ArrowRight className="w-4 h-4 ml-1" /></Button>
                 <Button variant="outline" size="sm" onClick={() => navigate('/semana-da-crianca')}><Star className="w-4 h-4 mr-1" /> Mostrar à criança</Button>
                 <Button variant="ghost" size="sm" onClick={() => navigate('/activities')}><Plus className="w-4 h-4 mr-1" /> Registar atividades</Button>
               </div>
@@ -227,6 +229,10 @@ export default function Index() {
                 </button>
               )
             )}
+            <DayDetailDialog
+              open={dayOpen} onOpenChange={setDayOpen} dayLabel={todayLabel}
+              itemIds={todayItems.map((i) => i.id)} children={children}
+            />
             {showCloseButton && (
               <Button size="sm" onClick={() => setClosing(true)}><CheckCircle2 className="w-4 h-4 mr-1.5" /> Fechar a semana · 5 min</Button>
             )}
