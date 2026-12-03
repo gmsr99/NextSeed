@@ -86,6 +86,16 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 ### Sheet de proveniência
 - Linha nova para o selo: `2026-12-03 · selo-2026-11 · Claude · Tag anotada do selo mensal de novembro (commit 51350ea) e bundle completo · T-13 · Sim · Claude Opus 5.5 · — · selo · https://github.com/gmsr99/NextSeed/releases/tag/selo-2026-11 · CLAUDE.md (proveniência) · Elton (modo autónomo, 3 dez) · 2026-12-03`
 
+### NexSeed | Backlog (3 dez, fim do dia: B-11)
+- **B-11**, coluna Estado: `Resolvido a 3 dez (à tarde): o repositório voltou a abrir sem login e a Vercel publicou o main; nexseed.pt já mostra o trabalho de 3 dez. Continua por decidir a solução de fundo (Vercel Pro ou repositório na organização da NexSeed), Q-12.`
+- Onde o Estado diz "Chega às famílias quando a Vercel publicar (B-11)" (P-35, P-36, P-39, P-41, P-43, P-44, P-45, R-16, R-17, T-17, T-20): trocar por `Publicado a 3 dez.`
+
+### Missões do Gil (3 dez, fim do dia)
+- Secção 3, "Experimentar com uma família", acrescentar: `3 dez: experimentado com a família de demonstração (fictícia, conta da equipa): a função respondeu "enviado" e o modo de teste não gastou o envio da semana. Pode passar para Feito.`
+- Secção 4, "Montar e fazer o primeiro backup", acrescentar: `3 dez: antes do primeiro backup, ./scripts/backup-semanal.sh --verificar diz o que falta (pg_dump 17, gpg, .env.backup) sem exportar nada.`
+- Secção 6, B-11, acrescentar: `3 dez à tarde: o repositório voltou a abrir e a Vercel publicou o main. Obrigado. Falta decidir a solução de fundo (Pro ou organização).`
+- Secção 7, Feito, linhas novas: `Migrações 043 a 046 aplicadas e verificadas · feito a 3/12 pelo Claude` · `Funções generate-weekly-plan, send-weekly-plan, invite-family-member e delete-family-account publicadas · feito a 3/12` · `Selo de novembro (tag selo-2026-11) · feito a 3/12; bundle por copiar para o Drive`
+
 ## Aplicado
 
 - **3 dez (sincronização pelo Claude com os conectores Google):** Sheet de proveniência: linhas `b22b4d2921` (merge do modo autónomo) e `395957bf52` (chore do modo autónomo), no topo.
