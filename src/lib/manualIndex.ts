@@ -66,33 +66,113 @@ export const MANUAL_DISCIPLINES = ["portugues", "matematica", "estudo_do_meio", 
 
 export const MAX_MANUAL_ENTRIES = 200;
 
+/** Separador de temas na mesma linha: "Ditongos (p. 6) · Sons da letra r (p. 8)". */
+const TOPIC_SEP = /\s+[·•|]\s+/;
+const PAGE_ONLY = /^\(?\s*p(?:ágs?|ags?|p)?\.?\s*(\d{1,4})\s*\)?$/i;
+const ENDS_WITH_PAGE = /(?:^|[\s(,;:–—-])\(?\s*p(?:ágs?|ags?|p)?\.?\s*\d{1,4}\s*\)?\s*$/i;
+
 /**
- * Lê um índice colado ou escrito à mão: uma unidade por linha, com a página no
- * fim se a família a quiser pôr ("Unidade 2 — Frações ..... 24", "Frações, p. 24").
+ * Uma linha com vários temas, cada um com a sua página (índice copiado de um PDF
+ * com a unidade inteira numa linha), parte-se num tema por linha, com a unidade
+ * à frente: "Unidade 0: Ditongos (p. 6) · al, el, il (p. 7)" dá
+ * "Unidade 0: Ditongos (p. 6)" e "Unidade 0 — al, el, il (p. 7)".
+ * Só parte quando pelo menos dois pedaços têm página, para não estragar títulos
+ * que usam "·" por outra razão.
+ */
+function splitTopics(line: string): string[] {
+  const parts = line.split(TOPIC_SEP).map((s) => s.trim()).filter(Boolean);
+  if (parts.length < 2) return [line];
+  const merged: string[] = [];
+  for (const part of parts) {
+    const pg = part.match(PAGE_ONLY);
+    if (pg && merged.length) merged[merged.length - 1] += ` (p. ${pg[1]})`;
+    else merged.push(part);
+  }
+  if (merged.length < 2 || merged.filter((x) => ENDS_WITH_PAGE.test(x)).length < 2) return [line];
+  const group = merged[0].match(GROUP_RE)?.[1]?.trim();
+  return merged.map((x, i) => (i === 0 || !group || GROUP_RE.test(x) ? x : `${group} — ${x}`));
+}
+
+function parseLine(raw: string): ManualEntry | null {
+  let line = raw.replace(/\t/g, " ").trim().replace(/^[-•*·–—]+\s*/, "");
+  if (!line) return null;
+  let page: number | undefined;
+  const m = line.match(/^(.*?)[\s.…·_,;:–—-]*(?:\(?\s*p(?:ágs?|ags?|p)?\.?\s*)?(\d{1,4})\s*\)?$/i);
+  if (m && m[1].trim() && /\D/.test(m[1])) {
+    // "Unidade 3" sozinha é um título, não "Unidade" na página 3
+    const title = m[1].trim();
+    const sep = line.slice(title.length, line.length - m[2].length);
+    const looksLikePage = /[.…·_,;:–—-]|\bp/i.test(sep) || /\s{2,}/.test(sep);
+    if (looksLikePage) {
+      line = title;
+      page = Number(m[2]);
+    }
+  }
+  line = line.replace(/[\s.…·_(]+$/, "").trim();
+  if (!line || !/\p{L}/u.test(line)) return null;
+  return page ? { title: line, page } : { title: line };
+}
+
+/**
+ * Lê um índice colado ou escrito à mão: uma unidade ou tema por linha, com a
+ * página no fim se a família a quiser pôr ("Unidade 2 — Frações ..... 24",
+ * "Frações, p. 24"). Linhas com vários temas separados por "·" partem-se.
  */
 export function parseIndex(text: string): ManualEntry[] {
   const entries: ManualEntry[] = [];
   for (const raw of text.split(/\r?\n/)) {
-    let line = raw.replace(/\t/g, " ").trim().replace(/^[-•*·–—]+\s*/, "");
-    if (!line) continue;
-    let page: number | undefined;
-    const m = line.match(/^(.*?)[\s.…·_,;:–—-]*(?:\(?\s*p(?:ágs?|ags?|p)?\.?\s*)?(\d{1,4})\s*\)?$/i);
-    if (m && m[1].trim() && /\D/.test(m[1])) {
-      // "Unidade 3" sozinha é um título, não "Unidade" na página 3
-      const title = m[1].trim();
-      const sep = line.slice(title.length, line.length - m[2].length);
-      const looksLikePage = /[.…·_,;:–—-]|\bp/i.test(sep) || /\s{2,}/.test(sep);
-      if (looksLikePage) {
-        line = title;
-        page = Number(m[2]);
-      }
+    const clean = raw.replace(/\t/g, " ").trim().replace(/^[-•*–—]+\s*/, "");
+    for (const piece of splitTopics(clean)) {
+      const e = parseLine(piece);
+      if (e) entries.push(e);
+      if (entries.length >= MAX_MANUAL_ENTRIES) return entries;
     }
-    line = line.replace(/[\s.…·_]+$/, "").trim();
-    if (!line || !/\p{L}/u.test(line)) continue;
-    entries.push(page ? { title: line, page } : { title: line });
-    if (entries.length >= MAX_MANUAL_ENTRIES) break;
   }
   return entries;
+}
+
+/**
+ * Manuais guardados antes de 30 nov com uma unidade inteira numa linha (vários
+ * temas separados por "·"): parte-os em temas ao ler, mantendo o que estava
+ * feito. A próxima gravação guarda já os temas separados.
+ */
+export function splitStoredEntries(entries: ManualEntry[]): ManualEntry[] {
+  if (!entries.some((e) => !e.next && TOPIC_SEP.test(e.title))) return entries;
+  const out: ManualEntry[] = [];
+  for (const e of entries) {
+    if (e.next || !TOPIC_SEP.test(e.title)) {
+      out.push(e);
+      continue;
+    }
+    const subs = parseIndex(e.page ? `${e.title} · p. ${e.page}` : e.title);
+    if (subs.length < 2) {
+      out.push(e);
+      continue;
+    }
+    if (e.done) {
+      out.push(...subs.map((s) => ({ ...s, done: true })));
+    } else if (e.from && hasUsablePages(subs)) {
+      const page = e.from - 1;
+      out.push(...subs.map((s, i) => {
+        const next = subs[i + 1]?.page;
+        if (next !== undefined && next <= page + 1) return { ...s, done: true };
+        if (s.page! <= page) return { ...s, from: page + 1 };
+        return s;
+      }));
+    } else {
+      out.push(...subs);
+    }
+    if (out.length >= MAX_MANUAL_ENTRIES) break;
+  }
+  return out.slice(0, MAX_MANUAL_ENTRIES);
+}
+
+/** Unidade de um tema ("Unidade 1 — Ordem alfabética") e o resto do título. */
+export function topicGroup(title: string): { group: string | null; rest: string } {
+  const m = title.match(GROUP_RE);
+  if (!m) return { group: null, rest: title };
+  const rest = title.slice(m[0].length).replace(/^[\s:–—-]+/, "").trim();
+  return { group: m[1].trim().replace(/\s+/g, " "), rest: rest || title };
 }
 
 /**

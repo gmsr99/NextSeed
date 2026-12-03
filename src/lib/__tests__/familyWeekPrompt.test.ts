@@ -62,7 +62,7 @@ describe("plano semanal em família (P-10, P-23)", () => {
     expect(lastPrompt).toContain("**PORTEFÓLIO**");
     // P-06, P-07, P-08: formatos atribuídos, como explicar, episódios curtos
     expect(lastPrompt).toMatch(/Português \| MODO: (COM O ADULTO|SOZINHO) \| FORMATO: /);
-    expect(lastPrompt).toContain("nas atividades COM O ADULTO");
+    expect(lastPrompt).toContain("Nas atividades SOZINHO(A), o \"Para explicar\"");
     expect(lastPrompt).toContain("no máximo 120 palavras");
     for (const c of ["a", "b"]) {
       const list = weekPortfolioList(items, c);
@@ -144,5 +144,15 @@ describe("revisões curtas no pedido (DASH fase 3)", () => {
     expect(lastPrompt).toContain("[rever] Unidades");
     expect(lastPrompt).toContain("Linhas com [rever]");
     expect(lastPrompt).toContain("Rever · ");
+  });
+});
+
+describe("objetivo e explicação para o adulto (P-39, P-45)", () => {
+  it("o pedido exige o objetivo no início e o que o adulto ensina, com a regra concreta", async () => {
+    await generateWithGemini([child("a", "Ana", "2º ano")], {}, "");
+    expect(lastPrompt).toContain('começa por "Objetivo:"');
+    expect(lastPrompt).toContain("em TODAS as atividades");
+    expect(lastPrompt).toMatch(/Para explicar: antes de e e i, o g soa como j/);
+    expect(lastPrompt).toMatch(/Mau \(não ensina nada\)/);
   });
 });

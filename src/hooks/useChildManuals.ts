@@ -4,7 +4,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
-import type { Manual, ManualEntry } from "@/lib/manualIndex";
+import { splitStoredEntries, type Manual, type ManualEntry } from "@/lib/manualIndex";
 import type { Json } from "@/lib/types";
 
 export interface ChildManual extends Manual {
@@ -19,7 +19,7 @@ export async function fetchChildManuals(familyId: string): Promise<ChildManual[]
     .select("id, child_id, discipline, title, entries, start_date")
     .eq("family_id", familyId);
   if (error) return null;
-  return (data ?? []).map((r) => ({ ...r, entries: Array.isArray(r.entries) ? (r.entries as unknown as ManualEntry[]) : [] }));
+  return (data ?? []).map((r) => ({ ...r, entries: Array.isArray(r.entries) ? splitStoredEntries(r.entries as unknown as ManualEntry[]) : [] }));
 }
 
 export function useChildManuals() {
