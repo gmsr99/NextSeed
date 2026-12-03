@@ -2,6 +2,22 @@
 
 Lê este ficheiro no início de cada sessão. É a fonte das regras de trabalho neste repositório.
 
+## Modo autónomo (decisão do Elton, 3 dez 2026)
+Esta secção prevalece sobre as regras abaixo que pedem OK antes de avançar. O agente avança sozinho até ao fim em tudo o que for reversível.
+
+**Faz sem pedir:**
+- Especificação de trabalho M ou L: guardar em `docs/specs/<ID>.md` e avançar sem esperar pelo OK.
+- Merge para `main` quando build, testes e lint passam (e o comportamento foi testado no browser, se houver interface). Depois, confirmar que a produção atualizou. Linha no merge: `Aprovado: Elton (modo autónomo, decisão de 3 dez 2026)`, ou a frase do chat quando houve OK explícito.
+- Migrações não destrutivas (criar tabelas ou colunas, `create or replace` de funções, políticas), depois de testadas numa transação desfeita (`begin; … rollback;`) na produção. Aplicar sempre a partir do `main`.
+- Publicar edge functions a partir do `main`.
+
+**Continua a precisar de OK explícito do Elton no chat, para aquela operação concreta:**
+- Tudo o que apaga ou altera dados (`drop`, `delete`, `truncate`, apagar utilizadores, mudar dados de famílias), e só com backup recente.
+- Apagar variáveis da Vercel, mudar domínios ou definições do projeto.
+- Reescrever o histórico do `main`.
+
+**Google Docs, Sheets e Drive:** o agente não os abre. Tudo o que devia ir para o Google Doc do backlog, para o Doc "Testes NexSeed", para o "Missões do Gil" ou para o Sheet de proveniência escreve-se em `docs/SYNC_GOOGLE_DOCS.md` (ver "Backlog: ficheiro e Google Doc"). O Elton aplica as alterações e diz no chat o que respondeu nos Docs.
+
 ## O produto em duas linhas
 App web para famílias em ensino doméstico em Portugal: cruza o currículo oficial (DGE, pré-escolar ao 4.º ano) com os interesses de cada criança, gera o plano semanal e transforma o registo diário em portefólio e relatórios para entregar à escola. As duas âncoras são o **gerador de plano semanal** (a feature que decide o produto) e o **portefólio**.
 
@@ -56,7 +72,7 @@ curl -s -o /dev/null -w "%{http_code}" https://api.supabase.com/v1/projects/lqzn
 - Edge functions: `SUPABASE_ACCESS_TOKEN=$SBT npx supabase functions deploy <nome> --project-ref lqznbdfgyeikeepxgeoo` (sempre a partir do `main`).
 
 **Regras:**
-- Só quando o utilizador pede, ou quando faz parte de uma entrega que ele aprovou ("podes publicar"). Nunca por iniciativa própria.
+- Em modo autónomo (secção no topo): migrações não destrutivas e edge functions sem pedir; o que apaga ou altera dados, só com OK explícito.
 - Migrações só a partir do `main`, por ordem, cada uma dentro de `begin; … commit;`. Antes, verificar o que já existe; depois, confirmar tabelas, RLS e políticas.
 - Nada destrutivo (`drop`, `delete`, `truncate`, apagar utilizadores, alterar dados de famílias) sem confirmação explícita no chat para aquela operação concreta, e só com um backup recente (`docs/backup-semanal.md`).
 - Registar no `Ponto de situação/estado_atual.md` o que foi aplicado e quando.
@@ -81,11 +97,11 @@ curl -s -o /dev/null -w "%{http_code}" "https://api.vercel.com/v9/projects/prj_J
 
 ## Como trabalhamos
 1. **Ideia ou pedido** → classificar (bug, melhoria, nova, ideia) → verificar contra as decisões (doc 09) e os 7 problemas (doc 01).
-2. **Especificação curta** antes de programar qualquer coisa M ou L: problema, proposta, critérios de aceitação, impacto técnico, riscos (RGPD, regressões), esforço. Esperar pelo OK.
+2. **Especificação curta** antes de programar qualquer coisa M ou L: problema, proposta, critérios de aceitação, impacto técnico, riscos (RGPD, regressões), esforço. Em modo autónomo, guardar em `docs/specs/<ID>.md` e avançar.
 3. **Implementar num branch** (`feat/…`, `fix/…`, `chore/…`), nunca diretamente no `main`.
 4. **Verificar:** build, testes, e testar o comportamento (browser real quando houver UI).
-5. **Entregar** o link de pré-visualização da Vercel. Merge para `main` só com OK. O Elton não usa o GitHub: aprova no chat ("aprovado", "podes publicar") e o Claude faz o merge e confirma que a produção atualizou.
-6. **Atualizar** `BACKLOG.md`, o Google Doc espelho e `Ponto de situação/estado_atual.md` no mesmo branch.
+5. **Entregar:** em modo autónomo, merge para `main` quando o ponto 4 está cumprido; confirmar que a produção atualizou. O Elton não usa o GitHub.
+6. **Atualizar** `BACKLOG.md`, `docs/SYNC_GOOGLE_DOCS.md` (o que falta passar para os Google Docs) e `Ponto de situação/estado_atual.md` no mesmo branch.
 
 ## Regras que não se negociam
 - **Dados de crianças:** nada que toque em dados de menores avança sem passar pelo doc 04 (RGPD). Minimizar o que se recolhe e o que se envia ao Gemini.
@@ -97,19 +113,19 @@ curl -s -o /dev/null -w "%{http_code}" "https://api.vercel.com/v9/projects/prj_J
 ## Backlog: ficheiro e Google Doc
 - Fonte: `BACKLOG.md` (neste repositório).
 - Espelho para o Elton: [NexSeed | Backlog](https://docs.google.com/document/d/1wXtLr3gHcJ5vKpuQ9a0mkORafchokye2dOJDw0dN_Cw/edit) — ID `1wXtLr3gHcJ5vKpuQ9a0mkORafchokye2dOJDw0dN_Cw`.
-- **No início da sessão (arranque leve):** do `BACKLOG.md`, ler só o topo (perguntas Q, tabela "Para testar", "Ordem de implementação") e a secção E do trabalho do dia. Do Google Doc, ler com comentários mas procurar apenas três coisas: respostas na coluna "Resposta" das Q, resultados na tabela de testes e comentários novos. O que o Elton tiver escrito lá passa para o `BACKLOG.md`. Não reler o Doc inteiro: é um espelho do ficheiro.
+- **No início da sessão (arranque leve):** do `BACKLOG.md`, ler só o topo (perguntas Q, tabela "Para testar", "Ordem de implementação") e a secção E do trabalho do dia, e ver em `docs/SYNC_GOOGLE_DOCS.md` o que ainda está por passar para os Docs. O agente não abre os Google Docs: as respostas às Q, os resultados dos testes e os comentários do Elton chegam pelo chat e passam para o `BACKLOG.md`.
 - **Arquivo:** o que está feito e confirmado sai do `BACKLOG.md` para `BACKLOG_ARQUIVO.md`, no repositório. O Google Doc espelha só o backlog ativo. Não ler o arquivo no arranque.
-- **Sempre que o `BACKLOG.md` muda:** aplicar a mesma alteração ao Doc no mesmo dia, com edições pontuais (mudar um estado, acrescentar uma linha), sem recriar o documento, para não perder comentários nem o link. Atualizar a data de "Última atualização" nos dois.
-- **Perguntas para o Elton:** tudo o que precisa de resposta dele vai para a tabela "Perguntas à espera de resposta", no topo do backlog (IDs Q-NN), em vez de ficar só no chat. Ele responde na coluna "Resposta" do Google Doc. No início da sessão, ler essas respostas, agir sobre elas e tirar da tabela as perguntas tratadas. Nunca apagar o que ele escreveu nessa coluna.
-- **Para testar:** cada publicação acrescenta linhas à tabela "Para testar" do backlog (IDs V-NN: onde, o que fazer, o que deve acontecer). O Elton escreve os resultados no Google Doc "Testes NexSeed" (ID `104uet4031oozWlBr10oaEdndpFG8S8FZ0vjePL5kA4M`, uma cópia da tabela adaptada à conta dele: 2.º ano e pré-escolar), ou na própria tabela do backlog. Ler os dois no início da sessão, corrigir o que falhou e tirar as linhas confirmadas.
-- **Testes NexSeed (desde 22 nov):** o Doc tem três partes: as notas do Elton com a resposta logo a seguir, os testes e "Resolvido". Cada nota e cada teste é uma caixa de verificação; a resposta vai na mesma caixa, numa linha a seguir. No início da sessão: ler o Doc e, nos itens com a caixa marcada, mover o item para "Resolvido" com a data. **O estado das caixas não vem no `read_doc`** (nem como `strikethrough`): ler com o Drive `read_file_content` e `includeComments: true`, onde aparecem como `- [x]` (marcada) e `- [ ]` (por marcar). Usar o `read_doc` só para as posições, e no backlog tirar a linha V-NN ou passar o item a confirmado. Nota nova do Elton: responder por baixo, na mesma caixa. Não apagar o que ele escreveu.
+- **Sempre que o `BACKLOG.md` muda:** escrever em `docs/SYNC_GOOGLE_DOCS.md`, no mesmo commit, a alteração pontual a fazer no Doc (que linha, que coluna, o texto novo; ou a linha inteira a acrescentar), para o Elton a aplicar sem recriar o documento. O mesmo para o Doc "Testes NexSeed", o "Missões do Gil" e as linhas novas do Sheet de proveniência. Quando o Elton disser que aplicou, passar essas entradas para "Aplicado". Atualizar a data de "Última atualização" no `BACKLOG.md` e pedir o mesmo no Doc.
+- **Perguntas para o Elton:** tudo o que precisa de resposta dele vai para a tabela "Perguntas à espera de resposta", no topo do backlog (IDs Q-NN), em vez de ficar só no chat. Ele responde na coluna "Resposta" do Google Doc e diz no chat o que respondeu; o agente age sobre isso e tira da tabela as perguntas tratadas (a remoção no Doc vai para `docs/SYNC_GOOGLE_DOCS.md`). Nunca apagar o que ele escreveu nessa coluna.
+- **Para testar:** cada publicação acrescenta linhas à tabela "Para testar" do backlog (IDs V-NN: onde, o que fazer, o que deve acontecer). O Elton escreve os resultados no Google Doc "Testes NexSeed" (ID `104uet4031oozWlBr10oaEdndpFG8S8FZ0vjePL5kA4M`, uma cópia da tabela adaptada à conta dele: 2.º ano e pré-escolar), ou na própria tabela do backlog, e diz no chat o que falhou. O agente corrige o que falhou e tira as linhas confirmadas.
+- **Testes NexSeed (desde 22 nov):** o Doc tem três partes: as notas do Elton com a resposta logo a seguir, os testes e "Resolvido". Cada nota e cada teste é uma caixa de verificação; a resposta vai na mesma caixa, numa linha a seguir. Mover para "Resolvido" os itens com a caixa marcada é tarefa do Elton (ou de uma sessão com acesso aos Docs, se ele pedir); o agente não abre o Doc. **O estado das caixas não vem no `read_doc`** (nem como `strikethrough`): ler com o Drive `read_file_content` e `includeComments: true`, onde aparecem como `- [x]` (marcada) e `- [ ]` (por marcar). Usar o `read_doc` só para as posições, e no backlog tirar a linha V-NN ou passar o item a confirmado. Nota nova do Elton: responder por baixo, na mesma caixa. Não apagar o que ele escreveu.
 - **Pré-visualizações:** o Elton não tem acesso às pré-visualizações da Vercel (Q-12). Só vê o que está publicado. Testar bem antes de pedir aprovação e dizer sempre o que não foi testado.
 - IDs estáveis por secção: B (bloqueantes), P (plano semanal), R (portefólio e relatórios), T (técnico), I (ideias), OK (feito). Um ID nunca é reutilizado.
 
 ## Proveniência do código (obrigatório em cada entrega)
 O objetivo é que qualquer pessoa consiga reconstituir, anos depois, quem pediu, quem decidiu e quem aprovou cada alteração. Ver `docs/PROVENIENCIA.md`.
 - **Commits:** usar o modelo `.gitmessage` (`git config commit.template .gitmessage`). Cada commit de `feat`/`fix` leva no corpo as linhas `Spec:` (ID do backlog e, se houver, link da especificação) e, no commit de merge para `main`, `Aprovado:` (quem aprovou e a data, tal como foi escrito no chat). Manter as linhas `Co-Authored-By` e `Claude-Session`.
-- **Registo:** depois de cada merge para `main`, acrescentar as linhas novas ao Google Sheet "NexSeed | Registo de proveniência do código" (Drive › NexSeed › 3. Produto/Tecnologia › Proveniência do código), preenchendo as colunas Spec, Aprovado por e Data de aprovação.
+- **Registo:** depois de cada merge para `main`, escrever em `docs/SYNC_GOOGLE_DOCS.md` as linhas novas para o Google Sheet "NexSeed | Registo de proveniência do código" (Drive › NexSeed › 3. Produto/Tecnologia › Proveniência do código), preenchendo as colunas Spec, Aprovado por e Data de aprovação.
 - **Selo mensal:** no primeiro dia útil de cada mês, criar a tag anotada `selo-AAAA-MM` no `main` e guardar no Drive, na mesma pasta, um `git bundle` completo com a data no nome.
 
 ## Onde está o quê
