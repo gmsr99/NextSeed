@@ -14,6 +14,7 @@ import { DISCIPLINE_LABELS, DISCIPLINE_COLORS, DAY_LABELS, formatWeekRange, getW
 import { isOptional } from "@/lib/essentialPlan";
 import type { Child } from "@/lib/types";
 import { childStage, weekHeadline, openingPrompt, closingPrompts, childItemText, themeLine } from "@/lib/childWeek";
+import { suggestedTasks, type TaskIcon } from "@/lib/childTasks";
 
 const GREEN = "#2D4A2D";
 const S = StyleSheet.create({
@@ -32,6 +33,9 @@ const S = StyleSheet.create({
   tasksTitle: { fontSize: 11, fontWeight: "bold", color: GREEN, marginBottom: 4 },
   taskRow: { flexDirection: "row", alignItems: "center", height: 20, borderBottomWidth: 1, borderColor: "#F3F4F6" },
   taskLabel: { width: 150, fontSize: 8, color: "#9CA3AF" },
+  taskLabelRow: { width: 150, flexDirection: "row", alignItems: "center", gap: 4 },
+  taskText: { fontSize: 8, color: "#374151" },
+  preCaption: { flex: 1, fontSize: 5.5, color: "#C4C8CE", lineHeight: 1.2 },
   taskCell: { flex: 1, alignItems: "center" },
   taskHead: { flex: 1, fontSize: 8, textAlign: "center", color: "#6B7280" },
   foot: { marginTop: 6, fontSize: 7, color: "#9CA3AF" },
@@ -53,6 +57,37 @@ function Box({ size = 11 }: { size?: number }) {
       <Rect x="0.75" y="0.75" width="10.5" height="10.5" rx="2" stroke="#374151" strokeWidth={1.2} fill="#FFFFFF" />
     </Svg>
   );
+}
+
+/** R-16/R-17: desenho simples de cada tarefa da casa (formas básicas, sem personagens) */
+function TaskPicture({ icon, size }: { icon: TaskIcon; size: number }) {
+  const c = "#2D4A2D";
+  const common = { width: size, height: size, viewBox: "0 0 24 24" };
+  switch (icon) {
+    case "toys": // caixa com bola e cubo
+      return (<Svg {...common}><Rect x="3" y="11" width="18" height="10" rx="1.5" fill="#D97706" /><Circle cx="9" cy="8" r="3.5" fill="#2563EB" /><Rect x="13" y="4" width="6" height="6" rx="1" fill="#DC2626" /></Svg>);
+    case "laundry": // cesto
+      return (<Svg {...common}><Path d="M4 9 H20 L18 21 H6 Z" fill="#A16207" /><Path d="M7 9 C8 5 16 5 17 9" stroke="#A16207" strokeWidth={1.5} fill="none" /><Rect x="8" y="6" width="8" height="4" fill="#60A5FA" /></Svg>);
+    case "plant": // vaso com folhas
+      return (<Svg {...common}><Path d="M7 14 H17 L15.5 21 H8.5 Z" fill="#C2410C" /><Path d="M12 14 C12 9 8 6 5 6 C5 10 8 13 12 14 Z" fill="#16A34A" /><Path d="M12 14 C12 8 16 5 19 5 C19 10 16 13 12 14 Z" fill="#22C55E" /></Svg>);
+    case "napkin":
+    case "table": // prato com garfo e faca
+      return (<Svg {...common}><Circle cx="12" cy="12" r="7" fill="#FFFFFF" stroke={c} strokeWidth={1.5} /><Circle cx="12" cy="12" r="4" fill="#E5E7EB" /><Line x1="3" y1="5" x2="3" y2="19" stroke={c} strokeWidth={1.5} /><Line x1="21" y1="5" x2="21" y2="19" stroke={c} strokeWidth={1.5} /></Svg>);
+    case "bed": // cama
+      return (<Svg {...common}><Rect x="2" y="12" width="20" height="5" rx="1" fill="#3B82F6" /><Rect x="3" y="9" width="6" height="3" rx="1" fill="#FFFFFF" stroke="#9CA3AF" strokeWidth={0.8} /><Line x1="3" y1="17" x2="3" y2="20" stroke={c} strokeWidth={1.5} /><Line x1="21" y1="17" x2="21" y2="20" stroke={c} strokeWidth={1.5} /></Svg>);
+    case "pet": // tigela
+      return (<Svg {...common}><Path d="M3 12 H21 C21 17 17 20 12 20 C7 20 3 17 3 12 Z" fill="#7C3AED" /><Circle cx="9" cy="11" r="1.5" fill="#A16207" /><Circle cx="14" cy="10.5" r="1.5" fill="#A16207" /></Svg>);
+    case "shoes": // par de sapatos
+      return (<Svg {...common}><Path d="M2 16 C2 12 5 11 7 11 L9 14 H11 V18 H2 Z" fill="#B45309" /><Path d="M13 16 C13 12 16 11 18 11 L20 14 H22 V18 H13 Z" fill="#92400E" /></Svg>);
+    case "fold": // pilha de roupa
+      return (<Svg {...common}><Rect x="4" y="15" width="16" height="4" rx="1" fill="#60A5FA" /><Rect x="5" y="11" width="14" height="4" rx="1" fill="#F472B6" /><Rect x="6" y="7" width="12" height="4" rx="1" fill="#FBBF24" /></Svg>);
+    case "snack": // maçã
+      return (<Svg {...common}><Circle cx="12" cy="14" r="7" fill="#DC2626" /><Path d="M12 7 C12 5 13 3 15 3" stroke="#78350F" strokeWidth={1.5} fill="none" /><Path d="M13 6 C15 4 18 5 18 5 C17 7 15 7 13 6 Z" fill="#16A34A" /></Svg>);
+    case "trash": // caixote
+      return (<Svg {...common}><Rect x="6" y="8" width="12" height="13" rx="1.5" fill="#6B7280" /><Rect x="4" y="5" width="16" height="3" rx="1" fill="#374151" /><Rect x="10" y="3" width="4" height="2" fill="#374151" /></Svg>);
+    case "cook": // tacho
+      return (<Svg {...common}><Rect x="4" y="10" width="16" height="9" rx="2" fill="#9CA3AF" /><Rect x="3" y="8" width="18" height="2.5" rx="1" fill="#4B5563" /><Line x1="1" y1="13" x2="4" y2="13" stroke="#4B5563" strokeWidth={1.8} /><Line x1="20" y1="13" x2="23" y2="13" stroke="#4B5563" strokeWidth={1.8} /></Svg>);
+  }
 }
 
 /** Desenho simples de cada disciplina (sem imagens de fora, sem personagens) */
@@ -149,7 +184,8 @@ export default function ChildWeekMapPDF({ children, planItems, weekStart, intere
         const closing = closingPrompts(stage);
         const items = planItems.filter((i) => i.child_id === child.id && !i.is_fixed);
         const days = [1, 2, 3, 4, 5].filter((d) => items.some((i) => i.day_of_week === d));
-        const iconSize = pre ? 22 : 14;
+        const iconSize = pre ? 30 : 14;
+        const tasks = suggestedTasks(child.birth_date);
         return (
           <Page key={child.id} size="A4" orientation="landscape" style={S.page}>
             <View style={S.header}>
@@ -181,17 +217,21 @@ export default function ChildWeekMapPDF({ children, planItems, weekStart, intere
                     {core.map((i, k) => (
                       <View key={k} style={[S.item, { backgroundColor: (DISCIPLINE_COLORS[i.discipline] ?? "#E5E7EB") + "22" }]} wrap={false}>
                         <Icon discipline={i.discipline} size={iconSize} />
-                        <Text style={S.itemText}>
-                          {pre ? childItemText(i.title, stage) : `${DISCIPLINE_LABELS[i.discipline] ?? ""}: ${childItemText(i.title, stage)}`}
-                        </Text>
-                        <Box size={pre ? 14 : 11} />
+                        {pre ? (
+                          // R-17: a criança do pré-escolar ainda não lê: só o desenho e a caixa.
+                          // A legenda, pequena e clara, é para o adulto.
+                          <Text style={S.preCaption}>{childItemText(i.title, stage)}</Text>
+                        ) : (
+                          <Text style={S.itemText}>{`${DISCIPLINE_LABELS[i.discipline] ?? ""}: ${childItemText(i.title, stage)}`}</Text>
+                        )}
+                        <Box size={pre ? 18 : 11} />
                       </View>
                     ))}
                     {extra.length > 0 && <Text style={S.extra}>Se houver tempo</Text>}
                     {extra.map((i, k) => (
                       <View key={`x${k}`} style={S.item} wrap={false}>
-                        <Icon discipline={i.discipline} size={pre ? 16 : 11} />
-                        <Text style={S.itemTextSmall}>{childItemText(i.title, stage)}</Text>
+                        <Icon discipline={i.discipline} size={pre ? 22 : 11} />
+                        <Text style={pre ? S.preCaption : S.itemTextSmall}>{childItemText(i.title, stage)}</Text>
                         <Box size={10} />
                       </View>
                     ))}
@@ -207,12 +247,20 @@ export default function ChildWeekMapPDF({ children, planItems, weekStart, intere
                 <Text style={S.taskLabel}> </Text>
                 {days.map((d) => <Text key={d} style={S.taskHead}>{DAY_LABELS[d - 1].slice(0, 3)}</Text>)}
               </View>
-              {[0, 1, 2].map((r) => (
-                <View key={r} style={S.taskRow}>
-                  <Text style={S.taskLabel}>________________________</Text>
-                  {days.map((d) => <View key={d} style={S.taskCell}><Box /></View>)}
+              {/* R-16: três tarefas pela idade, com desenho; a última linha fica livre */}
+              {tasks.map((t) => (
+                <View key={t.label} style={[S.taskRow, pre ? { height: 30 } : {}]}>
+                  <View style={S.taskLabelRow}>
+                    <TaskPicture icon={t.icon} size={pre ? 24 : 14} />
+                    <Text style={pre ? S.preCaption : S.taskText}>{t.label}</Text>
+                  </View>
+                  {days.map((d) => <View key={d} style={S.taskCell}><Box size={pre ? 16 : 11} /></View>)}
                 </View>
               ))}
+              <View style={S.taskRow}>
+                <Text style={S.taskLabel}>________________________</Text>
+                {days.map((d) => <View key={d} style={S.taskCell}><Box size={pre ? 16 : 11} /></View>)}
+              </View>
               <View style={S.taskRow}>
                 <Text style={S.taskLabel}>Autocolantes (se quiserem)</Text>
                 {days.map((d) => (
@@ -233,7 +281,7 @@ export default function ChildWeekMapPDF({ children, planItems, weekStart, intere
               ))}
             </View>
             </View>
-            <Text style={S.foot}>As linhas das tarefas são para escrever à mão: fazer a cama, regar as plantas, pôr a mesa…</Text>
+            <Text style={S.foot}>Tarefas sugeridas para a idade; a linha em branco é para escreverem uma vossa.{pre ? " No pré-escolar, os desenhos chegam: a legenda clara é só para o adulto." : ""}</Text>
           </Page>
         );
       })}
