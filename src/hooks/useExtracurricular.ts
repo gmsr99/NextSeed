@@ -31,7 +31,7 @@ export function useExtracurricular() {
   const invalidate = () => qc.invalidateQueries({ queryKey: ["extracurricular", family?.id] });
 
   const create = useMutation({
-    mutationFn: async (payload: Omit<ExtracurricularActivity, "id" | "created_at" | "is_active">) => {
+    mutationFn: async (payload: Omit<ExtracurricularActivity, "id" | "created_at" | "is_active" | "updated_at">) => {
       const { error } = await supabase.from("extracurricular_activities").insert({ ...payload, is_active: true });
       if (error) throw error;
     },

@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { callGemini } from "@/lib/geminiCall";
 import { track } from "@/lib/analytics";
-import type { FinLesson, FinProfile, FinRitual, FinSignal, FinSkillEvent, FinSnapshot, Json } from "@/lib/types";
+import { asJson, type FinLesson, type FinProfile, type FinRitual, type FinSignal, type FinSkillEvent, type FinSnapshot } from "@/lib/types";
 import { generateLesson, type GenerationContext, type InvokeModel } from "@/lib/financinhas/generator";
 import { currentLevels, levelAfterConfirm, nextTarget } from "@/lib/financinhas/levels";
 import { ritualSignals, type RitualEntry } from "@/lib/financinhas/ritual";
@@ -80,7 +80,7 @@ export function useFinancinhas() {
   const saveSnapshot = useMutation({
     mutationFn: async (s: { child_id: string; kind: "entrada" | "saida"; answers: Record<string, string> }) => {
       const { error } = await supabase.from("fin_snapshots").upsert(
-        { child_id: s.child_id, kind: s.kind, answers: s.answers as unknown as Json, family_id: fid(), taken_on: today() },
+        { child_id: s.child_id, kind: s.kind, answers: asJson(s.answers), family_id: fid(), taken_on: today() },
         { onConflict: "child_id,kind" },
       );
       if (error) throw error;

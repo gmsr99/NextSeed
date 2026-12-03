@@ -116,7 +116,7 @@ function PeriodBreakdown({ group }: { group: DisciplineGroup }) {
               {periodDomains.map((d) => {
                 const dCounts = countByStatus([d]);
                 const dTotal = d.contents.length;
-                const dStarted = d.contents.filter((c) => c.progress && c.progress.status !== "not_started").length;
+                const dStarted = d.contents.filter((c) => c.progress && c.progress.status !== "a_aprender").length;
                 return (
                   <div key={d.domain} className="flex items-center gap-3">
                     <p className="text-xs text-muted-foreground truncate w-40 shrink-0" title={d.domain}>

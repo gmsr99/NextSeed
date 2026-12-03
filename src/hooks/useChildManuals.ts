@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { splitStoredEntries, type Manual, type ManualEntry } from "@/lib/manualIndex";
-import type { Json } from "@/lib/types";
+import { asJson } from "@/lib/types";
 
 export interface ChildManual extends Manual {
   id: string;
@@ -41,7 +41,7 @@ export function useChildManuals() {
     mutationFn: async (m: { id?: string | null; child_id: string; discipline: string; title: string; entries: ManualEntry[]; start_date: string }) => {
       const row = {
         child_id: m.child_id, discipline: m.discipline, title: m.title, start_date: m.start_date,
-        entries: m.entries as unknown as Json, family_id: family!.id, updated_at: new Date().toISOString(),
+        entries: asJson(m.entries), family_id: family!.id, updated_at: new Date().toISOString(),
       };
       const { error } = m.id
         ? await supabase.from("child_manuals").update(row).eq("id", m.id)

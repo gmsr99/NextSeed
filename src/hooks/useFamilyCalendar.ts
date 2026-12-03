@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
 import type { CalendarBreak, FamilyCalendar } from "@/lib/annualPlan";
-import type { Json } from "@/lib/types";
+import { asJson } from "@/lib/types";
 
 type Result = { available: boolean; calendar: FamilyCalendar | null };
 
@@ -48,7 +48,7 @@ export function useFamilyCalendar() {
   const save = useMutation({
     mutationFn: async (cal: FamilyCalendar) => {
       const { error } = await supabase.from("family_calendars").upsert(
-        { ...cal, breaks: cal.breaks as unknown as Json, family_id: family!.id, updated_at: new Date().toISOString() },
+        { ...cal, breaks: asJson(cal.breaks), family_id: family!.id, updated_at: new Date().toISOString() },
         { onConflict: "family_id" },
       );
       if (error) throw error;

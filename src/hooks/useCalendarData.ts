@@ -115,7 +115,7 @@ export function useCalendarData(
     let cursor = startOfWeek(monthStart, { weekStartsOn: 1 });
     while (cursor <= monthEnd) {
       for (const extra of extras) {
-        if (extra.day_of_week >= 1 && extra.day_of_week <= 5) {
+        if (extra.day_of_week != null && extra.day_of_week >= 1 && extra.day_of_week <= 5) {
           const date = isoDateForDow(cursor, extra.day_of_week);
           if (date >= monthStartStr && date <= monthEndStr) {
             push(date, {

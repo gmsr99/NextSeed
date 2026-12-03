@@ -32,8 +32,7 @@ function json(body: unknown, status: number) {
   });
 }
 
-// deno-lint-ignore no-explicit-any
-async function callGemini(apiKey: string, prompt: string, generationConfig: Record<string, any>, model = GEMINI_MODEL) {
+async function callGemini(apiKey: string, prompt: string, generationConfig: Record<string, unknown>, model = GEMINI_MODEL) {
   return await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
     {
@@ -103,8 +102,7 @@ Deno.serve(async (req) => {
     }, 429);
   }
 
-  // deno-lint-ignore no-explicit-any
-  const generationConfig: Record<string, any> = {
+  const generationConfig: Record<string, unknown> = {
     responseMimeType: "application/json",
     temperature: typeof temperature === "number" ? temperature : 0.85,
     maxOutputTokens: 32768,

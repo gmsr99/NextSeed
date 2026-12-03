@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "@/hooks/use-toast";
 import {
   Sprout, CalendarCheck, ListChecks, BookHeart, BarChart3,
-  Plus, ArrowRight, ArrowLeft, Check, Trash2, Loader2, PartyPopper,
+  Plus, ArrowRight, ArrowLeft, Check, Loader2, PartyPopper,
 } from "lucide-react";
 
 const STEPS = ["Boas-vindas", "Família", "Crianças", "Metodologia", "Pronto"];

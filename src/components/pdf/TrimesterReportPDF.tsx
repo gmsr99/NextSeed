@@ -306,13 +306,13 @@ export default function TrimesterReportPDF({
                       {act.description ? (
                         <Text style={S.activityDesc}>{act.description}</Text>
                       ) : null}
-                      {act.photos.length > 0 && (
+                      {(act.photos?.length ?? 0) > 0 && (
                         <View style={S.photosRow}>
-                          {act.photos.slice(0, 4).map((url, i) => (
+                          {(act.photos ?? []).slice(0, 4).map((url, i) => (
                             <Image key={i} style={S.photo} src={url} />
                           ))}
-                          {act.photos.length > 4 && (
-                            <Text style={S.photoCount}>+{act.photos.length - 4} fotos</Text>
+                          {(act.photos ?? []).length > 4 && (
+                            <Text style={S.photoCount}>+{(act.photos ?? []).length - 4} fotos</Text>
                           )}
                         </View>
                       )}
