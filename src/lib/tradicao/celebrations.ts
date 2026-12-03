@@ -1,7 +1,8 @@
 // Tradição da família (I-08, fase 1): celebrações do Advento ao Batismo do
 // Senhor. Só nomes e datas; as fichas (2–3 linhas + desafio) são escritas e
 // revistas por quem pratica (F-01 e amigas) e só aparecem com `revisto: true`.
-// Nenhuma destas entradas está revista ainda: a app não mostra nenhuma até lá.
+// Os nomes e as datas aparecem já, marcados "por confirmar", para a revisão se
+// fazer na app (Elton, 28 nov). Nenhuma entrada está revista ainda.
 // Lista para rever no Sheet "Tradição da família | Fichas para rever" (Drive).
 import { baptism, epiphany, type LiturgicalCalendar } from "./liturgical";
 
@@ -100,8 +101,14 @@ export function allCelebrations(from: Date, to: Date, cal: LiturgicalCalendar, p
   return out.sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
-/** O que a app mostra: só as celebrações com ficha revista, da semana que começa nesta segunda. */
+/**
+ * O que a app mostra na semana que começa nesta segunda: todas as celebrações
+ * (Elton, 28 nov: a F-01 revê na própria app). As não revistas aparecem só com
+ * o nome, marcadas "por confirmar"; a ficha (texto e desafio) só com `revisto`.
+ */
 export function weekCelebrations(monday: Date, cal: LiturgicalCalendar, proprioPt = true): Celebration[] {
   const sunday = new Date(monday.getTime() + 6 * 86_400_000);
-  return allCelebrations(monday, sunday, cal, proprioPt).filter((c) => c.revisto && c.ficha);
+  return allCelebrations(monday, sunday, cal, proprioPt).map((c) =>
+    c.revisto && c.ficha ? c : { ...c, ficha: undefined },
+  );
 }

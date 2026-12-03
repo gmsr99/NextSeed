@@ -1,6 +1,6 @@
-// Tradição da família (I-08, fase 1). Em Definições, só para quem foi
-// convidada para o piloto (ou é da equipa). Discreta: quem não a liga nunca a
-// vê noutro sítio. Ligar pede consentimento explícito (convicção religiosa é
+// Tradição da família (I-08, fase 1). Em Metodologias e Definições, para todas
+// as famílias (Elton, 28 nov). Discreta: fechada numa linha até tocarem em
+// "Saber mais"; quem não a liga nunca a vê noutro sítio. Ligar pede consentimento explícito (convicção religiosa é
 // categoria especial, Art. 9.º RGPD); desligar apaga a escolha e o consentimento.
 import { useMemo, useState } from "react";
 import { Sparkles } from "lucide-react";
@@ -37,6 +37,7 @@ export default function FamilyTraditionCard() {
   const [proprio, setProprio] = useState(true);
   const [agree, setAgree] = useState(false);
   const [confirmOff, setConfirmOff] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const yearStart = schoolYearStartFor(new Date());
   const breaks = useMemo(() => traditionBreaks(yearStart), [yearStart]);
@@ -102,10 +103,27 @@ export default function FamilyTraditionCard() {
       {!tradition ? (
         <>
           <p className="text-sm text-muted-foreground">
-            Para famílias que querem que o ano siga o calendário da sua tradição: o tempo litúrgico de cada semana, a
-            antífona do tempo e as pausas em que a liturgia é o currículo. Por agora, a tradição católica.
+            Para famílias que vivem a fé em casa: o calendário litúrgico e o catecismo na vossa semana.
           </p>
-          <Button variant="outline" onClick={openDialog}>Ligar a tradição da família</Button>
+          {expanded ? (
+            <>
+              <p className="text-sm text-muted-foreground">
+                O ano passa a seguir o calendário da vossa tradição: o tempo litúrgico de cada semana, a antífona do
+                tempo, as celebrações principais, o catecismo em família (uma pergunta por semana, do vosso livro) e as
+                pausas em que a liturgia é o currículo. Por agora, a tradição católica. A metodologia que escolheram
+                continua igual.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                As celebrações ainda estão a ser confirmadas por famílias que vivem a tradição. Se virem algum erro,
+                digam-nos em Ajuda › Falar connosco.
+              </p>
+              <Button variant="outline" onClick={openDialog}>Ligar a tradição da família</Button>
+            </>
+          ) : (
+            <Button variant="ghost" size="sm" className="px-0 text-muted-foreground" onClick={() => setExpanded(true)}>
+              Saber mais
+            </Button>
+          )}
         </>
       ) : (
         <>
