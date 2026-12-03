@@ -1,4 +1,5 @@
 import { activityAreas } from "@/lib/activityAreas";
+import InfoTip from "@/components/InfoTip";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { parseISO, format } from "date-fns";
 import { pt } from "date-fns/locale";
@@ -390,6 +391,7 @@ export default function Portfolio() {
           <div className="flex-1">
             <h1 className="text-3xl font-heading font-bold text-foreground flex items-center gap-2">
               <Trophy className="h-7 w-7 text-primary" /> Portfólio
+              <InfoTip label="Portefólio">O registo do que cada criança fez, com fotos, ligado ao currículo. É o que mostram à escola no fim de cada período.</InfoTip>
             </h1>
             <p className="text-muted-foreground mt-1">Atividades e projetos, ligados ao currículo NexSeed.</p>
           </div>

@@ -62,6 +62,10 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 - **T-03**, coluna Estado: `Feito a 3 dez: apagados Forum.tsx, Community.tsx, ParentTraining.tsx e o conteúdo que só elas usavam.`
 - **T-04**, coluna Estado: `Feito a 3 dez: apagado (já não era usado).`
 
+### NexSeed | Backlog (3 dez, entrega 5: T-20)
+- Linha nova a seguir à T-19: `T-20 | Ajuda curta ("i") em toda a app: um só componente, acessível por teclado e leitor de ecrã, que abre ao toque; em conceitos da NexSeed e estados | Pedido do Elton, 2 e 3 dez | M/A | S | Feito a 3 dez: em 18 sítios (Início, Rumo do ano, Planeador, Diário, Portefólio, Fecho da semana, Agenda, Definições). Chega às famílias quando a Vercel publicar (B-11). V-115`
+- Tabela "Para testar", linha nova: `V-115 | Rumo do ano, Início e Planeador (também no telemóvel) | Tocar no "i" junto de "Rumo do ano", "Semana leve", "Fechar a semana" e dos PDF | Abre uma explicação curta; fecha ao tocar outra vez ou com Esc (T-20)`
+
 ## Aplicado
 
 - **3 dez (sincronização pelo Claude com os conectores Google):** Sheet de proveniência: linhas `b22b4d2921` (merge do modo autónomo) e `395957bf52` (chore do modo autónomo), no topo.

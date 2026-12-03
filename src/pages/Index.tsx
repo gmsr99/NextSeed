@@ -207,7 +207,7 @@ export default function Index() {
             {!isWeekend && hasPlan && (
               isLightWeek(allItems) ? (
                 <p className="text-xs text-muted-foreground">
-                  Semana leve: fica a leitura e o momento da manhã; o resto é se der. Não é uma semana falhada.{' '}
+                  Semana leve<InfoTip label="Semana leve">Para semanas difíceis: fica só a leitura e o momento da manhã. O resto continua no plano, se der, e não conta para estarem em dia.</InfoTip>: fica a leitura e o momento da manhã; o resto é se der. Não é uma semana falhada.{' '}
                   <button type="button" className="text-primary hover:underline disabled:opacity-50" disabled={setLightWeek.isPending}
                     onClick={() => setLightWeek.mutate(false)}>Voltar ao plano normal</button>
                 </p>
@@ -234,7 +234,10 @@ export default function Index() {
               itemIds={todayItems.map((i) => i.id)} children={children}
             />
             {showCloseButton && (
-              <Button size="sm" onClick={() => setClosing(true)}><CheckCircle2 className="w-4 h-4 mr-1.5" /> Fechar a semana · 5 min</Button>
+              <span className="inline-flex items-center gap-1">
+                <Button size="sm" onClick={() => setClosing(true)}><CheckCircle2 className="w-4 h-4 mr-1.5" /> Fechar a semana · 5 min</Button>
+                <InfoTip label="Fechar a semana">Marcam o que ficou aprendido e o que precisa de mais. O que precisa de mais volta em revisões curtas no plano seguinte.</InfoTip>
+              </span>
             )}
           </div>
         </section>
@@ -309,6 +312,10 @@ export default function Index() {
                 ) : (
                   <p className="text-sm text-muted-foreground">Esta semana não tem plano.</p>
                 )}
+                <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                  {WEEK_LABEL[week.state]}
+                  <InfoTip label="Estado da semana">"Em dia": as atividades até hoje estão feitas. "Quase lá": faltam algumas, que podem passar para a semana seguinte. As "se houver tempo" não contam.</InfoTip>
+                </p>
                 <Attention rows={year.rows.map((r) => ({ name: r.child.name, n: r.steps.consolidating }))} />
                 <p className="text-xs text-muted-foreground">O que não for dado passa para a semana seguinte.</p>
               </div>
