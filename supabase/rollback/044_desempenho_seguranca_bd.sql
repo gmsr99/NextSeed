@@ -1,0 +1,37 @@
+-- Reverte a 044. Não apaga dados das famílias: só a contagem de pedidos à IA.
+-- As políticas reescritas com "(select …)" têm o mesmo significado e ficam.
+begin;
+drop function if exists public.ai_quota_take(integer);
+drop table if exists public.ai_usage;
+drop index if exists public.children_family_id_idx;
+drop index if exists public.weekly_plan_items_plan_id_idx;
+drop index if exists public.weekly_plan_items_child_id_idx;
+drop index if exists public.activities_family_id_idx;
+drop index if exists public.activities_child_id_idx;
+drop index if exists public.projects_family_id_idx;
+drop index if exists public.projects_child_id_idx;
+drop index if exists public.world_missions_family_id_idx;
+drop index if exists public.mission_completions_mission_id_idx;
+drop index if exists public.mission_completions_child_id_idx;
+drop index if exists public.family_members_user_id_idx;
+drop index if exists public.child_content_progress_content_id_idx;
+drop index if exists public.calendar_events_child_id_idx;
+drop index if exists public.mission_rewards_family_id_idx;
+drop index if exists public.child_milestones_family_id_idx;
+drop index if exists public.analytics_events_user_id_idx;
+drop index if exists public.feedback_submissions_family_id_idx;
+drop index if exists public.feedback_answers_user_id_idx;
+drop index if exists public.activities_plan_item_id_idx;
+drop index if exists public.fin_profiles_family_id_idx;
+drop index if exists public.fin_signals_family_id_idx;
+drop index if exists public.fin_signals_lesson_id_idx;
+drop index if exists public.fin_skill_events_family_id_idx;
+drop index if exists public.fin_skill_events_signal_id_idx;
+drop index if exists public.fin_rituals_family_id_idx;
+drop index if exists public.fin_snapshots_family_id_idx;
+drop index if exists public.family_invites_invited_by_idx;
+drop index if exists public.community_events_municipality_code_idx;
+drop index if exists public.community_events_reviewed_by_idx;
+drop index if exists public.family_event_settings_municipality_code_idx;
+drop index if exists public.calendar_events_community_event_id_idx;
+commit;
