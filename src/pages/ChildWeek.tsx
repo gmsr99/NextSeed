@@ -46,7 +46,7 @@ function ItemButton({ item, stage, small, onToggle }: {
       onClick={() => onToggle(!done)}
       aria-pressed={done}
       className={cn(
-        "w-full flex items-center gap-3 rounded-xl border text-left transition-colors",
+        "w-full min-w-0 flex items-center gap-2.5 rounded-xl border text-left transition-colors",
         small ? "p-2" : "p-3",
         done ? "border-primary/40 bg-primary/5" : "border-border bg-card hover:bg-muted/50",
       )}
@@ -57,7 +57,7 @@ function ItemButton({ item, stage, small, onToggle }: {
       >
         <Icon className={cn(stage === "pre" ? "h-6 w-6" : "h-5 w-5", small && "h-4 w-4")} style={{ color }} />
       </span>
-      <span className={cn("flex-1 leading-snug", stage === "pre" ? "text-lg" : "text-base", small && "text-sm text-muted-foreground", done && "line-through text-muted-foreground")}>
+      <span className={cn("min-w-0 flex-1 leading-snug break-words hyphens-auto", stage === "pre" ? "text-lg" : "text-base", small && "text-sm text-muted-foreground", done && "line-through text-muted-foreground")}>
         {childItemText(item.title, stage)}
       </span>
       <span
@@ -159,7 +159,9 @@ export default function ChildWeek() {
           {opening && <p className="pt-1">{opening} <span className="text-sm text-muted-foreground">(diz em voz alta ou escreve no papel)</span></p>}
         </header>
 
-        <div className="grid gap-4 md:grid-cols-5">
+        {/* T-17: cada dia só fica lado a lado com os outros quando tem largura para o
+            texto (antes, 5 colunas fixas deixavam uma palavra por linha) */}
+        <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))]">
           {days.map((d) => {
             const dayItems = items
               .filter((i) => i.day_of_week === d)
@@ -170,7 +172,7 @@ export default function ChildWeek() {
             return (
               <section
                 key={d}
-                className={cn("rounded-2xl border p-3 space-y-2", d === todayDow ? "border-primary bg-primary/5" : "border-border")}
+                className={cn("min-w-0 rounded-2xl border p-3 space-y-2", d === todayDow ? "border-primary bg-primary/5" : "border-border")}
                 aria-label={DAY_LABELS[d - 1]}
               >
                 <h2 className="flex items-center justify-between font-semibold">
