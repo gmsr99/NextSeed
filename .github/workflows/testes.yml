@@ -23,3 +23,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Migrações novas e testes de RLS num Postgres 17 local, com a estrutura
+      # da produção (sem dados): scripts/db-test/
+      - run: npm run db:test -- $(ls supabase/migrations/*.sql | awk -F/ '$NF >= "043"')
