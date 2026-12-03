@@ -696,34 +696,38 @@ export default function WeeklyPlanner() {
     }
   };
 
-  const handleDownloadPDFs = async () => {
+  // P-42 (3 dez): os mesmos PDF para descarregar e para o email. Tudo o que se
+  // imprime da semana: horário, guia, mapa das crianças, folha da semana,
+  // Financinhas (se houver aulas preparadas) e guia de leitura (se houver episódios).
+  type WeekPdf = { kind: "horario" | "guia" | "mapa" | "folha" | "financinhas" | "leitura"; name: string; blob: Blob };
+  const buildWeekPDFs = async (include: { folha: boolean }): Promise<WeekPdf[]> => {
     const familyName = family?.name ?? "Família";
+    const day = format(weekStart, "yyyy-MM-dd");
+    const out: WeekPdf[] = [];
 
     const { default: SchedulePDFComp } = await import("@/components/pdf/SchedulePDF");
-    const scheduleBlob = await pdf(
+    out.push({ kind: "horario", name: `nexseed-horario-${day}.pdf`, blob: await pdf(
       <SchedulePDFComp children={children} planItems={planItems} weekStart={weekStart} familyName={familyName} extracurriculars={extracurriculars} routine={planRoutine} liturgyOn={!!tradition} />
-    ).toBlob();
-    const a1 = document.createElement("a");
-    a1.href = URL.createObjectURL(scheduleBlob);
-    a1.download = `nexseed-horario-${format(weekStart, "yyyy-MM-dd")}.pdf`;
-    a1.click();
+    ).toBlob() });
 
     const { default: ActivityGuidePDFComp } = await import("@/components/pdf/ActivityGuidePDF");
-    const guideBlob = await pdf(
+    out.push({ kind: "guia", name: `nexseed-guia-${day}.pdf`, blob: await pdf(
       <ActivityGuidePDFComp children={children} planItems={planItems} weekStart={weekStart} familyName={familyName} weekFocus={weekFocusByChild} weekTheme={weeklyReadingTheme || weekTheme} routine={planRoutine} liturgy={weekLiturgy(weekStart, tradition)} catechism={weekCat} />
-    ).toBlob();
-    const a2 = document.createElement("a");
-    a2.href = URL.createObjectURL(guideBlob);
-    a2.download = `nexseed-guia-${format(weekStart, "yyyy-MM-dd")}.pdf`;
-    a2.click();
+    ).toBlob() });
 
     // R-11: o mapa da semana de cada criança
     const { default: ChildWeekMapPDFComp } = await import("@/components/pdf/ChildWeekMapPDF");
-    const mapBlob = await pdf(<ChildWeekMapPDFComp children={children} planItems={planItems} weekStart={weekStart} interestsByChild={childInterests} weekTheme={weekTheme || weeklyReadingTheme} />).toBlob();
-    const a4 = document.createElement("a");
-    a4.href = URL.createObjectURL(mapBlob);
-    a4.download = `nexseed-mapa-criancas-${format(weekStart, "yyyy-MM-dd")}.pdf`;
-    a4.click();
+    out.push({ kind: "mapa", name: `nexseed-mapa-criancas-${day}.pdf`, blob: await pdf(
+      <ChildWeekMapPDFComp children={children} planItems={planItems} weekStart={weekStart} interestsByChild={childInterests} weekTheme={weekTheme || weeklyReadingTheme} />
+    ).toBlob() });
+
+    // R-07: a folha compacta da semana
+    if (include.folha) {
+      const { default: WeekSheetPDFComp } = await import("@/components/pdf/WeekSheetPDF");
+      out.push({ kind: "folha", name: `nexseed-folha-${day}.pdf`, blob: await pdf(
+        <WeekSheetPDFComp children={children} planItems={planItems} weekStart={weekStart} familyName={familyName} hours={showsHours(routine)} />
+      ).toBlob() });
+    }
 
     // I-21: Financinhas da semana, só com aulas preparadas
     const finEntries = finSessions.filter((s) => s.lesson).map((s) => {
@@ -737,24 +741,25 @@ export default function WeeklyPlanner() {
     });
     if (finEntries.length > 0) {
       const { default: FinPDF } = await import("@/components/pdf/FinancinhasWeekPDF");
-      const finBlob = await pdf(<FinPDF entries={finEntries} weekStart={weekStart} />).toBlob();
-      const a5 = document.createElement("a");
-      a5.href = URL.createObjectURL(finBlob);
-      a5.download = `nexseed-financinhas-${format(weekStart, "yyyy-MM-dd")}.pdf`;
-      a5.click();
+      out.push({ kind: "financinhas", name: `nexseed-financinhas-${day}.pdf`, blob: await pdf(<FinPDF entries={finEntries} weekStart={weekStart} />).toBlob() });
     }
 
-    // Guia de Leitura — só gera se existirem episódios
-    const readingItems = planItems.filter((i) => i.discipline === "reading");
-    if (readingItems.length > 0) {
+    // Guia de Leitura — só se existirem episódios
+    if (planItems.some((i) => i.discipline === "reading")) {
       const { default: ReadingGuidePDFComp } = await import("@/components/pdf/ReadingGuidePDF");
-      const readingGuideBlob = await pdf(
+      out.push({ kind: "leitura", name: `nexseed-leitura-${day}.pdf`, blob: await pdf(
         <ReadingGuidePDFComp children={children} planItems={planItems} weekStart={weekStart} familyName={familyName} />
-      ).toBlob();
-      const a3 = document.createElement("a");
-      a3.href = URL.createObjectURL(readingGuideBlob);
-      a3.download = `nexseed-leitura-${format(weekStart, "yyyy-MM-dd")}.pdf`;
-      a3.click();
+      ).toBlob() });
+    }
+    return out;
+  };
+
+  const handleDownloadPDFs = async () => {
+    for (const f of await buildWeekPDFs({ folha: false })) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(f.blob);
+      a.download = f.name;
+      a.click();
     }
   };
 
@@ -779,57 +784,18 @@ export default function WeeklyPlanner() {
       if (sessionErr) throw new Error("Sessão expirada. Por favor recarrega a página.");
 
       const savedPlanId = planId ?? await persistPlan();
-      const familyName = family.name;
-
-      const { default: SchedulePDFComp } = await import("@/components/pdf/SchedulePDF");
-      const scheduleBlob = await pdf(
-        <SchedulePDFComp children={children} planItems={planItems} weekStart={weekStart} familyName={familyName} extracurriculars={extracurriculars} routine={planRoutine} liturgyOn={!!tradition} />
-      ).toBlob();
-
-      const { default: ActivityGuidePDFComp } = await import("@/components/pdf/ActivityGuidePDF");
-      const guideBlob = await pdf(
-        <ActivityGuidePDFComp children={children} planItems={planItems} weekStart={weekStart} familyName={familyName} weekFocus={weekFocusByChild} weekTheme={weeklyReadingTheme || weekTheme} routine={planRoutine} liturgy={weekLiturgy(weekStart, tradition)} catechism={weekCat} />
-      ).toBlob();
-
       const toBase64 = (blob: Blob): Promise<string> =>
         new Promise((res) => {
           const reader = new FileReader();
           reader.onload = () => res((reader.result as string).split(",")[1]);
           reader.readAsDataURL(blob);
         });
-
-      const scheduleB64 = await toBase64(scheduleBlob);
-      const guideB64 = await toBase64(guideBlob);
-      // R-11: o mapa da semana de cada criança (a função só o anexa depois de publicada de novo)
-      const { default: ChildWeekMapPDFComp } = await import("@/components/pdf/ChildWeekMapPDF");
-      const mapB64 = await toBase64(await pdf(<ChildWeekMapPDFComp children={children} planItems={planItems} weekStart={weekStart} interestsByChild={childInterests} weekTheme={weekTheme || weeklyReadingTheme} />).toBlob());
-
-      // Guia de Leitura — opcional, só gerado se existirem episódios
-      let readingGuideB64: string | null = null;
-      const readingItems = planItems.filter((i) => i.discipline === "reading");
-      if (readingItems.length > 0) {
-        const { default: ReadingGuidePDFComp } = await import("@/components/pdf/ReadingGuidePDF");
-        const readingGuideBlob = await pdf(
-          <ReadingGuidePDFComp children={children} planItems={planItems} weekStart={weekStart} familyName={familyName} />
-        ).toBlob();
-        readingGuideB64 = await toBase64(readingGuideBlob);
-      }
+      // P-42: todos os PDF da semana. A família e os destinatários vêm do login, no servidor.
+      const files = await buildWeekPDFs({ folha: true });
+      const attachments = await Promise.all(files.map(async (f) => ({ kind: f.kind, filename: f.name, content: await toBase64(f.blob) })));
 
       const { error: fnErr } = await supabase.functions.invoke("send-weekly-plan", {
-        body: {
-          to: family.email,
-          familyId: family.id,
-          familyName,
-          weekLabel: formatWeekRange(weekStart),
-          scheduleB64,
-          guideB64,
-          scheduleName: `nexseed-horario-${format(weekStart, "yyyy-MM-dd")}.pdf`,
-          guideName: `nexseed-guia-${format(weekStart, "yyyy-MM-dd")}.pdf`,
-          readingGuideB64,
-          readingGuideName: `nexseed-leitura-${format(weekStart, "yyyy-MM-dd")}.pdf`,
-          mapB64,
-          mapName: `nexseed-mapa-criancas-${format(weekStart, "yyyy-MM-dd")}.pdf`,
-        },
+        body: { weekLabel: formatWeekRange(weekStart), attachments },
       });
 
       if (fnErr) {
