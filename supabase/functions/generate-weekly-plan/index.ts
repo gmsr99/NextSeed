@@ -88,8 +88,10 @@ Deno.serve(async (req) => {
   });
   const { data: quota, error: quotaErr } = await userClient.rpc("ai_quota_take", { p_limit: DAILY_LIMIT });
   if (quotaErr) {
-    // Sem a migração 044 a função ainda não existe: segue sem quota
-    if (!/ai_quota_take|PGRST202|42883/.test(`${quotaErr.code} ${quotaErr.message}`)) {
+    // Sem sessão (chave pública) a função de quota é recusada: não passa
+    if (quotaErr.code === "42501") return json({ error: "Sessão em falta.", code: "session" }, 401);
+    // Só a ausência da migração 044 (função inexistente) deixa seguir sem quota
+    if (quotaErr.code !== "PGRST202" && quotaErr.code !== "42883") {
       console.error("quota:", quotaErr.code);
       return json({ error: "Não foi possível confirmar a conta. Tentem outra vez.", code: "other" }, 503);
     }
