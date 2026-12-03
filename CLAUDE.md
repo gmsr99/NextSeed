@@ -42,8 +42,14 @@ npm run dev       # servidor local
 npm run build     # build de produção (tem de passar)
 npm test          # vitest (tem de passar)
 npm run lint
-npx tsc -p tsconfig.app.json --noEmit   # tem erros antigos (ver T-02); não acrescentar novos
+npm run typecheck # 0 erros desde 3 dez (T-02): manter assim
+npm run db:test -- supabase/migrations/0NN_x.sql   # migração + testes de RLS num Postgres 17 local
+npm run e2e       # testes ponta a ponta (ver e2e/README.md)
 ```
+
+**Testar migrações antes da produção (obrigatório):** `npm run db:test -- <migração>` arranca um Postgres 17 local (sem Docker), aplica `scripts/db-test/shim.sql` (o mínimo do Supabase) e `scripts/db-test/prod_schema.sql` (estrutura da produção, sem dados), depois a migração duas vezes (tem de ser idempotente) e os testes `supabase/tests/*.test.sql`. Testar também a reversão (`supabase/rollback/`). Depois de aplicar na produção: `npm run db:snapshot` e `npm run db:types` (com `SUPABASE_ACCESS_TOKEN` da Keychain).
+
+**Conta de demonstração (família fictícia, crianças C1 e C2):** `teste.automatico@nexseed.pt`, password na Keychain (`nexseed-demo-password`). Usar para testes ponta a ponta e para experimentar funções (ex.: `send-sunday-reminder?teste=<family_id>`). Nunca usar contas de famílias reais.
 
 ## Convenções do código (respeitar)
 - **Isolamento por família:** todas as tabelas filtram por `family_id` e a RLS valida com `my_family_id()`. Nunca filtrar por `user_id`.
@@ -52,7 +58,7 @@ npx tsc -p tsconfig.app.json --noEmit   # tem erros antigos (ver T-02); não acr
 - **Edge functions:** sempre `verify_jwt=true`; o destinatário ou a família vêm do JWT, nunca do corpo do pedido.
 - **Ano escolar:** `children.school_year` tem CHECK com os valores da app; "Pré-escolar" com P maiúsculo.
 - **Supabase em produção (decisão do dono, 25 nov; substitui a de 5 nov):** o Claude pode aplicar migrações, publicar edge functions e correr SQL na produção (projeto `lqznbdfgyeikeepxgeoo`), quando o utilizador da sessão (Gil ou Elton) o pedir. Ver "Acesso ao Supabase" abaixo. Atenção: alterações em `supabase/functions/` **não** são publicadas pela Vercel; publicam-se à parte.
-- **Migrações:** ficheiros numerados em `supabase/migrations/` (028 reservada para os consentimentos, ainda por aplicar até os textos legais estarem revistos; 029–033 aplicadas a 25 nov; 034 é a cascata dos convites ao apagar a conta; 035 (ramo fix/convite-sem-onboarding, por aplicar) tira a família própria a quem entra por convite; 036 é o horário com ou sem horas; 037 conta as revisões seguidas de cada tema; 038 é o catecismo em família; 036 a 041 aplicadas a 1 dez; 039 é uma atividade em várias áreas; 040 tira a regra antiga "um plano por semana" que fazia falhar o guardar (V-31); 041 é a Agenda da comunidade; 042 reservada para o I-29; 043 faz quem entra por convite ficar na família do convite, sem família própria (aplicada a 3 dez); próximo: 044).
+- **Migrações:** ficheiros numerados em `supabase/migrations/` (028 reservada para os consentimentos, ainda por aplicar até os textos legais estarem revistos; 029–033 aplicadas a 25 nov; 034 é a cascata dos convites ao apagar a conta; 035 (ramo fix/convite-sem-onboarding, por aplicar) tira a família própria a quem entra por convite; 036 é o horário com ou sem horas; 037 conta as revisões seguidas de cada tema; 038 é o catecismo em família; 036 a 041 aplicadas a 1 dez; 039 é uma atividade em várias áreas; 040 tira a regra antiga "um plano por semana" que fazia falhar o guardar (V-31); 041 é a Agenda da comunidade; 042 reservada para o I-29; 043 faz quem entra por convite ficar na família do convite, sem família própria; 044 índices, políticas RLS com "(select …)" e quota diária de IA; 045 limite diário de envios por família; 046 títulos do plano num só pedido; 043 a 046 aplicadas a 3 dez; próximo: 047). Reversões em `supabase/rollback/`.
 
 ## Acesso ao Supabase (produção)
 O token de acesso fica na Keychain do macOS com o nome `nexseed-supabase-token`. **Nunca** em ficheiros, commits, logs, memória ou mensagens.
