@@ -17,6 +17,12 @@ create table if not exists public.activities (
   extra_disciplines text[] not null
 );
 
+create table if not exists public.ai_usage (
+  family_id uuid not null,
+  day date not null,
+  calls integer not null
+);
+
 create table if not exists public.analytics_events (
   id uuid not null,
   user_id uuid not null,
@@ -245,6 +251,13 @@ create table if not exists public.family_traditions (
   catechism_name text,
   catechism_questions jsonb not null,
   catechism_pos smallint not null
+);
+
+create table if not exists public.family_usage (
+  family_id uuid not null,
+  day date not null,
+  kind text not null,
+  calls integer not null
 );
 
 create table if not exists public.family_week_routines (
@@ -701,6 +714,32 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.ai_quota_take(p_limit integer DEFAULT 300)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_family uuid := public.my_family_id();
+  v_day date := (now() at time zone 'Europe/Lisbon')::date;
+  v_calls integer;
+begin
+  if v_family is null then
+    return jsonb_build_object('ok', false, 'reason', 'sem_familia');
+  end if;
+  insert into public.ai_usage as u (family_id, day, calls)
+  values (v_family, v_day, 1)
+  on conflict (family_id, day) do update set calls = u.calls + 1
+  returning calls into v_calls;
+  if v_calls > greatest(p_limit, 1) then
+    return jsonb_build_object('ok', false, 'reason', 'limite_diario', 'calls', v_calls, 'limit', p_limit);
+  end if;
+  return jsonb_build_object('ok', true, 'calls', v_calls, 'limit', p_limit);
+end;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.bump_trigger_counter(p_key text)
  RETURNS integer
  LANGUAGE sql
@@ -837,6 +876,39 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.usage_take(p_kind text, p_limit integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_family uuid := public.my_family_id();
+  v_day date := (now() at time zone 'Europe/Lisbon')::date;
+  v_calls integer;
+begin
+  if v_family is null then
+    return jsonb_build_object('ok', false, 'reason', 'sem_familia');
+  end if;
+  if p_kind is null or p_kind !~ '^[a-z_]{1,40}$' then
+    raise exception 'tipo inválido';
+  end if;
+  insert into public.family_usage as u (family_id, day, kind, calls)
+  values (v_family, v_day, p_kind, 1)
+  on conflict (family_id, day, kind) do update set calls = u.calls + 1
+  returning calls into v_calls;
+  if v_calls > greatest(p_limit, 1) then
+    return jsonb_build_object('ok', false, 'reason', 'limite_diario', 'calls', v_calls, 'limit', p_limit);
+  end if;
+  return jsonb_build_object('ok', true, 'calls', v_calls, 'limit', p_limit);
+end;
+$function$
+;
+
+alter table public.activities alter column photos set default '{}'::text[];
+
+alter table public.activities alter column id set default extensions.uuid_generate_v4();
+
 alter table public.activities alter column extra_disciplines set default '{}'::text[];
 
 alter table public.activities alter column updated_at set default now();
@@ -845,151 +917,153 @@ alter table public.activities alter column created_at set default now();
 
 alter table public.activities alter column is_public set default false;
 
-alter table public.activities alter column photos set default '{}'::text[];
+alter table public.ai_usage alter column day set default ((now() AT TIME ZONE 'Europe/Lisbon'::text))::date;
 
-alter table public.activities alter column id set default extensions.uuid_generate_v4();
-
-alter table public.analytics_events alter column user_id set default auth.uid();
+alter table public.ai_usage alter column calls set default 0;
 
 alter table public.analytics_events alter column created_at set default now();
 
 alter table public.analytics_events alter column props set default '{}'::jsonb;
 
+alter table public.analytics_events alter column user_id set default auth.uid();
+
 alter table public.analytics_events alter column id set default gen_random_uuid();
-
-alter table public.calendar_events alter column id set default gen_random_uuid();
-
-alter table public.calendar_events alter column type set default 'evento'::text;
 
 alter table public.calendar_events alter column created_at set default now();
 
-alter table public.child_content_progress alter column id set default gen_random_uuid();
+alter table public.calendar_events alter column type set default 'evento'::text;
 
-alter table public.child_content_progress alter column updated_at set default now();
+alter table public.calendar_events alter column id set default gen_random_uuid();
+
+alter table public.child_content_progress alter column id set default gen_random_uuid();
 
 alter table public.child_content_progress alter column created_at set default now();
 
-alter table public.child_content_progress alter column review_count set default 0;
+alter table public.child_content_progress alter column updated_at set default now();
 
 alter table public.child_content_progress alter column status set default 'a_aprender'::text;
 
-alter table public.child_manuals alter column created_at set default now();
-
-alter table public.child_manuals alter column start_date set default CURRENT_DATE;
-
-alter table public.child_manuals alter column id set default gen_random_uuid();
-
-alter table public.child_manuals alter column entries set default '[]'::jsonb;
+alter table public.child_content_progress alter column review_count set default 0;
 
 alter table public.child_manuals alter column updated_at set default now();
 
-alter table public.child_milestones alter column category set default 'geral'::text;
+alter table public.child_manuals alter column start_date set default CURRENT_DATE;
 
-alter table public.child_milestones alter column created_at set default now();
+alter table public.child_manuals alter column entries set default '[]'::jsonb;
+
+alter table public.child_manuals alter column id set default gen_random_uuid();
+
+alter table public.child_manuals alter column created_at set default now();
 
 alter table public.child_milestones alter column id set default gen_random_uuid();
 
-alter table public.children alter column interests set default '{}'::text[];
+alter table public.child_milestones alter column created_at set default now();
+
+alter table public.child_milestones alter column category set default 'geral'::text;
 
 alter table public.children alter column id set default extensions.uuid_generate_v4();
 
-alter table public.children alter column created_at set default now();
-
 alter table public.children alter column updated_at set default now();
 
-alter table public.community_events alter column submitted_by set default auth.uid();
+alter table public.children alter column created_at set default now();
 
-alter table public.community_events alter column kind set default 'evento'::text;
+alter table public.children alter column interests set default '{}'::text[];
 
 alter table public.community_events alter column recurrence set default 'none'::text;
 
-alter table public.community_events alter column source set default 'manual'::text;
+alter table public.community_events alter column kind set default 'evento'::text;
 
-alter table public.community_events alter column status set default 'pendente'::text;
+alter table public.community_events alter column id set default gen_random_uuid();
 
 alter table public.community_events alter column created_at set default now();
 
 alter table public.community_events alter column updated_at set default now();
 
-alter table public.community_events alter column id set default gen_random_uuid();
+alter table public.community_events alter column source set default 'manual'::text;
 
 alter table public.community_events alter column all_day set default false;
 
-alter table public.curriculum_contents alter column id set default gen_random_uuid();
+alter table public.community_events alter column submitted_by set default auth.uid();
 
-alter table public.curriculum_contents alter column created_at set default now();
+alter table public.community_events alter column status set default 'pendente'::text;
+
+alter table public.curriculum_contents alter column id set default gen_random_uuid();
 
 alter table public.curriculum_contents alter column sort_order set default 0;
 
-alter table public.curriculum_coverage alter column created_at set default now();
+alter table public.curriculum_contents alter column created_at set default now();
 
 alter table public.curriculum_coverage alter column id set default gen_random_uuid();
 
 alter table public.curriculum_coverage alter column source set default 'ai'::text;
 
-alter table public.curriculum_disciplines alter column id set default gen_random_uuid();
-
-alter table public.curriculum_disciplines alter column objectives set default '[]'::jsonb;
+alter table public.curriculum_coverage alter column created_at set default now();
 
 alter table public.curriculum_disciplines alter column created_at set default now();
 
-alter table public.extracurricular_activities alter column is_active set default true;
+alter table public.curriculum_disciplines alter column objectives set default '[]'::jsonb;
+
+alter table public.curriculum_disciplines alter column id set default gen_random_uuid();
 
 alter table public.extracurricular_activities alter column id set default gen_random_uuid();
 
 alter table public.extracurricular_activities alter column travel_time_minutes set default 0;
 
+alter table public.extracurricular_activities alter column is_active set default true;
+
 alter table public.extracurricular_activities alter column created_at set default now();
+
+alter table public.families alter column id set default extensions.uuid_generate_v4();
 
 alter table public.families alter column onboarding_step set default 0;
 
 alter table public.families alter column created_at set default now();
 
-alter table public.families alter column id set default extensions.uuid_generate_v4();
+alter table public.family_calendars alter column updated_at set default now();
 
 alter table public.family_calendars alter column review_weeks set default true;
 
-alter table public.family_calendars alter column updated_at set default now();
-
 alter table public.family_calendars alter column breaks set default '[]'::jsonb;
-
-alter table public.family_event_settings alter column updated_at set default now();
 
 alter table public.family_event_settings alter column preferences set default '{}'::jsonb;
 
-alter table public.family_invites alter column created_at set default now();
+alter table public.family_event_settings alter column updated_at set default now();
 
 alter table public.family_invites alter column status set default 'pending'::text;
 
+alter table public.family_invites alter column created_at set default now();
+
 alter table public.family_invites alter column id set default gen_random_uuid();
-
-alter table public.family_members alter column joined_at set default now();
-
-alter table public.family_members alter column role set default 'member'::text;
 
 alter table public.family_members alter column id set default gen_random_uuid();
 
-alter table public.family_methodologies alter column priority set default 1;
+alter table public.family_members alter column role set default 'member'::text;
+
+alter table public.family_members alter column joined_at set default now();
 
 alter table public.family_methodologies alter column selected_at set default now();
 
-alter table public.family_notification_prefs alter column sunday_reminder set default true;
+alter table public.family_methodologies alter column priority set default 1;
 
 alter table public.family_notification_prefs alter column updated_at set default now();
 
-alter table public.family_traditions alter column catechism_pos set default 0;
+alter table public.family_notification_prefs alter column sunday_reminder set default true;
 
 alter table public.family_traditions alter column catechism_questions set default '[]'::jsonb;
-
-alter table public.family_traditions alter column consented_at set default now();
 
 alter table public.family_traditions alter column calendar set default 'atual'::text;
 
 alter table public.family_traditions alter column updated_at set default now();
 
+alter table public.family_traditions alter column catechism_pos set default 0;
+
 alter table public.family_traditions alter column proprio_pt set default true;
 
-alter table public.family_week_routines alter column schedule_mode set default 'blocos'::text;
+alter table public.family_traditions alter column consented_at set default now();
+
+alter table public.family_usage alter column calls set default 0;
+
+alter table public.family_usage alter column day set default ((now() AT TIME ZONE 'Europe/Lisbon'::text))::date;
 
 alter table public.family_week_routines alter column days set default '["full", "full", "full", "full", "full"]'::jsonb;
 
@@ -997,21 +1071,27 @@ alter table public.family_week_routines alter column outing set default true;
 
 alter table public.family_week_routines alter column updated_at set default now();
 
+alter table public.family_week_routines alter column schedule_mode set default 'blocos'::text;
+
+alter table public.feedback_answers alter column user_id set default auth.uid();
+
 alter table public.feedback_answers alter column created_at set default now();
 
 alter table public.feedback_answers alter column id set default gen_random_uuid();
 
-alter table public.feedback_answers alter column user_id set default auth.uid();
-
 alter table public.feedback_config alter column updated_at set default now();
+
+alter table public.feedback_submissions alter column user_id set default auth.uid();
 
 alter table public.feedback_submissions alter column id set default gen_random_uuid();
 
-alter table public.feedback_submissions alter column created_at set default now();
-
 alter table public.feedback_submissions alter column status set default 'shown'::text;
 
-alter table public.feedback_submissions alter column user_id set default auth.uid();
+alter table public.feedback_submissions alter column created_at set default now();
+
+alter table public.feedback_trigger_state alter column shown_count set default 0;
+
+alter table public.feedback_trigger_state alter column consumed set default false;
 
 alter table public.feedback_trigger_state alter column meta set default '{}'::jsonb;
 
@@ -1021,14 +1101,6 @@ alter table public.feedback_trigger_state alter column user_id set default auth.
 
 alter table public.feedback_trigger_state alter column counter set default 0;
 
-alter table public.feedback_trigger_state alter column shown_count set default 0;
-
-alter table public.feedback_trigger_state alter column consumed set default false;
-
-alter table public.fin_lessons alter column id set default gen_random_uuid();
-
-alter table public.fin_lessons alter column module_week set default 1;
-
 alter table public.fin_lessons alter column skill_codes set default '{}'::text[];
 
 alter table public.fin_lessons alter column theme_numbers set default '{}'::smallint[];
@@ -1037,27 +1109,27 @@ alter table public.fin_lessons alter column status set default 'por_dar'::text;
 
 alter table public.fin_lessons alter column created_at set default now();
 
-alter table public.fin_lessons alter column updated_at set default now();
-
 alter table public.fin_lessons alter column source set default 'app'::text;
 
+alter table public.fin_lessons alter column updated_at set default now();
+
+alter table public.fin_lessons alter column module_week set default 1;
+
+alter table public.fin_lessons alter column id set default gen_random_uuid();
+
+alter table public.fin_profiles alter column started_on set default CURRENT_DATE;
+
+alter table public.fin_profiles alter column updated_at set default now();
+
 alter table public.fin_profiles alter column created_at set default now();
+
+alter table public.fin_profiles alter column stage set default 'trilho'::text;
 
 alter table public.fin_profiles alter column character_mode set default 'generico'::text;
 
 alter table public.fin_profiles alter column ritual_weekday set default 6;
 
-alter table public.fin_profiles alter column updated_at set default now();
-
-alter table public.fin_profiles alter column stage set default 'trilho'::text;
-
-alter table public.fin_profiles alter column started_on set default CURRENT_DATE;
-
-alter table public.fin_rituals alter column floor_restored set default false;
-
 alter table public.fin_rituals alter column updated_at set default now();
-
-alter table public.fin_rituals alter column created_at set default now();
 
 alter table public.fin_rituals alter column id set default gen_random_uuid();
 
@@ -1065,33 +1137,39 @@ alter table public.fin_rituals alter column done set default true;
 
 alter table public.fin_rituals alter column floor_used set default false;
 
-alter table public.fin_signals alter column status set default 'pendente'::text;
+alter table public.fin_rituals alter column floor_restored set default false;
+
+alter table public.fin_rituals alter column created_at set default now();
+
+alter table public.fin_signals alter column origin set default 'aula'::text;
 
 alter table public.fin_signals alter column created_at set default now();
 
+alter table public.fin_signals alter column status set default 'pendente'::text;
+
 alter table public.fin_signals alter column id set default gen_random_uuid();
 
-alter table public.fin_signals alter column origin set default 'aula'::text;
+alter table public.fin_skill_events alter column id set default gen_random_uuid();
 
 alter table public.fin_skill_events alter column created_at set default now();
 
 alter table public.fin_skill_events alter column observed_on set default CURRENT_DATE;
 
-alter table public.fin_skill_events alter column id set default gen_random_uuid();
-
-alter table public.fin_snapshots alter column created_at set default now();
-
-alter table public.fin_snapshots alter column id set default gen_random_uuid();
-
 alter table public.fin_snapshots alter column answers set default '{}'::jsonb;
 
 alter table public.fin_snapshots alter column taken_on set default CURRENT_DATE;
 
-alter table public.literacy_progress alter column id set default gen_random_uuid();
+alter table public.fin_snapshots alter column id set default gen_random_uuid();
+
+alter table public.fin_snapshots alter column created_at set default now();
 
 alter table public.literacy_progress alter column status set default 'not_started'::text;
 
 alter table public.literacy_progress alter column updated_at set default now();
+
+alter table public.literacy_progress alter column id set default gen_random_uuid();
+
+alter table public.methodologies alter column created_at set default now();
 
 alter table public.methodologies alter column is_active set default true;
 
@@ -1101,15 +1179,13 @@ alter table public.methodologies alter column keywords set default '{}'::text[];
 
 alter table public.methodologies alter column id set default gen_random_uuid();
 
-alter table public.methodologies alter column created_at set default now();
+alter table public.methodology_activities alter column sort_order set default 0;
+
+alter table public.methodology_activities alter column id set default gen_random_uuid();
 
 alter table public.methodology_activities alter column materials set default '{}'::text[];
 
 alter table public.methodology_activities alter column created_at set default now();
-
-alter table public.methodology_activities alter column sort_order set default 0;
-
-alter table public.methodology_activities alter column id set default gen_random_uuid();
 
 alter table public.methodology_principles alter column id set default gen_random_uuid();
 
@@ -1123,75 +1199,77 @@ alter table public.mission_completions alter column points_earned set default 10
 
 alter table public.mission_completions alter column completed_at set default now();
 
-alter table public.mission_rewards alter column id set default gen_random_uuid();
+alter table public.mission_rewards alter column is_active set default true;
 
 alter table public.mission_rewards alter column created_at set default now();
 
-alter table public.mission_rewards alter column is_active set default true;
+alter table public.mission_rewards alter column id set default gen_random_uuid();
 
-alter table public.nexseed_curriculum alter column is_active set default true;
+alter table public.nexseed_curriculum alter column created_at set default now();
 
 alter table public.nexseed_curriculum alter column id set default gen_random_uuid();
 
 alter table public.nexseed_curriculum alter column source set default 'nexseed'::text;
 
-alter table public.nexseed_curriculum alter column created_at set default now();
+alter table public.nexseed_curriculum alter column is_active set default true;
 
 alter table public.pilot_features alter column created_at set default now();
 
+alter table public.projects alter column created_at set default now();
+
 alter table public.projects alter column id set default extensions.uuid_generate_v4();
 
-alter table public.projects alter column updated_at set default now();
-
-alter table public.projects alter column created_at set default now();
+alter table public.projects alter column status set default 'active'::text;
 
 alter table public.projects alter column phases set default '[]'::jsonb;
 
-alter table public.projects alter column status set default 'active'::text;
+alter table public.projects alter column updated_at set default now();
+
+alter table public.reward_redemptions alter column id set default gen_random_uuid();
 
 alter table public.reward_redemptions alter column status set default 'pending'::text;
 
 alter table public.reward_redemptions alter column requested_at set default now();
 
-alter table public.reward_redemptions alter column id set default gen_random_uuid();
-
 alter table public.sunday_reminders_sent alter column sent_at set default now();
 
 alter table public.team_admins alter column created_at set default now();
 
-alter table public.weekly_plan_items alter column sort_order set default 0;
-
-alter table public.weekly_plan_items alter column created_at set default now();
-
-alter table public.weekly_plan_items alter column is_friday_world set default false;
-
 alter table public.weekly_plan_items alter column materials set default '{}'::text[];
+
+alter table public.weekly_plan_items alter column sort_order set default 0;
 
 alter table public.weekly_plan_items alter column id set default extensions.uuid_generate_v4();
 
-alter table public.weekly_plans alter column id set default extensions.uuid_generate_v4();
+alter table public.weekly_plan_items alter column is_friday_world set default false;
+
+alter table public.weekly_plan_items alter column created_at set default now();
 
 alter table public.weekly_plans alter column version set default 1;
 
-alter table public.weekly_plans alter column updated_at set default now();
+alter table public.weekly_plans alter column id set default extensions.uuid_generate_v4();
 
-alter table public.weekly_plans alter column created_at set default now();
+alter table public.weekly_plans alter column updated_at set default now();
 
 alter table public.weekly_plans alter column status set default 'draft'::text;
 
 alter table public.weekly_plans alter column child_interests set default '{}'::jsonb;
 
+alter table public.weekly_plans alter column created_at set default now();
+
+alter table public.world_missions alter column is_template set default false;
+
 alter table public.world_missions alter column id set default extensions.uuid_generate_v4();
 
 alter table public.world_missions alter column points set default 10;
-
-alter table public.world_missions alter column is_template set default false;
 
 alter table public.world_missions alter column created_at set default now();
 
 alter table public.activities add constraint activities_extra_disciplines_len CHECK ((cardinality(extra_disciplines) <= 8));
 
 alter table public.activities add constraint activities_pkey PRIMARY KEY (id);
+
+alter table public.ai_usage add constraint ai_usage_pkey PRIMARY KEY (family_id, day);
 
 alter table public.analytics_events add constraint analytics_events_pkey PRIMARY KEY (id);
 
@@ -1320,6 +1398,10 @@ alter table public.family_traditions add constraint family_traditions_catechism_
 alter table public.family_traditions add constraint family_traditions_pkey PRIMARY KEY (family_id);
 
 alter table public.family_traditions add constraint family_traditions_tradition_check CHECK ((tradition = 'catolica'::text));
+
+alter table public.family_usage add constraint family_usage_kind_check CHECK ((kind ~ '^[a-z_]{1,40}$'::text));
+
+alter table public.family_usage add constraint family_usage_pkey PRIMARY KEY (family_id, day, kind);
 
 alter table public.family_week_routines add constraint family_week_routines_days_check CHECK (((jsonb_typeof(days) = 'array'::text) AND (jsonb_array_length(days) = 5)));
 
@@ -1485,6 +1567,8 @@ alter table public.activities add constraint activities_family_id_fkey FOREIGN K
 
 alter table public.activities add constraint activities_plan_item_id_fkey FOREIGN KEY (plan_item_id) REFERENCES weekly_plan_items(id) ON DELETE SET NULL;
 
+alter table public.ai_usage add constraint ai_usage_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
+
 alter table public.analytics_events add constraint analytics_events_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE SET NULL;
 
 alter table public.analytics_events add constraint analytics_events_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
@@ -1550,6 +1634,8 @@ alter table public.family_methodologies add constraint family_methodologies_meth
 alter table public.family_notification_prefs add constraint family_notification_prefs_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
 
 alter table public.family_traditions add constraint family_traditions_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
+
+alter table public.family_usage add constraint family_usage_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
 
 alter table public.family_week_routines add constraint family_week_routines_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
 
@@ -1629,7 +1715,21 @@ alter table public.weekly_plans add constraint weekly_plans_family_id_fkey FOREI
 
 alter table public.world_missions add constraint world_missions_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
 
+CREATE INDEX activities_child_id_idx ON public.activities USING btree (child_id);
+
+CREATE INDEX activities_family_id_idx ON public.activities USING btree (family_id);
+
+CREATE INDEX activities_plan_item_id_idx ON public.activities USING btree (plan_item_id);
+
+CREATE INDEX analytics_events_user_id_idx ON public.analytics_events USING btree (user_id);
+
+CREATE INDEX calendar_events_child_id_idx ON public.calendar_events USING btree (child_id);
+
+CREATE INDEX calendar_events_community_event_id_idx ON public.calendar_events USING btree (community_event_id);
+
 CREATE INDEX calendar_events_family_id_date_idx ON public.calendar_events USING btree (family_id, date);
+
+CREATE INDEX child_content_progress_content_id_idx ON public.child_content_progress USING btree (content_id);
 
 CREATE INDEX child_manuals_child_discipline_idx ON public.child_manuals USING btree (child_id, discipline);
 
@@ -1637,17 +1737,49 @@ CREATE INDEX child_manuals_family_idx ON public.child_manuals USING btree (famil
 
 CREATE INDEX child_milestones_child_id_date_idx ON public.child_milestones USING btree (child_id, date DESC);
 
+CREATE INDEX child_milestones_family_id_idx ON public.child_milestones USING btree (family_id);
+
+CREATE INDEX children_family_id_idx ON public.children USING btree (family_id);
+
+CREATE INDEX community_events_municipality_code_idx ON public.community_events USING btree (municipality_code);
+
+CREATE INDEX community_events_reviewed_by_idx ON public.community_events USING btree (reviewed_by);
+
 CREATE INDEX community_events_status_idx ON public.community_events USING btree (status, ends_at, recurrence_until);
 
 CREATE INDEX community_events_submitted_by_idx ON public.community_events USING btree (submitted_by);
+
+CREATE INDEX family_event_settings_municipality_code_idx ON public.family_event_settings USING btree (municipality_code);
+
+CREATE INDEX family_invites_invited_by_idx ON public.family_invites USING btree (invited_by);
+
+CREATE INDEX family_members_user_id_idx ON public.family_members USING btree (user_id);
+
+CREATE INDEX feedback_answers_user_id_idx ON public.feedback_answers USING btree (user_id);
+
+CREATE INDEX feedback_submissions_family_id_idx ON public.feedback_submissions USING btree (family_id);
 
 CREATE INDEX fin_lessons_child_idx ON public.fin_lessons USING btree (child_id, given_on DESC);
 
 CREATE INDEX fin_lessons_family_idx ON public.fin_lessons USING btree (family_id);
 
+CREATE INDEX fin_profiles_family_id_idx ON public.fin_profiles USING btree (family_id);
+
+CREATE INDEX fin_rituals_family_id_idx ON public.fin_rituals USING btree (family_id);
+
 CREATE INDEX fin_signals_child_idx ON public.fin_signals USING btree (child_id, status);
 
+CREATE INDEX fin_signals_family_id_idx ON public.fin_signals USING btree (family_id);
+
+CREATE INDEX fin_signals_lesson_id_idx ON public.fin_signals USING btree (lesson_id);
+
 CREATE INDEX fin_skill_events_child_idx ON public.fin_skill_events USING btree (child_id, observed_on);
+
+CREATE INDEX fin_skill_events_family_id_idx ON public.fin_skill_events USING btree (family_id);
+
+CREATE INDEX fin_skill_events_signal_id_idx ON public.fin_skill_events USING btree (signal_id);
+
+CREATE INDEX fin_snapshots_family_id_idx ON public.fin_snapshots USING btree (family_id);
 
 CREATE INDEX idx_analytics_events_event_created ON public.analytics_events USING btree (event, created_at DESC);
 
@@ -1717,7 +1849,23 @@ CREATE INDEX idx_reward_redemptions_reward_id ON public.reward_redemptions USING
 
 CREATE INDEX literacy_progress_child_id_area_idx ON public.literacy_progress USING btree (child_id, area);
 
+CREATE INDEX mission_completions_child_id_idx ON public.mission_completions USING btree (child_id);
+
+CREATE INDEX mission_completions_mission_id_idx ON public.mission_completions USING btree (mission_id);
+
+CREATE INDEX mission_rewards_family_id_idx ON public.mission_rewards USING btree (family_id);
+
+CREATE INDEX projects_child_id_idx ON public.projects USING btree (child_id);
+
+CREATE INDEX projects_family_id_idx ON public.projects USING btree (family_id);
+
 CREATE INDEX reward_redemptions_child_id_status_idx ON public.reward_redemptions USING btree (child_id, status);
+
+CREATE INDEX weekly_plan_items_child_id_idx ON public.weekly_plan_items USING btree (child_id);
+
+CREATE INDEX weekly_plan_items_plan_id_idx ON public.weekly_plan_items USING btree (plan_id);
+
+CREATE INDEX world_missions_family_id_idx ON public.world_missions USING btree (family_id);
 
 CREATE TRIGGER community_events_guard BEFORE UPDATE ON public.community_events FOR EACH ROW EXECUTE FUNCTION community_events_guard();
 
@@ -1734,6 +1882,8 @@ CREATE TRIGGER set_updated_at_projects BEFORE UPDATE ON public.projects FOR EACH
 CREATE TRIGGER set_updated_at_weekly_plans BEFORE UPDATE ON public.weekly_plans FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 
 alter table public.activities enable row level security;
+
+alter table public.ai_usage enable row level security;
 
 alter table public.analytics_events enable row level security;
 
@@ -1772,6 +1922,8 @@ alter table public.family_methodologies enable row level security;
 alter table public.family_notification_prefs enable row level security;
 
 alter table public.family_traditions enable row level security;
+
+alter table public.family_usage enable row level security;
 
 alter table public.family_week_routines enable row level security;
 
@@ -1829,141 +1981,145 @@ alter table public.weekly_plans enable row level security;
 
 alter table public.world_missions enable row level security;
 
-create policy activities_family on public.activities as permissive for ALL to public using ((family_id = my_family_id()));
+create policy activities_family on public.activities as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy analytics_events_insert_own on public.analytics_events as permissive for INSERT to authenticated with check ((user_id = auth.uid()));
+create policy ai_usage_read_own on public.ai_usage as permissive for SELECT to authenticated using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy analytics_events_select_admin on public.analytics_events as permissive for SELECT to authenticated using (is_team_admin());
+create policy analytics_events_insert_own on public.analytics_events as permissive for INSERT to authenticated with check ((user_id = ( SELECT auth.uid() AS uid)));
 
-create policy family_calendar_events on public.calendar_events as permissive for ALL to public using ((family_id = my_family_id())) with check ((family_id = my_family_id()));
+create policy analytics_events_select_admin on public.analytics_events as permissive for SELECT to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy family_calendar_events on public.calendar_events as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
 create policy child_content_progress_family on public.child_content_progress as permissive for ALL to public using ((child_id IN ( SELECT c.id
    FROM children c
   WHERE (c.family_id IN ( SELECT families.id
            FROM families
-          WHERE (families.user_id = auth.uid())
+          WHERE (families.user_id = ( SELECT auth.uid() AS uid))
         UNION ALL
          SELECT family_members.family_id
            FROM family_members
-          WHERE (family_members.user_id = auth.uid())))))) with check ((child_id IN ( SELECT c.id
+          WHERE (family_members.user_id = ( SELECT auth.uid() AS uid))))))) with check ((child_id IN ( SELECT c.id
    FROM children c
   WHERE (c.family_id IN ( SELECT families.id
            FROM families
-          WHERE (families.user_id = auth.uid())
+          WHERE (families.user_id = ( SELECT auth.uid() AS uid))
         UNION ALL
          SELECT family_members.family_id
            FROM family_members
-          WHERE (family_members.user_id = auth.uid()))))));
+          WHERE (family_members.user_id = ( SELECT auth.uid() AS uid)))))));
 
-create policy family_child_manuals on public.child_manuals as permissive for ALL to public using ((family_id = my_family_id())) with check ((family_id = my_family_id()));
+create policy family_child_manuals on public.child_manuals as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy "Family members can manage their milestones" on public.child_milestones as permissive for ALL to public using ((family_id = my_family_id())) with check ((family_id = my_family_id()));
+create policy "Family members can manage their milestones" on public.child_milestones as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy children_family on public.children as permissive for ALL to public using ((family_id = my_family_id()));
+create policy children_family on public.children as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy ce_delete on public.community_events as permissive for DELETE to authenticated using (((submitted_by = auth.uid()) OR is_team_admin()));
+create policy ce_delete on public.community_events as permissive for DELETE to authenticated using (((submitted_by = ( SELECT auth.uid() AS uid)) OR ( SELECT is_team_admin() AS is_team_admin)));
 
-create policy ce_insert on public.community_events as permissive for INSERT to authenticated with check (((submitted_by = auth.uid()) AND (status = 'pendente'::text) AND (reviewed_by IS NULL) AND (reviewed_at IS NULL) AND (rejection_reason IS NULL)));
+create policy ce_insert on public.community_events as permissive for INSERT to authenticated with check (((submitted_by = ( SELECT auth.uid() AS uid)) AND (status = 'pendente'::text) AND (reviewed_by IS NULL) AND (reviewed_at IS NULL) AND (rejection_reason IS NULL)));
 
-create policy ce_select on public.community_events as permissive for SELECT to authenticated using (((status = ANY (ARRAY['publicado'::text, 'cancelado'::text])) OR (submitted_by = auth.uid()) OR is_team_admin()));
+create policy ce_select on public.community_events as permissive for SELECT to authenticated using (((status = ANY (ARRAY['publicado'::text, 'cancelado'::text])) OR (submitted_by = ( SELECT auth.uid() AS uid)) OR ( SELECT is_team_admin() AS is_team_admin)));
 
-create policy ce_update on public.community_events as permissive for UPDATE to authenticated using (((submitted_by = auth.uid()) OR is_team_admin())) with check (((submitted_by = auth.uid()) OR is_team_admin()));
+create policy ce_update on public.community_events as permissive for UPDATE to authenticated using (((submitted_by = ( SELECT auth.uid() AS uid)) OR ( SELECT is_team_admin() AS is_team_admin))) with check (((submitted_by = ( SELECT auth.uid() AS uid)) OR ( SELECT is_team_admin() AS is_team_admin)));
 
 create policy curriculum_contents_read_all on public.curriculum_contents as permissive for SELECT to authenticated using (true);
 
-create policy "Família gere a sua cobertura curricular" on public.curriculum_coverage as permissive for ALL to public using ((family_id = my_family_id()));
+create policy "Família gere a sua cobertura curricular" on public.curriculum_coverage as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy "Família vê a sua cobertura curricular" on public.curriculum_coverage as permissive for SELECT to public using ((family_id = my_family_id()));
+create policy "Família vê a sua cobertura curricular" on public.curriculum_coverage as permissive for SELECT to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
 create policy curriculum_public_read on public.curriculum_disciplines as permissive for SELECT to public using (true);
 
-create policy "Família gere as suas atividades extracurriculares" on public.extracurricular_activities as permissive for ALL to public using ((family_id = my_family_id()));
+create policy "Família gere as suas atividades extracurriculares" on public.extracurricular_activities as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy "Família vê as suas atividades extracurriculares" on public.extracurricular_activities as permissive for SELECT to public using ((family_id = my_family_id()));
+create policy "Família vê as suas atividades extracurriculares" on public.extracurricular_activities as permissive for SELECT to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy families_members_read on public.families as permissive for SELECT to public using ((id = my_family_id()));
+create policy families_members_read on public.families as permissive for SELECT to public using ((id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy families_select_admin on public.families as permissive for SELECT to authenticated using (is_team_admin());
+create policy families_select_admin on public.families as permissive for SELECT to authenticated using (( SELECT is_team_admin() AS is_team_admin));
 
-create policy families_self on public.families as permissive for ALL to public using ((user_id = auth.uid()));
+create policy families_self on public.families as permissive for ALL to public using ((user_id = ( SELECT auth.uid() AS uid)));
 
-create policy family_calendars_own on public.family_calendars as permissive for ALL to public using ((family_id = my_family_id())) with check ((family_id = my_family_id()));
+create policy family_calendars_own on public.family_calendars as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy family_event_settings_own on public.family_event_settings as permissive for ALL to authenticated using ((family_id = my_family_id())) with check ((family_id = my_family_id()));
+create policy family_event_settings_own on public.family_event_settings as permissive for ALL to authenticated using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy family_invites_delete on public.family_invites as permissive for DELETE to public using ((family_id = my_family_id()));
+create policy family_invites_delete on public.family_invites as permissive for DELETE to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy family_invites_insert on public.family_invites as permissive for INSERT to public with check ((family_id = my_family_id()));
+create policy family_invites_insert on public.family_invites as permissive for INSERT to public with check ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy family_invites_select on public.family_invites as permissive for SELECT to public using ((family_id = my_family_id()));
+create policy family_invites_select on public.family_invites as permissive for SELECT to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy family_members_select on public.family_members as permissive for SELECT to public using ((family_id = my_family_id()));
+create policy family_members_select on public.family_members as permissive for SELECT to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy family_methodologies_delete on public.family_methodologies as permissive for DELETE to public using ((family_id = my_family_id()));
+create policy family_methodologies_delete on public.family_methodologies as permissive for DELETE to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy family_methodologies_insert on public.family_methodologies as permissive for INSERT to public with check ((family_id = my_family_id()));
+create policy family_methodologies_insert on public.family_methodologies as permissive for INSERT to public with check ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy family_methodologies_select on public.family_methodologies as permissive for SELECT to public using ((family_id = my_family_id()));
+create policy family_methodologies_select on public.family_methodologies as permissive for SELECT to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy family_methodologies_update on public.family_methodologies as permissive for UPDATE to public using ((family_id = my_family_id()));
+create policy family_methodologies_update on public.family_methodologies as permissive for UPDATE to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy family_notification_prefs_own on public.family_notification_prefs as permissive for ALL to public using ((family_id = my_family_id())) with check ((family_id = my_family_id()));
+create policy family_notification_prefs_own on public.family_notification_prefs as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy family_traditions_own on public.family_traditions as permissive for ALL to public using ((family_id = my_family_id())) with check ((family_id = my_family_id()));
+create policy family_traditions_own on public.family_traditions as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy family_week_routines_own on public.family_week_routines as permissive for ALL to public using ((family_id = my_family_id())) with check ((family_id = my_family_id()));
+create policy family_usage_read_own on public.family_usage as permissive for SELECT to authenticated using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy feedback_answers_insert_own on public.feedback_answers as permissive for INSERT to authenticated with check ((user_id = auth.uid()));
+create policy family_week_routines_own on public.family_week_routines as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy feedback_answers_select_own_or_admin on public.feedback_answers as permissive for SELECT to authenticated using (((user_id = auth.uid()) OR is_team_admin()));
+create policy feedback_answers_insert_own on public.feedback_answers as permissive for INSERT to authenticated with check ((user_id = ( SELECT auth.uid() AS uid)));
 
-create policy feedback_answers_update_own on public.feedback_answers as permissive for UPDATE to authenticated using ((user_id = auth.uid())) with check ((user_id = auth.uid()));
+create policy feedback_answers_select_own_or_admin on public.feedback_answers as permissive for SELECT to authenticated using (((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT is_team_admin() AS is_team_admin)));
+
+create policy feedback_answers_update_own on public.feedback_answers as permissive for UPDATE to authenticated using ((user_id = ( SELECT auth.uid() AS uid))) with check ((user_id = ( SELECT auth.uid() AS uid)));
 
 create policy feedback_config_select_all on public.feedback_config as permissive for SELECT to authenticated using (true);
 
-create policy feedback_config_update_admin on public.feedback_config as permissive for UPDATE to authenticated using (is_team_admin()) with check (is_team_admin());
+create policy feedback_config_update_admin on public.feedback_config as permissive for UPDATE to authenticated using (( SELECT is_team_admin() AS is_team_admin)) with check (( SELECT is_team_admin() AS is_team_admin));
 
-create policy feedback_submissions_insert_own on public.feedback_submissions as permissive for INSERT to authenticated with check ((user_id = auth.uid()));
+create policy feedback_submissions_insert_own on public.feedback_submissions as permissive for INSERT to authenticated with check ((user_id = ( SELECT auth.uid() AS uid)));
 
-create policy feedback_submissions_select_own_or_admin on public.feedback_submissions as permissive for SELECT to authenticated using (((user_id = auth.uid()) OR is_team_admin()));
+create policy feedback_submissions_select_own_or_admin on public.feedback_submissions as permissive for SELECT to authenticated using (((user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT is_team_admin() AS is_team_admin)));
 
-create policy feedback_submissions_update_own on public.feedback_submissions as permissive for UPDATE to authenticated using ((user_id = auth.uid())) with check ((user_id = auth.uid()));
+create policy feedback_submissions_update_own on public.feedback_submissions as permissive for UPDATE to authenticated using ((user_id = ( SELECT auth.uid() AS uid))) with check ((user_id = ( SELECT auth.uid() AS uid)));
 
-create policy feedback_trigger_state_insert_own on public.feedback_trigger_state as permissive for INSERT to authenticated with check ((user_id = auth.uid()));
+create policy feedback_trigger_state_insert_own on public.feedback_trigger_state as permissive for INSERT to authenticated with check ((user_id = ( SELECT auth.uid() AS uid)));
 
-create policy feedback_trigger_state_select_own on public.feedback_trigger_state as permissive for SELECT to authenticated using ((user_id = auth.uid()));
+create policy feedback_trigger_state_select_own on public.feedback_trigger_state as permissive for SELECT to authenticated using ((user_id = ( SELECT auth.uid() AS uid)));
 
-create policy feedback_trigger_state_update_own on public.feedback_trigger_state as permissive for UPDATE to authenticated using ((user_id = auth.uid())) with check ((user_id = auth.uid()));
+create policy feedback_trigger_state_update_own on public.feedback_trigger_state as permissive for UPDATE to authenticated using ((user_id = ( SELECT auth.uid() AS uid))) with check ((user_id = ( SELECT auth.uid() AS uid)));
 
-create policy fin_lessons_own on public.fin_lessons as permissive for ALL to public using ((family_id = my_family_id())) with check (((family_id = my_family_id()) AND (child_id IN ( SELECT children.id
+create policy fin_lessons_own on public.fin_lessons as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check (((family_id = ( SELECT my_family_id() AS my_family_id)) AND (child_id IN ( SELECT children.id
    FROM children
-  WHERE (children.family_id = my_family_id())))));
+  WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id))))));
 
-create policy fin_profiles_own on public.fin_profiles as permissive for ALL to public using ((family_id = my_family_id())) with check (((family_id = my_family_id()) AND (child_id IN ( SELECT children.id
+create policy fin_profiles_own on public.fin_profiles as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check (((family_id = ( SELECT my_family_id() AS my_family_id)) AND (child_id IN ( SELECT children.id
    FROM children
-  WHERE (children.family_id = my_family_id())))));
+  WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id))))));
 
-create policy fin_rituals_own on public.fin_rituals as permissive for ALL to public using ((family_id = my_family_id())) with check (((family_id = my_family_id()) AND (child_id IN ( SELECT children.id
+create policy fin_rituals_own on public.fin_rituals as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check (((family_id = ( SELECT my_family_id() AS my_family_id)) AND (child_id IN ( SELECT children.id
    FROM children
-  WHERE (children.family_id = my_family_id())))));
+  WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id))))));
 
-create policy fin_signals_own on public.fin_signals as permissive for ALL to public using ((family_id = my_family_id())) with check (((family_id = my_family_id()) AND (child_id IN ( SELECT children.id
+create policy fin_signals_own on public.fin_signals as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check (((family_id = ( SELECT my_family_id() AS my_family_id)) AND (child_id IN ( SELECT children.id
    FROM children
-  WHERE (children.family_id = my_family_id())))));
+  WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id))))));
 
-create policy fin_skill_events_own on public.fin_skill_events as permissive for ALL to public using ((family_id = my_family_id())) with check (((family_id = my_family_id()) AND (child_id IN ( SELECT children.id
+create policy fin_skill_events_own on public.fin_skill_events as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check (((family_id = ( SELECT my_family_id() AS my_family_id)) AND (child_id IN ( SELECT children.id
    FROM children
-  WHERE (children.family_id = my_family_id())))));
+  WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id))))));
 
-create policy fin_snapshots_own on public.fin_snapshots as permissive for ALL to public using ((family_id = my_family_id())) with check (((family_id = my_family_id()) AND (child_id IN ( SELECT children.id
+create policy fin_snapshots_own on public.fin_snapshots as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check (((family_id = ( SELECT my_family_id() AS my_family_id)) AND (child_id IN ( SELECT children.id
    FROM children
-  WHERE (children.family_id = my_family_id())))));
+  WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id))))));
 
 create policy family_literacy_progress on public.literacy_progress as permissive for ALL to public using ((child_id IN ( SELECT children.id
    FROM children
-  WHERE (children.family_id = my_family_id())))) with check ((child_id IN ( SELECT children.id
+  WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id))))) with check ((child_id IN ( SELECT children.id
    FROM children
-  WHERE (children.family_id = my_family_id()))));
+  WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id)))));
 
 create policy methodologies_read_all on public.methodologies as permissive for SELECT to authenticated using ((is_active = true));
 
@@ -1975,41 +2131,47 @@ create policy methodology_principles_read_all on public.methodology_principles a
 
 create policy completions_family on public.mission_completions as permissive for ALL to public using ((child_id IN ( SELECT children.id
    FROM children
-  WHERE (children.family_id = my_family_id()))));
+  WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id)))));
 
-create policy family_mission_rewards on public.mission_rewards as permissive for ALL to public using ((family_id = my_family_id())) with check ((family_id = my_family_id()));
+create policy family_mission_rewards on public.mission_rewards as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id))) with check ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
 create policy municipalities_read on public.municipalities as permissive for SELECT to public using (true);
 
 create policy "Leitura pública do currículo NexSeed" on public.nexseed_curriculum as permissive for SELECT to public using (true);
 
-create policy pilot_features_read_own on public.pilot_features as permissive for SELECT to public using ((family_id = my_family_id()));
+create policy pilot_features_read_own on public.pilot_features as permissive for SELECT to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy projects_family on public.projects as permissive for ALL to public using ((family_id = my_family_id()));
+create policy projects_family on public.projects as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
 create policy family_reward_redemptions on public.reward_redemptions as permissive for ALL to public using ((child_id IN ( SELECT children.id
    FROM children
-  WHERE (children.family_id = my_family_id())))) with check ((child_id IN ( SELECT children.id
+  WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id))))) with check ((child_id IN ( SELECT children.id
    FROM children
-  WHERE (children.family_id = my_family_id()))));
+  WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id)))));
 
-create policy sunday_reminders_sent_read_own on public.sunday_reminders_sent as permissive for SELECT to public using ((family_id = my_family_id()));
+create policy sunday_reminders_sent_read_own on public.sunday_reminders_sent as permissive for SELECT to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy team_admins_select_own on public.team_admins as permissive for SELECT to public using ((user_id = auth.uid()));
+create policy team_admins_select_own on public.team_admins as permissive for SELECT to public using ((user_id = ( SELECT auth.uid() AS uid)));
 
 create policy plan_items_family on public.weekly_plan_items as permissive for ALL to public using ((plan_id IN ( SELECT weekly_plans.id
    FROM weekly_plans
-  WHERE (weekly_plans.family_id = my_family_id()))));
+  WHERE (weekly_plans.family_id = ( SELECT my_family_id() AS my_family_id)))));
 
-create policy plans_family on public.weekly_plans as permissive for ALL to public using ((family_id = my_family_id()));
+create policy plans_family on public.weekly_plans as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
-create policy missions_family on public.world_missions as permissive for ALL to public using ((family_id = my_family_id()));
+create policy missions_family on public.world_missions as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.activities to anon;
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.activities to authenticated;
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.activities to service_role;
+
+grant SELECT, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.ai_usage to anon;
+
+grant SELECT, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.ai_usage to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.ai_usage to service_role;
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.analytics_events to anon;
 
@@ -2124,6 +2286,12 @@ grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.family_traditions to authenticated;
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.family_traditions to service_role;
+
+grant SELECT, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.family_usage to anon;
+
+grant SELECT, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.family_usage to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.family_usage to service_role;
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.family_week_routines to anon;
 
@@ -2299,6 +2467,8 @@ revoke all on function admin_funnel() from public, anon, authenticated; grant ex
 
 revoke all on function admin_weekly_metrics(integer) from public, anon, authenticated; grant execute on function admin_weekly_metrics(integer) to authenticated; grant execute on function admin_weekly_metrics(integer) to service_role;
 
+revoke all on function ai_quota_take(integer) from public, anon, authenticated; grant execute on function ai_quota_take(integer) to authenticated; grant execute on function ai_quota_take(integer) to service_role;
+
 revoke all on function bump_trigger_counter(text) from public, anon, authenticated; grant execute on function bump_trigger_counter(text) to authenticated; grant execute on function bump_trigger_counter(text) to service_role;
 
 revoke all on function community_events_guard() from public, anon, authenticated; grant execute on function community_events_guard() to public; grant execute on function community_events_guard() to anon; grant execute on function community_events_guard() to authenticated; grant execute on function community_events_guard() to service_role;
@@ -2312,3 +2482,5 @@ revoke all on function is_team_admin() from public, anon, authenticated; grant e
 revoke all on function my_family_id() from public, anon, authenticated; grant execute on function my_family_id() to service_role; grant execute on function my_family_id() to authenticated;
 
 revoke all on function remove_family_member(uuid) from public, anon, authenticated; grant execute on function remove_family_member(uuid) to service_role; grant execute on function remove_family_member(uuid) to authenticated;
+
+revoke all on function usage_take(text,integer) from public, anon, authenticated; grant execute on function usage_take(text,integer) to authenticated; grant execute on function usage_take(text,integer) to service_role;

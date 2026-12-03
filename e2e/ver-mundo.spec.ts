@@ -7,7 +7,7 @@ test.skip(!hasCredentials, "sem credenciais da conta de demonstração");
 // "Sexta-feira" fixo. Não gera plano nem guarda nada: só o formulário.
 test("P-43 · Ver Mundo em qualquer dia, um ou vários", async ({ page }) => {
   await login(page);
-  await open(page, "/weekly-planner?semana=proxima");
+  await open(page, "/weekly-planner?semana=proxima", { tour: true });
   await expect(page.getByText("Sexta-feira — Ver Mundo")).toHaveCount(0);
   await expect(page.getByText("Ver Mundo esta semana")).toBeVisible();
   for (const [id, parte] of [["#vm-1", "manhã"], ["#vm-3", "dia todo"]] as const) {
