@@ -43,6 +43,20 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 - Nota "No Dashboard, quando clicamos em ver o dia…": `Resposta (3 dez): feito. "Ver o dia" abre as atividades de hoje com o objetivo, como se faz, o que explicar, os materiais e o que guardar para o portefólio. Teste V-109.`
 - Nota "Esta página está com erro de leitura da imagem": `Resposta (3 dez): corrigido. Era a página "Mostrar à criança": em ecrãs médios os cinco dias ficavam espremidos. Agora só ficam lado a lado quando há largura. Teste V-110.`
 
+### NexSeed | Backlog (3 dez, entrega 3: P-35, P-42, R-16, R-17, T-19)
+- **P-35**, coluna Estado: `Feito a 3 dez: o Rumo do ano abre em "O ano", uma tabela disciplina × período com os temas, os já dados e os primeiros temas; um toque abre "Por disciplina", onde se marca o que foi dado. Chega às famílias quando a Vercel publicar (B-11). V-112`
+- **P-42**, coluna Estado: `Feito a 3 dez: o email leva tudo o que se imprime (horário, guia, mapa das crianças, folha da semana, Financinhas e leitura). Função send-weekly-plan publicada a 3 dez (família e destinatários vêm do login, T-19). Os PDF novos seguem quando a Vercel publicar (B-11). V-113`
+- Linhas novas a seguir à R-15: `R-16 | Mapa da criança: sugerir as tarefas da casa pela idade | Elton, nota de 2 dez | M/A | S | Feito a 3 dez: três tarefas pela idade, com desenho, e uma linha livre. V-111` e `R-17 | Mapa visual do pré-escolar só com imagens simples, também nas tarefas | Elton, nota de 2 dez (com imagem) | M/A | S | Feito a 3 dez: desenhos grandes com a caixa; a legenda clara é só para o adulto. V-111`
+- Linha nova a seguir à T-17: `T-19 | Emails em nome da família: o email do plano aceitava o destinatário e a família do pedido, sem limite; o convite devolvia erros internos e qualquer membro podia convidar | Revisão técnica de 3 dez | A/A | S | Feito a 3 dez: família e destinatários vêm do login; só PDF; limite diário (migração 045); convite só pelo responsável, registado antes de criar a conta. V-114`
+- Tabela "Para testar": V-111 a V-114, iguais às do `BACKLOG.md`.
+
+### Testes NexSeed (entrega 3)
+- Nota "Quando se abre o rumo ao ano…": `Resposta (3 dez): feito. O Rumo do ano abre em "O ano": uma tabela com as disciplinas e os três períodos, e um toque leva à lista onde marcam o que já deram. Teste V-112.`
+- Nota "Sobre o mapa para a criança… tarefas…": `Resposta (3 dez): feito. "As minhas tarefas" já vem com três tarefas da idade de cada criança, com desenho, e uma linha livre para as vossas. Teste V-111.`
+- Nota "Sobre o mapa visual da criança que está na pré…": `Resposta (3 dez): feito. No pré-escolar, as atividades e as tarefas são só desenhos grandes com a caixa; há uma legenda pequena e clara, só para vocês. Teste V-111.`
+- Nota "Quando geramos o plano… só está a enviar 3 documentos": `Resposta (3 dez): feito. O email passa a levar tudo o que se imprime: horário, guia, mapa das crianças, folha da semana, Financinhas e leitura. Teste V-113.`
+- Nota "Fui convidado para me juntar a uma conta…": `Resposta (3 dez): corrigido. A tua conta já está na família certa e a família vazia foi apagada. O convite foi corrigido para não voltar a acontecer: quem é convidado entra logo na família de quem convidou. Testes V-103 e V-114.`
+
 ## Aplicado
 
 - **3 dez (sincronização pelo Claude com os conectores Google):** Sheet de proveniência: linhas `b22b4d2921` (merge do modo autónomo) e `395957bf52` (chore do modo autónomo), no topo.
