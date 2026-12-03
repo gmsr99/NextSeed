@@ -9,6 +9,7 @@ import AppLayout from "@/components/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { yearOverview } from "@/lib/yearOverview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import InfoTip from "@/components/InfoTip";
@@ -126,6 +127,52 @@ function WeekRow({ week, isCurrent, isPast, status }: { week: PlanWeek; isCurren
           <p className="text-sm text-muted-foreground">Semana para consolidar o que já foi trabalhado.</p>
         )}
       </div>
+    </div>
+  );
+}
+
+/** P-35: o ano de relance, por disciplina e período. Um toque abre a lista completa. */
+function YearOverview({ plan, status, onOpen }: { plan: AnnualPlan; status: Status; onOpen: () => void }) {
+  const rows = yearOverview(plan, status);
+  return (
+    <div className="overflow-x-auto rounded-xl border border-border/60 bg-card">
+      <table className="w-full min-w-[36rem] text-sm">
+        <thead>
+          <tr className="border-b border-border/60 text-left">
+            <th className="p-3 font-medium text-muted-foreground">Disciplina</th>
+            {PERIODS.map((p) => <th key={p} className="p-3 font-medium text-muted-foreground">{PERIOD_LABELS[p]}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.discipline} className="border-b border-border/40 align-top last:border-0">
+              <th scope="row" className="p-3 text-left font-semibold text-foreground">
+                {GC_DISCIPLINE_LABELS[r.discipline] ?? r.discipline}
+                {r.manual && <span className="block text-xs font-normal text-muted-foreground">pelo manual</span>}
+                {r.yearRound > 0 && <span className="block text-xs font-normal text-muted-foreground">+{r.yearRound} ao longo do ano</span>}
+              </th>
+              {PERIODS.map((p) => {
+                const cell = r.periods[p];
+                return (
+                  <td key={p} className="p-3">
+                    {cell.total === 0 ? (
+                      <span className="text-muted-foreground">—</span>
+                    ) : (
+                      <button type="button" onClick={onOpen} className="w-full rounded-lg p-1 text-left hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                        <span className="font-medium">{cell.total} {cell.total === 1 ? "tema" : "temas"}</span>
+                        {cell.done > 0 && <span className="text-emerald-600"> · {cell.done} {cell.done === 1 ? "dado" : "dados"}</span>}
+                        <span className="mt-1 block text-xs text-muted-foreground">
+                          {cell.first.join(" · ")}{cell.total > cell.first.length ? " …" : ""}
+                        </span>
+                      </button>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -313,6 +360,7 @@ export default function RoteiroAnual() {
   const today = new Date();
   const { plans, progress, isLoading } = useAnnualPlans(children, today);
   const [selectedId, setSelectedId] = useState<string>("");
+  const [tab, setTab] = useState<string>("ano");
   const [closing, setClosing] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const { family } = useAuth();
@@ -511,9 +559,10 @@ export default function RoteiroAnual() {
           <p className="text-xs text-muted-foreground">
             Já deram alguma destas matérias? Toquem no círculo ao lado para a marcar: deixa de voltar ao plano semanal.
           </p>
-          <Tabs defaultValue="semanas">
+          <Tabs value={tab} onValueChange={setTab}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <TabsList>
+                <TabsTrigger value="ano">O ano</TabsTrigger>
                 <TabsTrigger value="semanas">Semana a semana</TabsTrigger>
                 <TabsTrigger value="disciplinas">Por disciplina</TabsTrigger>
               </TabsList>
@@ -521,6 +570,17 @@ export default function RoteiroAnual() {
                 <Download className="mr-1.5 h-4 w-4" /> {downloading ? "A preparar…" : "Descarregar o ano (PDF)"}
               </Button>
             </div>
+
+            <TabsContent value="ano" className="space-y-2">
+              <p className="flex items-center gap-1 text-sm text-muted-foreground">
+                O que vão dar em cada período, de relance. Toquem numa célula para ver a lista e marcar o que já deram.
+                <InfoTip label="Rumo do ano">
+                  O Rumo do ano reparte o currículo (ou o índice dos vossos manuais) pelas semanas do ano letivo. O plano
+                  semanal parte daqui; o que marcam como dado deixa de voltar.
+                </InfoTip>
+              </p>
+              <YearOverview plan={plan} status={status} onOpen={() => setTab("disciplinas")} />
+            </TabsContent>
 
             <TabsContent value="semanas" className="space-y-6">
               {PERIODS.map((p) => {
