@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import type { Child } from "@/lib/types";
 import { normalizeRoutine } from "@/lib/familyRoutine";
 
@@ -20,7 +20,6 @@ import {
   suggestPreSchoolYear,
   PRIMARY_DAYS,
   FIXED_BLOCKS_PRIMARY,
-  FIXED_BLOCKS_FRIDAY,
   FIXED_BLOCKS_PRESCHOOL,
 } from "@/lib/planGenerator";
 
@@ -34,7 +33,7 @@ const makeChild = (overrides: Partial<Child> = {}): Child => ({
   school_year: "1º ano",
   created_at: "2024-01-01T00:00:00Z",
   ...overrides,
-});
+}) as Child
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 

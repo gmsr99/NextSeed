@@ -149,7 +149,7 @@ export default function AcceptInvite() {
           <p className="text-muted-foreground text-sm">
             Foste convidado(a) para a família. Cria a tua password para entrar.
           </p>
-          <p className="text-xs text-muted-foreground font-medium">{session.user.email}</p>
+          <p className="text-xs text-muted-foreground font-medium">{session?.user.email}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border bg-card p-6">

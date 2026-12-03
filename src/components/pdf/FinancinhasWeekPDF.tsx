@@ -35,7 +35,7 @@ const EMOJI: Record<string, string> = { "🐷": "Gastar", "🎯": "Poupar", "❤
 function plain(s: string): string {
   let out = s;
   for (const [e, w] of Object.entries(EMOJI)) out = out.split(e).join(w);
-  return out.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/\s{2,}/g, " ").trim();
+  return out.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]|\u{FE0F}|\u{200D}/gu, "").replace(/\s{2,}/g, " ").trim();
 }
 
 function Md({ text }: { text?: string | null }) {

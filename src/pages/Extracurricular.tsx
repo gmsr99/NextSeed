@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Plus, MapPin, Clock, Car, Pencil, Trash2, Loader2, X } from "lucide-react";
+import { Plus, MapPin, Clock, Car, Pencil, Trash2, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/AppLayout";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -98,8 +98,6 @@ export default function Extracurricular() {
     return children.find((c) => c.id === childId)?.name ?? "—";
   };
 
-  const getDayLabel = (day: number | null) =>
-    day ? DAY_LABELS_FULL[day - 1] : "—";
 
   const getTravelLabel = (min: number) => {
     if (!min) return null;

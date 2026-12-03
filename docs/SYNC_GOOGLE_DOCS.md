@@ -57,6 +57,11 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 - Nota "Quando geramos o plano… só está a enviar 3 documentos": `Resposta (3 dez): feito. O email passa a levar tudo o que se imprime: horário, guia, mapa das crianças, folha da semana, Financinhas e leitura. Teste V-113.`
 - Nota "Fui convidado para me juntar a uma conta…": `Resposta (3 dez): corrigido. A tua conta já está na família certa e a família vazia foi apagada. O convite foi corrigido para não voltar a acontecer: quem é convidado entra logo na família de quem convidou. Testes V-103 e V-114.`
 
+### NexSeed | Backlog (3 dez, entrega 4: T-02, T-03, T-04)
+- **T-02**, coluna Estado: `Feito a 3 dez: 0 erros no verificador de tipos (eram 64) e 0 erros de lint (eram 9). Os tipos da base de dados passam a ser gerados a partir da produção. O CI corre o typecheck e o lint.`
+- **T-03**, coluna Estado: `Feito a 3 dez: apagados Forum.tsx, Community.tsx, ParentTraining.tsx e o conteúdo que só elas usavam.`
+- **T-04**, coluna Estado: `Feito a 3 dez: apagado (já não era usado).`
+
 ## Aplicado
 
 - **3 dez (sincronização pelo Claude com os conectores Google):** Sheet de proveniência: linhas `b22b4d2921` (merge do modo autónomo) e `395957bf52` (chore do modo autónomo), no topo.

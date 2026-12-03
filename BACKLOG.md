@@ -312,9 +312,9 @@ Decisão do Elton (26 nov, D-027 no doc 09): a criança participa na construçã
 
 | ID | Item | Origem e porquê | Imp./Urg. | Esforço | Estado |
 |---|---|---|---|---|---|
-| T-02 | Limpar os 101 erros do verificador de tipos | Auditoria | B/M | S | Por fazer |
-| T-03 | Decidir o destino das páginas mock (Fórum, Comunidade, Formação para Pais) e das pastas soltas na raiz | Auditoria (FASE 3.6) | B/M | S | Decidido a 29 nov (Q-10): escondidas. Confirmado no código: já não estão no menu nem nas rotas. Falta só apagar os ficheiros (`Forum.tsx`, `Community.tsx`, `ParentTraining.tsx`) e as pastas soltas |
-| T-04 | Corrigir ou apagar Ponto de situação/contexto_chat.json | Auditoria | B/B | S | Por fazer |
+| T-02 | Limpar os 101 erros do verificador de tipos | Auditoria | B/M | S | Feito a 3 dez: 0 erros no verificador de tipos (eram 64) e 0 erros de lint (eram 9). Os tipos da base de dados passam a ser gerados a partir da produção (`npm run db:types`). O CI corre o typecheck e o lint. |
+| T-03 | Decidir o destino das páginas mock (Fórum, Comunidade, Formação para Pais) e das pastas soltas na raiz | Auditoria (FASE 3.6) | B/M | S | Feito a 3 dez: apagados `Forum.tsx`, `Community.tsx`, `ParentTraining.tsx` e o conteúdo que só elas usavam. |
+| T-04 | Corrigir ou apagar Ponto de situação/contexto_chat.json | Auditoria | B/B | S | Feito a 3 dez: apagado (já não era usado). |
 | T-01 | Auditoria em telemóvel real: câmara, botões, PWA | Auditoria (FASE 3.5) | M/M | S | Aguarda Elton |
 | T-11 | Plano Semanal perdia o formulário e o plano por guardar ao sair da página ou ao voltar à app | Elton, 16 nov (testes). A app recarregava o ecrã sempre que regressava ao primeiro plano | A/A | S | Publicado a 16 nov. Por confirmar (V-29 a V-31) |
 | T-12 | Quem entra por convite ficava também com uma família própria vazia (e podia cair nela) | Gil, 25 nov (patch). Migração 035 no ramo `fix/convite-sem-onboarding`: o registo por convite já não cria família, aceitar o convite apaga a família vazia e há uma limpeza única das famílias vazias antigas | A/M | S | **Parado de propósito (decisão do Elton, 26 nov: "para não fazermos asneira").** A limpeza apaga famílias: só avança com um backup feito e com o resultado de `docs/sql/035_previsao_limpeza.sql` visto pelo Elton (quantas famílias, se a conta convidada dele é uma delas), numa sessão no Mac do Gil. Hipótese: separar a limpeza da correção do convite |

@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { format, parseISO } from "date-fns";
-import { pt } from "date-fns/locale";
 import {
   Rocket, TreePine, Hammer, FlaskConical, Palette, Star,
   Plus, CheckCircle2, Circle, ChevronDown, ChevronUp,

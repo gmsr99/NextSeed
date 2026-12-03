@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
+import { asJson } from "@/lib/types";
 
 export interface Phase {
   id: string;
@@ -45,7 +46,7 @@ export function useProjects() {
         .eq("family_id", family!.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as Project[];
+      return (data ?? []) as unknown as Project[];
     },
   });
 
@@ -63,7 +64,7 @@ export function useProjects() {
         child_id: input.child_id,
         title: input.title,
         description: input.description || null,
-        phases,
+        phases: asJson(phases),
         status: "active",
         start_date: input.start_date ?? new Date().toISOString().slice(0, 10),
       });
@@ -81,7 +82,7 @@ export function useProjects() {
       );
       const { error } = await supabase
         .from("projects")
-        .update({ phases, updated_at: new Date().toISOString() })
+        .update({ phases: asJson(phases), updated_at: new Date().toISOString() })
         .eq("id", project.id);
       if (error) throw error;
     },

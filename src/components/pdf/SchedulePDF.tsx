@@ -105,15 +105,6 @@ const CANONICAL_PRIMARY_WEEK = [
   "14:45-15:15",  // Leitura e Portefólio
 ];
 
-const CANONICAL_PRIMARY_FRIDAY = [
-  "09:30-09:45",  // Saída / Visita de Estudo
-  "09:45-11:50",  // Ver Mundo / Aprendizagem em contexto real (bloco grande)
-  "11:50-12:30",  // Vida Prática no Exterior
-  "12:30-14:00",  // Almoço fora / Piquenique
-  "14:00-14:30",  // Registo da Visita
-  "14:30-14:45",  // Relaxamento
-  "14:45-15:15",  // Encerramento Reflexivo
-];
 
 // P-27: sem horas, a coluna da esquerda mostra a ordem do dia
 const BLOCK_LABELS: Record<string, string> = {
@@ -220,7 +211,7 @@ export default function SchedulePDF({ children, planItems, weekStart, familyName
 
   // Ordenar crianças por created_at ascendente (mais velha = cor 0)
   const sortedChildren = [...children].sort(
-    (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+    (a, b) => new Date(a.created_at ?? 0).getTime() - new Date(b.created_at ?? 0).getTime(),
   );
 
   // Construir lookup de itens por criança, com slots canonicalizados
@@ -421,7 +412,7 @@ export default function SchedulePDF({ children, planItems, weekStart, familyName
                             <Text style={[S.childInitial, { color: childColor }]}>
                               {child.name.charAt(0)}
                             </Text>
-                            <Text style={S.childActivity} numberOfLines={2}>
+                            <Text style={S.childActivity}>
                               {cItem.title}
                             </Text>
                           </View>

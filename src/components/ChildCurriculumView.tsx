@@ -4,7 +4,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useChildCurriculum } from "@/hooks/useChildCurriculum";
-import { GC_DISCIPLINE_LABELS, PERIOD_LABELS, STATUS_CONFIG, STATUS_ORDER } from "@/lib/gcConstants";
+import { GC_DISCIPLINE_LABELS, PERIOD_LABELS, STATUS_CONFIG } from "@/lib/gcConstants";
 import type { Child, ContentProgressStatus } from "@/lib/types";
 import type { ContentWithProgress, DomainGroup } from "@/hooks/useChildCurriculum";
 

@@ -27,7 +27,7 @@ import { closeStatus, closeSummary, isOnHold, nextReviewCount, REVIEW_HOLD_AFTER
 import { useReviewCounts } from "@/hooks/useReviewCounts";
 import { isOptional } from "@/lib/essentialPlan";
 import { useAuth } from "@/contexts/AuthContext";
-import type { Child, Json } from "@/lib/types";
+import { asJson, type Child } from "@/lib/types";
 
 interface Props {
   open: boolean;
@@ -218,7 +218,7 @@ export default function WeekCloseDialog({ open, onClose, familyChildren, date, t
           const at = follows ? resume.get(idx) : undefined;
           return at && at > (e.from ?? 0) ? { ...e, from: at } : e;
         });
-        const { error: e } = await supabase.from("child_manuals").update({ entries: entries as unknown as Json, updated_at: now }).eq("id", id);
+        const { error: e } = await supabase.from("child_manuals").update({ entries: asJson(entries), updated_at: now }).eq("id", id);
         if (e) throw e;
       }
       // Notas: só para o adulto, no Diário

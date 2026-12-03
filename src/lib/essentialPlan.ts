@@ -64,7 +64,7 @@ export function isOptionalSlot(item: SlotItem, routine: WeekRoutine | null): boo
 
 export const isOptional = (item: { title: string }) =>
   item.title.startsWith(OPTIONAL_PREFIX) || item.title.startsWith(LIGHT_WEEK_PREFIX);
-export const stripOptional = (title: string) =>
+export const stripOptional = (title: string): string =>
   title.startsWith(LIGHT_WEEK_PREFIX) ? stripOptional(title.slice(LIGHT_WEEK_PREFIX.length))
   : title.startsWith(OPTIONAL_PREFIX) ? title.slice(OPTIONAL_PREFIX.length) : title;
 

@@ -21,6 +21,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
+      - run: npx eslint .
       - run: npm test
       - run: npm run build
       # Migrações novas e testes de RLS num Postgres 17 local, com a estrutura

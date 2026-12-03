@@ -23,8 +23,9 @@ function json(body: unknown, status: number) {
   });
 }
 
-// deno-lint-ignore no-explicit-any
-async function listAllFiles(admin: any, bucket: string, prefix: string): Promise<string[]> {
+type Admin = ReturnType<typeof createClient>;
+
+async function listAllFiles(admin: Admin, bucket: string, prefix: string): Promise<string[]> {
   const files: string[] = [];
   const stack = [prefix];
   while (stack.length) {
@@ -40,16 +41,14 @@ async function listAllFiles(admin: any, bucket: string, prefix: string): Promise
   return files;
 }
 
-// deno-lint-ignore no-explicit-any
-async function removePrefix(admin: any, bucket: string, prefix: string) {
+async function removePrefix(admin: Admin, bucket: string, prefix: string) {
   const files = await listAllFiles(admin, bucket, prefix);
   if (files.length) await admin.storage.from(bucket).remove(files);
 }
 
 // O deleteUser não lança exceção quando falha: devolve { error }. Sem esta
 // verificação, a função respondia "ok" sem ter apagado nada (25 nov).
-// deno-lint-ignore no-explicit-any
-async function deleteUserOrThrow(admin: any, uid: string) {
+async function deleteUserOrThrow(admin: Admin, uid: string) {
   const { error } = await admin.auth.admin.deleteUser(uid);
   if (error) throw new Error(error.message ?? String(error));
 }
