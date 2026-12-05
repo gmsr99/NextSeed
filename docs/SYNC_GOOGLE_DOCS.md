@@ -33,19 +33,25 @@ Mesmas colunas das entradas do P-46. Spec `P-46 (docs/specs/P-46_rumo_do_ano_uni
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
 | 2026-12-05 | `96a1828e33` | Cobertura na vista Áreas e "A família" lembra a última criança (P-46 fase 4) | feat |
+| 2026-12-05 | `da59fe7db2` | P-46 fase 4 no backlog, progresso, relatório e SYNC | docs |
+| 2026-12-05 | `0bb9d42e50` | Merge: P-46 fase 4, cobertura na vista Áreas e seletor da família | merge |
 
-O commit desta documentação e o merge entram na entrada seguinte (o hash do merge só existe depois dele).
+O commit e o merge desta arrumação do SYNC entram na entrada seguinte.
 
-### NexSeed | Backlog (5 dez, I-45 revisão: correções)
+## Aplicado
+
+- **5 dez, 17h30, sincronizado pelo Claude com os conectores Google:** I-45 revisão (correções, V-144 a V-147, T-23); I-46 "Para ti" e "aberto a todas as famílias"; I-47 Fórum; Missões do Gil (migrações 048 e 049); 30 linhas no Sheet de proveniência, de `5180836` a `643dc6e`. As entradas, tal como estavam em "Por aplicar":
+
+#### NexSeed | Backlog (5 dez, I-45 revisão: correções)
 - **I-45** (secção E11), coluna Estado: antes de "Relatório:", acrescentar `Correções da revisão a 5 dez: (1) as páginas da equipa (Triagem da Agenda, Feedback) abrem em qualquer espaço, só para a equipa, com a entrada "Equipa" no menu da Financinhas; (2) Crianças no espaço Financinhas só com nome, data de nascimento e ano escolar, sem apagar os campos da NexSeed, e aviso de eliminar com o que se apaga mesmo; (3) lembrete de domingo para o responsável e os membros que usam a NexSeed, num só email; (4) ajuda e visitas guiadas certas no espaço Financinhas.`; no fim, "V-119 a V-125, V-130" → "V-119 a V-125, V-130, V-144 a V-147".
 - Secção Qualidade técnica, linha nova a seguir à T-21 (por fazer, fica na secção): `T-23 | Teste automático "o painel funciona por teclado" (Rumo do ano) falha de vez em quando: ao carregar em Escape, o painel do conteúdo fica aberto | Claude, 5 dez (I-45 revisão) | B/M | S | Por fazer. Já falhava antes da revisão do I-45 (2 em 6; 1 em 6 depois). Não se viu ainda em uso real`
 - Tabela "Para testar", linhas novas (texto igual ao do `BACKLOG.md`): V-144 (equipa só na Financinhas), V-145 (Crianças no espaço Financinhas), V-146 (lembrete de domingo para os adultos com a NexSeed), V-147 (ajuda no espaço Financinhas).
 - IDs: V-131 e V-132 são do T-22 (como já está no Doc). O teste do I-46 "Menu › Para ti", que era V-132, passa a V-143 (ver a entrada do I-46 acima). Os testes desta revisão começam em V-144, porque V-133 a V-142 já são do I-46 e do I-47.
 
-### Testes NexSeed (5 dez, I-45 revisão)
+#### Testes NexSeed (5 dez, I-45 revisão)
 - Na secção "NexSeed e Financinhas: cada um no seu espaço (5 dez)", caixas novas: V-144, V-145, V-146, V-147 (texto igual ao da tabela "Para testar").
 
-### Sheet de proveniência (5 dez, I-45 revisão)
+#### Sheet de proveniência (5 dez, I-45 revisão)
 Mesmas colunas das entradas do I-45. Spec `I-45 (docs/specs/I-45_separacao_espacos.md)` (a linha `10fa6223fb`: Spec `P-46 (docs/specs/P-46_rumo_do_ano_unificado.md)`); nos merges, Aprovado por `Elton (5 dez 2026, no chat: fechar as falhas do I-45 encontradas na revisão)`, Data de aprovação `2026-12-05`.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
@@ -63,16 +69,16 @@ Mesmas colunas das entradas do I-45. Spec `I-45 (docs/specs/I-45_separacao_espac
 
 O commit e o merge desta documentação entram na entrada seguinte.
 
-### NexSeed | Backlog (5 dez, I-47 Fórum; era I-46 na especificação)
+#### NexSeed | Backlog (5 dez, I-47 Fórum; era I-46 na especificação)
 - ⚠️ O Fórum passou de **I-46 a I-47** (o I-46 é o "Para ti", publicado antes). Se já acrescentaste ao Doc uma linha "I-46 | Fórum da comunidade…" ou a pergunta **Q-21**: mudar o ID dessa linha para I-47 e apagar a Q-21 (respondida a 5 dez, 12:19).
 - Secção E10, linha nova (ou a linha renomeada), a seguir à I-03: `I-47 | Fórum da comunidade: uma lista única com cinco espaços como filtros (Apresentações, Organizar o estudo, Lei e escola, Dia a dia, Perto de nós); perguntas com "Isto ajudou-me"; nome na comunidade; regras e moderação; "Direitos e deveres" passa a guia dentro de Lei e escola | Elton, 5 dez. Aprovado: Elton, 5 dez, 12:19 (D-036) | M/A | L | Publicado no código a 5 dez, escondido: só a equipa vê e só depois de aplicada a migração 049 (por aplicar). Abre-se em janeiro em Fórum › Moderação. V-136 a V-142`
 - **I-13**, coluna Estado, acrescentar no fim: `Passou a guia dentro do espaço Lei e escola do Fórum (I-47). Até a migração 049 estar aplicada, a equipa vê "Fórum: em breve" em vez do guia.`
 - Tabela "Para testar", linhas novas V-136 a V-142, tal como estão no `BACKLOG.md` (só depois de aplicada a 049).
 
-### Testes NexSeed (5 dez, I-47)
+#### Testes NexSeed (5 dez, I-47)
 Acrescentar, como caixas, os testes V-136 a V-142 do `BACKLOG.md`, com a nota: "Só depois de aplicada a migração 049. Testar com a conta do Elton e a da Andrea; o Fórum continua fechado às famílias."
 
-### Missões do Gil (5 dez, I-47 Fórum, já no main)
+#### Missões do Gil (5 dez, I-47 Fórum, já no main)
 Caixa nova: "Ligar o Fórum (I-47)". O código está no `main` (verificação automática do GitHub a passar). Falta, a partir do `main`, numa sessão com os tokens:
 1. Aplicar a 048 do "Para ti" primeiro (se ainda não estiver), depois a 049: `npm run db:test -- supabase/migrations/048_para_ti_leituras_lidas.sql supabase/migrations/049_forum.sql`; testar a 049 numa transação desfeita (`begin; … rollback;`) na produção; aplicar com `begin; … commit;`; `npm run db:snapshot` e `npm run db:types`.
 2. Publicar a função `export-family-data` (passa a exportar só o Fórum de quem pede).
@@ -80,19 +86,19 @@ Caixa nova: "Ligar o Fórum (I-47)". O código está no `main` (verificação au
 4. Depois de o Elton entrar no Fórum e escolher o nome: correr `supabase/seeds/049_forum_sementeira.sql` (o Elton revê os textos antes).
 5. O Fórum fica fechado (`forum_config.aberto = false`). Não abrir: é o Elton que abre em janeiro, em Fórum › Moderação.
 
-### Sheet de proveniência (5 dez, I-47)
+#### Sheet de proveniência (5 dez, I-47)
 Linha nova: Spec `I-47 (docs/specs/I-47_forum.md; claude/FORUM_Especificacao.md no projeto)`; Aprovado por `Elton, no chat a 5 dez 2026 12:19: "Vamos implementar agora e esconder logo que esteja completo, para lançar em janeiro quando houver mais famílias"; publicar: 16:30, "podes avançar e publicar"`; Data de aprovação `2026-12-05`.
 
-### NexSeed | Backlog (5 dez, tarde, I-46 aberto a todas as famílias)
+#### NexSeed | Backlog (5 dez, tarde, I-46 aberto a todas as famílias)
 - Linha I-46, última coluna, substituir por: `Publicado a 5 dez, aberto a todas as famílias (Elton: "Podes publicar"). "Quando é demais" sem linhas de aconselhamento psicológico (decisão do Elton, 5 dez). Migração 048 por aplicar (prompt para o Antigravity dado no chat a 5 dez); sem ela, o visto fica só no browser`
 - V-143 (era V-132; o número passou para o T-22): onde passa a `Menu › Para ti (qualquer conta; recarregar a app se não aparecer)`; no resultado, tirar a frase final sobre as contas de família normais.
 - V-133: onde passa a `Início (qualquer conta)`.
 
-### Sheet de proveniência (5 dez, tarde, I-46 aberto)
+#### Sheet de proveniência (5 dez, tarde, I-46 aberto)
 Spec `I-46`; Aprovado por `Elton, no chat a 5 dez 2026 16:30: "Ainda não me aparece a alteração. Podes publicar."`; Data de aprovação `2026-12-05`. Ramo `feat/para-ti-publico`.
 
 
-### NexSeed | Backlog (5 dez, I-46 "Para ti")
+#### NexSeed | Backlog (5 dez, I-46 "Para ti")
 - Linha nova na secção E10 · Comunidade, conteúdos e negócio (por publicar, fica na E10): `I-46 | "Para ti" (CUI-01): último separador, cuidar de quem cuida. Palavra da semana (uma linha no Início) e percursos de leituras curtas com visto; v1 com "Cuidar de ti" e "Os dois papéis" e a página "Quando é demais" | Elton, 27 nov e 5 dez (chat). Problema 3 | M/M | S | Código no ramo feat/para-ti (5 dez); só a equipa vê até o Elton rever os textos na app. Migração 048 por aplicar`
 - Tabela "Para testar", linhas novas:
   - `V-143 | Menu › Para ti (conta da equipa, depois de publicado) | Abrir "Para ti"; "Cuidar de ti"; "Uma só coisa"; "Li esta"; "Seguinte" | No fim do menu há "Cuidar de quem cuida › Para ti"; palavra da semana, dois percursos e "Quando é demais"; o percurso diz "1 de 5 lidas"; contas de família normais não veem o separador (I-46)`
@@ -100,13 +106,11 @@ Spec `I-46`; Aprovado por `Elton, no chat a 5 dez 2026 16:30: "Ainda não me apa
   - `V-134 | Para ti noutro dispositivo (só depois da migração 048) | Abrir no telemóvel com a mesma conta | As leituras marcadas noutro dispositivo aparecem como lidas; a outra pessoa da família não vê os vistos (I-46)`
   - `V-135 | Para ti › Quando é demais (no telemóvel) | Tocar em "SNS 24 · 808 24 24 24" | Abre a chamada para a linha do SNS 24; sem linhas de aconselhamento psicológico nem de crise; no fim, a nota de que não substitui um profissional de saúde; sem "Li esta" (I-46)`
 
-### Sheet de proveniência (5 dez, I-46)
+#### Sheet de proveniência (5 dez, I-46)
 Mesmas colunas da entrada do I-45. Spec `I-46 (docs/specs/I-46_para_ti.md; CUI-01 no projeto claude.ai)`; Aprovado por `Elton, no chat a 5 dez 2026 12:18: "OK, publica o Para Ti, mas antes retira o aconselhamento psicológico com contacto"`, Data de aprovação `2026-12-05`. Commits do ramo `feat/para-ti`: `260c183` (feat), `171abd7` (test), `9ea386c` (fix: sem aconselhamento psicológico); o hash do merge fica no histórico do `main`.
 
-### Missões do Gil (5 dez, I-46)
+#### Missões do Gil (5 dez, I-46)
 - `Aplicar a migração 048 (supabase/migrations/048_para_ti_leituras_lidas.sql) a partir do main, depois do merge do ramo feat/para-ti: npm run db:test -- supabase/migrations/048_para_ti_leituras_lidas.sql, begin; … commit; na produção, depois npm run db:snapshot e npm run db:types. Só acrescenta uma tabela (leituras lidas do "Para ti", por adulto).`
-
-## Aplicado
 
 - **5 dez, sincronizado pelo Claude com os conectores Google (T-22 com os testes V-131 e V-132):** I-45 fases 1 a 5, fecho e email de boas-vindas; P-46 fases 1 a 3; T-22, incluindo as 4 linhas do Sheet `b4b231e`, `d41c011`, `8d2305b` e `ece54f5`. As entradas, tal como estavam em "Por aplicar":
 
