@@ -333,7 +333,7 @@ Literacia financeira e mentalidade empreendedora, 5–12 anos. Ensinar decisões
 | I-24 | Empreendedorismo (temas 16 e 17) como Projetos com fases (mini-feira, loja) | FIN_11 C1. São os temas sem história de referência | B/B | M | Em estudo |
 | I-25 | Aulas-modelo fixas do trilho (12 sessões × 3 escalões), para a primeira ronda não depender da IA | FIN_CUR_03 §10. Conteúdo, não código | M/B | L | Em estudo |
 | I-26 | Famílias de "tribos" com modos de vida muito próprios: ter debaixo de olho o que pedem e como a app se adapta sem perder a base comum (currículo da DGE, ciência) | Elton, 22 nov (conversa sobre a Tradição da família) | M/B | — | Em observação: registar cada caso no documento 10 |
-| I-48 | Financinhas: novo logótipo (mealheiro com uma moeda por cima, a traço branco num círculo verde-azulado, no estilo do logótipo NexSeed) em vez da moeda cor de laranja com rebento; e a Financinhas sai da barra lateral da NexSeed ("Aprender"): é um espaço à parte e entra-se pelo interruptor do topo | Elton, 5 dez | M/B | S | Feito no ramo `feat/financinhas-logo` a 5 dez. V-149 |
+| I-48 | Financinhas: novo logótipo (mealheiro com uma moeda por cima, a traço branco num círculo verde-azulado, no estilo do logótipo NexSeed) em vez da moeda cor de laranja com rebento; e a Financinhas sai da barra lateral da NexSeed ("Aprender"): é um espaço à parte e entra-se pelo interruptor do topo | Elton, 5 dez | M/B | S | Publicado a 5 dez. V-149 |
 
 ## E12 · A criança autora do seu percurso
 
