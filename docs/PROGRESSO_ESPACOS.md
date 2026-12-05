@@ -40,4 +40,5 @@
 - [x] Definições: lembrete de domingo, Tradição da família e preferências da Agenda escondidos a quem usa só a Financinhas
 - [x] Quem usa as duas vê as páginas da Financinhas no espaço dela (marca e menu próprios); as páginas comuns ficam no último espaço usado
 - [x] Corrida corrigida: guardar o último espaço já não repõe uma escolha antiga de espaços
+- [x] Teste ponta a ponta do convite com escolha de espaço (`convite.spec.ts`, convidado fictício, sem emails); a página do convite já não fica parada se a escolha não carregar
 - [x] Relatório da manhã (`docs/RELATORIO_ESPACOS_2026-12-05.md`)

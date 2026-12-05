@@ -7,7 +7,7 @@ test.skip(!hasCredentials, "sem credenciais da conta de demonstração");
 // para leitores de ecrã, e que abre ao toque no telemóvel.
 test("Ajuda · Rumo do ano: teclado, descrição acessível e toque", async ({ page }) => {
   await login(page);
-  await open(page, "/roteiro-anual");
+  await open(page, "/roteiro-anual", { tour: true });
   const help = page.getByRole("button", { name: "Ajuda: Rumo do ano" });
   await expect(help).toHaveAccessibleDescription(/reparte o currículo/);
   await help.focus();
@@ -22,7 +22,7 @@ test.use({ hasTouch: true });
 test("Ajuda · abre ao toque", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await login(page);
-  await open(page, "/roteiro-anual");
+  await open(page, "/roteiro-anual", { tour: true });
   await page.getByRole("button", { name: "Ajuda: Rumo do ano" }).tap();
   await expect(page.getByRole("dialog").filter({ hasText: "reparte o currículo" })).toBeVisible();
 });

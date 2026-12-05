@@ -9,3 +9,23 @@ npx playwright test
 ```
 
 Precisam de `.env.local` com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (públicas). Sem as variáveis `E2E_*`, os testes são ignorados (é o caso do CI).
+
+## Espaços NexSeed / Financinhas (I-45)
+
+Três contas fictícias, todas na Keychain ou criadas pelos scripts (nunca contas reais):
+
+| Conta | Para quê | Como se prepara |
+|---|---|---|
+| `teste.automatico@nexseed.pt` | perfis A a D (`espacos.spec.ts`); no fim fica só NexSeed, com a Financinhas da família desligada | os próprios testes repõem |
+| `teste.arranque@nexseed.pt` (`nexseed-demo2-password`) | os caminhos do arranque (`arranque.spec.ts`) | `node scripts/e2e-repor-arranque.mjs` (os testes chamam-no) |
+| `teste.convite@nexseed.pt` | aceitar um convite e escolher o espaço (`convite.spec.ts`), na família da conta de demonstração | `scripts/e2e-convite.mjs`, chamado pelo teste; não envia emails |
+
+```
+E2E_EMAIL=teste.automatico@nexseed.pt \
+E2E_PASSWORD="$(security find-generic-password -s nexseed-demo-password -w)" \
+E2E_ARRANQUE_EMAIL=teste.arranque@nexseed.pt \
+E2E_ARRANQUE_PASSWORD="$(security find-generic-password -s nexseed-demo2-password -w)" \
+npx playwright test
+```
+
+Os scripts usam a chave do Supabase da Keychain (`nexseed-supabase-token`) e só tocam nestas contas.
