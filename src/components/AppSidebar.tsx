@@ -25,8 +25,7 @@ import { useLocation } from "react-router-dom";
 import NexSeedLogo from "@/components/NexSeedLogo";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
-import { canSeeFinancinhas } from "@/lib/financinhas/access";
-import { usePilotFeature } from "@/hooks/usePilotFeature";
+import { useSpaces } from "@/contexts/SpacesContext";
 import { canSeeDireitos } from "@/lib/direitosAccess";
 import {
   Sidebar,
@@ -79,7 +78,7 @@ const sistemaItems: NavItem[] = [
 
 // Só visível a membros da equipa (team_admins). A página tem o seu próprio
 // guard — isto apenas evita que o link apareça a quem não pode lá entrar.
-// Financinhas: equipa e famílias convidadas (ver src/lib/financinhas/access.ts)
+// Financinhas: só para quem a tem nos seus espaços (I-45, useSpaces)
 const financinhasItem: NavItem = { title: "Financinhas", url: "/financinhas", icon: PiggyBank };
 
 // I-13: Direitos e deveres (src/content/direitos.ts). Só a equipa vê enquanto
@@ -151,7 +150,8 @@ export function AppSidebar() {
   const location = useLocation();
   const { family, signOut } = useAuth();
   const { isAdmin } = useIsTeamAdmin();
-  const { invited: finInvited } = usePilotFeature("financinhas");
+  // I-45: a entrada da Financinhas só para quem a usa e com a família ligada
+  const { financinhas: finOn } = useSpaces();
 
   const groups = useMemo(
     () =>
@@ -161,7 +161,7 @@ export function AppSidebar() {
           if (canSeeDireitos(isAdmin)) items.splice(items.findIndex((it) => it.url === "/ajuda"), 0, direitosItem);
           return { ...group, items: isAdmin ? [...items, ...adminItems] : items };
         }
-        if (group.label === "Aprender" && canSeeFinancinhas(isAdmin, finInvited)) {
+        if (group.label === "Aprender" && finOn) {
           // logo a seguir a "Missões do Mundo"
           const i = group.items.findIndex((it) => it.url === "/world-missions");
           const items = [...group.items];
@@ -170,7 +170,7 @@ export function AppSidebar() {
         }
         return group;
       }),
-    [isAdmin, finInvited],
+    [isAdmin, finOn],
   );
 
   const isActive = (url: string) =>

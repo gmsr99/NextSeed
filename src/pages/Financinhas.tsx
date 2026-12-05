@@ -17,8 +17,7 @@ import { ageOn, formatEuros, planNextLesson, tierForAge, type EngineLesson } fro
 import { currentLevels, lastEventBySkill } from "@/lib/financinhas/levels";
 import { weekStart } from "@/lib/financinhas/ritual";
 import { TRACK_SESSIONS, type Tier } from "@/lib/financinhas/catalog";
-import { canSeeFinancinhas } from "@/lib/financinhas/access";
-import { usePilotFeature } from "@/hooks/usePilotFeature";
+import { useSpaces } from "@/contexts/SpacesContext";
 import type { Child, FinLesson } from "@/lib/types";
 import StartProfileCard, { WEEKDAYS } from "@/components/financinhas/StartProfileCard";
 import NextLessonCard, { type GenerateRequest, type PlanOptions } from "@/components/financinhas/NextLessonCard";
@@ -277,8 +276,8 @@ function ChildPanel({ child, age, tier, fin, isAdmin, familyNames }: { child: Ch
 export default function Financinhas() {
   const { children, isLoading: childrenLoading } = useChildren();
   const fin = useFinancinhas();
-  const { isAdmin, isLoading: adminLoading } = useIsTeamAdmin();
-  const { invited, isLoading: pilotLoading } = usePilotFeature("financinhas");
+  const spaces = useSpaces();
+  const { isAdmin } = useIsTeamAdmin();
   const { toast } = useToast();
   const [selected, setSelected] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -293,12 +292,17 @@ export default function Financinhas() {
   const outside = withAge.filter((x) => x.tier === null);
   const current = eligible.find((x) => x.child.id === selected) ?? eligible[0] ?? null;
 
-  if (!adminLoading && !pilotLoading && !canSeeFinancinhas(isAdmin, invited)) {
+  // I-45: sem a Financinhas nos espaços do adulto (ou na família), explica onde se liga
+  if (!spaces.loading && !spaces.financinhas) {
     return (
       <AppLayout>
         <Alert>
-          <AlertTitle>Financinhas: em breve</AlertTitle>
-          <AlertDescription>Estamos a preparar este módulo com algumas famílias. Avisamos quando estiver disponível para todas.</AlertDescription>
+          <AlertTitle>A Financinhas não está ligada</AlertTitle>
+          <AlertDescription>
+            {spaces.familyFinancinhas
+              ? "Não está entre o que usam na app. Podem juntá-la em Definições › O que uso na app."
+              : "Está desligada para a família. Podem ligá-la em Definições › O que uso na app; o histórico que já existia volta todo."}
+          </AlertDescription>
         </Alert>
       </AppLayout>
     );

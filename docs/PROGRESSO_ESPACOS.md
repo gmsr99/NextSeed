@@ -7,11 +7,12 @@
 - [x] Spec `docs/specs/I-45_separacao_espacos.md`
 
 ## Fase 1 · Dados, hook, definições, pontes
-- [ ] Migração 047 (testada localmente duas vezes, reversão, testes RLS)
-- [ ] `useSpaces` (contexto único) e remoção de `FINANCINHAS_FOR_ALL`
-- [ ] Definições › "O que uso na app"
-- [ ] Pontes condicionais: menu, Planeador, Relatórios, PDF do email, manual
-- [ ] Aplicada em produção e verificada (contagens)
+- [x] Migração 047 (testada localmente duas vezes, reversão, testes RLS)
+- [x] `useSpaces` (contexto único) e remoção de `FINANCINHAS_FOR_ALL`
+- [x] Definições › "O que uso na app"
+- [x] Pontes condicionais: menu, Planeador, Relatórios, PDF do email, manual
+- [x] Aplicada em produção e verificada: 1 família ligada, 7 desligadas; 9 adultos com linha (2 com as duas, 7 só NexSeed)
+- [x] Testes: lógica (`spaces.test.ts`), RLS (`050_espacos`), e2e perfis A e B
 
 ## Fase 2 · Layouts, guardas, entrada, seletor
 - [ ] Layout Financinhas (marca própria) e seletor de espaço
