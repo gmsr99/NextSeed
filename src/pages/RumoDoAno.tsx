@@ -4,7 +4,7 @@
 // e os links funcionarem; a criança escolhida vai no endereço e mantém-se ao
 // mudar de vista. Só a vista ativa é montada.
 import { useEffect, useRef } from "react";
-import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { CalendarRange, LayoutList, Lightbulb, Map as MapIcon, Users } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -54,6 +54,7 @@ export default function RumoDoAno() {
   // Analytics (P-46): uma contagem por abertura de vista, com a origem
   // (menu, inicio, email, redirect, link). Só a vista e a origem; nada das crianças.
   const location = useLocation();
+  const navigate = useNavigate();
   const counted = useRef<string | null>(null);
   useEffect(() => {
     if (!view || counted.current === view) return;
@@ -63,9 +64,11 @@ export default function RumoDoAno() {
     const origem = switched ? "vista" : params.get("origem") ? toRumoOrigin(params.get("origem")) : fromMenu ? "menu" : "link";
     track("rumo_opened", { vista: view, origem });
     if (params.get("origem")) {
+      // Tira a origem (conta-se uma vez) sem perder a âncora dos links antigos
       const next = new URLSearchParams(params);
       next.delete("origem");
-      setParams(next, { replace: true });
+      const q = next.toString();
+      navigate({ search: q ? `?${q}` : "", hash: location.hash }, { replace: true, state: location.state });
     }
   }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 

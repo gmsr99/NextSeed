@@ -10,7 +10,8 @@ const current = (page: Page, name: string) => expect(views(page).getByRole("link
 test("endereço antigo das Áreas → vista Áreas, com parâmetros e âncora; sem 404", async ({ page }) => {
   await login(page);
   await page.goto("/learning-areas?discipline=XYZ#d1");
-  await expect(page).toHaveURL(/\/roteiro-anual\/areas\?disciplina=XYZ&origem=redirect#d1$/);
+  // a origem conta-se uma vez e sai do endereço; os parâmetros e a âncora ficam
+  await expect(page).toHaveURL(/\/roteiro-anual\/areas\?disciplina=XYZ#d1$/);
   await expect(page.getByRole("heading", { name: "Rumo do ano", level: 1 })).toBeVisible();
   await current(page, "Áreas");
   await page.goto("/curriculum");
@@ -38,11 +39,13 @@ test("mudar de vista mantém a criança escolhida", async ({ page }) => {
   await login(page);
   await open(page, "/roteiro-anual/calendario");
   const sel = page.getByRole("combobox", { name: "Criança" });
+  const current = (await sel.innerText()).trim();
   await sel.click();
   const options = page.getByRole("option");
   const names = (await options.allInnerTexts()).map((t) => t.trim()).filter((t) => t !== "A família");
   test.skip(names.length < 2, "a conta de demonstração precisa de duas crianças");
-  const second = names[1];
+  // outra criança que não a escolhida (escolher a mesma não muda nada)
+  const second = names.find((n) => n !== current)!;
   await page.getByRole("option", { name: second, exact: true }).click();
   await expect(sel).toHaveText(second);
   await views(page).getByRole("link", { name: "Áreas" }).click();
