@@ -32,9 +32,12 @@
 - [x] `send-weekly-plan` e `send-sunday-reminder` só para quem tem a NexSeed (regra única em `supabase/functions/_shared/spaces.ts`, igual à da app; testes em `emailSpaces.test.ts`)
 - [x] `export-family-data` com os campos novos (`user_spaces`; `families.financinhas_enabled` já vinha)
 - [x] Links dos emails: o plano não tem links; o lembrete abre o Planeador (só vai a quem tem a NexSeed) e as Definições (comum); boas-vindas e convite abrem o arranque e o convite (comuns), onde se escolhe o espaço
-- [ ] Funções publicadas
+- [x] Funções publicadas a partir do `main` (`verify_jwt=true`) e testadas na produção com a conta de demonstração: plano enviado (200); lembrete "enviado" com só NexSeed e "só Financinhas" com só Financinhas; exportação com `user_spaces`
 
 ## Fase 5 · Manual, ajuda, polimento
-- [ ] Manual separado por espaço e "Como escolher o que vejo na app"
-- [ ] Ajuda "i" nos elementos novos
-- [ ] Relatório da manhã
+- [x] Manual separado por espaço (cada secção é da NexSeed, da Financinhas ou comum) e entrada "Como escolher o que vejo na app"; a frase das Missões que citava a Financinhas deixou de o fazer
+- [x] Ajuda "i" nos elementos novos (escolha no arranque e no convite, "O que uso na app", seletor)
+- [x] Definições: lembrete de domingo, Tradição da família e preferências da Agenda escondidos a quem usa só a Financinhas
+- [x] Quem usa as duas vê as páginas da Financinhas no espaço dela (marca e menu próprios); as páginas comuns ficam no último espaço usado
+- [x] Corrida corrigida: guardar o último espaço já não repõe uma escolha antiga de espaços
+- [x] Relatório da manhã (`docs/RELATORIO_ESPACOS_2026-12-05.md`)

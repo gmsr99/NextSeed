@@ -42,6 +42,10 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 - **I-45** (secção E11, fica na E11), coluna Estado, acrescentar: `Fase 4 publicada a 5 dez: o email do plano e o lembrete de domingo só vão para os adultos que usam a NexSeed; a exportação de dados inclui as escolhas de espaço. V-124`
 - Tabela "Para testar", linha nova: `V-124 | Planeador › Enviar por email (conta da Andrea, só NexSeed), com o Elton só na Financinhas | Enviar o plano da semana | O email chega à Andrea e não ao Elton (I-45)`
 
+### NexSeed | Backlog (5 dez, I-45 fase 5)
+- **I-45** (secção E11), coluna Estado, acrescentar: `Fase 5 publicada a 5 dez: manual separado por espaço e entrada "Como escolher o que vejo na app"; Definições sem os cartões da NexSeed para quem usa só a Financinhas; quem usa as duas vê a Financinhas no espaço dela. Relatório: docs/RELATORIO_ESPACOS_2026-12-05.md. V-125`. A linha fica na E11 até o Elton confirmar os testes V-119 a V-125; depois vai para ✅ FEITO.
+- Tabela "Para testar", linha nova: `V-125 | Ajuda (conta do Elton, só Financinhas) | Abrir a Ajuda no menu da Financinhas | Só "Financinhas", "Como escolher o que vejo na app" e "Família, conta e privacidade"; nas Definições não aparecem o lembrete de domingo, a Tradição nem as preferências da Agenda (I-45)`
+
 ## Aplicado
 
 - **3 dez (aplicado pelo Elton, confirmado no chat a 3 dez):** todas as entregas de 3 dez (1 a 9, fim do dia e a decisão da cópia oculta): Backlog, Testes NexSeed, Missões do Gil e Sheet de proveniência (linha do selo). IDs: B-05, B-11, I-03a, I-08, P-24, P-35, P-36, P-37, P-39, P-41, P-42, P-43, P-44, P-45, R-15, R-16, R-17, T-02, T-03, T-04, T-13, T-16, T-17, T-18, T-19, T-20, V-68, V-69, V-70, V-71, V-100, V-101, V-103, V-104, V-105, V-106, V-107, V-108, V-109, V-110, V-111, V-112, V-113, V-114, V-115, V-116, V-117, V-118. No Doc do Backlog, os itens feitos ficaram na secção ✅ FEITO.
