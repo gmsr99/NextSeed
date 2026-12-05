@@ -42,3 +42,9 @@
 - [x] Corrida corrigida: guardar o último espaço já não repõe uma escolha antiga de espaços
 - [x] Teste ponta a ponta do convite com escolha de espaço (`convite.spec.ts`, convidado fictício, sem emails); a página do convite já não fica parada se a escolha não carregar
 - [x] Relatório da manhã (`docs/RELATORIO_ESPACOS_2026-12-05.md`)
+
+## Fase 6 · Revisão (5 dez)
+- [x] 1 · Páginas da equipa em qualquer espaço, só para a equipa (`TEAM_ROUTES`, `routeSpace(…, { teamAdmin })`, `shellFor`); entrada "Equipa" no espaço Financinhas (computador e telemóvel); `useCurrentShell()` dado pelos invólucros; testes em `spaces.test.ts` e `e2e/equipa.spec.ts` (a resposta de `team_admins` é simulada no browser, para a conta de demonstração não ganhar acesso ao feedback real)
+- [ ] 2 · Crianças mínima no espaço Financinhas
+- [ ] 3 · Lembrete de domingo para todos os adultos com a NexSeed
+- [ ] 4 · Ajuda e visitas guiadas no espaço Financinhas

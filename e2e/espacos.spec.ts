@@ -1,34 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
-import { hasCredentials, login, open } from "./helpers";
+import { hasCredentials, login, logout, open, setFamily, setSpace } from "./helpers";
 
 test.skip(!hasCredentials, "sem credenciais da conta de demonstração");
 test.describe.configure({ mode: "serial" });
 
 const menuFin = (page: Page) => page.getByRole("link", { name: "Financinhas", exact: true });
-
-async function logout(page: Page) {
-  await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: /Sair da conta/ }).filter({ visible: true }).first().click();
-  await expect(page).toHaveURL(/\/login/, { timeout: 15_000 });
-}
-async function setFamily(page: Page, on: boolean) {
-  await open(page, "/settings");
-  const sw = page.getByRole("switch", { name: /Financinhas para a família/ });
-  if ((await sw.getAttribute("aria-checked")) === String(on)) return;
-  await sw.click();
-  if (!on) await page.getByRole("button", { name: "Sim, desligar" }).click();
-  await expect(sw).toHaveAttribute("aria-checked", String(on));
-}
-async function setSpace(page: Page, id: "nexseed" | "financinhas", on: boolean) {
-  await open(page, "/settings");
-  const box = page.locator(`#space-${id}`);
-  if ((await box.getAttribute("aria-checked")) === String(on)) return;
-  await box.click();
-  // juntar a NexSeed leva ao arranque do que falta (I-45 fase 3); senão, a caixa muda
-  await expect.poll(async () =>
-    page.url().includes("/onboarding") || (await box.getAttribute("aria-checked").catch(() => null)) === String(on),
-    { timeout: 15_000 }).toBe(true);
-}
 
 // I-45 fase 1, perfis A e B, com a família de demonstração (fictícia)
 test("A) família sem Financinhas: nem menu, nem manual, nem página", async ({ page }) => {
