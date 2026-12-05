@@ -8,13 +8,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { FinProfile } from "@/lib/types";
 import { WEEKDAYS, parseEuros } from "./StartProfileCard";
 
-export default function ProfileDialog({ open, onOpenChange, profile, firstName, canUseOriginal, saving, onSave }: {
+export default function ProfileDialog({ open, onOpenChange, profile, firstName, saving, onSave }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   profile: FinProfile;
   firstName: string;
-  /** Personagens de marca: só em uso familiar privado (equipa). */
-  canUseOriginal: boolean;
   saving: boolean;
   onSave: (p: { stage: "trilho" | "ciclo"; allowance_cents: number | null; ritual_weekday: number; character_mode: "generico" | "original" }) => void;
 }) {
@@ -61,19 +59,19 @@ export default function ProfileDialog({ open, onOpenChange, profile, firstName, 
               </Select>
             </div>
           </div>
-          {canUseOriginal && (
-            <div className="rounded-lg border p-3 space-y-1">
-              <div className="flex items-center gap-3">
-                <Switch id="pf-original" checked={original} onCheckedChange={setOriginal} />
-                <Label htmlFor="pf-original" className="font-normal">Personagens de marca pelo nome (uso familiar privado)</Label>
-              </div>
-              <p className="text-xs text-muted-foreground">Só para a família do fundador, nunca em material público nem para outras famílias. Com personagens Disney o NotebookLM falha sem avisar: nesses casos nomeia a marca só no texto.</p>
+          <div className="rounded-lg border p-3 space-y-1">
+            <div className="flex items-center gap-3">
+              <Switch id="pf-original" checked={original} onCheckedChange={setOriginal} />
+              <Label htmlFor="pf-original" className="font-normal">Personagens preferidas pelo nome</Label>
             </div>
-          )}
+            <p className="text-xs text-muted-foreground">
+              As histórias usam as personagens verdadeiras de que a criança gosta (de filmes, séries ou jogos), em vez de personagens inventadas. Quando o NotebookLM as consegue desenhar, as histórias ficam ainda mais especiais. Às vezes não consegue, sobretudo com personagens Disney, e não avisa: se a apresentação não aparecer, desliga isto e gera outra vez. O material fica para uso da vossa família; não o partilhem em público.
+            </p>
+          </div>
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button disabled={saving} onClick={() => onSave({ stage, allowance_cents: parseEuros(allowance), ritual_weekday: Number(weekday), character_mode: canUseOriginal && original ? "original" : "generico" })}>Guardar</Button>
+          <Button disabled={saving} onClick={() => onSave({ stage, allowance_cents: parseEuros(allowance), ritual_weekday: Number(weekday), character_mode: original ? "original" : "generico" })}>Guardar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

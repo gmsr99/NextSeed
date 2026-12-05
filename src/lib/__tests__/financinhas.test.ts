@@ -24,7 +24,7 @@ function lesson(p: Partial<EngineLesson> = {}): EngineLesson {
 function fakeGenerated(nSlides: number, p: Partial<GeneratedLesson> = {}): GeneratedLesson {
   return {
     title: "A Grande Banca da Beatriz", protagonist_look: "cabelo castanho apanhado, camisola amarela", universe: "dinossauros", victory: "orgulho",
-    slides: Array.from({ length: nSlides }, (_, i) => ({ title: `Cena ${i + 1}`, text: "A Beatriz olha para as moedas. Conta uma a uma. Sorri.", visual: "Menina de camisola amarela junto a quatro frascos transparentes, luz da manhã." })),
+    slides: Array.from({ length: nSlides }, (_, i) => ({ highlight: i === 2 ? "Cada moeda tem uma casa." : "", text: "A Beatriz olha para as moedas. Conta uma a uma. Sorri.", visual: "Menina de camisola amarela junto a quatro frascos transparentes, luz da manhã." })),
     quiz: Array.from({ length: 5 }, (_, i) => ({ question: `Pergunta ${i + 1}?`, options: i < 3 ? ["um", "dois", "três"] : [], answer: i < 3 ? "dois" : "resposta livre" })),
     activities: [{ title: "Dois cestos", how: "Arrumar objetos." }, { title: "Em voz alta", how: "Dizer antes de pedir." }],
     younger_version: "", challenge: "", adult_before: "Preparar os frascos.", adult_opening: "Perguntar pelas moedas.", adult_tips: ["Uma pergunta só."],
@@ -251,18 +251,35 @@ describe("gerador: prompt da apresentação montado pela app", () => {
     const nb = buildNotebookPrompt(g, ctx.plan, "generico")!;
     expect(nb.text.startsWith("Escreve TODA a apresentação em português de Portugal.")).toBe(true);
     expect(nb.text.trim().endsWith("português de Portugal.")).toBe(true);
-    const lines = nb.text.split("\n").filter((l) => /^\d+\. Título:/.test(l));
+    const lines = nb.text.split("\n").filter((l) => /^\d+\. Texto:/.test(l));
     expect(lines.length).toBe(13);
     expect(nb.text).not.toMatch(/MD\d/);
-    expect(lines[0].split("|").length).toBe(3);
+    expect(lines[0].split("|").length).toBe(2); // sem destaque: só texto e visual
+    expect(lines[2]).toContain('| Destaque: "Cada moeda tem uma casa."');
+    expect(nb.text).not.toMatch(/Título/);
+    expect(nb.text).toContain("NÃO têm título");
   });
   it("encurta para caber nos 5000 caracteres sem tirar slides", () => {
     const long = "Uma frase comprida sobre o que a personagem sente e vê à sua volta. ".repeat(8);
-    const g = fakeGenerated(13, { slides: Array.from({ length: 13 }, (_, i) => ({ title: `Cena ${i}`, text: long, visual: long })) });
+    const g = fakeGenerated(13, { slides: Array.from({ length: 13 }, () => ({ highlight: "", text: long, visual: long })) });
     const nb = buildNotebookPrompt(g, baseCtx("7-8").plan, "generico")!;
     expect(nb.length).toBeLessThanOrEqual(NOTEBOOK_PROMPT_LIMIT);
     expect(nb.trimmed).toBe(true);
-    expect(nb.text.split("\n").filter((l) => /^\d+\. Título:/.test(l)).length).toBe(13);
+    expect(nb.text.split("\n").filter((l) => /^\d+\. Texto:/.test(l)).length).toBe(13);
+  });
+});
+
+describe("gerador: personagens de marca", () => {
+  it("com o interruptor ligado, o prompt não fala em personagens originais nem em tirar marcas", () => {
+    const ctx = baseCtx("7-8", "original");
+    const nb = buildNotebookPrompt(fakeGenerated(13), ctx.plan, "original")!;
+    expect(nb.text).not.toMatch(/originais|sem marcas|logótipos/);
+    expect(nb.text).toMatch(/fiel ao original/);
+    expect(buildGenerationPrompt(ctx)).not.toMatch(/Não uses nomes de marcas/);
+  });
+  it("com o interruptor desligado, mantém o modo genérico", () => {
+    const nb = buildNotebookPrompt(fakeGenerated(13), baseCtx("7-8").plan, "generico")!;
+    expect(nb.text).toMatch(/personagens e cenários originais/);
   });
 });
 
@@ -288,7 +305,7 @@ describe("gerador: validação e montagem", () => {
     expect(a.tracking_md).toContain("MODO DE DESCOBERTA: MD");
   });
   it("parseGenerated tolera campos em falta", () => {
-    const g = parseGenerated(JSON.stringify({ title: "X", slides: [{ title: "a", text: "b" }] }));
+    const g = parseGenerated(JSON.stringify({ title: "X", slides: [{ text: "b" }] }));
     expect(g.slides.length).toBe(1);
     expect(g.quiz).toEqual([]);
   });
