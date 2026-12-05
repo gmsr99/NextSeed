@@ -21,6 +21,21 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (5 dez, I-47 ligação do Fórum)
+- **I-47** (secção E10), coluna Estado: substituir o texto que começa em "Falta: publicar export-family-data, teste no browser" e acaba em "correr a sementeira" (até antes de "(`supabase/seeds…`)") (V-136 a V-141), escolher o nome no Fórum por `A 5 dez: export-family-data publicada (exporta só o Fórum de quem pede; testada) e teste em nexseed.pt com a conta de demonstração (sem "Comunidade" nem "Fórum" no menu; /forum e /direitos com "Fórum: em breve"; o resto da app sem erros). Falta: teste no browser com uma conta da equipa (V-136 a V-141), escolher o nome no Fórum e correr a sementeira` (o resto da célula fica igual).
+
+### Missões do Gil (5 dez, I-47 ligação do Fórum)
+- Caixa "Ligar o Fórum (I-47)": ponto 2 (publicar `export-family-data`) feito pelo Claude a 5 dez, testado com a conta de demonstração. Ponto 4 (sementeira) por correr: ainda não há perfil da equipa no Fórum. Ponto 3 (V-136 a V-141 com uma conta da equipa) por fazer. Fórum continua fechado.
+
+### Sheet de proveniência (5 dez, correção da fotografia do esquema)
+Mesmas colunas das outras entradas. Spec `I-46 (048) e I-47 (049)`; no merge, Aprovado por `Elton (5 dez 2026, no chat: "Agora avança com a missão anterior até ao fim")`, Data de aprovação `2026-12-05`.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-05 | `d42ca5e542` | Fotografia do esquema carrega e tem as permissões da produção | fix |
+| 2026-12-05 | `14d5b46d28` | Merge: fotografia do esquema carrega e tem as permissões da produção | merge |
+
+O commit e o merge deste registo (ramo `chore/forum-ligacao`, Spec `I-47`, Aprovado por `Elton (5 dez 2026, no chat: terminar a ligação do Fórum, I-47)`) entram na entrada seguinte.
+
 ### NexSeed | Backlog (5 dez, I-48, logótipo em todos os sítios)
 - **I-48** (✅ FEITO), coluna Estado, substituir por: `Publicado a 5 dez. No mesmo dia, o logótipo (emblema com a moeda) passa a estar em todos os sítios onde havia o porquinho ao lado de "Financinhas": menu do espaço, título da página, escolha de espaços, cartões e manual. V-149`
 - **V-149** (tabela "Para testar"), coluna "O que deve acontecer", acrescentar no fim: `O mesmo logótipo aparece no menu do espaço ao lado de "Financinhas", no título da página, na escolha de espaços, nos cartões e no manual, sem nenhum porquinho solto.`
