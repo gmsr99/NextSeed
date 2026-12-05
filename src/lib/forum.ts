@@ -1,4 +1,4 @@
-// I-46 · Fórum: tipos e funções puras (testadas em forum.test.ts).
+// I-47 · Fórum: tipos e funções puras (testadas em forum.test.ts).
 import type { ForumRegionId, ForumSpaceId } from "@/content/forum";
 import { FORUM_LIMITS } from "@/content/forum";
 

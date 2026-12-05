@@ -1,8 +1,8 @@
-# I-46 · Fórum da comunidade (com "Direitos e deveres" dentro)
+# I-47 · Fórum da comunidade (com "Direitos e deveres" dentro)
 
 > Pedido do Elton, 5 dez 2026: converter "Direitos e deveres" no Fórum que estava previsto, com vários espaços, sendo este um deles. Ligar famílias, trocar ideias, esclarecer dúvidas, sem complicar a navegação.
 > Estado: **aprovada** (Elton, 5 dez 2026, 12:19, no chat: "Vamos implementar agora e esconder logo que esteja completo, para lançar em janeiro quando houver mais famílias"). Decisão D-036 no doc 09. Fase A feita a 5 dez, escondida (ramo `feat/i-46-forum`). Esforço total: L, em três fases.
-> **Escondido até janeiro:** o interruptor `forum_config.aberto` (migração 048) começa desligado; só a equipa (`team_admins`) vê o Fórum. Abre-se em Fórum › Moderação, sem publicar código.
+> **Escondido até janeiro:** o interruptor `forum_config.aberto` (migração 049) começa desligado; só a equipa (`team_admins`) vê o Fórum. Abre-se em Fórum › Moderação, sem publicar código.
 > Cópia no projeto claude.ai: `claude/FORUM_Especificacao.md`.
 
 ## 0. Ponto de partida
@@ -124,7 +124,7 @@ Se às 8 semanas houver menos de 10 conversas abertas por famílias, junta-se tu
 - [ ] Nenhum ecrã do Fórum mostra dados da conta além do nome na comunidade, concelho e apresentação escolhidos.
 
 ## 4. Impacto técnico
-- **Base de dados (migração 048, só acrescenta):**
+- **Base de dados (migração 049, só acrescenta):**
   - `forum_profiles` (user_id pk, display_name, concelho opcional, da tabela `municipalities` da 041, about, rules_accepted_at)
   - `forum_topics` (id, space, title, body, is_question, solved_post_id, region, concelho (opcional), pinned, hidden, author_id, created_at, last_activity_at)
   - `forum_posts` (id, topic_id, body, quoted_post_id, author_id, hidden, edited_at, created_at)
@@ -151,7 +151,7 @@ Se às 8 semanas houver menos de 10 conversas abertas por famílias, junta-se tu
 ## 6. Fases e esforço
 | Fase | O quê | Esforço |
 |---|---|---|
-| **A · Abrir** | Tudo da secção 3: espaços, lista única, conversas, perguntas respondidas, agradecer, nome na comunidade, regras, assinalar e moderação, guia em Lei e escola, novidades no menu. Migração 048. Sementeira | L (2 a 3 dias de trabalho do agente; do Elton, ~30 min para rever a sementeira e testar) |
+| **A · Abrir** | Tudo da secção 3: espaços, lista única, conversas, perguntas respondidas, agradecer, nome na comunidade, regras, assinalar e moderação, guia em Lei e escola, novidades no menu. Migração 049. Sementeira | L (2 a 3 dias de trabalho do agente; do Elton, ~30 min para rever a sementeira e testar) |
 | **B · Encontrar** | Pesquisa; "Já se falou disto?" ao escrever o título; região e concelho em Perto de nós com o seletor da Agenda; linha no email de domingo; cartão no Início; aviso do nome da criança | M |
 | **C · Só com sinais** | Mensagens privadas entre adultos, com opção de aceitar (risco de moderação, passa pelo 04); fotos com confirmação ativa; seguir um espaço inteiro; ligar uma conversa de Perto de nós a um encontro da Agenda | L |
 

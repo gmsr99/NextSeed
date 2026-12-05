@@ -1,4 +1,4 @@
-// I-46 · Uma conversa: a mensagem inicial, a resposta que ajudou (se houver),
+// I-47 · Uma conversa: a mensagem inicial, a resposta que ajudou (se houver),
 // as respostas por ordem de chegada (lista simples, sem respostas dentro de
 // respostas) e a caixa para responder.
 import { useEffect, useMemo, useState } from "react";

@@ -1,5 +1,5 @@
 // I-13 · Direitos e deveres no ensino doméstico: o essencial da lei, com o
-// artigo ao lado, e modelos de requerimento para copiar. Desde o I-46 vive
+// artigo ao lado, e modelos de requerimento para copiar. Desde o I-47 vive
 // dentro do espaço "Lei e escola" do Fórum. Enquanto os textos não estiverem
 // revistos por um jurista (DIREITOS_REVISTO), só a equipa vê o guia.
 import { useState } from "react";

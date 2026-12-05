@@ -1,5 +1,5 @@
-// I-46 · Moderação do Fórum: só a equipa (team_admins). A RLS e as funções da
-// 048 garantem o mesmo no servidor. Inclui o interruptor que abre o Fórum às famílias.
+// I-47 · Moderação do Fórum: só a equipa (team_admins). A RLS e as funções da
+// 049 garantem o mesmo no servidor. Inclui o interruptor que abre o Fórum às famílias.
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { ArrowLeft, Check, EyeOff, Loader2 } from "lucide-react";

@@ -1,5 +1,5 @@
-// I-46 · Assinalar uma mensagem. "Tem dados de uma criança" esconde-a logo
-// (gatilho da 048), até a equipa ver.
+// I-47 · Assinalar uma mensagem. "Tem dados de uma criança" esconde-a logo
+// (gatilho da 049), até a equipa ver.
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";

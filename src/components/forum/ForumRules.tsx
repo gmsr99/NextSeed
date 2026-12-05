@@ -1,4 +1,4 @@
-// I-46 · As cinco regras do Fórum (doc 06 §8: regras visíveis e curtas).
+// I-47 · As cinco regras do Fórum (doc 06 §8: regras visíveis e curtas).
 import { FORUM_RULES } from "@/content/forum";
 
 export default function ForumRules() {

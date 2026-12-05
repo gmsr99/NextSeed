@@ -42,3 +42,9 @@
 - [x] Corrida corrigida: guardar o último espaço já não repõe uma escolha antiga de espaços
 - [x] Teste ponta a ponta do convite com escolha de espaço (`convite.spec.ts`, convidado fictício, sem emails); a página do convite já não fica parada se a escolha não carregar
 - [x] Relatório da manhã (`docs/RELATORIO_ESPACOS_2026-12-05.md`)
+
+## Fase 6 · Revisão (5 dez)
+- [x] 1 · Páginas da equipa em qualquer espaço, só para a equipa (`TEAM_ROUTES`, `routeSpace(…, { teamAdmin })`, `shellFor`); entrada "Equipa" no espaço Financinhas (computador e telemóvel); `useCurrentShell()` dado pelos invólucros; testes em `spaces.test.ts` e `e2e/equipa.spec.ts` (a resposta de `team_admins` é simulada no browser, para a conta de demonstração não ganhar acesso ao feedback real)
+- [x] 2 · Crianças mínima no espaço Financinhas: só nome, data de nascimento e ano escolar, editar e eliminar; editar grava só esses campos (`childUpdate`, `lib/childProfile.ts`); o aviso de eliminar sai da cascata real da base de dados (16 tabelas apagadas, 6 da Financinhas; 2 ficam sem a criança), com um teste que falha se faltar alguma; `useCurrentShell()` na página; testes de componente nos dois espaços e `e2e/criancas-espacos.spec.ts`. De passagem: a lista de anos ao editar passa a ser a do CHECK (antes faltavam os três anos do pré-escolar)
+- [x] 3 · Lembrete de domingo para o responsável e os membros que usam a NexSeed (`nexseedRecipients`, `_shared/spaces.ts`), num só email por família e domingo; mantém preferência, plano, pausa, envio único e hora de Lisboa; ninguém com a NexSeed → "só Financinhas" no resultado e no registo da função; o link das Definições serve a membros (o cartão do lembrete aparece a todos os adultos com a NexSeed e a RLS é por família); texto do cartão atualizado; testes em `emailSpaces.test.ts`
+- [ ] 4 · Ajuda e visitas guiadas no espaço Financinhas

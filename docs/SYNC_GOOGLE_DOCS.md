@@ -21,30 +21,40 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
-### NexSeed | Backlog (5 dez, I-46 fase A)
-- Tabela "Perguntas à espera de resposta": **tirar a linha Q-21** (respondida no chat a 5 dez, 12:19: implementar já e esconder até janeiro). Se já tinha sido acrescentada, apagar; se não, não acrescentar.
-- **I-46** (secção E10), coluna Estado, substituir por: `Fase A feita a 5 dez no ramo feat/i-46-forum, escondida: só a equipa vê (abre-se em Fórum › Moderação, sem publicar código). Falta: compilar e testar no browser, merge, aplicar a migração 048, publicar a exportação, escolher o nome no Fórum e correr a sementeira (9 conversas da equipa). Abrir em janeiro, com a Política de Privacidade e os Termos a falar do Fórum. Aprovado: Elton, 5 dez, 12:19 (D-036). V-132 a V-138`
-- Tabela "Para testar", linhas novas (só depois de o Gil publicar): V-132 a V-138, tal como estão no `BACKLOG.md`.
-- No texto do I-46, onde diz "Falta: compilar e testar no browser", ler "Falta: testar no browser" (a compilação e os testes automáticos passaram).
+### NexSeed | Backlog (5 dez, I-47 Fórum; era I-46 na especificação)
+- ⚠️ O Fórum passou de **I-46 a I-47** (o I-46 é o "Para ti", publicado antes). Se já acrescentaste ao Doc uma linha "I-46 | Fórum da comunidade…" ou a pergunta **Q-21**: mudar o ID dessa linha para I-47 e apagar a Q-21 (respondida a 5 dez, 12:19).
+- Secção E10, linha nova (ou a linha renomeada), a seguir à I-03: `I-47 | Fórum da comunidade: uma lista única com cinco espaços como filtros (Apresentações, Organizar o estudo, Lei e escola, Dia a dia, Perto de nós); perguntas com "Isto ajudou-me"; nome na comunidade; regras e moderação; "Direitos e deveres" passa a guia dentro de Lei e escola | Elton, 5 dez. Aprovado: Elton, 5 dez, 12:19 (D-036) | M/A | L | Publicado no código a 5 dez, escondido: só a equipa vê e só depois de aplicada a migração 049 (por aplicar). Abre-se em janeiro em Fórum › Moderação. V-136 a V-142`
+- **I-13**, coluna Estado, acrescentar no fim: `Passou a guia dentro do espaço Lei e escola do Fórum (I-47). Até a migração 049 estar aplicada, a equipa vê "Fórum: em breve" em vez do guia.`
+- Tabela "Para testar", linhas novas V-136 a V-142, tal como estão no `BACKLOG.md` (só depois de aplicada a 049).
 
-### Testes NexSeed (5 dez, I-46)
-Acrescentar, como caixas, os testes V-132 a V-138 do `BACKLOG.md`, com a nota: "Só depois de o Gil dizer que o Fórum está publicado. Testar com a conta do Elton e a da Andrea; o Fórum continua fechado às famílias."
+### Testes NexSeed (5 dez, I-47)
+Acrescentar, como caixas, os testes V-136 a V-142 do `BACKLOG.md`, com a nota: "Só depois de aplicada a migração 049. Testar com a conta do Elton e a da Andrea; o Fórum continua fechado às famílias."
 
-### Missões do Gil (5 dez, I-46 Fórum, ramo `feat/i-46-forum`)
-Caixa nova: "Publicar o Fórum, escondido (I-46)". A verificação automática do GitHub passou a 5 dez (typecheck, lint, vitest, build, testes de BD com a 048) e a pré-visualização da Vercel compilou. **Falta o teste no browser.**
-1. (Feito pelo GitHub) build e testes. Falta só testar a reversão `supabase/rollback/048_forum.sql` (passou em Postgres 16 local).
-2. Aplicar a 048 primeiro numa transação desfeita (`begin; … rollback;`) na produção, como manda o modo autónomo.
-3. Teste no browser com a conta de demonstração e uma conta da equipa: V-132 a V-137.
-4. Merge para `main`; aplicar a 048 na produção (só cria tabelas, funções e políticas); `npm run db:snapshot` e `npm run db:types`.
-5. Publicar a função `export-family-data` (passa a exportar só o Fórum de quem pede).
-6. Depois de o Elton entrar no Fórum e escolher o nome: correr `supabase/seeds/048_forum_sementeira.sql` (o Elton revê os textos antes).
-7. O Fórum fica fechado (`forum_config.aberto = false`). Não abrir: é o Elton que abre em janeiro, em Fórum › Moderação.
+### Missões do Gil (5 dez, I-47 Fórum, já no main)
+Caixa nova: "Ligar o Fórum (I-47)". O código está no `main` (verificação automática do GitHub a passar). Falta, a partir do `main`, numa sessão com os tokens:
+1. Aplicar a 048 do "Para ti" primeiro (se ainda não estiver), depois a 049: `npm run db:test -- supabase/migrations/048_para_ti_leituras_lidas.sql supabase/migrations/049_forum.sql`; testar a 049 numa transação desfeita (`begin; … rollback;`) na produção; aplicar com `begin; … commit;`; `npm run db:snapshot` e `npm run db:types`.
+2. Publicar a função `export-family-data` (passa a exportar só o Fórum de quem pede).
+3. Teste no browser com uma conta da equipa e a conta de demonstração: V-136 a V-141. Corrigir o que falhar.
+4. Depois de o Elton entrar no Fórum e escolher o nome: correr `supabase/seeds/049_forum_sementeira.sql` (o Elton revê os textos antes).
+5. O Fórum fica fechado (`forum_config.aberto = false`). Não abrir: é o Elton que abre em janeiro, em Fórum › Moderação.
+
+### Sheet de proveniência (5 dez, I-47)
+Linha nova: Spec `I-47 (docs/specs/I-47_forum.md; claude/FORUM_Especificacao.md no projeto)`; Aprovado por `Elton, no chat a 5 dez 2026 12:19: "Vamos implementar agora e esconder logo que esteja completo, para lançar em janeiro quando houver mais famílias"; publicar: 16:30, "podes avançar e publicar"`; Data de aprovação `2026-12-05`.
 
 
-### NexSeed | Backlog (5 dez, I-46 especificação do Fórum)
-- Tabela "Perguntas à espera de resposta", linha nova a seguir à Q-20: `Q-21 | Fórum (I-46): aprovas a decisão D-036 (o Fórum entra no lançamento de janeiro, no plano grátis, com "Direitos e deveres" dentro de Lei e escola) e fazemos a fase A logo a seguir às entregas do portefólio de dezembro? | A especificação está em docs/specs/I-46_forum.md e no projeto (claude/FORUM_Especificacao.md). Sem OK não começo: compete com o portefólio |`
-- Linha nova na secção E10 · Comunidade, conteúdos e negócio (por fazer, fica na E10), a seguir à I-03: `I-46 | Fórum da comunidade: uma lista única com cinco espaços como filtros (Apresentações, Organizar o estudo, Lei e escola, Dia a dia, Perto de nós); perguntas com "Isto ajudou-me"; nome na comunidade; regras e moderação; "Direitos e deveres" passa a guia dentro de Lei e escola | Elton, 5 dez (problemas 1, 2, 3 e 6; D-001, D-002). Spec em docs/specs/I-46_forum.md. BD (048) | M/A | L | Especificado a 5 dez; à espera do OK (Q-21, D-036). Fases A (abrir), B (encontrar), C (só com sinais)`
-- **I-13**, coluna Estado, acrescentar no fim: `Vai passar a guia dentro do espaço Lei e escola do Fórum (I-46).`
+### NexSeed | Backlog (5 dez, I-46 "Para ti")
+- Linha nova na secção E10 · Comunidade, conteúdos e negócio (por publicar, fica na E10): `I-46 | "Para ti" (CUI-01): último separador, cuidar de quem cuida. Palavra da semana (uma linha no Início) e percursos de leituras curtas com visto; v1 com "Cuidar de ti" e "Os dois papéis" e a página "Quando é demais" | Elton, 27 nov e 5 dez (chat). Problema 3 | M/M | S | Código no ramo feat/para-ti (5 dez); só a equipa vê até o Elton rever os textos na app. Migração 048 por aplicar`
+- Tabela "Para testar", linhas novas:
+  - `V-132 | Menu › Para ti (conta da equipa, depois de publicado) | Abrir "Para ti"; "Cuidar de ti"; "Uma só coisa"; "Li esta"; "Seguinte" | No fim do menu há "Cuidar de quem cuida › Para ti"; palavra da semana, dois percursos e "Quando é demais"; o percurso diz "1 de 5 lidas"; contas de família normais não veem o separador (I-46)`
+  - `V-133 | Início (conta da equipa) | Ver o fim do Início; "Agora não"; recarregar | Aparece "🌱 A palavra desta semana, para ti." com Ler e Agora não; não volta nessa semana; volta na segunda seguinte (I-46)`
+  - `V-134 | Para ti noutro dispositivo (só depois da migração 048) | Abrir no telemóvel com a mesma conta | As leituras marcadas noutro dispositivo aparecem como lidas; a outra pessoa da família não vê os vistos (I-46)`
+  - `V-135 | Para ti › Quando é demais (no telemóvel) | Tocar em "SNS 24 · 808 24 24 24" | Abre a chamada para a linha do SNS 24; sem linhas de aconselhamento psicológico nem de crise; no fim, a nota de que não substitui um profissional de saúde; sem "Li esta" (I-46)`
+
+### Sheet de proveniência (5 dez, I-46)
+Mesmas colunas da entrada do I-45. Spec `I-46 (docs/specs/I-46_para_ti.md; CUI-01 no projeto claude.ai)`; Aprovado por `Elton, no chat a 5 dez 2026 12:18: "OK, publica o Para Ti, mas antes retira o aconselhamento psicológico com contacto"`, Data de aprovação `2026-12-05`. Commits do ramo `feat/para-ti`: `260c183` (feat), `171abd7` (test), `9ea386c` (fix: sem aconselhamento psicológico); o hash do merge fica no histórico do `main`.
+
+### Missões do Gil (5 dez, I-46)
+- `Aplicar a migração 048 (supabase/migrations/048_para_ti_leituras_lidas.sql) a partir do main, depois do merge do ramo feat/para-ti: npm run db:test -- supabase/migrations/048_para_ti_leituras_lidas.sql, begin; … commit; na produção, depois npm run db:snapshot e npm run db:types. Só acrescenta uma tabela (leituras lidas do "Para ti", por adulto).`
 
 ### NexSeed | Backlog (5 dez, T-22)
 - Linha nova na secção E8 · Correções rápidas (feito, vai para ✅ FEITO): `T-22 | Ao entrar, aparecia "Sem acesso à família"; ao abrir uma página, "Failed to fetch dynamically imported module" | Elton, 5 dez (chat) | A/A | S | Publicado a 5 dez: a app espera pela família e tenta de novo se a rede falhar; quando há versão nova, recarrega sozinha. V-130, V-131`
@@ -53,7 +63,7 @@ Caixa nova: "Publicar o Fórum, escondido (I-46)". A verificação automática d
   - `V-131 | Qualquer página, com a app aberta antes de uma publicação nova | Depois de uma publicação, abrir o Financinhas ou o Planeador | A página recarrega sozinha e abre, sem erro (T-22)`
 
 ### Sheet de proveniência (5 dez, T-22)
-Mesmas colunas da entrada do I-45. Spec `T-22 (BACKLOG.md)`; no merge, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026; pedido no chat a 5 dez)`, Data de aprovação `2026-12-05`. Os hashes ficam no histórico do `main` (commit `fix: T-22 …` e o merge seguinte).
+Mesmas colunas da entrada do I-45. Spec `T-22 (BACKLOG.md)`; no merge, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026; pedido no chat a 5 dez)`, Data de aprovação `2026-12-05`. Linhas: `2026-12-05 | b4b231e | Entrada sem "Sem acesso à família"; recarga quando há versão nova (T-22) | fix`; `2026-12-05 | d41c011 | Teste contentStatus sem cliente Supabase real (CI vermelho desde P-46) | test`; `2026-12-05 | ece54f5c0e | Merge: T-22 | merge`.
 
 ### NexSeed | Backlog (5 dez, I-45 fase 1)
 - Linha nova na secção E11 · Financinhas (por fazer, fica na E11): `I-45 | Separar a navegação da NexSeed e da Financinhas: a família liga ou desliga a Financinhas; cada adulto escolhe NexSeed, Financinhas ou as duas | Elton, 5 dez | A/A | L | Fase 1 publicada a 5 dez: migração 047; Definições › "O que uso na app"; menu, Planeador, Relatórios, manual e PDF do email só mostram a Financinhas a quem a usa. Fases 2 a 5 em curso. V-119`

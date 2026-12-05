@@ -314,7 +314,7 @@ export const MANUAL_SECTIONS: ManualSection[] = [
     ],
   },
   {
-    // I-46: só aparece a quem pode usar o Fórum (ver Manual.tsx)
+    // I-47: só aparece a quem pode usar o Fórum (ver Manual.tsx)
     slug: "forum",
     title: "O Fórum",
     icon: MessagesSquare,

@@ -1,4 +1,4 @@
--- 048 — Fórum da comunidade (I-46, 5 dez 2026)
+-- 049 — Fórum da comunidade (I-47, 5 dez 2026)
 --
 -- O Fórum é a única parte da app ENTRE famílias. Por isso aqui a RLS filtra
 -- pelo autor (auth.uid()) e não por my_family_id(): exceção consciente à
@@ -23,7 +23,7 @@
 --
 -- Sem fotos nem ficheiros. Sem IA. Limite de 20 mensagens por adulto e dia.
 -- Não apaga nem altera dados existentes. Idempotente.
--- Reverter: supabase/rollback/048_forum.sql
+-- Reverter: supabase/rollback/049_forum.sql
 
 -- ─── 1. Interruptor ──────────────────────────────────────────────────────────
 create table if not exists public.forum_config (

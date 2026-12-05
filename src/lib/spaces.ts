@@ -48,13 +48,30 @@ export function resolveSpaces({ familyFinancinhas, chosen }: SpacesInput): Resol
 const FINANCINHAS_ROUTES = ["/financinhas", "/financial-literacy"];
 const COMMON_ROUTES = ["/settings", "/children", "/ajuda", "/privacidade", "/termos", "/onboarding", "/accept-invite", "/login"];
 
-export type RouteSpace = Space | "common";
+/**
+ * Páginas da equipa (team_admins): triagem da Agenda e feedback das famílias.
+ * Para quem é da equipa são comuns (abrem em qualquer espaço); para os outros
+ * continuam da NexSeed, e a própria página só abre a quem é da equipa.
+ */
+export const TEAM_ROUTES = ["/admin/feedback", "/agenda/triagem"];
 
-export function routeSpace(pathname: string): RouteSpace {
+export type RouteSpace = Space | "common";
+export interface RouteOptions {
+  /** O adulto é da equipa (useIsTeamAdmin) */
+  teamAdmin?: boolean;
+}
+
+const underAny = (pathname: string, bases: string[]) => {
   const p = pathname.replace(/\/+$/, "") || "/";
-  const under = (base: string) => p === base || p.startsWith(base + "/");
-  if (FINANCINHAS_ROUTES.some(under)) return "financinhas";
-  if (COMMON_ROUTES.some(under)) return "common";
+  return bases.some((base) => p === base || p.startsWith(base + "/"));
+};
+
+export const isTeamRoute = (pathname: string) => underAny(pathname, TEAM_ROUTES);
+
+export function routeSpace(pathname: string, opts: RouteOptions = {}): RouteSpace {
+  if (underAny(pathname, FINANCINHAS_ROUTES)) return "financinhas";
+  if (underAny(pathname, COMMON_ROUTES)) return "common";
+  if (opts.teamAdmin && isTeamRoute(pathname)) return "common";
   return "nexseed";
 }
 
@@ -74,9 +91,22 @@ export function entrySpace(r: ResolvedSpaces, lastSpace: string | null | undefin
  * Guarda de navegação: para onde redirecionar quem abre uma rota de um espaço
  * que não usa (null = pode ficar). Não substitui a RLS.
  */
-export function redirectFor(pathname: string, r: ResolvedSpaces): { to: string; reason: "sem_nexseed" | "sem_financinhas" } | null {
-  const s = routeSpace(pathname);
+export function redirectFor(pathname: string, r: ResolvedSpaces, opts: RouteOptions = {}): { to: string; reason: "sem_nexseed" | "sem_financinhas" } | null {
+  const s = routeSpace(pathname, opts);
   if (s === "nexseed" && !r.nexseed) return { to: SPACE_HOME.financinhas, reason: "sem_nexseed" };
   if (s === "financinhas" && !r.financinhas) return { to: SPACE_HOME.nexseed, reason: "sem_financinhas" };
   return null;
+}
+
+/**
+ * Em que invólucro abre uma página (I-45): quem usa só a Financinhas vê tudo no
+ * dela; quem usa as duas vê-o nas páginas da Financinhas e, nas comuns, quando
+ * o último espaço usado foi a Financinhas. Fonte única para o AppLayout e para
+ * as páginas comuns que mudam com o espaço (useCurrentShell).
+ */
+export function shellFor(pathname: string, r: ResolvedSpaces, lastSpace: string | null | undefined, opts: RouteOptions = {}): Space {
+  if (!r.nexseed) return "financinhas";
+  const here = routeSpace(pathname, opts);
+  if (r.financinhas && (here === "financinhas" || (here === "common" && lastSpace === "financinhas"))) return "financinhas";
+  return "nexseed";
 }

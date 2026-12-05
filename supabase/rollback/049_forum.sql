@@ -1,4 +1,4 @@
--- Reverte a 048 (Fórum). ⚠️ Apaga as conversas, respostas, perfis e avisos do
+-- Reverte a 049 (Fórum). ⚠️ Apaga as conversas, respostas, perfis e avisos do
 -- Fórum: só com OK explícito e backup, se o Fórum já tiver sido usado.
 begin;
 drop function if exists public.forum_unread_count();

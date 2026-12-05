@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { entrySpace, redirectFor, resolveSpaces, routeSpace } from "../spaces";
+import { entrySpace, isTeamRoute, redirectFor, resolveSpaces, routeSpace, shellFor } from "../spaces";
 
 describe("espaços NexSeed e Financinhas (I-45)", () => {
   it("A) família sem Financinhas: só NexSeed, mesmo que o adulto tenha escolhido as duas", () => {
@@ -51,5 +51,31 @@ describe("espaços NexSeed e Financinhas (I-45)", () => {
     expect(routeSpace("/financinhasx")).toBe("nexseed");
     expect(routeSpace("/accept-invite")).toBe("common");
     expect(routeSpace("/portfolio")).toBe("nexseed");
+  });
+
+  it("páginas da equipa: comuns para quem é da equipa, da NexSeed para os outros", () => {
+    const finOnly = resolveSpaces({ familyFinancinhas: true, chosen: ["financinhas"] });
+    for (const p of ["/agenda/triagem", "/admin/feedback", "/admin/feedback/"]) {
+      expect(isTeamRoute(p)).toBe(true);
+      expect(routeSpace(p, { teamAdmin: true })).toBe("common");
+      expect(routeSpace(p)).toBe("nexseed");
+      // membro da equipa só com a Financinhas: abre, no invólucro da Financinhas
+      expect(redirectFor(p, finOnly, { teamAdmin: true })).toBeNull();
+      expect(shellFor(p, finOnly, "financinhas", { teamAdmin: true })).toBe("financinhas");
+      // quem não é da equipa continua sem acesso
+      expect(redirectFor(p, finOnly)).toEqual({ to: "/financinhas", reason: "sem_nexseed" });
+    }
+    expect(isTeamRoute("/agenda")).toBe(false);
+    expect(routeSpace("/agenda", { teamAdmin: true })).toBe("nexseed");
+  });
+  it("invólucro: as páginas da equipa seguem o último espaço, como as comuns", () => {
+    const both = resolveSpaces({ familyFinancinhas: true, chosen: ["nexseed", "financinhas"] });
+    expect(shellFor("/agenda/triagem", both, "financinhas", { teamAdmin: true })).toBe("financinhas");
+    expect(shellFor("/agenda/triagem", both, "nexseed", { teamAdmin: true })).toBe("nexseed");
+    expect(shellFor("/children", both, "financinhas")).toBe("financinhas");
+    expect(shellFor("/financinhas", both, "nexseed")).toBe("financinhas");
+    expect(shellFor("/weekly-planner", both, "financinhas")).toBe("nexseed");
+    const nexOnly = resolveSpaces({ familyFinancinhas: true, chosen: ["nexseed"] });
+    expect(shellFor("/children", nexOnly, "financinhas")).toBe("nexseed");
   });
 });

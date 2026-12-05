@@ -1,4 +1,4 @@
-// I-46 · O nome na comunidade: como cada adulto aparece no Fórum.
+// I-47 · O nome na comunidade: como cada adulto aparece no Fórum.
 // Na primeira vez, junta as regras e o "Li e aceito"; sem isso não se publica.
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";

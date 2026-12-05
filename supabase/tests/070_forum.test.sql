@@ -1,4 +1,4 @@
--- I-46: Fórum. Fechado (só a equipa), regras antes de publicar, autor só mexe
+-- I-47: Fórum. Fechado (só a equipa), regras antes de publicar, autor só mexe
 -- no que é seu, esconder por aviso, moderação, novidades, apagar a conta.
 create or replace function pg_temp.como(uid uuid) returns void language plpgsql as $$
 begin

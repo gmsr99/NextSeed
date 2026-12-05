@@ -2,7 +2,8 @@ import React, { Suspense, Component } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SpacesProvider, useSpaces } from "@/contexts/SpacesContext";
-import { entrySpace, redirectFor } from "@/lib/spaces";
+import { entrySpace, isTeamRoute, redirectFor } from "@/lib/spaces";
+import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
@@ -45,6 +46,7 @@ const RumoDoAno         = lazyWithReload(() => import("./pages/RumoDoAno"));
 const RumoIndex         = lazyWithReload(() => import("./pages/RumoDoAno").then((m) => ({ default: m.RumoIndex })));
 const LegacyAreasRedirect = lazyWithReload(() => import("./pages/RumoDoAno").then((m) => ({ default: m.LegacyAreasRedirect })));
 const Manual            = lazyWithReload(() => import("./pages/Manual"));
+const ParaTi            = lazyWithReload(() => import("./pages/ParaTi"));
 const Onboarding        = lazyWithReload(() => import("./pages/Onboarding"));
 const PrivacyPolicy     = lazyWithReload(() => import("./pages/PrivacyPolicy"));
 const AdminFeedback     = lazyWithReload(() => import("./pages/AdminFeedback"));
@@ -196,8 +198,11 @@ const ENTERED_KEY = "nexseed:espaco-entrada";
 function SpaceGuard({ children }: { children: React.ReactNode }) {
   const spaces = useSpaces();
   const location = useLocation();
-  if (spaces.loading) return <AppLoader />;
-  const redirect = redirectFor(location.pathname, spaces);
+  // Páginas da equipa: comuns para quem é da equipa (I-45); espera pela resposta
+  const team = useIsTeamAdmin();
+  const teamRoute = isTeamRoute(location.pathname);
+  if (spaces.loading || (teamRoute && team.isLoading)) return <AppLoader />;
+  const redirect = redirectFor(location.pathname, spaces, { teamAdmin: team.isAdmin });
   if (redirect) return <Navigate to={redirect.to} replace state={{ spaceRedirect: redirect.reason }} />;
   let entered = true;
   try { entered = sessionStorage.getItem(ENTERED_KEY) === "1"; sessionStorage.setItem(ENTERED_KEY, "1"); } catch { /* sem armazenamento */ }
@@ -248,7 +253,7 @@ function AppRoutes() {
         <Route path="/agenda/triagem"   element={<ProtectedRoute><AgendaTriage /></ProtectedRoute>} />
         <Route path="/settings"       element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
         <Route path="/metodologias"   element={<ProtectedRoute><Metodologias /></ProtectedRoute>} />
-        {/* I-46: Direitos e deveres vive no espaço "Lei e escola" do Fórum */}
+        {/* I-47: Direitos e deveres vive no espaço "Lei e escola" do Fórum */}
         <Route path="/direitos"       element={<ProtectedRoute><Direitos /></ProtectedRoute>} />
         <Route path="/forum"          element={<ProtectedRoute><Forum /></ProtectedRoute>} />
         <Route path="/forum/conversa/:id" element={<ProtectedRoute><ForumTopic /></ProtectedRoute>} />
@@ -258,6 +263,10 @@ function AppRoutes() {
         <Route path="/roteiro-anual/:vista" element={<ProtectedRoute><RumoDoAno /></ProtectedRoute>} />
         <Route path="/ajuda"          element={<ProtectedRoute><Manual /></ProtectedRoute>} />
         <Route path="/ajuda/:slug"    element={<ProtectedRoute><Manual /></ProtectedRoute>} />
+        {/* CUI-01: Para ti (cuidar de quem cuida) */}
+        <Route path="/para-ti"        element={<ProtectedRoute><ParaTi /></ProtectedRoute>} />
+        <Route path="/para-ti/:percurso" element={<ProtectedRoute><ParaTi /></ProtectedRoute>} />
+        <Route path="/para-ti/:percurso/:leitura" element={<ProtectedRoute><ParaTi /></ProtectedRoute>} />
         <Route path="/onboarding"     element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
         <Route path="/world-missions" element={<ProtectedRoute><WorldMissions /></ProtectedRoute>} />
         <Route path="/semana-da-crianca" element={<ProtectedRoute><ChildWeek /></ProtectedRoute>} />

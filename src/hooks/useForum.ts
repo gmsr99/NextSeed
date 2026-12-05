@@ -1,9 +1,9 @@
-// I-46 · Fórum: leitura e escrita. Tabelas e funções da migração 048.
-// Enquanto a 048 não estiver aplicada, forum_can_use falha e o Fórum fica
+// I-47 · Fórum: leitura e escrita. Tabelas e funções da migração 049.
+// Enquanto a 049 não estiver aplicada, forum_can_use falha e o Fórum fica
 // invisível para toda a gente (o menu não mostra a entrada; a página diz "em breve").
 //
 // Os tipos gerados (src/lib/database.types.ts) ainda não têm as tabelas forum_*:
-// depois de aplicar a 048, correr `npm run db:types` e trocar `db` por `supabase`.
+// depois de aplicar a 049, correr `npm run db:types` e trocar `db` por `supabase`.
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";

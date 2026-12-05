@@ -1,4 +1,4 @@
-// I-46 · Nome de quem escreveu. Tocar mostra a apresentação e as conversas
+// I-47 · Nome de quem escreveu. Tocar mostra a apresentação e as conversas
 // dessa pessoa; nunca a família, as crianças ou o resto da conta.
 import { useState } from "react";
 import { Link } from "react-router-dom";

@@ -29,6 +29,8 @@ import {
   type PaceState, type WeekState,
 } from '@/lib/dashboard';
 import { PACE_TONE } from '@/lib/paceTones';
+import { useIsTeamAdmin } from '@/hooks/useIsTeamAdmin';
+import { canSeeParaTi, palavraVistaKey } from '@/lib/paraTi';
 
 function greeting() {
   const h = new Date().getHours();
@@ -79,6 +81,11 @@ export default function Index() {
   const fam = useFamilyTradition();
   const [traditionSeen, setTraditionSeen] = useState(() => readFlag('nexseed:tradicao-aviso'));
   const showTraditionNotice = fam.invited && !fam.tradition && !fam.isLoading && !traditionSeen;
+  // CUI-01: a palavra da semana, numa linha, até a abrirem ou dispensarem (volta na semana seguinte)
+  const { isAdmin } = useIsTeamAdmin();
+  const palavraKey = palavraVistaKey(today);
+  const [palavraSeen, setPalavraSeen] = useState(() => readFlag(palavraKey));
+  const showPalavra = canSeeParaTi(isAdmin) && !palavraSeen;
 
   const [open, setOpen] = useState<'semana' | null>(null);
   const [closing, setClosing] = useState(false);
@@ -354,6 +361,16 @@ export default function Index() {
               );
             })}
           </section>
+        )}
+        {/* "Para ti" (CUI-01): a palavra da semana, discreta, no fim */}
+        {showPalavra && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-dashed px-4 py-3 text-sm">
+            <span className="text-muted-foreground">🌱 A palavra desta semana, para ti.</span>
+            <span className="flex gap-1">
+              <Button variant="ghost" size="sm" onClick={() => { writeFlag(palavraKey); setPalavraSeen(true); navigate('/para-ti#palavra'); }}>Ler</Button>
+              <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => { writeFlag(palavraKey); setPalavraSeen(true); }}>Agora não</Button>
+            </span>
+          </div>
         )}
       </div>
 

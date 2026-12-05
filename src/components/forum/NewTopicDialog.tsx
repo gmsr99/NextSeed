@@ -1,4 +1,4 @@
-// I-46 · Abrir uma conversa: espaço, título, texto, "É uma pergunta" e, em
+// I-47 · Abrir uma conversa: espaço, título, texto, "É uma pergunta" e, em
 // "Perto de nós", a região.
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";

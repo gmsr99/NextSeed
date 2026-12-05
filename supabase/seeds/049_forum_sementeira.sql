@@ -1,9 +1,9 @@
--- I-46 · Sementeira do Fórum: 9 conversas abertas pela equipa, a partir de
+-- I-47 · Sementeira do Fórum: 9 conversas abertas pela equipa, a partir de
 -- perguntas reais que as famílias já fizeram (doc 10, anonimizadas) e das
 -- perguntas que as famílias fazem por palavras suas (doc 01 §3).
 -- Nunca famílias fictícias nem testemunhos inventados: tudo sai em nome da equipa.
 --
--- Correr DEPOIS de a migração 048 estar aplicada e de um membro da equipa ter
+-- Correr DEPOIS de a migração 049 estar aplicada e de um membro da equipa ter
 -- entrado no Fórum (escolhido o nome e aceite as regras). As conversas ficam em
 -- nome do primeiro membro da equipa com perfil no Fórum. O Elton revê os textos
 -- antes de correr. Idempotente: não repete um título que já exista.

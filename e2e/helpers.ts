@@ -36,3 +36,28 @@ export async function open(page: Page, path: string, opts: { tour?: boolean } = 
     }
   }
 }
+
+// I-45: espaços da conta de demonstração (Definições › O que uso na app)
+export async function logout(page: Page) {
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /Sair da conta/ }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/login/, { timeout: 15_000 });
+}
+export async function setFamily(page: Page, on: boolean) {
+  await open(page, "/settings");
+  const sw = page.getByRole("switch", { name: /Financinhas para a família/ });
+  if ((await sw.getAttribute("aria-checked")) === String(on)) return;
+  await sw.click();
+  if (!on) await page.getByRole("button", { name: "Sim, desligar" }).click();
+  await expect(sw).toHaveAttribute("aria-checked", String(on));
+}
+export async function setSpace(page: Page, id: "nexseed" | "financinhas", on: boolean) {
+  await open(page, "/settings");
+  const box = page.locator(`#space-${id}`);
+  if ((await box.getAttribute("aria-checked")) === String(on)) return;
+  await box.click();
+  // juntar a NexSeed leva ao arranque do que falta (I-45 fase 3); senão, a caixa muda
+  await expect.poll(async () =>
+    page.url().includes("/onboarding") || (await box.getAttribute("aria-checked").catch(() => null)) === String(on),
+    { timeout: 15_000 }).toBe(true);
+}

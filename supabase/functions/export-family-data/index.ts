@@ -79,8 +79,8 @@ Deno.serve(async (req) => {
     data[table] = error ? [] : (rows ?? []);
   }
 
-  // I-46: o Fórum é entre famílias (a RLS deixa ler as mensagens de todos), por
-  // isso exporta-se só o que é de quem pede. Sem a migração 048, fica vazio.
+  // I-47: o Fórum é entre famílias (a RLS deixa ler as mensagens de todos), por
+  // isso exporta-se só o que é de quem pede. Sem a migração 049, fica vazio.
   const FORUM: [string, string][] = [
     ["forum_profiles", "user_id"],
     ["forum_topics", "author_id"],

@@ -16,6 +16,7 @@ import {
   LifeBuoy,
   MessageSquareText,
   PiggyBank,
+  HeartHandshake,
   MessagesSquare,
 } from "lucide-react";
 import { useMemo } from "react";
@@ -26,6 +27,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import { useSpaces } from "@/contexts/SpacesContext";
 import { useForumAccess, useForumUnreadCount } from "@/hooks/useForum";
+import { canSeeParaTi } from "@/lib/paraTi";
 import {
   Sidebar,
   SidebarContent,
@@ -82,9 +84,18 @@ const sistemaItems: NavItem[] = [
 // Financinhas: só para quem a tem nos seus espaços (I-45, useSpaces)
 const financinhasItem: NavItem = { title: "Financinhas", url: "/financinhas", icon: PiggyBank };
 
-// I-46: Fórum (com "Direitos e deveres" dentro, no espaço Lei e escola). Só aparece
+// I-47: Fórum (com "Direitos e deveres" dentro, no espaço Lei e escola). Só aparece
 // a quem o pode usar: a equipa sempre; as famílias quando a equipa o abrir.
 const forumItem: NavItem = { title: "Fórum", url: "/forum", icon: MessagesSquare };
+
+// CUI-01: "Para ti" é o último separador, à parte: não é para isto que as
+// famílias pagam, é o cuidado com quem cuida. Só a equipa vê enquanto os
+// textos não estiverem revistos (PARA_TI_REVISTO).
+const paraTiGroup = {
+  label: "Cuidar de quem cuida",
+  items: [{ title: "Para ti", url: "/para-ti", icon: HeartHandshake }] as NavItem[],
+  tourId: "nav-para-ti",
+};
 
 const adminItems: NavItem[] = [
   { title: "Feedback", url: "/admin/feedback", icon: MessageSquareText, badge: "Admin" },
@@ -164,7 +175,7 @@ export function AppSidebar() {
 
   const groups = useMemo(
     () =>
-      navGroups.map((group) => {
+      [...navGroups, ...(canSeeParaTi(isAdmin) ? [paraTiGroup] : [])].map((group) => {
         if (group.label === "Sistema") {
           return { ...group, items: isAdmin ? [...group.items, ...adminItems] : group.items };
         }
@@ -179,7 +190,7 @@ export function AppSidebar() {
       }),
     [isAdmin, finOn],
   );
-  // I-46: grupo "Comunidade" antes de "Sistema", só com o Fórum ligado
+  // I-47: grupo "Comunidade" antes de "Sistema", só com o Fórum ligado
   const allGroups = useMemo(() => {
     if (!forumOn) return groups;
     const i = groups.findIndex((g) => g.label === "Sistema");

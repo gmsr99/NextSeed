@@ -1,4 +1,4 @@
-// I-46 · Texto de uma mensagem: só texto, com as ligações clicáveis.
+// I-47 · Texto de uma mensagem: só texto, com as ligações clicáveis.
 // Sem HTML nem markdown (nada é interpretado), para não haver surpresas.
 const URL_RE = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"»])/g;
 

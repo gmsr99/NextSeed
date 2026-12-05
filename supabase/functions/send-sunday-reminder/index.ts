@@ -1,18 +1,19 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { fetchAll, isServiceCaller } from "./lib.ts";
-import { receivesNexseed, spacesByUser, type SpacesRow } from "../_shared/spaces.ts";
+import { nexseedRecipients, spacesByUser, type MemberForEmail, type SpacesRow } from "../_shared/spaces.ts";
 
 // Lembrete de domingo (DASH fase 5, P-26; migração 033).
 // Chamado pelo pg_cron ao domingo às 19h e 20h UTC. Só envia quando em Lisboa
-// são 20h, uma vez por família e semana, para o responsável da conta
-// (families.email), se:
+// são 20h, uma vez por família e semana, num só email para o responsável e os
+// membros da família que usam a NexSeed (I-45, revisão de 5 dez), se:
 //   - a família não desligou o lembrete (family_notification_prefs);
 //   - ainda não há plano para a semana que começa amanhã;
 //   - a semana que vem não é pausa (calendário da família, ou as férias
 //     habituais do Natal e do verão quando não há calendário);
 //   - tem o arranque feito e pelo menos uma criança;
-//   - o responsável usa a NexSeed (I-45: quem escolheu só a Financinhas não recebe).
+//   - alguém da família com email usa a NexSeed (quem escolheu só a
+//     Financinhas não recebe; ninguém → não envia, motivo "só Financinhas").
 // Não envia nada sobre as crianças: nem nomes, nem conteúdos.
 // verify_jwt=true; além disso, só aceita uma chave de serviço (o pedido do cron; ver lib.ts).
 
@@ -81,13 +82,13 @@ const html = () => `
   </div>`;
 
 /** Envia e devolve 200, o código do erro, ou 0 se a rede falhou. Espera e repete no limite de envios. */
-async function sendEmail(to: string): Promise<number> {
+async function sendEmail(to: string[]): Promise<number> {
   for (let attempt = 0; ; attempt++) {
     try {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { "Authorization": `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: FROM_EMAIL, to: [to], subject: "A semana que vem já tem rumo 🌱", html: html() }),
+        body: JSON.stringify({ from: FROM_EMAIL, to, subject: "A semana que vem já tem rumo 🌱", html: html() }),
       });
       await res.body?.cancel();
       if (res.ok) return 200;
@@ -121,6 +122,7 @@ serve(async (req) => {
       fetchAll((a, b) => admin.from("sunday_reminders_sent").select("family_id").eq("week_start", nextMonday).order("family_id").range(a, b)),
       fetchAll((a, b) => admin.from("family_calendars").select("family_id, year_start, year_end, breaks").order("family_id").range(a, b)),
       fetchAll((a, b) => admin.from("children").select("family_id").order("id").range(a, b)),
+      fetchAll((a, b) => admin.from("family_members").select("family_id, user_id, email").not("email", "is", null).order("id").range(a, b)),
     ]);
   let rows: Awaited<ReturnType<typeof load>>;
   try {
@@ -130,7 +132,7 @@ serve(async (req) => {
     console.error("lembrete de domingo: leitura falhou", (e as Error).message);
     return json({ error: "leitura falhou" }, 500);
   }
-  const [families, prefs, plans, sent, calendars, kids] = rows;
+  const [families, prefs, plans, sent, calendars, kids, memberRows] = rows;
   // Escolhas de espaço (I-45). Se a leitura falhar (ex.: antes da migração
   // 047), todos contam como NexSeed, como era.
   let spacesRows: SpacesRow[] = [];
@@ -146,15 +148,18 @@ serve(async (req) => {
   const already = new Set(sent.map((s) => s.family_id));
   const withKids = new Set(kids.map((k) => k.family_id));
   const calBy = new Map(calendars.map((c) => [c.family_id, c as Calendar]));
+  const membersBy = new Map<string, MemberForEmail[]>();
+  for (const m of memberRows) membersBy.set(m.family_id, [...(membersBy.get(m.family_id) ?? []), m as MemberForEmail]);
 
   const results: { family: string; result: string }[] = [];
   for (const f of families) {
     if (onlyFamily && f.id !== onlyFamily) continue;
+    const rcpt = nexseedRecipients(f, membersBy.get(f.id) ?? [], byUser);
     const skip =
-      !f.email ? "sem email"
+      !rcpt.anyEmail ? "sem email"
       : !f.onboarding_completed_at ? "arranque por fazer"
       : !withKids.has(f.id) ? "sem crianças"
-      : !receivesNexseed(f.user_id, byUser, f.financinhas_enabled) ? "só Financinhas"
+      : rcpt.to.length === 0 ? "só Financinhas"
       : off.has(f.id) ? "desligado"
       : planned.has(f.id) ? "já tem plano"
       : !onlyFamily && already.has(f.id) ? "já enviado"
@@ -168,13 +173,15 @@ serve(async (req) => {
       if (logErr) { results.push({ family: f.id, result: "já enviado" }); continue; }
     }
 
-    const status = await sendEmail(f.email);
+    const status = await sendEmail(rcpt.to);
     if (status !== 200) {
       if (!onlyFamily) await admin.from("sunday_reminders_sent").delete().eq("family_id", f.id).eq("week_start", nextMonday);
       results.push({ family: f.id, result: `erro ${status || "de rede"}` });
     } else {
-      results.push({ family: f.id, result: "enviado" });
+      results.push({ family: f.id, result: `enviado (${rcpt.to.length})` });
     }
   }
+  // Motivos no registo da função (só ids de família e contagens, nunca emails)
+  console.log("lembrete de domingo", nextMonday, JSON.stringify(results));
   return json({ ok: true, week_start: nextMonday, results });
 });

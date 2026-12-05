@@ -1,5 +1,5 @@
-// I-46 · Fórum da comunidade: espaços, regras e textos fixos.
-// Spec: docs/specs/I-46_forum.md. Voz NexSeed (doc 06): clara, calma, nunca pelo medo.
+// I-47 · Fórum da comunidade: espaços, regras e textos fixos.
+// Spec: docs/specs/I-47_forum.md. Voz NexSeed (doc 06): clara, calma, nunca pelo medo.
 
 export type ForumSpaceId = "apresentacoes" | "estudo" | "lei-e-escola" | "dia-a-dia" | "perto";
 

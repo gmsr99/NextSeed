@@ -1,4 +1,4 @@
-// I-46 · Fórum: uma lista só, com os espaços como filtros (spec docs/specs/I-46_forum.md).
+// I-47 · Fórum: uma lista só, com os espaços como filtros (spec docs/specs/I-47_forum.md).
 // Três níveis, nunca mais: lista → conversa → responder.
 // Quem vê: a equipa sempre; as famílias quando a equipa abrir o Fórum (forum_config).
 import { useMemo, useState, type ReactNode } from "react";

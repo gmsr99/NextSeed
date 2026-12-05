@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { receivesNexseed, spacesByUser, usesNexseed } from "../../../supabase/functions/_shared/spaces";
+import { nexseedRecipients, receivesNexseed, spacesByUser, usesNexseed } from "../../../supabase/functions/_shared/spaces";
 import { resolveSpaces } from "../spaces";
 
 describe("emails da NexSeed só para quem a usa (I-45 fase 4)", () => {
@@ -39,3 +39,28 @@ describe("emails da NexSeed só para quem a usa (I-45 fase 4)", () => {
     expect(receivesNexseed(null, byUser, true)).toBe(true); // membro sem conta ligada
   });
 });
+
+describe("lembrete de domingo: todos os adultos com a NexSeed (I-45, revisão)", () => {
+  const fam = { email: "resp@exemplo.pt", user_id: "u-resp", financinhas_enabled: true };
+  it("responsável só Financinhas, membro com a NexSeed → o membro recebe", () => {
+    const by = spacesByUser([{ user_id: "u-resp", spaces: ["financinhas"] }, { user_id: "u-m", spaces: ["nexseed"] }]);
+    expect(nexseedRecipients(fam, [{ user_id: "u-m", email: "membro@exemplo.pt" }], by)).toEqual({ to: ["membro@exemplo.pt"], anyEmail: true });
+  });
+  it("ninguém com a NexSeed → ninguém recebe, mas havia emails (motivo: só Financinhas)", () => {
+    const by = spacesByUser([{ user_id: "u-resp", spaces: ["financinhas"] }, { user_id: "u-m", spaces: ["financinhas"] }]);
+    expect(nexseedRecipients(fam, [{ user_id: "u-m", email: "membro@exemplo.pt" }], by)).toEqual({ to: [], anyEmail: true });
+  });
+  it("sem repetidos: o responsável também na lista de membros, ou o mesmo email em maiúsculas", () => {
+    const by = spacesByUser([]);
+    const r = nexseedRecipients(fam, [{ user_id: "u-resp", email: "RESP@exemplo.pt" }, { user_id: "u-m", email: "m@exemplo.pt" }], by);
+    expect(r.to).toEqual(["resp@exemplo.pt", "m@exemplo.pt"]);
+  });
+  it("sem emails → anyEmail falso (motivo: sem email)", () => {
+    expect(nexseedRecipients({ ...fam, email: null }, [{ user_id: "u-m", email: " " }], spacesByUser([]))).toEqual({ to: [], anyEmail: false });
+  });
+  it("família com a Financinhas desligada: quem escolheu só a Financinhas vê a NexSeed e recebe", () => {
+    const by = spacesByUser([{ user_id: "u-resp", spaces: ["financinhas"] }]);
+    expect(nexseedRecipients({ ...fam, financinhas_enabled: false }, [], by).to).toEqual(["resp@exemplo.pt"]);
+  });
+});
+
