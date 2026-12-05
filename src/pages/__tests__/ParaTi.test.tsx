@@ -1,0 +1,89 @@
+// I-46 · "Para ti": a página nos três níveis, com os hooks simulados
+// (sem Supabase nem layout).
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import type { ReactNode } from "react";
+
+const state = { isAdmin: true, lidas: new Set<string>() };
+const setLida = vi.fn();
+
+vi.mock("@/components/AppLayout", () => ({ default: ({ children }: { children: ReactNode }) => <>{children}</> }));
+vi.mock("@/hooks/useIsTeamAdmin", () => ({ useIsTeamAdmin: () => ({ isAdmin: state.isAdmin, isLoading: false }) }));
+vi.mock("@/hooks/useParaTiLidas", () => ({
+  useParaTiLidas: () => ({ lidas: state.lidas, isLoading: false, setLida, saving: false, failed: false }),
+}));
+
+import ParaTi from "../ParaTi";
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/para-ti" element={<ParaTi />} />
+        <Route path="/para-ti/:percurso" element={<ParaTi />} />
+        <Route path="/para-ti/:percurso/:leitura" element={<ParaTi />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(() => {
+  state.isAdmin = true;
+  state.lidas = new Set();
+  setLida.mockClear();
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+});
+
+describe("Para ti", () => {
+  it("mostra a palavra da semana, os percursos e 'Quando é demais'", () => {
+    renderAt("/para-ti");
+    expect(screen.getByText("A palavra desta semana")).toBeInTheDocument();
+    expect(screen.getByText("Cuidar de ti")).toBeInTheDocument();
+    expect(screen.getByText("Os dois papéis")).toBeInTheDocument();
+    expect(screen.getAllByText("Ainda não começado")).toHaveLength(2);
+    expect(screen.getByText(/Quando é demais/)).toBeInTheDocument();
+  });
+
+  it("abrir a página conta como ter visto a palavra desta semana", () => {
+    localStorage.clear();
+    renderAt("/para-ti");
+    expect(Object.keys(localStorage).some((k) => k.startsWith("nexseed:para-ti:palavra:"))).toBe(true);
+  });
+
+  it("no percurso, as lidas têm visto e o progresso conta", () => {
+    state.lidas = new Set(["uma-so-coisa"]);
+    renderAt("/para-ti/cuidar-de-ti");
+    expect(screen.getByText("1 de 5 lidas")).toBeInTheDocument();
+    expect(screen.getByLabelText("Lida")).toBeInTheDocument();
+    expect(screen.getAllByLabelText("Por ler")).toHaveLength(4);
+  });
+
+  it("na leitura, 'Li esta' marca e há 'Seguinte'", () => {
+    renderAt("/para-ti/cuidar-de-ti/uma-so-coisa");
+    expect(screen.getByRole("heading", { name: "Uma só coisa" })).toBeInTheDocument();
+    expect(screen.getByText("Se hoje não correu assim")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Li esta/ }));
+    expect(setLida).toHaveBeenCalledWith("uma-so-coisa", true);
+    expect(screen.getByText(/Seguinte: O teu tempo também vai para o calendário/)).toBeInTheDocument();
+  });
+
+  it("'Quando é demais' não tem visto e mostra os contactos", () => {
+    renderAt("/para-ti/cuidar-de-ti/quando-e-demais");
+    expect(screen.queryByRole("button", { name: /Li esta/ })).toBeNull();
+    expect(screen.getByText("Se hoje é um desses dias")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /SNS 24/ })).toHaveAttribute("href", "tel:808242424");
+  });
+
+  it("um endereço que não existe volta ao início do Para ti", () => {
+    renderAt("/para-ti/nao-existe");
+    expect(screen.getByText("A palavra desta semana")).toBeInTheDocument();
+  });
+
+  it("quem não é da equipa vê 'em breve' enquanto os textos não estiverem revistos", () => {
+    state.isAdmin = false;
+    renderAt("/para-ti");
+    expect(screen.getByText("Para ti: em breve")).toBeInTheDocument();
+    expect(screen.queryByText("Cuidar de ti")).toBeNull();
+  });
+});
