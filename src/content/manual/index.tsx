@@ -1,7 +1,8 @@
 import {
   Rocket, CalendarCheck, ListChecks, BookHeart, FlaskConical,
-  BarChart3, Map, Globe, Users, HelpCircle, BookOpen, PiggyBank, type LucideIcon,
+  BarChart3, Map, Globe, Users, HelpCircle, BookOpen, PiggyBank, Layers, type LucideIcon,
 } from "lucide-react";
+import type { Space } from "@/lib/spaces";
 
 // ─── Modelo de conteúdo do Manual ───────────────────────────────────────────────
 // Conteúdo estático, versionado com o código. Para editar o manual, mexe aqui.
@@ -25,6 +26,8 @@ export interface ManualSection {
   blocks: ManualBlock[];
   /** Conteúdo por validar pelos fundadores antes do lançamento. */
   draft?: boolean;
+  /** I-45: espaço a que pertence (sem valor = NexSeed). "comum" aparece a todos. */
+  space?: Space | "comum";
 }
 
 export const MANUAL_SECTIONS: ManualSection[] = [
@@ -265,13 +268,14 @@ export const MANUAL_SECTIONS: ManualSection[] = [
         "No fim, a criança diz o que aprendeu e como se sentiu: uma pequena reflexão que vale muito.",
         "Em **O caminho de…** veem o título em que ela vai (Explorador do Espaço, Guardião da Casa, Cuidador da Família, Construtor do Mundo), as qualidades que está a cultivar e as missões que já fez. O título sobe com missões novas, feitas e conversadas; repetir a mesma não conta.",
       ]},
-      { type: "callout", text: "As Missões já não têm pontos nem prémios. A criança aprende a pôr a mesa porque já sabe e gosta de o fazer, não pelo que recebe em troca, tal como a semanada no Financinhas nunca é prémio. Celebrem o passo: \"Lembras-te de quando precisavas de ajuda para isto?\"" },
+      { type: "callout", text: "As Missões já não têm pontos nem prémios. A criança aprende a pôr a mesa porque já sabe e gosta de o fazer, não pelo que recebe em troca. Celebrem o passo: \"Lembras-te de quando precisavas de ajuda para isto?\"" },
     ],
   },
   {
     slug: "financinhas",
     title: "Financinhas",
     icon: PiggyBank,
+    space: "financinhas",
     summary: "Aprender a decidir com dinheiro, dos 5 aos 12 anos: uma história por semana e um ritual de 5 minutos.",
     keywords: ["financinhas", "dinheiro", "semanada", "mesada", "mealheiro", "poupar", "literacia financeira", "empreender"],
     blocks: [
@@ -281,7 +285,7 @@ export const MANUAL_SECTIONS: ManualSection[] = [
         "Começas com o **Trilho de Iniciação**: 12 sessões por ordem, uma por semana. Tu só escolhes o universo da história (o interesse do momento).",
         "A app gera a aula: o texto para colares no Gemini Notebook ou no NotebookLM (que faz a apresentação ilustrada), o quiz, as atividades e o guia para ti. Revês tudo antes de mostrares à criança.",
         "A partir da sessão 2 há quatro mealheiros (🐷 Gastar, 🎯 Poupar, ❤️ Dar, 🚀 Investir), o chão do 🐷 e um caderninho em papel. Todas as semanas, no mesmo dia, fazem o ritual da semanada e registas em 30 segundos.",
-        "No [Plano Semanal](/weekly-planner) aparece o cartão **Financinhas desta semana**: o dia da semanada de cada criança e a aula por dar, com o botão **Copiar o prompt**. Em **Descarregar PDFs** sai também o guia do adulto, o quiz e as atividades dessa aula. A aula prepara-se sempre na página Financinhas.",
+        "Se também usam a NexSeed, no [Plano Semanal](/weekly-planner) aparece o cartão **Financinhas desta semana**: o dia da semanada de cada criança e a aula por dar, com o botão **Copiar o prompt**. Em **Descarregar PDFs** sai também o guia do adulto, o quiz e as atividades dessa aula. A aula prepara-se sempre na página Financinhas.",
         "Em **Kit de arranque (PDF)**, no topo da página, estão as etiquetas dos quatro frascos e da linha do chão, o Mapa de Moedas (5–6 anos), a Página da Semana (7–8 anos), a folha do sonho e a ficha da fotografia inicial, para imprimir.",
         "Nos dias seguintes, em **O que observar**, confirmas o que viste acontecer. É isso, e só isso, que faz subir as competências.",
         "Depois da sessão 12 passam ao **ciclo semanal**: a app escolhe o tema pelas competências mais frágeis e pelo que a criança está a viver.",
@@ -291,14 +295,37 @@ export const MANUAL_SECTIONS: ManualSection[] = [
     ],
   },
   {
+    slug: "o-que-vejo",
+    title: "Como escolher o que vejo na app",
+    icon: Layers,
+    space: "comum",
+    summary: "NexSeed, Financinhas ou as duas: cada adulto escolhe o que vê, sem perder nada.",
+    keywords: ["espaços", "nexseed", "financinhas", "seletor", "escolher", "mudar", "desligar", "ligar", "o que uso na app", "menu"],
+    blocks: [
+      { type: "p", text: "A app tem dois espaços: a **NexSeed** (o plano da semana, o Rumo do ano, o Diário, o portefólio e os relatórios) e a **Financinhas** (literacia financeira, uma história por semana). Cada adulto da família escolhe o que vê. Os dados são sempre da família: mudar o que vê não apaga nada." },
+      { type: "h", text: "Onde se escolhe" },
+      { type: "ol", items: [
+        "Abram [Definições](/settings) › **O que uso na app**.",
+        "Marquem a NexSeed, a Financinhas ou as duas (pelo menos uma).",
+        "Quem marca as duas passa de uma para a outra com o **seletor** no topo da página. A app abre no último espaço usado.",
+      ]},
+      { type: "h", text: "A Financinhas da família" },
+      { type: "p", text: "Em **O que uso na app** há também o interruptor **Financinhas para a família**. Desligado, a Financinhas não aparece a ninguém da família: nem no menu, nem no plano, nem nos relatórios. As aulas e os registos ficam guardados e voltam quando a ligarem outra vez." },
+      { type: "h", text: "O que é comum aos dois espaços" },
+      { type: "p", text: "A conta, as crianças, os membros da família e os convites, as definições, esta ajuda, a privacidade e a exportação dos dados." },
+      { type: "callout", text: "Quem usa só a Financinhas não recebe os emails da NexSeed (o plano da semana e o lembrete de domingo). Se mais tarde juntar a NexSeed, a app mostra só os passos que faltam para começar." },
+    ],
+  },
+  {
     slug: "familia",
     title: "Família, conta e privacidade",
     icon: Users,
+    space: "comum",
     summary: "Convidar o outro progenitor, gerir a conta e o tratamento de dados.",
     keywords: ["família", "convidar", "conta", "privacidade", "rgpd", "dados", "membros", "apagar conta"],
     blocks: [
       { type: "h", text: "Convidar o outro progenitor" },
-      { type: "p", text: "Nas [Definições](/settings) podem convidar outra pessoa (o outro pai/mãe, um avô que ajuda) para a vossa família. Recebe um email com um convite e passa a ter acesso à mesma família." },
+      { type: "p", text: "Nas [Definições](/settings) podem convidar outra pessoa (o outro pai/mãe, um avô que ajuda) para a vossa família. Recebe um email com um convite e passa a ter acesso à mesma família. Ao aceitar, escolhe o que quer usar: a NexSeed, a Financinhas ou as duas." },
       { type: "h", text: "Os vossos dados" },
       { type: "ul", items: [
         "Cada família só vê os seus próprios dados. Ninguém de fora da vossa família acede às vossas crianças, atividades ou fotos.",
@@ -331,6 +358,14 @@ export const MANUAL_SECTIONS: ManualSection[] = [
     ],
   },
 ];
+
+/** I-45: as secções dos espaços que o adulto usa, mais as comuns. */
+export function sectionsFor(sections: ManualSection[], spaces: { nexseed: boolean; financinhas: boolean }): ManualSection[] {
+  return sections.filter((s) => {
+    const sp = s.space ?? "nexseed";
+    return sp === "comum" || spaces[sp];
+  });
+}
 
 export function getManualSection(slug: string): ManualSection | undefined {
   return MANUAL_SECTIONS.find((s) => s.slug === slug);

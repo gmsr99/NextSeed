@@ -62,10 +62,23 @@ export function SpacesProvider({ children }: { children: ReactNode }) {
     await upsert.mutateAsync({ spaces });
   }, [upsert]);
 
+  // Só o último espaço: com linha já guardada, atualiza esse campo e nada mais,
+  // para não repor uma escolha de espaços antiga por cima de uma mudança
+  // feita entretanto (o seletor e as Definições podem gravar quase ao mesmo tempo)
+  const remember = useMutation({
+    mutationFn: async (space: Space) => {
+      if (!user) return;
+      const { error } = await supabase.from("user_spaces")
+        .update({ last_space: space, updated_at: new Date().toISOString() }).eq("user_id", user.id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: key }),
+  });
   const rememberSpace = useCallback((space: Space) => {
     if (!data?.available || data.row?.last_space === space) return;
-    upsert.mutate({ last_space: space });
-  }, [upsert, data?.available, data?.row?.last_space]);
+    if (data.row) remember.mutate(space);
+    else upsert.mutate({ last_space: space });
+  }, [remember, upsert, data?.available, data?.row]);
 
   const famMutation = useMutation({
     mutationFn: async (on: boolean) => {

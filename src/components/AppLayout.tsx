@@ -25,9 +25,14 @@ const AppLayout = ({ children }: AppLayoutProps) => {
     if (spaces.nexseed && routeSpace(location.pathname) === "nexseed") spaces.rememberSpace("nexseed");
   }, [location.pathname, spaces.nexseed]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // I-45: quem usa só a Financinhas vê também as páginas comuns (crianças,
-  // definições, ajuda) no espaço dela, sem menus da NexSeed
-  if (!spaces.loading && !spaces.nexseed) return <FinancinhasLayout>{children}</FinancinhasLayout>;
+  // I-45: o espaço Financinhas tem invólucro próprio. Quem usa só a
+  // Financinhas vê também as páginas comuns (crianças, definições, ajuda) nele;
+  // quem usa as duas vê-o nas páginas da Financinhas e, nas comuns, quando o
+  // último espaço usado foi a Financinhas
+  const here = routeSpace(location.pathname);
+  const inFinancinhas = !spaces.nexseed
+    || (spaces.financinhas && (here === "financinhas" || (here === "common" && spaces.lastSpace === "financinhas")));
+  if (!spaces.loading && inFinancinhas) return <FinancinhasLayout>{children}</FinancinhasLayout>;
 
   return (
     <SidebarProvider>

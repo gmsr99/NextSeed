@@ -78,6 +78,14 @@ test("C) só Financinhas: entra no espaço dela e as rotas da NexSeed redirecion
   // páginas comuns continuam no espaço Financinhas
   await open(page, "/children");
   await expect(page.getByRole("link", { name: "Planeador Semanal" })).toHaveCount(0);
+  // manual só com a Financinhas e o que é comum; Definições sem os cartões da NexSeed (fase 5)
+  await open(page, "/ajuda");
+  await expect(page.getByRole("button", { name: "Como escolher o que vejo na app" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Financinhas", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Como começar" })).toHaveCount(0);
+  await open(page, "/settings");
+  await expect(page.locator("#space-financinhas")).toBeVisible();
+  await expect(page.getByText("Lembrete de domingo")).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "/financinhas");
   await page.screenshot({ path: "test-results/espaco-financinhas-telemovel.png" });
@@ -85,6 +93,8 @@ test("C) só Financinhas: entra no espaço dela e as rotas da NexSeed redirecion
 
 test("D) as duas: seletor, último espaço lembrado; repor", async ({ page }) => {
   await login(page);
+  await setFamily(page, true);
+  await setSpace(page, "financinhas", true);
   await setSpace(page, "nexseed", true);
   await open(page, "/");
   const sel = page.getByRole("group", { name: "Espaço da app" });
@@ -92,6 +102,12 @@ test("D) as duas: seletor, último espaço lembrado; repor", async ({ page }) =>
   await sel.getByRole("button", { name: "Financinhas" }).click();
   await expect(page).toHaveURL(/\/financinhas$/);
   await expect(page.getByRole("group", { name: "Espaço da app" }).getByRole("button", { name: "Financinhas" })).toHaveAttribute("aria-pressed", "true");
+  // quem usa as duas também vê a Financinhas no espaço dela (marca própria, menu dela)
+  await expect(page.getByText("Financinhas · da NexSeed")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Planeador Semanal" })).toHaveCount(0);
+  // as páginas comuns ficam no último espaço usado
+  await page.getByRole("navigation", { name: "Financinhas" }).getByRole("link", { name: "Crianças" }).click();
+  await expect(page.getByText("Financinhas · da NexSeed")).toBeVisible();
   await page.waitForTimeout(1000);
   await logout(page);
   await login(page);

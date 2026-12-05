@@ -6,6 +6,7 @@ import SundayReminderCard from "@/components/SundayReminderCard";
 import SpacesSettingsCard from "@/components/spaces/SpacesSettingsCard";
 import EventPreferencesCard from "@/components/agenda/EventPreferencesCard";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSpaces } from "@/contexts/SpacesContext";
 import { supabase } from "@/lib/supabase";
 import { Mail, X, Loader2, UserPlus, Crown, ShieldCheck, FileText, ExternalLink, Download } from "lucide-react";
 
@@ -14,6 +15,7 @@ type Invite = { id: string; email: string; created_at: string };
 
 const SettingsPage = () => {
   const { family, user, updateFamilyName, signOut, deleteAccount } = useAuth();
+  const spaces = useSpaces();
   const navigate = useNavigate();
   const isOwner = user?.id === family?.user_id;
 
@@ -269,13 +271,18 @@ const SettingsPage = () => {
           )}
         </section>
 
-        {/* Lembrete de domingo (DASH fase 5) */}
-        <SundayReminderCard />
+        {/* I-45: estes três só servem a NexSeed; quem usa só a Financinhas não os vê */}
+        {spaces.nexseed && (
+          <>
+            {/* Lembrete de domingo (DASH fase 5) */}
+            <SundayReminderCard />
 
-        {/* Tradição da família (I-08): também em Metodologias, onde se escolhe como se ensina */}
-        <FamilyTraditionCard />
+            {/* Tradição da família (I-08): também em Metodologias, onde se escolhe como se ensina */}
+            <FamilyTraditionCard />
 
-        <EventPreferencesCard />
+            <EventPreferencesCard />
+          </>
+        )}
 
         {/* Privacidade e dados */}
         <section className="rounded-2xl border bg-card p-6 space-y-4">
