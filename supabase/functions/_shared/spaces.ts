@@ -25,3 +25,35 @@ export function receivesNexseed(
   if (!userId) return true;
   return usesNexseed(byUser.get(userId), familyFinancinhas);
 }
+
+export type FamilyForEmail = { email: string | null; user_id: string | null; financinhas_enabled: boolean | null };
+export type MemberForEmail = { user_id: string | null; email: string | null };
+
+/**
+ * Para quem vai um email da NexSeed da família: o responsável e os membros
+ * que usam a NexSeed, sem repetidos (o mesmo email em maiúsculas conta uma vez).
+ * `anyEmail` diz se havia alguém com email, para distinguir "sem email" de
+ * "só Financinhas".
+ */
+export function nexseedRecipients(
+  family: FamilyForEmail,
+  members: MemberForEmail[],
+  byUser: Map<string, string[] | null>,
+): { to: string[]; anyEmail: boolean } {
+  const seen = new Set<string>();
+  const to: string[] = [];
+  let anyEmail = false;
+  const add = (email: string | null, userId: string | null) => {
+    const e = email?.trim();
+    if (!e) return;
+    anyEmail = true;
+    if (!receivesNexseed(userId, byUser, family.financinhas_enabled)) return;
+    const k = e.toLowerCase();
+    if (seen.has(k)) return;
+    seen.add(k);
+    to.push(e);
+  };
+  add(family.email, family.user_id);
+  for (const m of members) add(m.email, m.user_id);
+  return { to, anyEmail };
+}
