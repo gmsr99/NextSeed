@@ -15,4 +15,5 @@ export const HELP_BY_ROUTE: Record<string, string> = {
   "/semana-da-crianca": "planeador",
   "/financinhas": "financinhas",
   "/settings": "familia",
+  "/forum": "forum",
 };

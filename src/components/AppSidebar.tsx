@@ -16,8 +16,8 @@ import {
   LifeBuoy,
   MessageSquareText,
   PiggyBank,
-  Scale,
   HeartHandshake,
+  MessagesSquare,
 } from "lucide-react";
 import { useMemo } from "react";
 import { NavLink } from "@/components/NavLink";
@@ -26,7 +26,7 @@ import NexSeedLogo from "@/components/NexSeedLogo";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import { useSpaces } from "@/contexts/SpacesContext";
-import { canSeeDireitos } from "@/lib/direitosAccess";
+import { useForumAccess, useForumUnreadCount } from "@/hooks/useForum";
 import { canSeeParaTi } from "@/lib/paraTi";
 import {
   Sidebar,
@@ -46,6 +46,8 @@ type NavItem = {
   icon: React.ElementType;
   disabled?: boolean;
   badge?: string;
+  /** Número pequeno ao lado (ex.: conversas do Fórum com respostas novas) */
+  count?: number;
 };
 
 // ─── Grupos de navegação ──────────────────────────────────────────────────────
@@ -82,9 +84,9 @@ const sistemaItems: NavItem[] = [
 // Financinhas: só para quem a tem nos seus espaços (I-45, useSpaces)
 const financinhasItem: NavItem = { title: "Financinhas", url: "/financinhas", icon: PiggyBank };
 
-// I-13: Direitos e deveres (src/content/direitos.ts). Só a equipa vê enquanto
-// os textos não estiverem revistos (DIREITOS_REVISTO); depois, todas as famílias.
-const direitosItem: NavItem = { title: "Direitos e deveres", url: "/direitos", icon: Scale };
+// I-47: Fórum (com "Direitos e deveres" dentro, no espaço Lei e escola). Só aparece
+// a quem o pode usar: a equipa sempre; as famílias quando a equipa o abrir.
+const forumItem: NavItem = { title: "Fórum", url: "/forum", icon: MessagesSquare };
 
 // CUI-01: "Para ti" é o último separador, à parte: não é para isto que as
 // famílias pagam, é o cuidado com quem cuida. Só a equipa vê enquanto os
@@ -144,6 +146,11 @@ function NavItem({
       >
         <item.icon className="h-[18px] w-[18px] shrink-0" />
         {!collapsed && <span className="truncate">{item.title}</span>}
+        {!collapsed && !!item.count && (
+          <span className="ml-auto shrink-0 rounded-full bg-sidebar-primary px-1.5 py-0.5 text-[10px] font-semibold text-sidebar-primary-foreground" aria-label={`${item.count} com respostas novas`}>
+            {item.count > 9 ? "9+" : item.count}
+          </span>
+        )}
         {!collapsed && item.badge && (
           <span className="ml-auto shrink-0 rounded border border-sidebar-primary/30 bg-sidebar-primary/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sidebar-primary">
             {item.badge}
@@ -163,14 +170,14 @@ export function AppSidebar() {
   const { isAdmin } = useIsTeamAdmin();
   // I-45: a entrada da Financinhas só para quem a usa e com a família ligada
   const { financinhas: finOn } = useSpaces();
+  const { canUse: forumOn } = useForumAccess();
+  const forumUnread = useForumUnreadCount();
 
   const groups = useMemo(
     () =>
       [...navGroups, ...(canSeeParaTi(isAdmin) ? [paraTiGroup] : [])].map((group) => {
         if (group.label === "Sistema") {
-          const items = [...group.items];
-          if (canSeeDireitos(isAdmin)) items.splice(items.findIndex((it) => it.url === "/ajuda"), 0, direitosItem);
-          return { ...group, items: isAdmin ? [...items, ...adminItems] : items };
+          return { ...group, items: isAdmin ? [...group.items, ...adminItems] : group.items };
         }
         if (group.label === "Aprender" && finOn) {
           // logo a seguir a "Missões do Mundo"
@@ -183,6 +190,13 @@ export function AppSidebar() {
       }),
     [isAdmin, finOn],
   );
+  // I-47: grupo "Comunidade" antes de "Sistema", só com o Fórum ligado
+  const allGroups = useMemo(() => {
+    if (!forumOn) return groups;
+    const i = groups.findIndex((g) => g.label === "Sistema");
+    const comunidade = { label: "Comunidade", items: [{ ...forumItem, count: forumUnread }], tourId: "nav-comunidade" };
+    return i < 0 ? [...groups, comunidade] : [...groups.slice(0, i), comunidade, ...groups.slice(i)];
+  }, [groups, forumOn, forumUnread]);
 
   const isActive = (url: string) =>
     url === "/"
@@ -199,7 +213,7 @@ export function AppSidebar() {
       </div>
 
       <SidebarContent className="px-2">
-        {groups.map(({ label, items, tourId }) => (
+        {allGroups.map(({ label, items, tourId }) => (
           <SidebarGroup key={label} data-tour={tourId}>
             <SidebarGroupLabel className="text-sidebar-foreground/40 text-xs uppercase tracking-wider font-semibold mb-1">
               {!collapsed && label}

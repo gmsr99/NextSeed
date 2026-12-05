@@ -79,6 +79,20 @@ Deno.serve(async (req) => {
     data[table] = error ? [] : (rows ?? []);
   }
 
+  // I-47: o Fórum é entre famílias (a RLS deixa ler as mensagens de todos), por
+  // isso exporta-se só o que é de quem pede. Sem a migração 049, fica vazio.
+  const FORUM: [string, string][] = [
+    ["forum_profiles", "user_id"],
+    ["forum_topics", "author_id"],
+    ["forum_posts", "author_id"],
+    ["forum_thanks", "user_id"],
+    ["forum_follows", "user_id"],
+  ];
+  for (const [table, col] of FORUM) {
+    const { data: rows, error } = await userClient.from(table).select("*").eq(col, user.id);
+    data[table] = error ? [] : (rows ?? []);
+  }
+
   const payload = {
     app: "NexSeed",
     exported_at: new Date().toISOString(),

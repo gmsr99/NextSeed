@@ -21,6 +21,26 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (5 dez, I-47 Fórum; era I-46 na especificação)
+- ⚠️ O Fórum passou de **I-46 a I-47** (o I-46 é o "Para ti", publicado antes). Se já acrescentaste ao Doc uma linha "I-46 | Fórum da comunidade…" ou a pergunta **Q-21**: mudar o ID dessa linha para I-47 e apagar a Q-21 (respondida a 5 dez, 12:19).
+- Secção E10, linha nova (ou a linha renomeada), a seguir à I-03: `I-47 | Fórum da comunidade: uma lista única com cinco espaços como filtros (Apresentações, Organizar o estudo, Lei e escola, Dia a dia, Perto de nós); perguntas com "Isto ajudou-me"; nome na comunidade; regras e moderação; "Direitos e deveres" passa a guia dentro de Lei e escola | Elton, 5 dez. Aprovado: Elton, 5 dez, 12:19 (D-036) | M/A | L | Publicado no código a 5 dez, escondido: só a equipa vê e só depois de aplicada a migração 049 (por aplicar). Abre-se em janeiro em Fórum › Moderação. V-136 a V-142`
+- **I-13**, coluna Estado, acrescentar no fim: `Passou a guia dentro do espaço Lei e escola do Fórum (I-47). Até a migração 049 estar aplicada, a equipa vê "Fórum: em breve" em vez do guia.`
+- Tabela "Para testar", linhas novas V-136 a V-142, tal como estão no `BACKLOG.md` (só depois de aplicada a 049).
+
+### Testes NexSeed (5 dez, I-47)
+Acrescentar, como caixas, os testes V-136 a V-142 do `BACKLOG.md`, com a nota: "Só depois de aplicada a migração 049. Testar com a conta do Elton e a da Andrea; o Fórum continua fechado às famílias."
+
+### Missões do Gil (5 dez, I-47 Fórum, já no main)
+Caixa nova: "Ligar o Fórum (I-47)". O código está no `main` (verificação automática do GitHub a passar). Falta, a partir do `main`, numa sessão com os tokens:
+1. Aplicar a 048 do "Para ti" primeiro (se ainda não estiver), depois a 049: `npm run db:test -- supabase/migrations/048_para_ti_leituras_lidas.sql supabase/migrations/049_forum.sql`; testar a 049 numa transação desfeita (`begin; … rollback;`) na produção; aplicar com `begin; … commit;`; `npm run db:snapshot` e `npm run db:types`.
+2. Publicar a função `export-family-data` (passa a exportar só o Fórum de quem pede).
+3. Teste no browser com uma conta da equipa e a conta de demonstração: V-136 a V-141. Corrigir o que falhar.
+4. Depois de o Elton entrar no Fórum e escolher o nome: correr `supabase/seeds/049_forum_sementeira.sql` (o Elton revê os textos antes).
+5. O Fórum fica fechado (`forum_config.aberto = false`). Não abrir: é o Elton que abre em janeiro, em Fórum › Moderação.
+
+### Sheet de proveniência (5 dez, I-47)
+Linha nova: Spec `I-47 (docs/specs/I-47_forum.md; claude/FORUM_Especificacao.md no projeto)`; Aprovado por `Elton, no chat a 5 dez 2026 12:19: "Vamos implementar agora e esconder logo que esteja completo, para lançar em janeiro quando houver mais famílias"; publicar: 16:30, "podes avançar e publicar"`; Data de aprovação `2026-12-05`.
+
 ### NexSeed | Backlog (5 dez, tarde, I-46 aberto a todas as famílias)
 - Linha I-46, última coluna, substituir por: `Publicado a 5 dez, aberto a todas as famílias (Elton: "Podes publicar"). "Quando é demais" sem linhas de aconselhamento psicológico (decisão do Elton, 5 dez). Migração 048 por aplicar (prompt para o Antigravity dado no chat a 5 dez); sem ela, o visto fica só no browser`
 - V-132: onde passa a `Menu › Para ti (qualquer conta; recarregar a app se não aparecer)`; no resultado, tirar a frase final sobre as contas de família normais.

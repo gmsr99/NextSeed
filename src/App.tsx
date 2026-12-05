@@ -39,6 +39,9 @@ const Extracurricular   = lazyWithReload(() => import("./pages/Extracurricular")
 const AcceptInvite      = lazyWithReload(() => import("./pages/AcceptInvite"));
 const Metodologias      = lazyWithReload(() => import("./pages/Metodologias"));
 const Direitos          = lazyWithReload(() => import("./pages/Direitos"));
+const Forum             = lazyWithReload(() => import("./pages/Forum"));
+const ForumTopic        = lazyWithReload(() => import("./pages/ForumTopic"));
+const ForumModeracao    = lazyWithReload(() => import("./pages/ForumModeracao"));
 const RumoDoAno         = lazyWithReload(() => import("./pages/RumoDoAno"));
 const RumoIndex         = lazyWithReload(() => import("./pages/RumoDoAno").then((m) => ({ default: m.RumoIndex })));
 const LegacyAreasRedirect = lazyWithReload(() => import("./pages/RumoDoAno").then((m) => ({ default: m.LegacyAreasRedirect })));
@@ -250,7 +253,11 @@ function AppRoutes() {
         <Route path="/agenda/triagem"   element={<ProtectedRoute><AgendaTriage /></ProtectedRoute>} />
         <Route path="/settings"       element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
         <Route path="/metodologias"   element={<ProtectedRoute><Metodologias /></ProtectedRoute>} />
+        {/* I-47: Direitos e deveres vive no espaço "Lei e escola" do Fórum */}
         <Route path="/direitos"       element={<ProtectedRoute><Direitos /></ProtectedRoute>} />
+        <Route path="/forum"          element={<ProtectedRoute><Forum /></ProtectedRoute>} />
+        <Route path="/forum/conversa/:id" element={<ProtectedRoute><ForumTopic /></ProtectedRoute>} />
+        <Route path="/forum/moderacao"    element={<ProtectedRoute><ForumModeracao /></ProtectedRoute>} />
         <Route path="/learning-areas" element={<LegacyAreasRedirect />} />
         <Route path="/roteiro-anual"  element={<ProtectedRoute><RumoIndex /></ProtectedRoute>} />
         <Route path="/roteiro-anual/:vista" element={<ProtectedRoute><RumoDoAno /></ProtectedRoute>} />
