@@ -4,7 +4,7 @@
 // núcleo (src/lib/financinhas), que não sabe em que app vive (D-030).
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ChevronDown, HelpCircle, LogOut, Menu, MessageSquareText, PiggyBank, Settings, ShieldCheck, Users } from "lucide-react";
+import { ChevronDown, HelpCircle, LogOut, Menu, MessageSquareText, Settings, ShieldCheck, Users } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import InfoTip from "@/components/InfoTip";
 import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
@@ -16,11 +16,12 @@ import { FIN_BRAND } from "@/lib/financinhas/brand";
 import { routeSpace } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
 import FinancinhasLogo from "./FinancinhasLogo";
+import { FinancinhasIcon } from "./FinancinhasMark";
 import SpaceSwitcher from "./SpaceSwitcher";
 import SpaceNotice from "./SpaceNotice";
 
 const NAV = [
-  { to: "/financinhas", label: "Financinhas", icon: PiggyBank },
+  { to: "/financinhas", label: "Financinhas", icon: FinancinhasIcon },
   { to: "/children", label: "Crianças", icon: Users },
   { to: "/ajuda/financinhas", label: "Ajuda", icon: HelpCircle },
   { to: "/settings", label: "Definições", icon: Settings },

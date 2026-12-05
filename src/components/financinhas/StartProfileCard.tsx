@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChevronDown, Loader2, PiggyBank } from "lucide-react";
+import { ChevronDown, Loader2 } from "lucide-react";
+import { FinancinhasIcon } from "@/components/spaces/FinancinhasMark";
 import { formatEuros, suggestedAllowanceCents } from "@/lib/financinhas/engine";
 import type { Tier } from "@/lib/financinhas/catalog";
 import SnapshotForm from "./SnapshotForm";
@@ -37,7 +38,7 @@ export default function StartProfileCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><PiggyBank className="h-5 w-5 text-primary" /> Começar o Financinhas com {firstName}</CardTitle>
+        <CardTitle className="flex items-center gap-2"><FinancinhasIcon className="h-6 w-6 shrink-0" /> Começar o Financinhas com {firstName}</CardTitle>
         <CardDescription>
           {age} anos · escalão {tier}. Uma sessão por semana e um ritual de 5 minutos no dia da semanada. A app é só para ti: a criança não tem conta, pontos nem ecrã.
         </CardDescription>

@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Download, Loader2, PiggyBank, Settings2, Upload } from "lucide-react";
+import { Download, Loader2, Settings2, Upload } from "lucide-react";
+import { FinancinhasBadge } from "@/components/spaces/FinancinhasMark";
 import { useToast } from "@/hooks/use-toast";
 import { useChildren } from "@/hooks/useChildren";
 import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
@@ -313,9 +314,7 @@ export default function Financinhas() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center">
-              <PiggyBank className="h-5 w-5 text-primary-foreground" />
-            </div>
+            <FinancinhasBadge size={40} className="shrink-0" />
             <div>
               <h1 className="text-3xl font-heading font-bold">Financinhas</h1>
               <p className="text-muted-foreground">Aprender a decidir com dinheiro: uma história por semana e um ritual de 5 minutos.</p>

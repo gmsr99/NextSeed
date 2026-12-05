@@ -3,7 +3,8 @@
 // aulas aqui: isso faz-se na página Financinhas, onde o adulto revê tudo.
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Copy, PiggyBank } from "lucide-react";
+import { Check, Copy } from "lucide-react";
+import { FinancinhasIcon } from "@/components/spaces/FinancinhasMark";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { WeekSession } from "@/lib/financinhas/weekSession";
@@ -27,7 +28,7 @@ export default function FinancinhasWeekCard({ sessions, names }: { sessions: Wee
     <Card className="border-border/60">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 font-heading text-base">
-          <PiggyBank className="h-4 w-4 text-primary" /> Financinhas desta semana
+          <FinancinhasIcon className="h-5 w-5 shrink-0" /> Financinhas desta semana
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">

@@ -21,6 +21,13 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (5 dez, I-48, logótipo em todos os sítios)
+- **I-48** (✅ FEITO), coluna Estado, substituir por: `Publicado a 5 dez. No mesmo dia, o logótipo (emblema com a moeda) passa a estar em todos os sítios onde havia o porquinho ao lado de "Financinhas": menu do espaço, título da página, escolha de espaços, cartões e manual. V-149`
+- **V-149** (tabela "Para testar"), coluna "O que deve acontecer", acrescentar no fim: `O mesmo logótipo aparece no menu do espaço ao lado de "Financinhas", no título da página, na escolha de espaços, nos cartões e no manual, sem nenhum porquinho solto.`
+
+### Testes NexSeed (5 dez, I-48, logótipo em todos os sítios)
+- Na caixa do V-149, acrescentar o mesmo texto.
+
 ### NexSeed | Backlog (5 dez, I-48 logótipo da Financinhas)
 - Secção E11 · Financinhas, a seguir à última linha I, linha nova (vai para ✅ FEITO; texto igual ao do `BACKLOG.md`): `I-48 | Financinhas: novo logótipo (mealheiro com uma moeda por cima, a traço branco num círculo verde-azulado, no estilo do logótipo NexSeed) em vez da moeda cor de laranja com rebento; e a Financinhas sai da barra lateral da NexSeed ("Aprender"): é um espaço à parte e entra-se pelo interruptor do topo | Elton, 5 dez | M/B | S | Publicado a 5 dez. V-149`
 - Tabela "Para testar", linha nova: `V-149 | Menu da NexSeed e espaço Financinhas | Ver a barra à esquerda da NexSeed; mudar para Financinhas no interruptor do topo | A Financinhas já não aparece em "Aprender"; entra-se só pelo interruptor. No espaço Financinhas, o logótipo é um círculo verde-azulado com um mealheiro e uma moeda por cima, a branco (I-48)`

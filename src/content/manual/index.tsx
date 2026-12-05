@@ -1,7 +1,9 @@
 import {
   Rocket, CalendarCheck, ListChecks, BookHeart, FlaskConical,
-  BarChart3, Map, Globe, Users, HelpCircle, BookOpen, PiggyBank, Layers, MessagesSquare, type LucideIcon,
+  BarChart3, Map, Globe, Users, HelpCircle, BookOpen, Layers, MessagesSquare,
 } from "lucide-react";
+import type { ComponentType } from "react";
+import { FinancinhasIcon } from "@/components/spaces/FinancinhasMark";
 import type { Space } from "@/lib/spaces";
 
 // ─── Modelo de conteúdo do Manual ───────────────────────────────────────────────
@@ -18,7 +20,7 @@ export type ManualBlock =
 export interface ManualSection {
   slug: string;
   title: string;
-  icon: LucideIcon;
+  icon: ComponentType<{ className?: string }>;
   /** Frase curta mostrada no índice e no topo da secção. */
   summary: string;
   /** Termos extra para a pesquisa (além do título e do corpo). */
@@ -271,7 +273,7 @@ export const MANUAL_SECTIONS: ManualSection[] = [
   {
     slug: "financinhas",
     title: "Financinhas",
-    icon: PiggyBank,
+    icon: FinancinhasIcon,
     space: "financinhas",
     summary: "Aprender a decidir com dinheiro, dos 5 aos 12 anos: uma história por semana e um ritual de 5 minutos.",
     keywords: ["financinhas", "dinheiro", "semanada", "mesada", "mealheiro", "poupar", "literacia financeira", "empreender"],
