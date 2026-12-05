@@ -118,6 +118,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = async () => {
     clearPlanDrafts();
+    // I-45: na próxima entrada, a app volta a abrir no último espaço usado
+    try { sessionStorage.removeItem("nexseed:espaco-entrada"); } catch { /* sem armazenamento */ }
     await supabase.auth.signOut();
   };
 

@@ -15,9 +15,11 @@
 - [x] Testes: lógica (`spaces.test.ts`), RLS (`050_espacos`), e2e perfis A e B
 
 ## Fase 2 · Layouts, guardas, entrada, seletor
-- [ ] Layout Financinhas (marca própria) e seletor de espaço
-- [ ] Guardas de rota com redirecionamento e mensagem
-- [ ] Entrada no espaço preferido (`last_space`)
+- [x] Layout Financinhas (marca própria) e seletor de espaço
+- [x] Guardas de rota com redirecionamento e mensagem
+- [x] Entrada no espaço preferido (`last_space`)
+- [x] Cor principal da Financinhas em todo o espaço (também janelas e avisos)
+- [x] Testes e2e perfis A a D (conta de demonstração); a fase 1 confirmada em nexseed.pt
 
 ## Fase 3 · Onboarding e convites
 - [ ] "O que quer usar?" e caminho só-Financinhas
