@@ -15,7 +15,6 @@ import {
   Map,
   LifeBuoy,
   MessageSquareText,
-  PiggyBank,
   HeartHandshake,
   MessagesSquare,
 } from "lucide-react";
@@ -25,7 +24,6 @@ import { useLocation } from "react-router-dom";
 import NexSeedLogo from "@/components/NexSeedLogo";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
-import { useSpaces } from "@/contexts/SpacesContext";
 import { useForumAccess, useForumUnreadCount } from "@/hooks/useForum";
 import { canSeeParaTi } from "@/lib/paraTi";
 import {
@@ -81,8 +79,7 @@ const sistemaItems: NavItem[] = [
 
 // Só visível a membros da equipa (team_admins). A página tem o seu próprio
 // guard — isto apenas evita que o link apareça a quem não pode lá entrar.
-// Financinhas: só para quem a tem nos seus espaços (I-45, useSpaces)
-const financinhasItem: NavItem = { title: "Financinhas", url: "/financinhas", icon: PiggyBank };
+// Financinhas: espaço à parte, entra-se só pelo interruptor no topo (I-48).
 
 // I-47: Fórum (com "Direitos e deveres" dentro, no espaço Lei e escola). Só aparece
 // a quem o pode usar: a equipa sempre; as famílias quando a equipa o abrir.
@@ -168,8 +165,6 @@ export function AppSidebar() {
   const location = useLocation();
   const { family, signOut } = useAuth();
   const { isAdmin } = useIsTeamAdmin();
-  // I-45: a entrada da Financinhas só para quem a usa e com a família ligada
-  const { financinhas: finOn } = useSpaces();
   const { canUse: forumOn } = useForumAccess();
   const forumUnread = useForumUnreadCount();
 
@@ -179,16 +174,9 @@ export function AppSidebar() {
         if (group.label === "Sistema") {
           return { ...group, items: isAdmin ? [...group.items, ...adminItems] : group.items };
         }
-        if (group.label === "Aprender" && finOn) {
-          // logo a seguir a "Missões do Mundo"
-          const i = group.items.findIndex((it) => it.url === "/world-missions");
-          const items = [...group.items];
-          items.splice(i + 1, 0, financinhasItem);
-          return { ...group, items };
-        }
         return group;
       }),
-    [isAdmin, finOn],
+    [isAdmin],
   );
   // I-47: grupo "Comunidade" antes de "Sistema", só com o Fórum ligado
   const allGroups = useMemo(() => {

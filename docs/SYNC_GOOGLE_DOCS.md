@@ -21,6 +21,19 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (5 dez, I-48 logótipo da Financinhas)
+- Secção E11 · Financinhas, a seguir à última linha I, linha nova (vai para ✅ FEITO; texto igual ao do `BACKLOG.md`): `I-48 | Financinhas: novo logótipo (mealheiro com uma moeda por cima, a traço branco num círculo verde-azulado, no estilo do logótipo NexSeed) em vez da moeda cor de laranja com rebento; e a Financinhas sai da barra lateral da NexSeed ("Aprender"): é um espaço à parte e entra-se pelo interruptor do topo | Elton, 5 dez | M/B | S | Publicado a 5 dez. V-149`
+- Tabela "Para testar", linha nova: `V-149 | Menu da NexSeed e espaço Financinhas | Ver a barra à esquerda da NexSeed; mudar para Financinhas no interruptor do topo | A Financinhas já não aparece em "Aprender"; entra-se só pelo interruptor. No espaço Financinhas, o logótipo é um círculo verde-azulado com um mealheiro e uma moeda por cima, a branco (I-48)`
+
+### Testes NexSeed (5 dez, I-48)
+- Na secção da Financinhas (ou, se não houver, no fim dos testes), caixa nova: V-149 (texto igual ao da tabela "Para testar").
+
+### Sheet de proveniência (5 dez, I-48)
+Spec `I-48 (BACKLOG.md, E11)`; no merge, Aprovado por `Elton (5 dez 2026, no chat: "Aplica estas duas alterações e podes publicar")`, Data de aprovação `2026-12-05`.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-05 | `6708633` | Novo logótipo da Financinhas e saída da barra lateral da NexSeed (I-48) | feat |
+
 ### NexSeed | Backlog (5 dez, P-46 fase 4)
 - **P-46** (secção E3; se já estiver em ✅ FEITO, fica lá), coluna Estado, acrescentar no fim: `Fase 4 publicada a 5 dez: na vista Áreas, o bloco "Cobertura das Aprendizagens Essenciais" (fechado por omissão, só o que já foi tocado, reutiliza o relatório de Crianças; sem chamar a IA); "A família" → Áreas abre a última criança escolhida. V-148`
 - Tabela "Para testar", linha nova (texto igual ao do `BACKLOG.md`): `V-148 | Rumo do ano › Áreas (conta da Andrea) | Ver o bloco "Cobertura das Aprendizagens Essenciais" e tocar em "Ver cobertura"; depois, no Calendário, escolher uma criança, depois "A família", e passar para Áreas e de volta ao Calendário | O bloco aparece fechado, com uma linha do que a criança já tocou; "Ver cobertura" mostra só o que foi tocado; nas Áreas aparece a criança escolhida antes; no Calendário volta "A família" (P-46 fase 4)`
