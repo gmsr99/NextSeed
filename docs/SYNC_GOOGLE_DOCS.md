@@ -28,7 +28,7 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
   - `V-131 | Qualquer página, com a app aberta antes de uma publicação nova | Depois de uma publicação, abrir o Financinhas ou o Planeador | A página recarrega sozinha e abre, sem erro (T-22)`
 
 ### Sheet de proveniência (5 dez, T-22)
-Mesmas colunas da entrada do I-45. Spec `T-22 (BACKLOG.md)`; no merge, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026; pedido no chat a 5 dez)`, Data de aprovação `2026-12-05`. Os hashes ficam no histórico do `main` (commit `fix: T-22 …` e o merge seguinte).
+Mesmas colunas da entrada do I-45. Spec `T-22 (BACKLOG.md)`; no merge, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026; pedido no chat a 5 dez)`, Data de aprovação `2026-12-05`. Linhas: `2026-12-05 | b4b231e | Entrada sem "Sem acesso à família"; recarga quando há versão nova (T-22) | fix`; `2026-12-05 | d41c011 | Teste contentStatus sem cliente Supabase real (CI vermelho desde P-46) | test`; `2026-12-05 | ece54f5c0e | Merge: T-22 | merge`.
 
 ### NexSeed | Backlog (5 dez, I-45 fase 1)
 - Linha nova na secção E11 · Financinhas (por fazer, fica na E11): `I-45 | Separar a navegação da NexSeed e da Financinhas: a família liga ou desliga a Financinhas; cada adulto escolhe NexSeed, Financinhas ou as duas | Elton, 5 dez | A/A | L | Fase 1 publicada a 5 dez: migração 047; Definições › "O que uso na app"; menu, Planeador, Relatórios, manual e PDF do email só mostram a Financinhas a quem a usa. Fases 2 a 5 em curso. V-119`
