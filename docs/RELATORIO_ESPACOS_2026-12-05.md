@@ -38,7 +38,7 @@ No fim, deixa as contas como preferirem.
 
 ## 3. O que ficou por fazer, e porquê
 
-- **O email de boas-vindas fala da NexSeed**, mesmo a quem depois escolhe só a Financinhas. Sai no registo, antes da escolha, e o link abre o arranque, onde se escolhe. Mudá-lo implicava decidir que texto ver antes de saber a escolha. Fica para quando houver famílias só da Financinhas.
+- ~~O email de boas-vindas fala da NexSeed~~ **Corrigido a 5 dez:** o email sai depois da escolha, no arranque, e fala do que escolheram (NexSeed, Financinhas ou as duas). Sai uma só vez por pessoa. Teste V-130.
 - **Teste automático da ajuda "i" (T-21):** falha de vez em quando ao fechar com Escape. Já falhava antes desta missão (5 vezes em 6); corrigi um defeito real (a ajuda aberta pelo rato não fechava ao primeiro Escape) e agora falha cerca de 1 vez em 3. A causa do resto ainda não está encontrada. Não afeta as famílias de forma conhecida.
 - **Confirmar a publicação na Vercel pelo painel:** o token da Vercel não está neste Mac. Confirmei de outra forma: os textos novos estão no código que nexseed.pt serve agora (fases 1 e 3 verificadas assim).
 

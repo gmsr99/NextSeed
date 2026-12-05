@@ -18,6 +18,7 @@ import { toast } from "@/hooks/use-toast";
 import { useSearchParams } from "react-router-dom";
 import { useSpaces } from "@/contexts/SpacesContext";
 import SpacesChoice from "@/components/spaces/SpacesChoice";
+import { supabase } from "@/lib/supabase";
 import { pickToSpaces, type SpacesPick } from "@/lib/spaces";
 import {
   Sprout, CalendarCheck, ListChecks, BookHeart, BarChart3,
@@ -93,6 +94,8 @@ export default function Onboarding() {
       const chosen = pickToSpaces(pick);
       if (chosen.includes("financinhas") && !spaces.familyFinancinhas) await spaces.setFamilyFinancinhas(true);
       await spaces.setSpaces(chosen);
+      // Boas-vindas com o que escolheram; best-effort, a função só o envia uma vez
+      supabase.functions.invoke("send-welcome-email").catch(() => { /* o email é secundário */ });
       setPicked(true);
       if (!chosen.includes("nexseed")) setStep(1);
     } catch {

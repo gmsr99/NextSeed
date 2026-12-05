@@ -105,13 +105,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) return { error: error.message };
     if (data.user) {
       track("signup", {});
-
-      // Email de boas-vindas — best-effort, nunca bloqueia o registo.
-      if (data.session) {
-        supabase.functions
-          .invoke("send-welcome-email", { body: { familyName } })
-          .catch(() => { /* silencioso: o email é secundário */ });
-      }
+      // O email de boas-vindas sai no arranque, depois de escolherem o que
+      // usam (I-45), para falar da NexSeed, da Financinhas ou das duas
     }
     return { error: null };
   };
