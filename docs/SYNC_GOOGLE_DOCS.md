@@ -29,6 +29,9 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
   - `V-134 | Para ti noutro dispositivo (só depois da migração 048) | Abrir no telemóvel com a mesma conta | As leituras marcadas noutro dispositivo aparecem como lidas; a outra pessoa da família não vê os vistos (I-46)`
   - `V-135 | Para ti › Quando é demais (no telemóvel) | Tocar em "SNS 24 · 808 24 24 24, opção 4" | Abre a chamada; a página não tem "Li esta" nem conta para o "N de M" (I-46)`
 
+### Sheet de proveniência (I-46, depois do merge)
+Mesmas colunas da entrada do I-45. Spec `I-46 (docs/specs/I-46_para_ti.md; CUI-01 no projeto claude.ai)`; Aprovado por: a frase do Elton no chat quando der o OK para publicar; Data de aprovação: a desse dia. Commits do ramo `feat/para-ti`: `260c183` (feat), `171abd7` (test).
+
 ### Missões do Gil (5 dez, I-46)
 - `Aplicar a migração 048 (supabase/migrations/048_para_ti_leituras_lidas.sql) a partir do main, depois do merge do ramo feat/para-ti: npm run db:test -- supabase/migrations/048_para_ti_leituras_lidas.sql, begin; … commit; na produção, depois npm run db:snapshot e npm run db:types. Só acrescenta uma tabela (leituras lidas do "Para ti", por adulto).`
 
