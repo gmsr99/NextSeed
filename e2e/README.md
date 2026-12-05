@@ -19,6 +19,7 @@ Três contas fictícias, todas na Keychain ou criadas pelos scripts (nunca conta
 | `teste.automatico@nexseed.pt` | perfis A a D (`espacos.spec.ts`); no fim fica só NexSeed, com a Financinhas da família desligada | os próprios testes repõem |
 | `teste.arranque@nexseed.pt` (`nexseed-demo2-password`) | os caminhos do arranque (`arranque.spec.ts`) | `node scripts/e2e-repor-arranque.mjs` (os testes chamam-no) |
 | `teste.convite@nexseed.pt` | aceitar um convite e escolher o espaço (`convite.spec.ts`), na família da conta de demonstração | `scripts/e2e-convite.mjs`, chamado pelo teste; não envia emails |
+| (família de demonstração, as duas contas acima) | o lembrete de domingo na produção (`scripts/e2e-lembrete.mjs`): responsável só Financinhas com membro NexSeed → "enviado (1)"; ninguém com a NexSeed → "só Financinhas" | o próprio script repõe as escolhas; envia um email de teste ao membro fictício |
 
 ```
 E2E_EMAIL=teste.automatico@nexseed.pt \
@@ -29,3 +30,5 @@ npx playwright test
 ```
 
 Os scripts usam a chave do Supabase da Keychain (`nexseed-supabase-token`) e só tocam nestas contas.
+
+**Equipa (`equipa.spec.ts`):** a conta de demonstração não é da equipa e não deve passar a ser (veria o feedback real das famílias). O teste simula no browser a resposta de `team_admins`; a RLS no servidor não muda.

@@ -68,3 +68,38 @@ No fim, deixa as contas como preferirem.
 - Funções publicadas e testadas na produção: `send-weekly-plan`, `send-sunday-reminder`, `export-family-data`.
 
 Detalhe técnico: `docs/specs/I-45_separacao_espacos.md` e `docs/PROGRESSO_ESPACOS.md`.
+
+## Revisão de 5 dez
+
+Uma revisão ao código encontrou quatro falhas na separação. Estão corrigidas e publicadas.
+
+### O que mudou
+1. **Páginas da equipa em qualquer espaço.** Quem é da equipa e usa só a Financinhas era levado de volta e não conseguia abrir a Triagem da Agenda nem o Feedback (era o teu caso). Agora abrem, com o aspeto do último espaço usado. No menu da Financinhas, só para a equipa, há uma entrada **Equipa** com as duas páginas, no computador e no telemóvel. Quem não é da equipa continua sem acesso.
+2. **Crianças no espaço Financinhas.** A página mostra só nome, data de nascimento e ano escolar, editar e eliminar. Desapareceram currículo, manuais, escola, preferências, ritmo, "Currículo GC" e o relatório de cobertura. O que está guardado da NexSeed nunca se apaga: editar no espaço Financinhas grava só o que se vê, e o resto volta a aparecer na NexSeed. O aviso de eliminar diz agora o que a base de dados apaga mesmo, confirmado na produção:
+   - **Da Financinhas:** o perfil, as aulas, os rituais da semanada, o que observaram, a evolução das competências e as fotografias do ponto de partida.
+   - **Da NexSeed:** as atividades do Diário e do portefólio (com as fotos), as atividades dos planos, os projetos, os marcos, o progresso e a cobertura do currículo, os manuais, a leitura, as missões e as trocas de recompensas.
+   - **Ficam, sem a criança:** os eventos do calendário e as atividades extracurriculares.
+3. **Lembrete de domingo.** Ia só para o responsável da conta. Agora vai, num só email por família e por domingo, para o responsável e para os membros que usam a NexSeed. Se ninguém da família usa a NexSeed, não sai, e o motivo fica registado. As outras regras não mudaram: a preferência da família, sem plano para a semana seguinte, as semanas de pausa, um envio por semana e as 20h de Lisboa. O cartão das Definições diz agora para quem vai e que ligar ou desligar vale para toda a família. Qualquer adulto com a NexSeed o vê e o pode mudar, não só o responsável.
+4. **Ajuda e visitas guiadas no espaço Financinhas.** Em Crianças e em Definições, o manual abre em "Família, conta e privacidade", e nunca em "Como começar" da NexSeed. O menu de ajuda não oferece as visitas da NexSeed nesse espaço, e nenhuma arranca sozinha.
+
+**Corrigido de passagem:**
+- Os links antigos das Áreas de Aprendizagem perdiam a âncora (`#…`) ao abrir o Rumo do ano. Agora guardam-na.
+- Dois testes do Rumo do ano estavam errados, não a app. Um verificava o endereço antes de a origem sair dele; o outro escolhia por engano a criança que já estava escolhida.
+- Ao escolher o ano escolar na edição de uma criança, faltavam os três anos do pré-escolar. Agora a lista é a mesma da base de dados.
+
+### Testes, por ordem (estão em "Para testar" no backlog)
+| Teste | Quem | O que fazer | O que deve acontecer |
+|---|---|---|---|
+| V-144 | Elton | No menu da Financinhas: Equipa › Triagem da Agenda; depois Feedback das famílias (também no telemóvel) | As duas abrem com o aspeto da Financinhas. Na conta da Andrea não há "Equipa" |
+| V-145 | Elton, depois Andrea | Crianças: editar uma criança e guardar. Depois, na conta da Andrea, abrir a mesma criança | No espaço Financinhas só aparecem nome, data e ano. Na conta da Andrea, o resto da ficha está igual. O aviso de eliminar diz o que se apaga (não confirmar) |
+| V-146 | Os dois, no domingo | Sem plano para a semana seguinte, esperar pelas 20h | O lembrete chega aos adultos com a NexSeed, e o Elton não o recebe |
+| V-147 | Elton | Em Crianças e em Definições: botão de ajuda › Manual de instruções | Abre "Família, conta e privacidade", sem visitas guiadas da NexSeed |
+
+### O que não foi testado
+- **A equipa com uma conta real da equipa.** O teste automático simula no browser a resposta "é da equipa", porque pôr a conta de demonstração na equipa dava-lhe acesso ao feedback real das famílias. A navegação foi testada a sério; as listas vieram vazias, porque a RLS não mudou. O V-144 testa com a tua conta.
+- **O lembrete foi testado na produção com a família de demonstração** (`scripts/e2e-lembrete.mjs`). Responsável só na Financinhas e membro na NexSeed: deu "enviado (1)". Ninguém na NexSeed: deu "só Financinhas". Não vi a chegada à caixa de correio, e o domingo a sério fica para o V-146.
+- Não testei num iPhone real nem na app instalada.
+- Um teste automático do Rumo do ano ("o painel funciona por teclado") falha 1 vez em cada 6: ao carregar em Escape, o painel fica aberto. Já falhava antes desta revisão. Ficou registado como T-23.
+
+### Um incidente, já resolvido
+Ao correr os testes numa cópia à parte do repositório, um atalho para a pasta `node_modules` entrou por engano no commit `885cec8` e chegou ao `main`. Foi tirado em `3ba4f8a`, e o `.gitignore` passou a apanhar atalhos. A Vercel publicou na mesma, sem erro. O atalho mostrava o caminho da pasta neste Mac (o nome de utilizador e o nome das pastas), mas nenhum segredo, e esse caminho continua no histórico público do repositório. Apagá-lo do histórico obrigava a reescrever o `main`, o que precisa do teu OK. Não o recomendo, porque o risco é baixo.
