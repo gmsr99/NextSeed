@@ -4,7 +4,7 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { Sprout } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import HelpLink from "@/components/HelpLink";
-import { HELP_BY_ROUTE } from "@/lib/helpRoutes";
+import { helpSlugFor } from "@/lib/helpRoutes";
 import { useSpaces } from "@/contexts/SpacesContext";
 import { routeSpace, shellFor } from "@/lib/spaces";
 import { ShellContext } from "@/contexts/shell";
@@ -19,7 +19,7 @@ interface AppLayoutProps {
 
 const AppLayout = ({ children }: AppLayoutProps) => {
   const location = useLocation();
-  const helpSlug = HELP_BY_ROUTE[location.pathname];
+  const helpSlug = helpSlugFor(location.pathname, "nexseed");
   const spaces = useSpaces();
   const { isAdmin: teamAdmin } = useIsTeamAdmin();
 

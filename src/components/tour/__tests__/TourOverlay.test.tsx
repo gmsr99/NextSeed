@@ -15,8 +15,16 @@ vi.mock("@/contexts/AuthContext", () => ({
   }),
 }));
 
+// I-45: espaços do adulto (por omissão, as duas; último espaço NexSeed)
+const spacesMock = vi.hoisted(() => ({
+  value: { nexseed: true, financinhas: true, loading: false, lastSpace: "nexseed" as string | null },
+}));
+vi.mock("@/contexts/SpacesContext", () => ({ useSpaces: () => spacesMock.value }));
+vi.mock("@/hooks/useIsTeamAdmin", () => ({ useIsTeamAdmin: () => ({ isAdmin: false, isLoading: false }) }));
+
 // jsdom não implementa APIs de layout usadas pelo overlay.
 beforeEach(() => {
+  spacesMock.value = { nexseed: true, financinhas: true, loading: false, lastSpace: "nexseed" };
   localStorage.clear();
   vi.mocked(track).mockClear();
   Element.prototype.scrollIntoView = vi.fn();
@@ -39,9 +47,9 @@ function StartButton() {
 }
 
 /** Página fictícia com as âncoras do tour do Diário. */
-function Harness() {
+function Harness({ at = "/settings" }: { at?: string }) {
   return (
-    <MemoryRouter initialEntries={["/settings"]}>
+    <MemoryRouter initialEntries={[at]}>
       <TourProvider>
         <StartButton />
         <div data-tour="diario-form">form</div>
@@ -116,5 +124,27 @@ describe("motor das visitas guiadas (TourProvider + TourOverlay)", () => {
     // O arranque manual (menu de ajuda) continua a funcionar
     fireEvent.click(screen.getByText("arrancar-tour"));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("I-45: no invólucro da Financinhas as visitas da NexSeed não arrancam", async () => {
+    // as duas, último espaço Financinhas: as Definições abrem no invólucro dela
+    spacesMock.value = { nexseed: true, financinhas: true, loading: false, lastSpace: "financinhas" };
+    render(<Harness />);
+    fireEvent.click(screen.getByText("arrancar-se-novo"));
+    expect(screen.getByTestId("active")).toHaveTextContent("nenhum");
+    // só a Financinhas: nem o arranque manual
+    spacesMock.value = { nexseed: false, financinhas: true, loading: false, lastSpace: "financinhas" };
+    render(<Harness />);
+    fireEvent.click(screen.getAllByText("arrancar-tour")[1]);
+    expect(screen.getAllByTestId("active")[1]).toHaveTextContent("nenhum");
+  });
+
+  it("I-45: a visita de boas-vindas não arranca sozinha a quem usa só a Financinhas", async () => {
+    vi.useFakeTimers();
+    spacesMock.value = { nexseed: false, financinhas: true, loading: false, lastSpace: "financinhas" };
+    render(<Harness at="/" />);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(screen.getByTestId("active")).toHaveTextContent("nenhum");
+    vi.useRealTimers();
   });
 });

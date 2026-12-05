@@ -55,3 +55,23 @@ test("C) só Financinhas: ficha mínima; editar não apaga os campos da NexSeed"
   // repor a criança fictícia como estava
   await setManual(page, "");
 });
+
+test("ajuda no espaço Financinhas: manual certo, sem visitas da NexSeed; repor", async ({ page }) => {
+  await login(page);
+  await setFamily(page, true);
+  await setSpace(page, "financinhas", true);
+  await setSpace(page, "nexseed", false);
+  for (const path of ["/children", "/settings"]) {
+    await open(page, path);
+    await page.getByRole("button", { name: "Ajuda", exact: true }).click();
+    await expect(page.getByText("Visita guiada a esta página")).toHaveCount(0);
+    await expect(page.getByText("Rever a visita de boas-vindas")).toHaveCount(0);
+    await page.getByText("Manual de instruções").click();
+    await expect(page).toHaveURL(/\/ajuda\/familia$/);
+  }
+  await expect(page.getByRole("dialog", { name: /^Visita/ })).toHaveCount(0);
+  // repor a conta de demonstração: só NexSeed, família sem Financinhas
+  await setSpace(page, "nexseed", true);
+  await setSpace(page, "financinhas", false);
+  await setFamily(page, false);
+});

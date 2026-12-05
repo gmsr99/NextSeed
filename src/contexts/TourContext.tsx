@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { track } from "@/lib/analytics";
+import { useSpaces } from "@/contexts/SpacesContext";
+import { useShellForRoute } from "@/hooks/useShellForRoute";
 import {
   TOURS,
   getTour,
@@ -48,6 +50,12 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   const { user, family } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  // I-45: as visitas são da NexSeed; nunca arrancam no invólucro da Financinhas
+  const spaces = useSpaces();
+  const shell = useShellForRoute();
+  const nexseedOk = spaces.nexseed && !spaces.loading;
+  const finShellRef = useRef(false);
+  finShellRef.current = shell === "financinhas";
 
   const [active, setActive] = useState<ActiveState | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
@@ -63,7 +71,7 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   const startTour = useCallback(
     (id: TourId) => {
       const tour = getTour(id);
-      if (!tour) return;
+      if (!tour || !nexseedOk) return;
       const isMobile = window.matchMedia("(max-width: 767px)").matches;
       const steps = tour.steps.filter((s) => !(s.desktopOnly && isMobile));
       if (steps.length === 0) return;
@@ -75,12 +83,12 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
       setStepIndex(0);
       track("tour_started", { tour: id });
     },
-    [user, location.pathname, navigate],
+    [user, location.pathname, navigate, nexseedOk],
   );
 
   const startTourIfUnseen = useCallback(
     (id: TourId) => {
-      if (!user || activeRef.current) return;
+      if (!user || activeRef.current || finShellRef.current) return;
       if (getSeenTours(user.id)[id]) return;
       startTour(id);
     },
@@ -116,14 +124,14 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   // estado form/preview), via startTourIfUnseen.
   useEffect(() => {
     if (!user || !family?.onboarding_completed_at) return;
-    if (activeRef.current) return;
+    if (activeRef.current || shell === "financinhas" || !nexseedOk) return;
     const tour = TOURS.find((t) => t.autoStart && t.route === location.pathname);
     if (!tour || getSeenTours(user.id)[tour.id]) return;
     const timer = setTimeout(() => {
-      if (!activeRef.current) startTour(tour.id);
+      if (!activeRef.current && !finShellRef.current) startTour(tour.id);
     }, AUTO_START_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [location.pathname, user, family, startTour]);
+  }, [location.pathname, user, family, startTour, shell, nexseedOk]);
 
   return (
     <TourContext.Provider

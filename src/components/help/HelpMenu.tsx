@@ -5,7 +5,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useAuth } from "@/contexts/AuthContext";
 import { useTour } from "@/contexts/TourContext";
 import { useFeedback } from "@/contexts/FeedbackContext";
-import { HELP_BY_ROUTE } from "@/lib/helpRoutes";
+import { helpSlugFor } from "@/lib/helpRoutes";
+import { useShellForRoute } from "@/hooks/useShellForRoute";
 import { getToursForRoute, type TourDef } from "@/lib/tours";
 
 // ─── HelpMenu ─────────────────────────────────────────────────────────────────
@@ -54,13 +55,16 @@ export default function HelpMenu() {
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  // I-45: no invólucro da Financinhas não há visitas da NexSeed e a ajuda é a dela
+  const shell = useShellForRoute();
+  const fin = shell === "financinhas";
 
   // Mesmas condições do botão de feedback; visível durante um tour (é alvo do
   // último passo das boas-vindas), mas com o menu fechado.
   if (!user || !family?.onboarding_completed_at) return null;
 
-  const pageTour = resolvePageTour(location.pathname);
-  const helpSlug = HELP_BY_ROUTE[location.pathname];
+  const pageTour = fin ? undefined : resolvePageTour(location.pathname);
+  const helpSlug = helpSlugFor(location.pathname, shell);
 
   const run = (fn: () => void) => {
     setOpen(false);
@@ -89,7 +93,7 @@ export default function HelpMenu() {
             onClick={() => run(() => startTour(pageTour.id))}
           />
         )}
-        {pageTour?.id !== "boas-vindas" && (
+        {!fin && pageTour?.id !== "boas-vindas" && (
           <MenuItem
             icon={Sprout}
             title="Rever a visita de boas-vindas"
