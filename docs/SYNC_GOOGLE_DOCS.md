@@ -46,6 +46,32 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 - **I-45** (secção E11), coluna Estado, acrescentar: `Fase 5 publicada a 5 dez: manual separado por espaço e entrada "Como escolher o que vejo na app"; Definições sem os cartões da NexSeed para quem usa só a Financinhas; quem usa as duas vê a Financinhas no espaço dela. Relatório: docs/RELATORIO_ESPACOS_2026-12-05.md. V-125`. A linha fica na E11 até o Elton confirmar os testes V-119 a V-125; depois vai para ✅ FEITO.
 - Tabela "Para testar", linha nova: `V-125 | Ajuda (conta do Elton, só Financinhas) | Abrir a Ajuda no menu da Financinhas | Só "Financinhas", "Como escolher o que vejo na app" e "Família, conta e privacidade"; nas Definições não aparecem o lembrete de domingo, a Tradição nem as preferências da Agenda (I-45)`
 
+### NexSeed | Backlog (5 dez, I-45 fecho)
+- Linha nova na secção E8 · Técnica (por fazer, fica na secção técnica onde está o T-20): `T-21 | Teste automático da ajuda "i" no Rumo do ano falha de vez em quando ao fechar com Escape | Claude, 5 dez (I-45) | B/M | S | Por investigar. Já falhava antes do I-45; a 5 dez corrigido um defeito real do InfoTip e passou a falhar cerca de 1 em 3. Sem efeito conhecido nas famílias`
+
+### Testes NexSeed (5 dez, I-45)
+- Na parte dos testes, uma caixa por linha, por esta ordem (texto igual ao da tabela "Para testar"): V-119, V-120, V-125, V-124, V-122, V-121, V-123. Ordem e contexto em `docs/RELATORIO_ESPACOS_2026-12-05.md`.
+
+### Sheet de proveniência (5 dez, I-45)
+Uma linha por commit e merge, no topo. Colunas: Data · Commit · Autor · Descrição · IDs · Coautoria IA · Modelo · Sessão · Tipo · Link · Spec · Aprovado por · Data de aprovação. Em todas: Autor `Elton Malta (Claude Code)`, Coautoria IA `sim`, Modelo `Claude Opus 5.5`, Sessão `86efc238-cdb1-4e1a-82d6-0e57ec81a149`, Link `https://github.com/gmsr99/NextSeed/commit/<commit>`, Spec `I-45 (docs/specs/I-45_separacao_espacos.md)`. Nos merges, Aprovado por `Elton (pedido de 5 dez 2026 no chat: separar a navegação NexSeed / Financinhas, modo autónomo)` e Data de aprovação `2026-12-05`; nos commits, vazio.
+
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-05 | `7077785c1f` | I-45: migração 047 (espaços por adulto, Financinhas por família), spec e plano | feat |
+| 2026-12-05 | `f9b0966dd4` | Merge: migração 047 dos espaços (I-45, fase 1, parte 1) | merge |
+| 2026-12-05 | `eb2f3fbef8` | I-45 fase 1: useSpaces, Definições "O que uso na app" e Financinhas só para quem a usa | feat |
+| 2026-12-05 | `abb6269167` | Merge: I-45 fase 1 (dados, useSpaces, definições, pontes) | merge |
+| 2026-12-05 | `c47b65dff5` | I-45 fase 2: espaço Financinhas com aspeto próprio, seletor, guardas e entrada no último espaço | feat |
+| 2026-12-05 | `04c2cbf6ef` | Merge: I-45 fase 2 (layouts, guardas, entrada, seletor) | merge |
+| 2026-12-05 | `6750a0cf9d` | Arranque com escolha, caminho só-Financinhas e escolha no convite (I-45 fase 3) | feat |
+| 2026-12-05 | `dad0c1c0bf` | Merge: I-45 fase 3, arranque com escolha de espaços e convites | merge |
+| 2026-12-05 | `edefabd02e` | Emails da NexSeed só para quem a usa; exportação com as escolhas (I-45 fase 4) | feat |
+| 2026-12-05 | `84c2348610` | Merge: I-45 fase 4, emails e exportação | merge |
+| 2026-12-05 | `1590532da3` | Manual por espaço, definições e espaço Financinhas para quem usa as duas (I-45 fase 5) | feat |
+| 2026-12-05 | `57377bc5ab` | Merge: I-45 fase 5, manual por espaço, definições e polimento | merge |
+
+O commit e o merge do relatório (ramo `feat/espacos-convite-relatorio`) entram na entrada seguinte, porque o hash só existe depois do merge.
+
 ## Aplicado
 
 - **3 dez (aplicado pelo Elton, confirmado no chat a 3 dez):** todas as entregas de 3 dez (1 a 9, fim do dia e a decisão da cópia oculta): Backlog, Testes NexSeed, Missões do Gil e Sheet de proveniência (linha do selo). IDs: B-05, B-11, I-03a, I-08, P-24, P-35, P-36, P-37, P-39, P-41, P-42, P-43, P-44, P-45, R-15, R-16, R-17, T-02, T-03, T-04, T-13, T-16, T-17, T-18, T-19, T-20, V-68, V-69, V-70, V-71, V-100, V-101, V-103, V-104, V-105, V-106, V-107, V-108, V-109, V-110, V-111, V-112, V-113, V-114, V-115, V-116, V-117, V-118. No Doc do Backlog, os itens feitos ficaram na secção ✅ FEITO.

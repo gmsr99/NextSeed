@@ -52,6 +52,14 @@ export default function AcceptInvite() {
     }
   }, [initializing, session]);
 
+  // Aceite, mas sem a escolha de espaços disponível (ex.: antes da migração
+  // 047): segue para o início, como antes
+  useEffect(() => {
+    if (!done || spaces.loading || spaces.available) return;
+    const t = setTimeout(() => navigate("/", { replace: true }), 2000);
+    return () => clearTimeout(t);
+  }, [done, spaces.loading, spaces.available, navigate]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!session) return;
