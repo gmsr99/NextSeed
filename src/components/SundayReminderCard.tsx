@@ -54,7 +54,7 @@ export default function SundayReminderCard() {
         />
       </div>
       <p className="text-sm text-muted-foreground">
-        Ao domingo, às 20h, se a semana seguinte ainda não tiver plano, enviamos um email ao responsável da conta. Em semanas de pausa não enviamos.
+        Ao domingo, às 20h, se a semana seguinte ainda não tiver plano, enviamos um email aos adultos da família que usam a NexSeed. Em semanas de pausa não enviamos. Ligar ou desligar vale para toda a família.
       </p>
       {save.isError && <p className="text-sm text-destructive">Não foi possível guardar. Tenta outra vez.</p>}
     </section>
