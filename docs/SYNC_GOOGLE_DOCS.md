@@ -21,6 +21,21 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (5 dez, P-46 fase 4)
+- **P-46** (secção E3; se já estiver em ✅ FEITO, fica lá), coluna Estado, acrescentar no fim: `Fase 4 publicada a 5 dez: na vista Áreas, o bloco "Cobertura das Aprendizagens Essenciais" (fechado por omissão, só o que já foi tocado, reutiliza o relatório de Crianças; sem chamar a IA); "A família" → Áreas abre a última criança escolhida. V-148`
+- Tabela "Para testar", linha nova (texto igual ao do `BACKLOG.md`): `V-148 | Rumo do ano › Áreas (conta da Andrea) | Ver o bloco "Cobertura das Aprendizagens Essenciais" e tocar em "Ver cobertura"; depois, no Calendário, escolher uma criança, depois "A família", e passar para Áreas e de volta ao Calendário | O bloco aparece fechado, com uma linha do que a criança já tocou; "Ver cobertura" mostra só o que foi tocado; nas Áreas aparece a criança escolhida antes; no Calendário volta "A família" (P-46 fase 4)`
+
+### Testes NexSeed (5 dez, P-46 fase 4)
+- Na secção "Plano Semanal e Rumo do ano", a seguir ao V-129, caixa nova: V-148 (texto igual ao da tabela "Para testar").
+
+### Sheet de proveniência (5 dez, P-46 fase 4)
+Mesmas colunas das entradas do P-46. Spec `P-46 (docs/specs/P-46_rumo_do_ano_unificado.md)`; no merge, Aprovado por `Elton (5 dez 2026, no chat: P-46 fase 4, cobertura na vista Áreas e seletor da família)`, Data de aprovação `2026-12-05`.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-05 | `96a1828e33` | Cobertura na vista Áreas e "A família" lembra a última criança (P-46 fase 4) | feat |
+
+O commit desta documentação e o merge entram na entrada seguinte (o hash do merge só existe depois dele).
+
 ### NexSeed | Backlog (5 dez, I-45 revisão: correções)
 - **I-45** (secção E11), coluna Estado: antes de "Relatório:", acrescentar `Correções da revisão a 5 dez: (1) as páginas da equipa (Triagem da Agenda, Feedback) abrem em qualquer espaço, só para a equipa, com a entrada "Equipa" no menu da Financinhas; (2) Crianças no espaço Financinhas só com nome, data de nascimento e ano escolar, sem apagar os campos da NexSeed, e aviso de eliminar com o que se apaga mesmo; (3) lembrete de domingo para o responsável e os membros que usam a NexSeed, num só email; (4) ajuda e visitas guiadas certas no espaço Financinhas.`; no fim, "V-119 a V-125, V-130" → "V-119 a V-125, V-130, V-144 a V-147".
 - Secção Qualidade técnica, linha nova a seguir à T-21 (por fazer, fica na secção): `T-23 | Teste automático "o painel funciona por teclado" (Rumo do ano) falha de vez em quando: ao carregar em Escape, o painel do conteúdo fica aberto | Claude, 5 dez (I-45 revisão) | B/M | S | Por fazer. Já falhava antes da revisão do I-45 (2 em 6; 1 em 6 depois). Não se viu ainda em uso real`

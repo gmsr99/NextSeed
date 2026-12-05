@@ -34,3 +34,14 @@
 - [x] Links em emails e PDFs: nenhum aponta para estas rotas; funções sem alterações
 - [x] T-21 resolvido: ajuda "i" reabria sozinha depois do Escape com o rato parado por cima
 - [x] Relatório `docs/RELATORIO_RUMO_2026-12-05.md`
+
+## Fase 4 · Cobertura na vista Áreas e seletor da família (5 dez)
+- [x] Bloco "Cobertura das Aprendizagens Essenciais" na vista Áreas, fechado por omissão, com ajuda "i"; reutiliza o `CurriculumCoverageReport` (modo `touchedOnly`: só o que foi tocado, sem cores de alarme)
+- [x] Nenhuma chamada a `analyze-curriculum-coverage` (o relatório não usa a IA); resumo com os estados já carregados; o relatório só carrega ao tocar em "Ver cobertura"
+- [x] Fora do âmbito (5.º ano ou acima): só o aviso T-09, sem bloco
+- [x] Crianças: link "Ver no Rumo do ano › Áreas" no relatório; Portefólio sem alterações
+- [x] "A família" → Áreas abre a última criança individual (localStorage com try/catch); Calendário repõe "A família"
+- [x] Manual: frase na secção "Rumo do ano" a dizer onde está a cobertura
+- [x] Testes: `rumo.test.ts` (seletor, memória, resumo) e `e2e/rumo-cobertura.spec.ts` (bloco fechado, Ver cobertura, teclado, sem pedidos à análise, fora do âmbito, A família, 375 px)
+- [x] Relatório: secção "Fase 4" em `docs/RELATORIO_RUMO_2026-12-05.md`
+

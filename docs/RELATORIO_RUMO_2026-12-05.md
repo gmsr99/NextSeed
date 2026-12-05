@@ -58,3 +58,32 @@ Tu ficaste só com a Financinhas (relatório do I-45). Para ti, o teste é o con
 - Tipos: 0 erros · lint: 0 erros (24 avisos, os de sempre) · 495 testes unitários · build a passar · 25 testes ponta a ponta.
 - Sem migrações, sem funções publicadas, sem dados alterados (os testes repõem o estado da conta de demonstração).
 - Detalhe: `docs/specs/P-46_rumo_do_ano_unificado.md` e `docs/PROGRESSO_RUMO.md`.
+
+## Fase 4 · Cobertura na vista Áreas e "A família" (5 dez)
+
+### O que mudou
+- **Cobertura na vista Áreas.** Por cima da lista está agora o bloco **Cobertura das Aprendizagens Essenciais**, para a criança escolhida.
+  - Abre fechado: uma linha diz o que a criança já tocou, por exemplo "C1 já tocou em 12 conteúdos das Aprendizagens Essenciais, 4 deles dominados".
+  - "Ver cobertura" mostra, por disciplina e período, só o que já foi tocado (em progresso e dominado). Nunca mostra o que falta, nem "a aprender", nem barras de proporção.
+  - Tem uma ajuda "i".
+  - É o mesmo relatório que já existia em Crianças, não uma segunda versão.
+- **Fora do âmbito** (5.º ano ou acima): não há bloco, só o aviso que já existia.
+- **Crianças:** o relatório da criança tem agora o link "Ver no Rumo do ano › Áreas". O resto de Crianças e o Portefólio ficam como estavam.
+- **"A família" ao passar para as Áreas:** abre a última criança que escolheram nesse dispositivo. Antes, abria sempre a primeira. Ao voltar ao Calendário, volta "A família".
+- **Manual:** a secção "Rumo do ano" diz onde está a cobertura.
+
+### Uma decisão que tomei (e porquê)
+A missão supunha que o relatório de cobertura usava a análise com IA (`analyze-curriculum-coverage`). Não usa: calcula a partir dos estados que marcam no Rumo do ano e no fecho da semana. A análise com IA só existe no Portefólio, para ligar atividades ao currículo.
+
+Por isso o bloco não chama a IA nenhuma vez, e o custo por família não sobe. O relatório só carrega quando tocam em "Ver cobertura".
+
+### Teste
+| Teste | Quem | O que fazer | O que deve acontecer |
+|---|---|---|---|
+| V-148 | Andrea | Rumo do ano › Áreas: ver o bloco e tocar em "Ver cobertura". Depois, no Calendário: escolher uma criança, depois "A família", e passar para Áreas e de volta | O bloco aparece fechado, com uma linha do que já foi tocado. "Ver cobertura" mostra só o que foi tocado. Nas Áreas aparece a criança escolhida antes; no Calendário volta "A família" |
+
+### O que não consegui testar
+- **"A família" com dados reais de duas crianças com rumo.** Na família de demonstração só a C1 tem rumo, porque a C2 está no pré-escolar. O teste fez o browser ver a C2 como "1º ano", sem mudar os dados. O V-148 confirma com as vossas crianças.
+- **A criança de 5.º ano** também foi simulada só no browser.
+- **Pré-escolar:** o bloco aparece, mas a linha de resumo diz "Quando marcarem conteúdos…", porque o Rumo do ano não carrega estados para o pré-escolar. "Ver cobertura" mostra o que houver.
+- Não testei num iPhone real nem na app instalada.
