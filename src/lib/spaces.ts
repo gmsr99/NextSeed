@@ -58,6 +58,10 @@ export function routeSpace(pathname: string): RouteSpace {
   return "nexseed";
 }
 
+/** Escolha no arranque e no convite: um espaço ou os dois */
+export type SpacesPick = Space | "ambas";
+export const pickToSpaces = (p: SpacesPick): Space[] => (p === "ambas" ? ["nexseed", "financinhas"] : [p]);
+
 export const SPACE_HOME: Record<Space, string> = { nexseed: "/", financinhas: "/financinhas" };
 
 /** Espaço de entrada depois do login: o último usado, se ainda puder; senão o primeiro que tem. */

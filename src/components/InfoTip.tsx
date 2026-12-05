@@ -18,7 +18,8 @@ export default function InfoTip({ label, children, className }: { label: string;
     <Popover
       open={open}
       onOpenChange={(v) => {
-        if (!v && hovered.current) { hovered.current = false; return; }
+        // Escape, clique fora ou o próprio botão fecham sempre (também se o rato estiver por cima)
+        if (!v) hovered.current = false;
         setOpen(v);
       }}
     >
@@ -31,6 +32,8 @@ export default function InfoTip({ label, children, className }: { label: string;
             "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full align-middle text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             className,
           )}
+          // Aberto pelo rato: o clique fixa-o em vez de o fechar (só o clique; o Escape fecha)
+          onClick={(e) => { if (hovered.current) { hovered.current = false; e.preventDefault(); } }}
           onPointerEnter={(e) => { if (e.pointerType === "mouse" && !open) { hovered.current = true; setOpen(true); } }}
           onPointerLeave={(e) => { if (e.pointerType === "mouse" && hovered.current) { hovered.current = false; setOpen(false); } }}
         >

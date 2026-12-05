@@ -1,6 +1,7 @@
 // I-45: Definições › "O que uso na app". Cada adulto escolhe os seus espaços;
 // qualquer adulto liga ou desliga a Financinhas para a família.
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { LayoutGrid } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -19,6 +20,7 @@ export default function SpacesSettingsCard() {
   const s = useSpaces();
   const { toast } = useToast();
   const [confirmOff, setConfirmOff] = useState(false);
+  const navigate = useNavigate();
 
   if (!s.available) return null;
 
@@ -30,7 +32,10 @@ export default function SpacesSettingsCard() {
       return;
     }
     try {
+      const addsNexseed = id === "nexseed" && on && !s.nexseed;
       await s.setSpaces(next);
+      // Juntou a NexSeed: o arranque mostra só o que falta (sem repetir crianças nem nome)
+      if (addsNexseed) { navigate("/onboarding?completar=nexseed"); return; }
       toast({ title: "Guardado", description: next.length === 2 ? "Vão ver as duas, com um seletor no topo." : `Vão ver só a ${next[0] === "nexseed" ? "NexSeed" : "Financinhas"}.` });
     } catch {
       toast({ title: "Não foi possível guardar", description: "Tentem outra vez daqui a pouco.", variant: "destructive" });

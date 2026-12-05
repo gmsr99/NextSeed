@@ -22,9 +22,11 @@
 - [x] Testes e2e perfis A a D (conta de demonstração); a fase 1 confirmada em nexseed.pt
 
 ## Fase 3 · Onboarding e convites
-- [ ] "O que quer usar?" e caminho só-Financinhas
-- [ ] Onboarding da NexSeed em falta quando é ativada mais tarde
-- [ ] Convite: escolha de espaços
+- [x] "O que querem usar?" (NexSeed, Financinhas, as duas) e caminho só-Financinhas (nome da família, crianças, entra na Financinhas)
+- [x] Onboarding da NexSeed em falta quando é ativada mais tarde (`/onboarding?completar=nexseed`: só os passos que faltam)
+- [x] Convite: escolha de espaços depois de aceitar
+- [x] Conta de demonstração do arranque (`teste.arranque@nexseed.pt`, `scripts/e2e-repor-arranque.mjs`) e e2e dos três caminhos + "juntar a NexSeed depois"
+- [x] Corrigido de passagem: a ajuda "i" aberta pelo rato não fechava ao primeiro Escape (InfoTip)
 
 ## Fase 4 · Emails e export
 - [ ] `send-weekly-plan` e `send-sunday-reminder` só para quem tem a NexSeed

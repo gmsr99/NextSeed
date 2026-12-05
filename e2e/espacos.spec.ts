@@ -24,7 +24,10 @@ async function setSpace(page: Page, id: "nexseed" | "financinhas", on: boolean) 
   const box = page.locator(`#space-${id}`);
   if ((await box.getAttribute("aria-checked")) === String(on)) return;
   await box.click();
-  await expect(box).toHaveAttribute("aria-checked", String(on));
+  // juntar a NexSeed leva ao arranque do que falta (I-45 fase 3); senão, a caixa muda
+  await expect.poll(async () =>
+    page.url().includes("/onboarding") || (await box.getAttribute("aria-checked").catch(() => null)) === String(on),
+    { timeout: 15_000 }).toBe(true);
 }
 
 // I-45 fase 1, perfis A e B, com a família de demonstração (fictícia)

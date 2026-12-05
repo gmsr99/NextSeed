@@ -3,11 +3,16 @@ import { useNavigate } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSpaces } from "@/contexts/SpacesContext";
+import SpacesChoice from "@/components/spaces/SpacesChoice";
+import { pickToSpaces, SPACE_HOME, type SpacesPick } from "@/lib/spaces";
 import { Loader2, Leaf, CheckCircle2 } from "lucide-react";
 
 export default function AcceptInvite() {
   const navigate = useNavigate();
   const { reloadFamily } = useAuth();
+  const spaces = useSpaces();
+  const [savingSpaces, setSavingSpaces] = useState(false);
 
   const [session, setSession] = useState<Session | null>(null);
   const [initializing, setInitializing] = useState(true);
@@ -80,8 +85,8 @@ export default function AcceptInvite() {
       // 3. Recarrega a família no contexto de autenticação
       await reloadFamily();
 
+      // I-45: a seguir, o convidado escolhe o que quer usar
       setDone(true);
-      setTimeout(() => navigate("/"), 2000);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ocorreu um erro. Tenta novamente.");
     } finally {
@@ -116,6 +121,34 @@ export default function AcceptInvite() {
           >
             Ir para o login
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  // I-45: escolher os espaços (pré-selecionado pelo que a família tem ligado)
+  const chooseSpaces = async (pick: SpacesPick) => {
+    setSavingSpaces(true);
+    try {
+      const chosen = pickToSpaces(pick);
+      if (chosen.includes("financinhas") && !spaces.familyFinancinhas) await spaces.setFamilyFinancinhas(true);
+      await spaces.setSpaces(chosen);
+      navigate(SPACE_HOME[chosen[0]], { replace: true });
+    } catch {
+      setError("Não foi possível guardar a escolha. Podem fazê-la depois em Definições › O que uso na app.");
+      setTimeout(() => navigate("/", { replace: true }), 2500);
+    } finally {
+      setSavingSpaces(false);
+    }
+  };
+
+  if (done && spaces.available) {
+    return (
+      <div className="min-h-screen bg-background px-4 py-10">
+        <div className="mx-auto max-w-2xl space-y-4">
+          <p className="flex items-center gap-2 text-sm text-muted-foreground"><CheckCircle2 className="h-4 w-4 text-accent" /> Bem-vindo(a) à família!</p>
+          <SpacesChoice initial={spaces.familyFinancinhas ? "ambas" : "nexseed"} busy={savingSpaces} onConfirm={chooseSpaces} confirmLabel="Entrar" />
+          {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
       </div>
     );
