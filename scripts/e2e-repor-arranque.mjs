@@ -38,5 +38,8 @@ await sql(`
   update public.families set onboarding_completed_at = null, onboarding_step = 0, financinhas_enabled = false
     where user_id = (select id from auth.users where email = '${EMAIL}');
   delete from public.user_spaces where user_id = (select id from auth.users where email = '${EMAIL}');
+  -- Sem email de boas-vindas para a conta de teste (a função só o envia uma vez)
+  update auth.users set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || '{"welcome_sent_at": "teste"}'::jsonb
+    where email = '${EMAIL}';
 `);
 console.log("conta do arranque pronta");
