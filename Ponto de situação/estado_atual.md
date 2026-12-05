@@ -20,9 +20,9 @@ React + TypeScript + Vite + Tailwind + shadcn/ui · TanStack Query · Supabase (
 
 Fórum, Comunidade e Formação para Pais existem no código mas estão fora do menu e das rotas (mocks).
 
-## "Para ti" (I-46 / CUI-01; código no ramo feat/para-ti a 5 dez, por publicar)
+## "Para ti" (I-46 / CUI-01; publicado a 5 dez, aberto a todas as famílias)
 - Último separador do menu ("Cuidar de quem cuida › Para ti"): palavra da semana (roda à segunda; uma linha discreta no Início até a abrirem ou dispensarem) e percursos de leituras curtas com visto. v1: "Cuidar de ti" (5 leituras + "Quando é demais") e "Os dois papéis" (6 leituras).
-- Só a equipa vê enquanto `PARA_TI_REVISTO` (src/lib/paraTi.ts) for `false`.
+- Aberto a todas as famílias desde 5 dez (`PARA_TI_REVISTO = true` em src/lib/paraTi.ts). "Quando é demais" sem linhas de aconselhamento psicológico (decisão do Elton, 5 dez).
 - Conteúdo fixo em `src/content/paraTi.ts`; sem IA e sem dados de crianças.
 - Migração 048 (`para_ti_leituras_lidas`, por adulto) por aplicar. Sem ela, o visto fica guardado só no browser.
 
