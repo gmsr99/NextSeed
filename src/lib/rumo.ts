@@ -37,6 +37,48 @@ export function rememberRumoView(view: RumoView, storage: Pick<Storage, "setItem
   }
 }
 
+const LAST_CHILD_KEY = "nexseed:rumo-crianca";
+
+/** Última criança individual escolhida no Rumo do ano, neste dispositivo (P-46 fase 4). */
+export function lastRumoChild(storage: Pick<Storage, "getItem"> | null = safeStorage()): string | null {
+  try {
+    const v = storage?.getItem(LAST_CHILD_KEY);
+    return v && v !== FAMILY ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function rememberRumoChild(id: string, storage: Pick<Storage, "setItem"> | null = safeStorage()): void {
+  if (!id || id === FAMILY) return;
+  try {
+    storage?.setItem(LAST_CHILD_KEY, id);
+  } catch {
+    /* modo privado ou armazenamento cheio: não faz mal */
+  }
+}
+
+/**
+ * Que criança mostrar. "A família" só existe no Calendário (e com mais de uma
+ * criança com rumo); nas Áreas, quem vem de "A família" vê a última criança
+ * individual escolhida neste dispositivo, ou a primeira com rumo. O endereço
+ * mantém "A família", por isso ao voltar ao Calendário ela volta.
+ */
+export function selectRumoChild(o: {
+  chosen: string;
+  view: RumoView;
+  childIds: string[];
+  withPlanIds: string[];
+  lastChild: string | null;
+}): string {
+  const first = o.withPlanIds[0] ?? o.childIds[0] ?? "";
+  if (o.chosen === FAMILY) {
+    if (o.view === "calendario" && o.withPlanIds.length > 1) return FAMILY;
+    return o.lastChild && o.childIds.includes(o.lastChild) ? o.lastChild : first;
+  }
+  return o.childIds.includes(o.chosen) ? o.chosen : first;
+}
+
 function safeStorage(): Storage | null {
   try {
     return typeof window !== "undefined" ? window.localStorage : null;
@@ -96,4 +138,16 @@ export function rhythmLine(s: Steps, clock: YearClock): RhythmLine {
     tail = `faltam cerca de ${need} ${need === 1 ? "tema" : "temas"} por semana até 30 de junho`;
   }
   return { state: shown, colored, text: `${PACE_LABEL[shown]} · ${tail}` };
+}
+
+// ─── Cobertura na vista Áreas (P-46 fase 4) ──────────────────────────────────
+// Só o que já foi tocado, nunca o que falta.
+export function coverageSummary(name: string, statuses: Record<string, string> | undefined): string {
+  const values = Object.values(statuses ?? {});
+  const touched = values.filter((s) => s !== "a_aprender").length;
+  const mastered = values.filter((s) => s === "dominado").length;
+  if (touched === 0) return `Quando marcarem conteúdos de ${name}, a cobertura aparece aqui.`;
+  const t = touched === 1 ? "1 conteúdo" : `${touched} conteúdos`;
+  const m = mastered === 0 ? "" : mastered === 1 ? ", 1 deles dominado" : `, ${mastered} deles dominados`;
+  return `${name} já tocou em ${t} das Aprendizagens Essenciais${m}.`;
 }

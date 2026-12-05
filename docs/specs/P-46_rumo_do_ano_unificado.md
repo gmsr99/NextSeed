@@ -25,7 +25,7 @@ Dois separadores para a mesma lista (os conteúdos do currículo de cada crianç
 | Ajuda | `src/lib/helpRoutes.ts`, manual `areas-aprendizagem` e `roteiro-anual` | |
 | Visita guiada das Áreas (INS-07) | não existe | a do Rumo do ano é nova (fase 3) |
 | Links | Início (2), Planeador (`PlannerForm`, 2), manual | Nenhum email, PDF ou função aponta para estas rotas |
-| Cobertura (`analyze-curriculum-coverage`) | Portefólio (`usePortfolio`) e Crianças (`CurriculumCoverageReport`) | Fica onde está |
+| Cobertura (`analyze-curriculum-coverage`) | Portefólio (`usePortfolio`) e Crianças (`CurriculumCoverageReport`) | Fica onde está; desde a fase 4, o `CurriculumCoverageReport` aparece também na vista Áreas |
 | Analytics | `src/lib/analytics.ts` → `analytics_events` | `event` sem CHECK: evento novo sem migração |
 
 Duas lógicas de marcação (Rumo: alterna; Áreas: escolhe o estado), três caminhos de gravação com invalidações diferentes. Ficam num só hook (`useContentStatus`), que grava e invalida todas as consultas que leem o estado. O fecho da semana continua a gravar em lote (é outra ação), com as mesmas invalidações.
@@ -59,3 +59,11 @@ Os da mensagem (§6): mesmo estado nas duas vistas e a partir do Hoje e do fecho
 - Regressão no plano semanal: o gerador lê `child_content_progress` diretamente; não se mexe nele.
 - Favoritos e PWA com a rota antiga: cobertos pelo redirecionamento.
 - Duas vistas pesadas na mesma página: só a vista ativa é montada.
+
+## Fase 4 · Cobertura na vista Áreas e "A família" (5 dez, aprovada pelo Elton no chat)
+- **Cobertura:** na vista Áreas, para a criança escolhida, um bloco "Cobertura das Aprendizagens Essenciais", fechado por omissão (uma linha de resumo e "Ver cobertura"). Reutiliza o `CurriculumCoverageReport` em modo `touchedOnly`: só "Já tocados", "Em progresso" e "Dominados", sem "A aprender", sem "x de y" e sem barras de proporção (mostra o que foi tocado, nunca o que falta).
+- **Decisão (motivo):** a missão supunha que este relatório chamava a `analyze-curriculum-coverage`. Não chama: calcula a partir dos estados marcados (`child_content_progress`). A função de IA só é usada no Portefólio, para ligar atividades ao currículo. Por isso o bloco não chama a IA nenhuma vez, e o custo por família não sobe. A linha de resumo usa os estados que a página já carregou. O relatório só carrega (uma consulta à base de dados) quando o adulto toca em "Ver cobertura".
+- **Fora do âmbito** (5.º ano ou acima, `hasCurriculum`): sem bloco, só o aviso T-09.
+- **Crianças:** o diálogo do relatório tem o link "Ver no Rumo do ano › Áreas". Nada mais muda em Crianças nem no Portefólio.
+- **"A família" → Áreas:** abre a última criança individual escolhida no dispositivo (`nexseed:rumo-crianca`, localStorage com try/catch); sem ela, a primeira com rumo. O endereço mantém "A família", por isso ao voltar ao Calendário ela volta (`selectRumoChild`, lib/rumo.ts).
+

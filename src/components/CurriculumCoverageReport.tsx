@@ -23,6 +23,68 @@ function countByStatus(domains: DomainGroup[]): Record<ContentProgressStatus, nu
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
+// P-46 fase 4: na vista Áreas do Rumo do ano o relatório mostra só o que já foi
+// tocado (em progresso e dominado), nunca o que falta: sem "a aprender", sem
+// "x de y" e sem barras de proporção. Em Crianças fica como estava.
+const TOUCHED: ContentProgressStatus[] = ["em_progresso", "dominado"];
+
+function TouchedStats({ group }: { group: DisciplineGroup }) {
+  const counts = countByStatus(group.domains);
+  return (
+    <div className="grid grid-cols-2 gap-3 mb-4">
+      {[
+        { label: "Já tocados", value: group.started },
+        { label: "Dominados", value: counts.dominado },
+      ].map(({ label, value }) => (
+        <div key={label} className="rounded-lg border bg-muted/30 px-3 py-2.5 text-center">
+          <p className="text-xs text-muted-foreground">{label}</p>
+          <p className="text-xl font-bold font-heading text-foreground">{value}</p>
+          <p className="text-xs text-muted-foreground">conteúdos</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TouchedBreakdown({ group }: { group: DisciplineGroup }) {
+  const periods = [...new Set(group.domains.map((d) => d.period))].sort();
+  const shown = periods
+    .map((period) => ({ period, domains: group.domains.filter((d) => d.period === period) }))
+    .map((p) => ({ ...p, counts: countByStatus(p.domains) }))
+    .filter((p) => TOUCHED.some((s) => p.counts[s] > 0));
+  if (shown.length === 0) {
+    return <p className="text-sm text-muted-foreground">Nesta disciplina ainda não há conteúdos marcados como tocados.</p>;
+  }
+  return (
+    <div className="space-y-4">
+      {shown.map(({ period, domains, counts }) => (
+        <div key={period}>
+          <p className="text-sm font-medium">{PERIOD_LABELS[period] ?? period}</p>
+          <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
+            {TOUCHED.map((s) => counts[s] > 0 && (
+              <span key={s} className={cn("text-xs rounded px-1.5 py-0.5", STATUS_CONFIG[s].bg, STATUS_CONFIG[s].text)}>
+                {STATUS_CONFIG[s].label}: {counts[s]}
+              </span>
+            ))}
+          </div>
+          <ul className="mt-2 space-y-1 pl-1">
+            {domains.map((d) => {
+              const touched = d.contents.filter((c) => c.progress && c.progress.status !== "a_aprender").length;
+              if (touched === 0) return null;
+              return (
+                <li key={d.domain} className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+                  <span className="truncate" title={d.domain}>{d.domain}</span>
+                  <span className="shrink-0">{touched} {touched === 1 ? "tocado" : "tocados"}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function StackedBar({ counts, total }: { counts: Record<ContentProgressStatus, number>; total: number }) {
   if (total === 0) return <div className="h-3 w-full rounded-full bg-gray-100" />;
   return (
@@ -43,10 +105,10 @@ function StackedBar({ counts, total }: { counts: Record<ContentProgressStatus, n
   );
 }
 
-function StatusLegend() {
+function StatusLegend({ only }: { only?: ContentProgressStatus[] }) {
   return (
     <div className="flex flex-wrap gap-3 mb-4">
-      {STATUS_ORDER.map((s) => (
+      {(only ?? STATUS_ORDER).map((s) => (
         <div key={s} className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <div className={cn("h-2.5 w-2.5 rounded-full", STATUS_CONFIG[s].bar)} />
           {STATUS_CONFIG[s].label}
@@ -141,7 +203,7 @@ function PeriodBreakdown({ group }: { group: DisciplineGroup }) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export default function CurriculumCoverageReport({ child }: { child: Child }) {
+export default function CurriculumCoverageReport({ child, touchedOnly = false }: { child: Child; touchedOnly?: boolean }) {
   const { grouped, isLoading, hasData } = useChildCurriculum(child.id, child.school_year);
 
   if (!hasData) {
@@ -173,7 +235,7 @@ export default function CurriculumCoverageReport({ child }: { child: Child }) {
 
   return (
     <div>
-      <StatusLegend />
+      <StatusLegend only={touchedOnly ? TOUCHED : undefined} />
       <Tabs defaultValue={grouped[0].discipline} className="w-full">
         <TabsList className="flex flex-wrap h-auto gap-1 bg-muted/50 p-1 mb-4">
           {grouped.map((g) => {
@@ -181,7 +243,7 @@ export default function CurriculumCoverageReport({ child }: { child: Child }) {
             return (
               <TabsTrigger key={g.discipline} value={g.discipline} className="text-xs gap-1.5">
                 {GC_DISCIPLINE_LABELS[g.discipline] ?? g.discipline}
-                <span className="font-normal text-muted-foreground">{pct}%</span>
+                <span className="font-normal text-muted-foreground">{touchedOnly ? g.started : `${pct}%`}</span>
               </TabsTrigger>
             );
           })}
@@ -190,8 +252,8 @@ export default function CurriculumCoverageReport({ child }: { child: Child }) {
         {grouped.map((g) => (
           <TabsContent key={g.discipline} value={g.discipline} className="mt-0">
             <div className="max-h-[60vh] overflow-y-auto pr-1 space-y-5">
-              <SummaryStats group={g} />
-              <PeriodBreakdown group={g} />
+              {touchedOnly ? <TouchedStats group={g} /> : <SummaryStats group={g} />}
+              {touchedOnly ? <TouchedBreakdown group={g} /> : <PeriodBreakdown group={g} />}
             </div>
           </TabsContent>
         ))}

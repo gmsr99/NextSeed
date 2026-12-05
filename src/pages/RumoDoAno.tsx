@@ -14,11 +14,12 @@ import CalendarView from "@/components/rumo/CalendarView";
 import AreasView from "@/components/rumo/AreasView";
 import RhythmBanner from "@/components/rumo/RhythmBanner";
 import { ContentPanelProvider } from "@/components/rumo/ContentPanel";
-import SchoolYearScopeNotice from "@/components/SchoolYearScopeNotice";
+import SchoolYearScopeNotice, { hasCurriculum } from "@/components/SchoolYearScopeNotice";
 import { Button } from "@/components/ui/button";
 import InfoTip from "@/components/InfoTip";
+import CoverageBlock from "@/components/rumo/CoverageBlock";
 import {
-  FAMILY, isRumoView, lastRumoView, toRumoOrigin, legacyAreasTarget, rememberRumoView, rumoPath,
+  FAMILY, isRumoView, lastRumoChild, lastRumoView, rememberRumoChild, selectRumoChild, toRumoOrigin, legacyAreasTarget, rememberRumoView, rumoPath,
   RUMO_VIEW_LABEL, RUMO_VIEWS, type RumoView,
 } from "@/lib/rumo";
 import { cn } from "@/lib/utils";
@@ -77,11 +78,13 @@ export default function RumoDoAno() {
   const withPlan = children.filter((c) => plans[c.id]);
   const chosen = params.get("crianca") ?? "";
   const familyAllowed = view === "calendario" && withPlan.length > 1;
-  // Sem escolha: a primeira criança com rumo (como antes); "A família" só no Calendário
-  const selectedId = chosen === FAMILY
-    ? (familyAllowed ? FAMILY : (withPlan[0] ?? children[0])?.id ?? "")
-    : (children.find((c) => c.id === chosen) ?? withPlan[0] ?? children[0])?.id ?? "";
+  // Sem escolha: a primeira criança com rumo; "A família" só no Calendário e,
+  // nas Áreas, a última criança individual escolhida aqui (P-46 fase 4)
+  const selectedId = selectRumoChild({
+    chosen, view, childIds: children.map((c) => c.id), withPlanIds: withPlan.map((c) => c.id), lastChild: lastRumoChild(),
+  });
   const setChild = (id: string) => {
+    rememberRumoChild(id);
     const next = new URLSearchParams(params);
     next.set("crianca", id);
     next.delete("disciplina");
@@ -165,6 +168,11 @@ export default function RumoDoAno() {
               Calendário ou nas Áreas, ou usem "Fechar a semana" à sexta.
             </span>
           </p>
+        )}
+
+        {/* P-46 fase 4: cobertura na vista Áreas (fora do âmbito: só o aviso acima) */}
+        {view === "areas" && !isLoading && child && hasCurriculum(child.school_year) && (
+          <CoverageBlock child={child} statuses={progress[child.id]} />
         )}
 
         <ContentPanelProvider childId={selectedId && selectedId !== FAMILY ? selectedId : null}>

@@ -188,7 +188,7 @@ export const MANUAL_SECTIONS: ManualSection[] = [
       { type: "h", text: "Duas vistas, a mesma lista" },
       { type: "ul", items: [
         "**Calendário**: o ano por períodos e semanas, com o que dar em cada altura.",
-        "**Áreas** (as antigas Áreas de Aprendizagem): cada disciplina, com os conteúdos e o estado de cada um.",
+        "**Áreas** (as antigas Áreas de Aprendizagem): cada disciplina, com os conteúdos e o estado de cada um. Por cima da lista está a **Cobertura das Aprendizagens Essenciais** da criança escolhida: toquem em \"Ver cobertura\" para ver o que já tocaram, por disciplina e período (é o mesmo relatório da ficha da criança, em Crianças).",
         "A criança escolhida no topo mantém-se quando mudam de vista. A página abre na última vista que usaram neste dispositivo.",
       ]},
       { type: "h", text: "Um conteúdo, um painel" },

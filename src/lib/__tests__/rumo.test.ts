@@ -87,3 +87,40 @@ describe("Rumo do ano no resto da app (P-46 fase 3)", () => {
     for (const s of t.steps) expect(`${s.title} ${s.body}`).not.toMatch(/atrasad|em falta|deve/i);
   });
 });
+
+import { coverageSummary, lastRumoChild, rememberRumoChild, selectRumoChild } from "../rumo";
+
+describe("P-46 fase 4: criança nas Áreas e resumo da cobertura", () => {
+  const base = { childIds: ["c1", "c2", "c3"], withPlanIds: ["c2", "c3"], lastChild: null as string | null };
+  it("A família no Calendário (com mais de uma criança com rumo)", () => {
+    expect(selectRumoChild({ ...base, chosen: "__familia__", view: "calendario" })).toBe("__familia__");
+  });
+  it("A família → Áreas abre a última criança individual escolhida; sem ela, a primeira com rumo", () => {
+    expect(selectRumoChild({ ...base, chosen: "__familia__", view: "areas", lastChild: "c3" })).toBe("c3");
+    expect(selectRumoChild({ ...base, chosen: "__familia__", view: "areas" })).toBe("c2");
+    // uma criança lembrada que já não existe não conta
+    expect(selectRumoChild({ ...base, chosen: "__familia__", view: "areas", lastChild: "x" })).toBe("c2");
+  });
+  it("criança escolhida mantém-se; desconhecida → a primeira com rumo", () => {
+    expect(selectRumoChild({ ...base, chosen: "c1", view: "areas" })).toBe("c1");
+    expect(selectRumoChild({ ...base, chosen: "zz", view: "calendario" })).toBe("c2");
+  });
+  it("lembra só crianças individuais e tolera armazenamento sem acesso", () => {
+    const m = new Map<string, string>();
+    const st = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+    rememberRumoChild("__familia__", st);
+    expect(lastRumoChild(st)).toBeNull();
+    rememberRumoChild("c3", st);
+    expect(lastRumoChild(st)).toBe("c3");
+    const broken = { getItem: () => { throw new Error("x"); }, setItem: () => { throw new Error("x"); } };
+    expect(() => rememberRumoChild("c1", broken)).not.toThrow();
+    expect(lastRumoChild(broken)).toBeNull();
+  });
+  it("o resumo diz o que já foi tocado, nunca o que falta", () => {
+    expect(coverageSummary("C1", { a: "a_aprender", b: "em_progresso", c: "dominado", d: "dominado" }))
+      .toBe("C1 já tocou em 3 conteúdos das Aprendizagens Essenciais, 2 deles dominados.");
+    expect(coverageSummary("C1", { b: "em_progresso" })).toBe("C1 já tocou em 1 conteúdo das Aprendizagens Essenciais.");
+    expect(coverageSummary("C2", {})).toBe("Quando marcarem conteúdos de C2, a cobertura aparece aqui.");
+    expect(coverageSummary("C1", { a: "a_aprender" })).not.toMatch(/falta|por dar|atras/i);
+  });
+});

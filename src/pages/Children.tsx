@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { format, differenceInYears, parseISO, isValid } from "date-fns";
 import { pt } from "date-fns/locale";
 import { SCHOOL_YEARS, suggestPreSchoolYear } from "@/lib/planGenerator";
@@ -363,6 +364,14 @@ function ChildrenContent() {
             </DialogTitle>
           </DialogHeader>
           {reportChild && <CurriculumCoverageReport child={reportChild} />}
+          {reportChild && (
+            <Link
+              to={`/roteiro-anual/areas?crianca=${encodeURIComponent(reportChild.id)}`}
+              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Ver no Rumo do ano › Áreas
+            </Link>
+          )}
         </DialogContent>
       </Dialog>
 
