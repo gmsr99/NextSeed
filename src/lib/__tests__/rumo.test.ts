@@ -68,3 +68,22 @@ describe("faixa Ritmo do ano (P-46)", () => {
     for (const r of all) expect(r.text).not.toMatch(/atrasad|em falta|deve/i);
   });
 });
+
+import { redirectFor, resolveSpaces } from "../spaces";
+import { getTour } from "../tours";
+import { rumoPath as path } from "../rumo";
+
+describe("Rumo do ano no resto da app (P-46 fase 3)", () => {
+  it("quem usa só a Financinhas não chega ao Rumo do ano (nem pelas rotas antigas)", () => {
+    const fin = resolveSpaces({ familyFinancinhas: true, chosen: ["financinhas"] });
+    for (const p of ["/roteiro-anual", "/roteiro-anual/calendario", "/roteiro-anual/areas", "/learning-areas"]) {
+      expect(redirectFor(p, fin)?.to).toBe("/financinhas");
+    }
+  });
+  it("a visita do Rumo do ano arranca no Calendário e mostra a faixa, as vistas e o painel", () => {
+    const t = getTour("rumo")!;
+    expect(t.route).toBe(path("calendario"));
+    expect(t.steps.map((s) => s.target).filter(Boolean)).toEqual(["rumo-ritmo", "rumo-vistas", "rumo-conteudos"]);
+    for (const s of t.steps) expect(`${s.title} ${s.body}`).not.toMatch(/atrasad|em falta|deve/i);
+  });
+});

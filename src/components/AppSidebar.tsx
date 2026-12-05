@@ -126,7 +126,8 @@ function NavItem({
     >
       <NavLink
         to={item.url}
-        end
+        end={item.url === "/"}
+        state={{ from: "menu" }}
         className="rounded-lg px-3 py-2 text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-all duration-200"
         activeClassName="bg-sidebar-accent text-sidebar-primary font-semibold"
       >

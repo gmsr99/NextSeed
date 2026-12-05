@@ -228,7 +228,7 @@ export default function AreasView({ selectedId }: { selectedId: string }) {
         {!childrenLoading && !isLoading && child && hasData && grouped.length > 0 && (
           <div className="flex flex-col gap-4 md:flex-row md:gap-6">
             {/* Disciplinas: coluna no computador, fila deslizante no telemóvel */}
-            <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 md:mx-0 md:block md:w-52 md:shrink-0 md:space-y-1 md:overflow-visible md:px-0" aria-label="Disciplinas" role="group">
+            <div data-tour="rumo-conteudos" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 md:mx-0 md:block md:w-52 md:shrink-0 md:space-y-1 md:overflow-visible md:px-0" aria-label="Disciplinas" role="group">
               {grouped.map((g) => {
                 const pct = g.total > 0 ? Math.round((g.mastered / g.total) * 100) : 0;
                 const isActive = g.discipline === activeGroup?.discipline;

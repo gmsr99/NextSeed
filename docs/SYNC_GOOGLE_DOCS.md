@@ -96,6 +96,23 @@ Colunas e valores como nas entradas do I-45, com Spec `P-46 (docs/specs/P-46_rum
 | 2026-12-05 | `0901d3b8a4` | Rumo do ano e Áreas de Aprendizagem num só separador (P-46 fase 1) | feat |
 | 2026-12-05 | `922329e139` | Merge: P-46 fase 1, Rumo do ano num só separador | merge |
 
+### NexSeed | Backlog (5 dez, P-46 fase 3)
+- **P-46** (secção E3), coluna Estado, acrescentar: `Fase 3 publicada a 5 dez: visita guiada do Rumo do ano, manual numa só secção (com "Onde estão as Áreas de Aprendizagem?"), ajudas "i", contador de aberturas (vista e origem). Relatório: docs/RELATORIO_RUMO_2026-12-05.md. V-129`. A linha fica na E3 até o Elton confirmar os testes V-126 a V-129; depois vai para ✅ FEITO.
+- **T-21**: Estado → `Feito a 5 dez (P-46): a ajuda reabria depois do Escape quando o rato estava parado por cima; agora só reabre quando o rato sai e volta`; mover a linha para ✅ FEITO.
+- Tabela "Para testar", linha nova: `V-129 | Rumo do ano pela primeira vez num dispositivo; Ajuda › "Onde estão as Áreas de Aprendizagem?" | Abrir o Rumo do ano; depois a entrada da ajuda e o link dela | Aparece a visita guiada; a entrada leva à vista Áreas (P-46)`
+
+### Testes NexSeed (5 dez, P-46)
+- Na parte dos testes, uma caixa por linha, por esta ordem: V-126, V-127, V-128, V-129 (texto igual ao da tabela "Para testar"). Contexto em `docs/RELATORIO_RUMO_2026-12-05.md`.
+
+### Sheet de proveniência (5 dez, P-46 fase 2)
+Colunas e valores como na entrada da fase 1 do P-46.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-05 | `357ec05a84` | Um painel por conteúdo e um só caminho para o estado (P-46 fase 2) | feat |
+| 2026-12-05 | `34aa755368` | Merge: P-46 fase 2, painel por conteúdo e estado único | merge |
+
+O commit e o merge da fase 3 entram na entrada seguinte (o hash só existe depois do merge).
+
 ## Aplicado
 
 - **3 dez (aplicado pelo Elton, confirmado no chat a 3 dez):** todas as entregas de 3 dez (1 a 9, fim do dia e a decisão da cópia oculta): Backlog, Testes NexSeed, Missões do Gil e Sheet de proveniência (linha do selo). IDs: B-05, B-11, I-03a, I-08, P-24, P-35, P-36, P-37, P-39, P-41, P-42, P-43, P-44, P-45, R-15, R-16, R-17, T-02, T-03, T-04, T-13, T-16, T-17, T-18, T-19, T-20, V-68, V-69, V-70, V-71, V-100, V-101, V-103, V-104, V-105, V-106, V-107, V-108, V-109, V-110, V-111, V-112, V-113, V-114, V-115, V-116, V-117, V-118. No Doc do Backlog, os itens feitos ficaram na secção ✅ FEITO.

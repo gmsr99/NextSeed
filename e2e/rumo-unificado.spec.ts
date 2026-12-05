@@ -65,6 +65,18 @@ test("menu: uma só entrada \"Rumo do ano\", sem Áreas de Aprendizagem", async 
   await open(page, "/");
   await expect(page.getByRole("link", { name: "Rumo do ano" })).toHaveCount(1);
   await expect(page.getByRole("link", { name: "Áreas de Aprendizagem" })).toHaveCount(0);
+  // fica destacada nas sub-rotas, e conta a abertura como vinda do menu
+  await page.getByRole("link", { name: "Rumo do ano" }).click();
+  await expect(page).toHaveURL(/\/roteiro-anual\/(calendario|areas)/);
+  await expect(page.getByRole("link", { name: "Rumo do ano" })).toHaveAttribute("aria-current", "page");
+});
+
+test("ajuda: a entrada das Áreas leva à vista Áreas; a ajuda da página abre a secção Rumo do ano", async ({ page }) => {
+  await login(page);
+  await open(page, "/ajuda/areas-aprendizagem");
+  await expect(page.getByRole("heading", { name: "Onde estão as Áreas de Aprendizagem?" })).toBeVisible();
+  await page.getByRole("link", { name: "Rumo do ano › Áreas" }).click();
+  await expect(page).toHaveURL(/\/roteiro-anual\/areas/);
 });
 
 test("telemóvel (375 px): as duas vistas e a faixa cabem, sem deslizar para o lado", async ({ page }) => {
@@ -116,6 +128,7 @@ test("o painel funciona por teclado", async ({ page }) => {
   await login(page);
   await open(page, "/roteiro-anual/areas");
   const row = page.getByRole("button", { name: /Abrir o detalhe$/ }).first();
+  await page.mouse.move(0, 0); // teste de teclado: o rato fora do caminho
   await row.focus();
   await page.keyboard.press("Enter");
   await expect(panel(page).getByRole("radiogroup", { name: "Estado do conteúdo" })).toBeVisible();

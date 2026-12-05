@@ -10,6 +10,7 @@ test("Ajuda · Rumo do ano: teclado, descrição acessível e toque", async ({ p
   await open(page, "/roteiro-anual", { tour: true });
   const help = page.getByRole("button", { name: "Ajuda: Rumo do ano" });
   await expect(help).toHaveAccessibleDescription(/reparte o currículo/);
+  await page.mouse.move(0, 0); // teste de teclado: o rato fora do caminho (T-21)
   await help.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog").filter({ hasText: "reparte o currículo" })).toBeVisible();

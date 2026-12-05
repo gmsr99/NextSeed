@@ -504,7 +504,7 @@ export default function CalendarView({ selectedId }: { selectedId: string }) {
 
         {!isLoading && plan && (
           <>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground" data-tour="rumo-conteudos">
             Toquem numa matéria para ver o detalhe e marcar o que já deram: o que fica dominado deixa de voltar ao plano semanal.
           </p>
           <Tabs value={tab} onValueChange={setTab}>
