@@ -1,7 +1,8 @@
 import React, { Suspense, Component } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { SpacesProvider } from "@/contexts/SpacesContext";
+import { SpacesProvider, useSpaces } from "@/contexts/SpacesContext";
+import { entrySpace, redirectFor } from "@/lib/spaces";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
@@ -140,6 +141,26 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   if (!family) return <NoFamilyScreen />;
   if (!family.onboarding_completed_at && !onboardingExempt(location.pathname)) {
     return <Navigate to="/onboarding" replace />;
+  }
+  return <SpaceGuard>{children}</SpaceGuard>;
+}
+
+// ─── Guarda de espaço (I-45) ──────────────────────────────────────────────────
+// Navegação, não permissões: a RLS continua a decidir o acesso aos dados.
+// 1. Rota de um espaço que o adulto não usa → o espaço dele, com mensagem.
+// 2. Primeira página da sessão em "/" → o último espaço usado.
+const ENTERED_KEY = "nexseed:espaco-entrada";
+
+function SpaceGuard({ children }: { children: React.ReactNode }) {
+  const spaces = useSpaces();
+  const location = useLocation();
+  if (spaces.loading) return <AppLoader />;
+  const redirect = redirectFor(location.pathname, spaces);
+  if (redirect) return <Navigate to={redirect.to} replace state={{ spaceRedirect: redirect.reason }} />;
+  let entered = true;
+  try { entered = sessionStorage.getItem(ENTERED_KEY) === "1"; sessionStorage.setItem(ENTERED_KEY, "1"); } catch { /* sem armazenamento */ }
+  if (!entered && location.pathname === "/" && entrySpace(spaces, spaces.lastSpace) === "financinhas") {
+    return <Navigate to="/financinhas" replace />;
   }
   return <>{children}</>;
 }

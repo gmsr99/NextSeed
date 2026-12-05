@@ -25,6 +25,12 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 - Linha nova na secção E11 · Financinhas (por fazer, fica na E11): `I-45 | Separar a navegação da NexSeed e da Financinhas: a família liga ou desliga a Financinhas; cada adulto escolhe NexSeed, Financinhas ou as duas | Elton, 5 dez | A/A | L | Fase 1 publicada a 5 dez: migração 047; Definições › "O que uso na app"; menu, Planeador, Relatórios, manual e PDF do email só mostram a Financinhas a quem a usa. Fases 2 a 5 em curso. V-119`
 - Tabela "Para testar", linha nova: `V-119 | Definições › O que uso na app (conta do Elton e da Andrea) | O Elton desmarca "NexSeed"; a Andrea desmarca "Financinhas" | A Andrea deixa de ver a Financinhas; a família continua com ela e o Elton continua a vê-la (I-45)`
 
+### NexSeed | Backlog (5 dez, I-45 fase 2)
+- **I-45**, coluna Estado, acrescentar: `Fase 2 publicada a 5 dez: espaço Financinhas com aspeto próprio, seletor de espaço no topo para quem usa as duas, guardas de rota com mensagem, entrada no último espaço usado. V-120, V-121`
+- Tabela "Para testar", linhas novas:
+  - `V-120 | Entrar com a conta do Elton depois de escolher só a Financinhas | Entrar; depois abrir nexseed.pt/weekly-planner | Abre logo a Financinhas, com o logótipo e as cores dela e um menu só dela; o link do Planeador volta à Financinhas com a mensagem "Essa página é da NexSeed" (I-45)`
+  - `V-121 | Conta com as duas | Usar o seletor no topo; sair e voltar a entrar | O seletor muda de espaço; ao voltar a entrar, a app abre no último espaço usado (I-45)`
+
 ## Aplicado
 
 - **3 dez (aplicado pelo Elton, confirmado no chat a 3 dez):** todas as entregas de 3 dez (1 a 9, fim do dia e a decisão da cópia oculta): Backlog, Testes NexSeed, Missões do Gil e Sheet de proveniência (linha do selo). IDs: B-05, B-11, I-03a, I-08, P-24, P-35, P-36, P-37, P-39, P-41, P-42, P-43, P-44, P-45, R-15, R-16, R-17, T-02, T-03, T-04, T-13, T-16, T-17, T-18, T-19, T-20, V-68, V-69, V-70, V-71, V-100, V-101, V-103, V-104, V-105, V-106, V-107, V-108, V-109, V-110, V-111, V-112, V-113, V-114, V-115, V-116, V-117, V-118. No Doc do Backlog, os itens feitos ficaram na secção ✅ FEITO.

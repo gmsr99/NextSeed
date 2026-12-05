@@ -2,7 +2,7 @@
 // Ensinar decisões, não finanças. A app é do adulto: a criança não tem conta,
 // ecrã, pontos nem badges; o caderninho fica em papel.
 import { useCallback, useMemo, useState } from "react";
-import AppLayout from "@/components/AppLayout";
+import FinancinhasLayout from "@/components/spaces/FinancinhasLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -295,7 +295,7 @@ export default function Financinhas() {
   // I-45: sem a Financinhas nos espaços do adulto (ou na família), explica onde se liga
   if (!spaces.loading && !spaces.financinhas) {
     return (
-      <AppLayout>
+      <FinancinhasLayout>
         <Alert>
           <AlertTitle>A Financinhas não está ligada</AlertTitle>
           <AlertDescription>
@@ -304,12 +304,12 @@ export default function Financinhas() {
               : "Está desligada para a família. Podem ligá-la em Definições › O que uso na app; o histórico que já existia volta todo."}
           </AlertDescription>
         </Alert>
-      </AppLayout>
+      </FinancinhasLayout>
     );
   }
 
   return (
-    <AppLayout>
+    <FinancinhasLayout>
       <div className="space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -374,6 +374,6 @@ export default function Financinhas() {
         )}
       </div>
       <KitDialog open={kitOpen} onOpenChange={setKitOpen} />
-    </AppLayout>
+    </FinancinhasLayout>
   );
 }
