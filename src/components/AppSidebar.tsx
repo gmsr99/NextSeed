@@ -1,6 +1,5 @@
 import {
   Home,
-  BookOpen,
   Users,
   CalendarDays,
   BarChart3,
@@ -56,7 +55,8 @@ const planearItems: NavItem[] = [
 ];
 
 const aprenderItems: NavItem[] = [
-  { title: "Áreas de Aprendizagem", url: "/learning-areas",     icon: BookOpen },
+  // P-46: o Rumo do ano junta o calendário e as antigas Áreas de Aprendizagem
+  { title: "Rumo do ano",           url: "/roteiro-anual",       icon: Map },
   { title: "Projetos",              url: "/projects",            icon: FolderKanban },
   { title: "Ideias Rápidas",        url: "/creative-engine",     icon: Sparkles },
   { title: "Missões do Mundo",      url: "/world-missions",      icon: Globe },
@@ -71,7 +71,6 @@ const registarItems: NavItem[] = [
 const sistemaItems: NavItem[] = [
   { title: "Crianças",        url: "/children",       icon: Users },
   { title: "Metodologias",    url: "/metodologias",   icon: BookHeart },
-  { title: "Rumo do ano",     url: "/roteiro-anual",  icon: Map },
   { title: "Ajuda / Manual",  url: "/ajuda",          icon: LifeBuoy },
   { title: "Definições",      url: "/settings",       icon: Settings },
 ];

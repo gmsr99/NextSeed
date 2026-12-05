@@ -72,6 +72,19 @@ Uma linha por commit e merge, no topo. Colunas: Data · Commit · Autor · Descr
 
 O commit e o merge do relatório (ramo `feat/espacos-convite-relatorio`) entram na entrada seguinte, porque o hash só existe depois do merge.
 
+### NexSeed | Backlog (5 dez, P-46 fase 1)
+- Linha nova na secção E3 · Rumo do ano (por fazer, fica na E3): `P-46 | Rumo do ano e Áreas de Aprendizagem num só separador "Rumo do ano": vistas Calendário e Áreas, faixa "Ritmo do ano", um painel por conteúdo | Elton, 5 dez, 01:54 (chat) | A/A | L | Fase 1 publicada a 5 dez: um só separador com as vistas Calendário e Áreas, seletor de criança partilhado, faixa "Ritmo do ano", uma só entrada no menu, caixa "O ano" do Início abre o Calendário; endereços antigos redirecionam. V-126, V-127`
+- Tabela "Para testar", linhas novas:
+  - `V-126 | Menu › Rumo do ano (conta da Andrea) | Passar entre "Calendário" e "Áreas" com outra criança escolhida; usar o "voltar" do browser | Uma só entrada no menu; a criança mantém-se; o "voltar" regressa à vista anterior; a faixa "Ritmo do ano" abre o detalhe (P-46)`
+  - `V-127 | Início › caixa "O ano"; favorito antigo de nexseed.pt/learning-areas | Tocar na caixa; abrir o favorito | A caixa abre o Calendário; o favorito abre a vista Áreas, sem erro (P-46)`
+
+### Sheet de proveniência (5 dez, fecho do I-45)
+Mesmas colunas e valores da entrada do I-45 acima:
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-05 | `d1d97163ef` | Convite com escolha de espaço; relatório da manhã (I-45, T-21) | test |
+| 2026-12-05 | `50aa3ddbee` | Merge: I-45 fecho, teste do convite e relatório da manhã | merge |
+
 ## Aplicado
 
 - **3 dez (aplicado pelo Elton, confirmado no chat a 3 dez):** todas as entregas de 3 dez (1 a 9, fim do dia e a decisão da cópia oculta): Backlog, Testes NexSeed, Missões do Gil e Sheet de proveniência (linha do selo). IDs: B-05, B-11, I-03a, I-08, P-24, P-35, P-36, P-37, P-39, P-41, P-42, P-43, P-44, P-45, R-15, R-16, R-17, T-02, T-03, T-04, T-13, T-16, T-17, T-18, T-19, T-20, V-68, V-69, V-70, V-71, V-100, V-101, V-103, V-104, V-105, V-106, V-107, V-108, V-109, V-110, V-111, V-112, V-113, V-114, V-115, V-116, V-117, V-118. No Doc do Backlog, os itens feitos ficaram na secção ✅ FEITO.
