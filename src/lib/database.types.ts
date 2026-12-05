@@ -1625,6 +1625,334 @@ export type Database = {
           },
         ]
       }
+      forum_config: {
+        Row: {
+          aberto: boolean
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aberto?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          aberto?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      forum_follows: {
+        Row: {
+          last_read_at: string
+          muted: boolean
+          topic_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_read_at?: string
+          muted?: boolean
+          topic_id: string
+          user_id?: string
+        }
+        Update: {
+          last_read_at?: string
+          muted?: boolean
+          topic_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "forum_follows_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "forum_topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      forum_posts: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          edited_at: string | null
+          hidden: boolean
+          hidden_reason: string | null
+          id: string
+          quoted_post_id: string | null
+          topic_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string
+          body: string
+          created_at?: string
+          edited_at?: string | null
+          hidden?: boolean
+          hidden_reason?: string | null
+          id?: string
+          quoted_post_id?: string | null
+          topic_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          edited_at?: string | null
+          hidden?: boolean
+          hidden_reason?: string | null
+          id?: string
+          quoted_post_id?: string | null
+          topic_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "forum_posts_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "forum_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "forum_posts_quoted_post_id_fkey"
+            columns: ["quoted_post_id"]
+            isOneToOne: false
+            referencedRelation: "forum_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "forum_posts_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "forum_topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      forum_profiles: {
+        Row: {
+          about: string | null
+          created_at: string
+          display_name: string
+          municipality_code: string | null
+          rules_accepted_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          about?: string | null
+          created_at?: string
+          display_name: string
+          municipality_code?: string | null
+          rules_accepted_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          about?: string | null
+          created_at?: string
+          display_name?: string
+          municipality_code?: string | null
+          rules_accepted_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "forum_profiles_municipality_code_fkey"
+            columns: ["municipality_code"]
+            isOneToOne: false
+            referencedRelation: "municipalities"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      forum_reports: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          id: string
+          note: string | null
+          post_id: string | null
+          reason: string
+          reporter_id: string | null
+          status: string
+          topic_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          id?: string
+          note?: string | null
+          post_id?: string | null
+          reason: string
+          reporter_id?: string | null
+          status?: string
+          topic_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          id?: string
+          note?: string | null
+          post_id?: string | null
+          reason?: string
+          reporter_id?: string | null
+          status?: string
+          topic_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "forum_reports_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "forum_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "forum_reports_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "forum_topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      forum_thanks: {
+        Row: {
+          created_at: string
+          id: string
+          post_id: string | null
+          topic_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          post_id?: string | null
+          topic_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          post_id?: string | null
+          topic_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "forum_thanks_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "forum_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "forum_thanks_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "forum_topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      forum_topics: {
+        Row: {
+          author_id: string | null
+          author_left: boolean
+          body: string
+          created_at: string
+          edited_at: string | null
+          hidden: boolean
+          hidden_reason: string | null
+          id: string
+          is_question: boolean
+          last_activity_at: string
+          municipality_code: string | null
+          pinned: boolean
+          region: string | null
+          reply_count: number
+          solved_post_id: string | null
+          space: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          author_left?: boolean
+          body: string
+          created_at?: string
+          edited_at?: string | null
+          hidden?: boolean
+          hidden_reason?: string | null
+          id?: string
+          is_question?: boolean
+          last_activity_at?: string
+          municipality_code?: string | null
+          pinned?: boolean
+          region?: string | null
+          reply_count?: number
+          solved_post_id?: string | null
+          space: string
+          title: string
+        }
+        Update: {
+          author_id?: string | null
+          author_left?: boolean
+          body?: string
+          created_at?: string
+          edited_at?: string | null
+          hidden?: boolean
+          hidden_reason?: string | null
+          id?: string
+          is_question?: boolean
+          last_activity_at?: string
+          municipality_code?: string | null
+          pinned?: boolean
+          region?: string | null
+          reply_count?: number
+          solved_post_id?: string | null
+          space?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "forum_topics_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "forum_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "forum_topics_municipality_code_fkey"
+            columns: ["municipality_code"]
+            isOneToOne: false
+            referencedRelation: "municipalities"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "forum_topics_solved_post_fkey"
+            columns: ["solved_post_id"]
+            isOneToOne: false
+            referencedRelation: "forum_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       literacy_progress: {
         Row: {
           area: string
@@ -2449,6 +2777,19 @@ export type Database = {
       }
       ai_quota_take: { Args: { p_limit?: number }; Returns: Json }
       bump_trigger_counter: { Args: { p_key: string }; Returns: number }
+      forum_can_use: { Args: Record<PropertyKey, never>; Returns: boolean }
+      forum_has_profile: { Args: Record<PropertyKey, never>; Returns: boolean }
+      forum_moderate: {
+        Args: { p_action: string; p_note?: string; p_report_id: string }
+        Returns: undefined
+      }
+      forum_set_open: { Args: { p_aberto: boolean }; Returns: boolean }
+      forum_set_pinned: {
+        Args: { p_pinned: boolean; p_topic_id: string }
+        Returns: undefined
+      }
+      forum_team_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      forum_unread_count: { Args: Record<PropertyKey, never>; Returns: number }
       is_team_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_family_id: { Args: Record<PropertyKey, never>; Returns: string }
       remove_family_member: { Args: { p_user_id: string }; Returns: undefined }
