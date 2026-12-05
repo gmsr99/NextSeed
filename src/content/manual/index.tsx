@@ -1,6 +1,6 @@
 import {
   Rocket, CalendarCheck, ListChecks, BookHeart, FlaskConical,
-  BarChart3, Map, Globe, Users, HelpCircle, BookOpen, PiggyBank, Layers, type LucideIcon,
+  BarChart3, Map, Globe, Users, HelpCircle, BookOpen, PiggyBank, Layers, MessagesSquare, type LucideIcon,
 } from "lucide-react";
 import type { Space } from "@/lib/spaces";
 
@@ -311,6 +311,33 @@ export const MANUAL_SECTIONS: ManualSection[] = [
       { type: "h", text: "O que é comum aos dois espaços" },
       { type: "p", text: "A conta, as crianças, os membros da família e os convites, as definições, esta ajuda, a privacidade e a exportação dos dados." },
       { type: "callout", text: "Quem usa só a Financinhas não recebe os emails da NexSeed (o plano da semana e o lembrete de domingo). Se mais tarde juntar a NexSeed, a app mostra só os passos que faltam para começar." },
+    ],
+  },
+  {
+    // I-46: só aparece a quem pode usar o Fórum (ver Manual.tsx)
+    slug: "forum",
+    title: "O Fórum",
+    icon: MessagesSquare,
+    summary: "Conversas entre famílias: perguntar, partilhar, combinar encontros.",
+    keywords: ["fórum", "forum", "comunidade", "conversa", "pergunta", "responder", "regras", "assinalar", "direitos", "deveres", "lei", "escola", "requerimento"],
+    blocks: [
+      { type: "p", text: "O [Fórum](/forum) é uma lista de conversas entre famílias. Os cinco espaços (Apresentações, Organizar o estudo, Lei e escola, Dia a dia e Perto de nós) são filtros no topo: tocam num para ver só as conversas desse espaço, ou em **Por responder** para ver as perguntas à espera de resposta." },
+      { type: "h", text: "Começar" },
+      { type: "ol", items: [
+        "Escolham como aparecem às outras famílias: um nome e, se quiserem, o concelho e uma apresentação curta. Mais nada da vossa conta é visível.",
+        "Leiam as cinco regras e aceitem-nas. Sem isso podem ler, mas não publicar.",
+        "Toquem em **Abrir conversa**, escolham o espaço e escrevam. Se for uma dúvida, deixem ligado **É uma pergunta**.",
+      ]},
+      { type: "h", text: "Respostas e novidades" },
+      { type: "ul", items: [
+        "Quem abre ou responde a uma conversa passa a segui-la. O menu mostra um número quando há respostas novas.",
+        "Numa pergunta vossa, toquem em **Isto ajudou-me** na resposta que resolveu: fica logo a seguir à pergunta, para quem procurar o mesmo.",
+        "**Obrigada/o** agradece a quem escreveu. Não há pontos nem rankings.",
+        "Podem editar e apagar o que escreveram, sempre.",
+      ]},
+      { type: "h", text: "Direitos e deveres" },
+      { type: "p", text: "O guia da lei do ensino doméstico, com o artigo ao lado de cada ponto e modelos de requerimento para copiar, está no topo do espaço **Lei e escola**. Em cada ponto, **Conversar sobre isto** abre uma conversa com o ponto citado." },
+      { type: "callout", text: "As crianças não têm nome no Fórum: falem delas pela idade. Se virem uma mensagem com dados de uma criança, toquem em **Assinalar**: fica escondida logo, até a equipa a ver." },
     ],
   },
   {

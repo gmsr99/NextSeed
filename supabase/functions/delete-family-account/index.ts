@@ -8,6 +8,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 //   arrasta a família e, em cascata, todos os dados (children, plans, activities…).
 // - Membro convidado: apaga apenas os seus screenshots e o seu utilizador auth
 //   (a linha em family_members cai em cascata); os dados da família ficam.
+// - Fórum (I-46, migração 048): não precisa de código aqui. Ao apagar o utilizador,
+//   o perfil do Fórum cai em cascata, as respostas da pessoa também, e as conversas
+//   que abriu ficam sem texto e sem autor (ou saem, se ninguém mais respondeu).
 // verify_jwt=true — só utilizadores autenticados chegam aqui.
 
 const corsHeaders = {

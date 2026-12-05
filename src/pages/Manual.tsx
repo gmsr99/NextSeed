@@ -4,6 +4,7 @@ import AppLayout from "@/components/AppLayout";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Search, LifeBuoy } from "lucide-react";
+import { useForumAccess } from "@/hooks/useForum";
 import { MANUAL_SECTIONS as ALL_SECTIONS, sectionsFor, type ManualBlock, type ManualSection } from "@/content/manual";
 import { useSpaces } from "@/contexts/SpacesContext";
 
@@ -88,7 +89,11 @@ export default function Manual() {
   // I-45: só as secções dos espaços que o adulto usa
   const spaces = useSpaces();
   const { nexseed, financinhas } = spaces;
-  const MANUAL_SECTIONS = useMemo(() => sectionsFor(ALL_SECTIONS, { nexseed, financinhas }), [nexseed, financinhas]);
+  const { canUse: forumOn } = useForumAccess();
+  const MANUAL_SECTIONS = useMemo(
+    () => sectionsFor(ALL_SECTIONS, { nexseed, financinhas }).filter((s) => forumOn || s.slug !== "forum"),
+    [nexseed, financinhas, forumOn],
+  );
   const q = query.trim().toLowerCase();
   const visibleSections = useMemo(
     () => (q ? MANUAL_SECTIONS.filter((s) => sectionMatches(s, q)) : MANUAL_SECTIONS),

@@ -1,7 +1,8 @@
 # I-46 · Fórum da comunidade (com "Direitos e deveres" dentro)
 
 > Pedido do Elton, 5 dez 2026: converter "Direitos e deveres" no Fórum que estava previsto, com vários espaços, sendo este um deles. Ligar famílias, trocar ideias, esclarecer dúvidas, sem complicar a navegação.
-> Estado: **proposta**, à espera do OK do Elton para o calendário (Q-21). Esforço total: L, em três fases.
+> Estado: **aprovada** (Elton, 5 dez 2026, 12:19, no chat: "Vamos implementar agora e esconder logo que esteja completo, para lançar em janeiro quando houver mais famílias"). Decisão D-036 no doc 09. Fase A feita a 5 dez, escondida (ramo `feat/i-46-forum`). Esforço total: L, em três fases.
+> **Escondido até janeiro:** o interruptor `forum_config.aberto` (migração 048) começa desligado; só a equipa (`team_admins`) vê o Fórum. Abre-se em Fórum › Moderação, sem publicar código.
 > Cópia no projeto claude.ai: `claude/FORUM_Especificacao.md`.
 
 ## 0. Ponto de partida
@@ -134,7 +135,7 @@ Se às 8 semanas houver menos de 10 conversas abertas por famílias, junta-se tu
   - **RLS:** o Fórum é a única parte da app entre famílias, por isso aqui filtra-se por `auth.uid()` do autor e não por `my_family_id()` (exceção consciente à convenção, a registar no CLAUDE.md). Ler: qualquer adulto autenticado, exceto o que está escondido (só o autor e a equipa). Escrever e editar: só o próprio. Esconder, fixar, decidir avisos: `is_team_admin()`. Avisos: inserir qualquer um, ler só a equipa. O esconder automático corre num gatilho (`security definer`).
   - Apagar a conta: apaga o perfil, as conversas e respostas da pessoa; numa conversa com respostas de outros, o texto inicial passa a "Esta pessoa saiu da NexSeed" e as respostas dos outros ficam. Acrescentar à edge function `delete-family-account` e à exportação (`export-family-data`).
 - **Ecrãs:** `src/pages/Forum.tsx` (lista), `ForumTopic.tsx` (conversa), `ForumModeracao.tsx`; `src/components/forum/` (cartão, editor, perfil, regras); `src/hooks/useForum.ts`. O guia sai de `Direitos.tsx` para `components/forum/DireitosGuia.tsx`.
-- **Menu:** grupo novo "Comunidade" com "Fórum" (a Agenda fica onde está até à arrumação de janeiro).
+- **Menu:** grupo novo "Comunidade" com "Fórum" (a Agenda fica onde está até à arrumação de janeiro). O nome na comunidade edita-se no próprio Fórum ("Apareces como …"), não em Definições.
 - **Edge functions e IA:** nenhuma na fase A. Fase B: uma linha no `send-sunday-reminder`.
 - **Manual:** uma página "O Fórum" em `/ajuda` com as regras.
 

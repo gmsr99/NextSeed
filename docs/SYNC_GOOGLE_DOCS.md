@@ -21,6 +21,25 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (5 dez, I-46 fase A)
+- Tabela "Perguntas à espera de resposta": **tirar a linha Q-21** (respondida no chat a 5 dez, 12:19: implementar já e esconder até janeiro). Se já tinha sido acrescentada, apagar; se não, não acrescentar.
+- **I-46** (secção E10), coluna Estado, substituir por: `Fase A feita a 5 dez no ramo feat/i-46-forum, escondida: só a equipa vê (abre-se em Fórum › Moderação, sem publicar código). Falta: compilar e testar no browser, merge, aplicar a migração 048, publicar a exportação, escolher o nome no Fórum e correr a sementeira (9 conversas da equipa). Abrir em janeiro, com a Política de Privacidade e os Termos a falar do Fórum. Aprovado: Elton, 5 dez, 12:19 (D-036). V-132 a V-138`
+- Tabela "Para testar", linhas novas (só depois de o Gil publicar): V-132 a V-138, tal como estão no `BACKLOG.md`.
+
+### Testes NexSeed (5 dez, I-46)
+Acrescentar, como caixas, os testes V-132 a V-138 do `BACKLOG.md`, com a nota: "Só depois de o Gil dizer que o Fórum está publicado. Testar com a conta do Elton e a da Andrea; o Fórum continua fechado às famílias."
+
+### Missões do Gil (5 dez, I-46 Fórum, ramo `feat/i-46-forum`)
+Caixa nova: "Publicar o Fórum, escondido (I-46)". O código foi escrito num ambiente sem dependências: **não foi compilado nem testado no browser**.
+1. No ramo: `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`. Corrigir o que falhar (o mais provável: tipos em `src/hooks/useForum.ts`, que usa um cliente sem tipos até à 048 estar nos tipos gerados).
+2. `npm run db:test -- supabase/migrations/047_espacos_nexseed_financinhas.sql supabase/migrations/048_forum.sql` (localmente passou em Postgres 16) e a reversão `supabase/rollback/048_forum.sql`.
+3. Teste no browser com a conta de demonstração e uma conta da equipa: V-132 a V-137.
+4. Merge para `main`; aplicar a 048 na produção (só cria tabelas, funções e políticas); `npm run db:snapshot` e `npm run db:types`.
+5. Publicar a função `export-family-data` (passa a exportar só o Fórum de quem pede).
+6. Depois de o Elton entrar no Fórum e escolher o nome: correr `supabase/seeds/048_forum_sementeira.sql` (o Elton revê os textos antes).
+7. O Fórum fica fechado (`forum_config.aberto = false`). Não abrir: é o Elton que abre em janeiro, em Fórum › Moderação.
+
+
 ### NexSeed | Backlog (5 dez, I-46 especificação do Fórum)
 - Tabela "Perguntas à espera de resposta", linha nova a seguir à Q-20: `Q-21 | Fórum (I-46): aprovas a decisão D-036 (o Fórum entra no lançamento de janeiro, no plano grátis, com "Direitos e deveres" dentro de Lei e escola) e fazemos a fase A logo a seguir às entregas do portefólio de dezembro? | A especificação está em docs/specs/I-46_forum.md e no projeto (claude/FORUM_Especificacao.md). Sem OK não começo: compete com o portefólio |`
 - Linha nova na secção E10 · Comunidade, conteúdos e negócio (por fazer, fica na E10), a seguir à I-03: `I-46 | Fórum da comunidade: uma lista única com cinco espaços como filtros (Apresentações, Organizar o estudo, Lei e escola, Dia a dia, Perto de nós); perguntas com "Isto ajudou-me"; nome na comunidade; regras e moderação; "Direitos e deveres" passa a guia dentro de Lei e escola | Elton, 5 dez (problemas 1, 2, 3 e 6; D-001, D-002). Spec em docs/specs/I-46_forum.md. BD (048) | M/A | L | Especificado a 5 dez; à espera do OK (Q-21, D-036). Fases A (abrir), B (encontrar), C (só com sinais)`
