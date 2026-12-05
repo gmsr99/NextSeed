@@ -18,9 +18,12 @@
 - [x] Melhorias com luz verde: Áreas cabem a 375 px (disciplinas numa fila deslizante); botões de estado com nome para leitores de ecrã; faixa passa à linha no telemóvel
 
 ## Fase 2 · Painel e estado
-- [ ] `useContentStatus` (um hook, invalida tudo) e `ContentPanel` nas duas vistas
-- [ ] Estados vazios (sem rumo, nada marcado, fora do âmbito)
-- [ ] Testes: marcar numa vista e ver na outra; fecho da semana; gerador
+- [x] `useContentStatus` + `lib/contentStatus.ts` (um caminho de gravação, invalida todas as consultas do estado); a ficha da criança e o fecho da semana usam o mesmo módulo
+- [x] `ContentPanel` nas duas vistas (título, disciplina, período e semanas, estado, "precisa de mais", nota); a marcação rápida do Calendário e os botões 1–3 das Áreas passam a abrir o painel
+- [x] Estados vazios: sem ano escolar (convite com botão para a ficha), fora do âmbito (aviso T-09), nada marcado (para que serve e onde se marca)
+- [x] Testes: `contentStatus.test.ts` (estados e mapeamento do fecho iguais, chaves invalidadas, onde fica no rumo); e2e marcar nas Áreas → Calendário e ao contrário; painel por teclado
+- [x] Corrigido de passagem: a confirmação "Guardado" num aviso flutuante roubava o primeiro Escape; agora aparece dentro do painel (`aria-live`)
+- [x] O gerador do plano semanal não mudou: lê `child_content_progress` como antes; os estados são os mesmos
 
 ## Fase 3 · Tour, manual, ajuda, analytics, polimento
 - [ ] Visita guiada do Rumo do ano

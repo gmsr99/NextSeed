@@ -1,7 +1,7 @@
 // Rumo do ano › Calendário (P-13; P-46: vista dentro do separador único).
 // O ano letivo semana a semana, calculado a partir do currículo. A família vê o ano inteiro de uma vez e o plano semanal segue
 // este rumo, sem lhe perguntar o que quer ensinar (doc 10, INS-14).
-import { createContext, useContext, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Map as MapIcon, CheckCircle2, Circle, Clock, CalendarDays, Sparkles, BookMarked, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,7 +16,6 @@ import { useChildren } from "@/hooks/useChildren";
 import { useAnnualPlans } from "@/hooks/useAnnualPlan";
 import ManualsCard from "@/components/ManualsCard";
 import { useAuth } from "@/contexts/AuthContext";
-import { useToast } from "@/hooks/use-toast";
 import WeekCloseDialog from "@/components/WeekCloseDialog";
 import { paceUntil } from "@/lib/weekClose";
 import FamilyCalendarCard from "@/components/FamilyCalendarCard";
@@ -31,6 +30,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useReviewCounts } from "@/hooks/useReviewCounts";
 import { isOnHold, REVIEW_HOLD_AFTER } from "@/lib/dashboard";
+import { useOpenContent } from "./openContent";
 import { FAMILY } from "@/lib/rumo";
 
 const PERIOD_LABELS: Record<Period, string> = { "1": "1.º período", "2": "2.º período", "3": "3.º período" };
@@ -46,35 +46,33 @@ function StatusIcon({ status }: { status?: string }) {
 
 /**
  * Nota do Elton (29 nov): a mãe marca no Rumo do ano as matérias que já deu.
- * Só na vista de uma criança; tocar no círculo alterna entre "já demos"
- * (dominado) e "por dar". Os manuais marcam-se em "Já demos", no cartão dos manuais.
+ * P-46: tocar numa matéria abre o painel do conteúdo (o mesmo das Áreas), onde
+ * se muda o estado. Só na vista de uma criança. Os manuais marcam-se em
+ * "Já demos", no cartão dos manuais.
  */
-const MarkContext = createContext<((c: AnnualContent, status?: string) => void) | null>(null);
-
 function ContentList({ items, status }: { items: AnnualContent[]; status: Status }) {
-  const mark = useContext(MarkContext);
+  const open = useOpenContent();
   return (
     <ul className="space-y-1">
       {items.map((c) => (
-        <li key={c.id} className="flex gap-2 text-sm">
-          {c.fromManual
-            ? <BookMarked className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary/60" />
-            : mark
-              ? (
-                <button
-                  type="button"
-                  onClick={() => mark(c, status[c.id])}
-                  className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label={status[c.id] === "dominado" ? `Voltar a pôr por dar: ${c.content}` : `Já demos: ${c.content}`}
-                  title={status[c.id] === "dominado" ? "Já demos (toca para desfazer)" : "Toca para marcar que já deram"}
-                >
-                  <StatusIcon status={status[c.id]} />
-                </button>
-              )
-              : <StatusIcon status={status[c.id]} />}
-          <span className={cn(status[c.id] === "dominado" && "text-muted-foreground line-through decoration-muted-foreground/40")}>
-            {c.content}
-          </span>
+        <li key={c.id} className="text-sm">
+          {c.fromManual ? (
+            <span className="flex gap-2"><BookMarked className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary/60" aria-hidden />{c.content}</span>
+          ) : open ? (
+            <button
+              type="button" onClick={() => open(c)}
+              className="-mx-1 flex w-full gap-2 rounded-md px-1 py-0.5 text-left hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label={`${c.content}: ${status[c.id] === "dominado" ? "dominado" : status[c.id] === "em_progresso" ? "em progresso" : "a aprender"}. Abrir o detalhe`}
+            >
+              <StatusIcon status={status[c.id]} />
+              <span className={cn(status[c.id] === "dominado" && "text-muted-foreground line-through decoration-muted-foreground/40")}>{c.content}</span>
+            </button>
+          ) : (
+            <span className="flex gap-2">
+              <StatusIcon status={status[c.id]} />
+              <span className={cn(status[c.id] === "dominado" && "text-muted-foreground line-through decoration-muted-foreground/40")}>{c.content}</span>
+            </span>
+          )}
         </li>
       ))}
     </ul>
@@ -361,7 +359,6 @@ export default function CalendarView({ selectedId }: { selectedId: string }) {
   const [closing, setClosing] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const { family } = useAuth();
-  const { toast } = useToast();
 
   // P-24: PDF do ano da criança escolhida (o módulo de PDF só é carregado aqui)
   const downloadYear = async () => {
@@ -393,23 +390,6 @@ export default function CalendarView({ selectedId }: { selectedId: string }) {
   const selected = familyView ? undefined : children.find((c) => c.id === selectedId) ?? withPlan[0] ?? children[0];
   const plan = selected ? plans[selected.id] : undefined;
   const status: Status = selected ? progress[selected.id] ?? {} : {};
-  const qc = useQueryClient();
-  const markContent = async (c: AnnualContent, current?: string) => {
-    if (!selected) return;
-    const next = current === "dominado" ? "a_aprender" : "dominado";
-    const { error } = await supabase.from("child_content_progress").upsert(
-      { child_id: selected.id, content_id: c.id, status: next, updated_at: new Date().toISOString() },
-      { onConflict: "child_id,content_id" },
-    );
-    if (error) {
-      toast({ title: "Não foi possível marcar", description: "Tenta outra vez daqui a pouco.", variant: "destructive" });
-      return;
-    }
-    await Promise.all([
-      qc.invalidateQueries({ queryKey: ["children-progress"] }),
-      qc.invalidateQueries({ queryKey: ["child_content_progress", selected.id] }),
-    ]);
-  };
   const currentMonday = mondayOf(today).getTime();
   const anyPlan = plan ?? (withPlan[0] ? plans[withPlan[0].id] : undefined);
   const currentWeek = anyPlan ? planWeekFor(anyPlan, today) : null;
@@ -523,9 +503,9 @@ export default function CalendarView({ selectedId }: { selectedId: string }) {
         )}
 
         {!isLoading && plan && (
-          <MarkContext.Provider value={markContent}>
+          <>
           <p className="text-xs text-muted-foreground">
-            Já deram alguma destas matérias? Toquem no círculo ao lado para a marcar: deixa de voltar ao plano semanal.
+            Toquem numa matéria para ver o detalhe e marcar o que já deram: o que fica dominado deixa de voltar ao plano semanal.
           </p>
           <Tabs value={tab} onValueChange={setTab}>
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -588,7 +568,7 @@ export default function CalendarView({ selectedId }: { selectedId: string }) {
               <ByDiscipline plan={plan} status={status} />
             </TabsContent>
           </Tabs>
-          </MarkContext.Provider>
+          </>
         )}
 
         <WeekCloseDialog open={closing} onClose={() => setClosing(false)} familyChildren={children} date={today} />

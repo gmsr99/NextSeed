@@ -16,6 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
+import { invalidateContentStatus } from "@/lib/contentStatus";
 import { GC_DISCIPLINE_LABELS } from "@/lib/gcConstants";
 import { DISCIPLINE_LABELS } from "@/lib/planGenerator";
 import { useAnnualPlans } from "@/hooks/useAnnualPlan";
@@ -232,11 +233,8 @@ export default function WeekCloseDialog({ open, onClose, familyChildren, date, t
       }
       try { localStorage.setItem(closeShownKey(monday), "1"); } catch { /* sem armazenamento: volta a aparecer */ }
       await Promise.all([
-        qc.invalidateQueries({ queryKey: ["children-progress"] }),
-        qc.invalidateQueries({ queryKey: ["child_content_progress"] }),
-        qc.invalidateQueries({ queryKey: ["progress-dates"] }),
+        invalidateContentStatus(qc), // P-46: as mesmas consultas que o painel do Rumo do ano
         qc.invalidateQueries({ queryKey: ["child-manuals"] }),
-        qc.invalidateQueries({ queryKey: ["review-counts"] }),
       ]);
       setHoldNotice(reachedHold);
       const { g, n } = counts();

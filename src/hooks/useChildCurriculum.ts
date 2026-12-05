@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { invalidateContentStatus, saveContentStatus } from "@/lib/contentStatus";
 import { YEAR_MAP } from "@/lib/gcConstants";
 import type { CurriculumContent, ContentProgress, ContentProgressStatus } from "@/lib/types";
 
@@ -109,29 +110,11 @@ export function useChildCurriculum(childId: string | null, schoolYear: string | 
     grouped.push({ discipline: disc, domains, total, mastered, started });
   }
 
+  // P-46: o mesmo caminho de gravação do painel do Rumo do ano
   const upsertProgress = useMutation({
-    mutationFn: async ({
-      contentId,
-      status,
-    }: {
-      contentId: string;
-      status: ContentProgressStatus;
-    }) => {
-      const { error } = await supabase
-        .from("child_content_progress")
-        .upsert(
-          {
-            child_id: childId!,
-            content_id: contentId,
-            status,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "child_id,content_id" }
-        );
-      if (error) throw error;
-    },
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["child_content_progress", childId] }),
+    mutationFn: ({ contentId, status }: { contentId: string; status: ContentProgressStatus }) =>
+      saveContentStatus(childId!, contentId, status),
+    onSuccess: () => invalidateContentStatus(queryClient),
   });
 
   return {

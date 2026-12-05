@@ -85,6 +85,17 @@ Mesmas colunas e valores da entrada do I-45 acima:
 | 2026-12-05 | `d1d97163ef` | Convite com escolha de espaço; relatório da manhã (I-45, T-21) | test |
 | 2026-12-05 | `50aa3ddbee` | Merge: I-45 fecho, teste do convite e relatório da manhã | merge |
 
+### NexSeed | Backlog (5 dez, P-46 fase 2)
+- **P-46** (secção E3, fica na E3), coluna Estado, acrescentar: `Fase 2 publicada a 5 dez: um painel por conteúdo, o mesmo nas duas vistas, onde se muda o estado (vê-se logo na outra vista); um só caminho para gravar o estado; estados vazios sem culpa. V-128`
+- Tabela "Para testar", linha nova: `V-128 | Rumo do ano › Áreas | Tocar num conteúdo, escolher "Em progresso"; passar ao Calendário › Por disciplina e tocar no mesmo conteúdo | O mesmo painel nas duas vistas, com o mesmo estado; depois repor o estado que tinha (P-46)`
+
+### Sheet de proveniência (5 dez, P-46 fase 1)
+Colunas e valores como nas entradas do I-45, com Spec `P-46 (docs/specs/P-46_rumo_do_ano_unificado.md)` e, nos merges, Aprovado por `Elton (5 dez 2026, 01:54, no chat: juntar o Rumo do ano e as Áreas de Aprendizagem no separador "Rumo do ano", vistas Calendário e Áreas, faixa Ritmo do ano)`.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-05 | `0901d3b8a4` | Rumo do ano e Áreas de Aprendizagem num só separador (P-46 fase 1) | feat |
+| 2026-12-05 | `922329e139` | Merge: P-46 fase 1, Rumo do ano num só separador | merge |
+
 ## Aplicado
 
 - **3 dez (aplicado pelo Elton, confirmado no chat a 3 dez):** todas as entregas de 3 dez (1 a 9, fim do dia e a decisão da cópia oculta): Backlog, Testes NexSeed, Missões do Gil e Sheet de proveniência (linha do selo). IDs: B-05, B-11, I-03a, I-08, P-24, P-35, P-36, P-37, P-39, P-41, P-42, P-43, P-44, P-45, R-15, R-16, R-17, T-02, T-03, T-04, T-13, T-16, T-17, T-18, T-19, T-20, V-68, V-69, V-70, V-71, V-100, V-101, V-103, V-104, V-105, V-106, V-107, V-108, V-109, V-110, V-111, V-112, V-113, V-114, V-115, V-116, V-117, V-118. No Doc do Backlog, os itens feitos ficaram na secção ✅ FEITO.

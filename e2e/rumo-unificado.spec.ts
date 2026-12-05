@@ -78,3 +78,47 @@ test("telemóvel (375 px): as duas vistas e a faixa cabem, sem deslizar para o l
   }
   await page.screenshot({ path: "test-results/rumo-areas-375.png", fullPage: true });
 });
+
+// Fase 2: um conteúdo, um painel; o estado é o mesmo nas duas vistas
+const panel = (page: Page) => page.getByRole("dialog");
+const radio = (page: Page, name: string) => panel(page).getByRole("radio", { name: new RegExp(`^${name}`) });
+
+test("marcar nas Áreas vê-se no Calendário, e ao contrário (repõe no fim)", async ({ page }) => {
+  await login(page);
+  await open(page, "/roteiro-anual/areas");
+  const row = page.getByRole("button", { name: /Abrir o detalhe$/ }).first();
+  await expect(row).toBeVisible({ timeout: 20_000 });
+  const label = (await row.getAttribute("aria-label"))!;
+  const text = label.slice(0, label.lastIndexOf(":"));
+  const original = /dominado/.test(label.slice(text.length)) ? "Dominado" : /em progresso/.test(label.slice(text.length)) ? "Em progresso" : "A aprender";
+  const target = original === "Em progresso" ? "Dominado" : "Em progresso";
+  await row.click();
+  await expect(panel(page).getByRole("heading", { name: text })).toBeVisible();
+  await radio(page, target).click();
+  await expect(radio(page, target)).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
+
+  // no Calendário (Por disciplina), o mesmo conteúdo tem o novo estado
+  await page.getByRole("navigation", { name: "Vistas do Rumo do ano" }).getByRole("link", { name: "Calendário" }).click();
+  await page.getByRole("tab", { name: "Por disciplina" }).click();
+  const inCal = page.getByRole("button", { name: `${text}: ${target.toLowerCase()}. Abrir o detalhe`, exact: true }).first();
+  await expect(inCal).toBeVisible({ timeout: 15_000 });
+  // e ao contrário: repõe o estado original a partir do Calendário
+  await inCal.click();
+  await radio(page, original).click();
+  await expect(radio(page, original)).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
+  await page.getByRole("navigation", { name: "Vistas do Rumo do ano" }).getByRole("link", { name: "Áreas" }).click();
+  await expect(page.getByRole("button", { name: `${text}: ${original.toLowerCase()}. Abrir o detalhe`, exact: true }).first()).toBeVisible({ timeout: 15_000 });
+});
+
+test("o painel funciona por teclado", async ({ page }) => {
+  await login(page);
+  await open(page, "/roteiro-anual/areas");
+  const row = page.getByRole("button", { name: /Abrir o detalhe$/ }).first();
+  await row.focus();
+  await page.keyboard.press("Enter");
+  await expect(panel(page).getByRole("radiogroup", { name: "Estado do conteúdo" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toBeHidden();
+});
