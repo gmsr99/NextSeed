@@ -237,6 +237,8 @@ function LeituraView({ percurso, leitura }: { percurso: Percurso; leitura: Leitu
 
         <p className="border-l-2 border-primary/40 pl-4 font-heading text-lg italic">{leitura.frase}</p>
 
+        {leitura.nota && <p className="text-sm text-muted-foreground">{leitura.nota}</p>}
+
         {leitura.inspiracao && (
           <p className="text-sm text-muted-foreground">Inspiração: {leitura.inspiracao}</p>
         )}

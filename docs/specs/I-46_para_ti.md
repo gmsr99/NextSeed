@@ -9,7 +9,7 @@ Problema 3 (doc 01): a insegurança dos pais ("estou a fazer isto bem?"). A app 
 Último separador do menu, à parte, **"Para ti"** (grupo "Cuidar de quem cuida"). Duas camadas:
 1. **A palavra da semana**: um texto curto que roda todas as segundas (8 palavras, 5 tipos; o mesmo tipo nunca em duas semanas seguidas; "reconhecer" no máximo 1 em 3). No Início aparece **uma linha** discreta ("A palavra desta semana, para ti." · Ler · Agora não) até a abrirem ou dispensarem; volta na semana seguinte.
 2. **Percursos**: cada um é uma tensão real de quem educa em casa, com 5–6 leituras de ~3 min (a ideia, porque ajuda, a ferramenta em 3 passos, experimenta esta semana, se hoje não correu assim, a frase, a inspiração). Na v1: **Cuidar de ti** e **Os dois papéis**. Visto "Li esta" em cada leitura; o percurso mostra "N de M lidas".
-3. **Quando é demais**: página de apoio (médico de família, SNS 24 opção 4, 1411, 112), sempre à vista no fim do separador; não conta para o "N de M".
+3. **Quando é demais**: página de apoio, sempre à vista: alguém de confiança, o médico de família, a linha geral do SNS 24 e o 112. **Sem linhas de aconselhamento psicológico nem de crise** (decisão do Elton, 5 dez: a NexSeed não é autoridade de saúde; aponta para quem é, sem avaliar). Termina com a nota "não substituem o acompanhamento de um profissional de saúde" no fim do separador; não conta para o "N de M".
 
 Três níveis, sempre com caminho de volta: `/para-ti` → `/para-ti/:percurso` → `/para-ti/:percurso/:leitura` (com "Seguinte").
 
@@ -30,7 +30,7 @@ Três níveis, sempre com caminho de volta: `/para-ti` → `/para-ti/:percurso` 
 ## Riscos
 - RGPD: só dados do adulto (que leituras leu). Baixo risco; acrescentar à lista de tratamentos do doc 04 quando abrir às famílias.
 - Tom (doc 06): textos revistos pelo Elton antes de `PARA_TI_REVISTO = true`.
-- ⚠️ Números de apoio vistos em fontes secundárias (27 nov e 5 dez): confirmar na página oficial do SNS 24 antes de abrir às famílias.
+- Apoio: só a linha geral do SNS 24 (808 24 24 24) e o 112, números de serviço público estáveis.
 
 ## Esforço
 S no código (+ uma migração pequena). O custo é o conteúdo: um percurso por mês, escrito pelo Claude e revisto pelo Elton.

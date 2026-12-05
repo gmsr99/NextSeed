@@ -73,6 +73,9 @@ describe("Para ti", () => {
     expect(screen.queryByRole("button", { name: /Li esta/ })).toBeNull();
     expect(screen.getByText("Se hoje é um desses dias")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /SNS 24/ })).toHaveAttribute("href", "tel:808242424");
+    // Sem linhas de aconselhamento psicológico nem de crise (decisão de 5 dez)
+    expect(screen.queryByText(/opção 4|1411|aconselhamento psicológico/i)).toBeNull();
+    expect(screen.getByText(/Não substituem o acompanhamento de um profissional/)).toBeInTheDocument();
   });
 
   it("um endereço que não existe volta ao início do Para ti", () => {

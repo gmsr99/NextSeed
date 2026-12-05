@@ -43,6 +43,8 @@ export interface Leitura {
   seNao: { titulo?: string; texto: string };
   frase: string;
   inspiracao?: string;
+  /** Nota final, em letra pequena (só na leitura de apoio) */
+  nota?: string;
   /** false: não conta para o "N de M lidas" (página de apoio, não tarefa) */
   conta?: boolean;
 }
@@ -229,16 +231,18 @@ export const PERCURSOS: Percurso[] = [
           "Acordas sem energia, mesmo depois de dormir, durante semanas.",
           "Deixaste de ter prazer em coisas de que gostavas.",
           "Andas com o pavio muito curto, quase todos os dias.",
-          "Sentes que não aguentas, ou que a tua família estaria melhor sem ti.",
+          "Sentes que já não dás conta de tudo, e que isso não passa.",
         ],
-        // ⚠️ Confirmar nas páginas oficiais do SNS 24 antes de abrir às famílias
-        // (vistos em fontes secundárias a 27 nov e 5 dez 2026).
+        // Decisão do Elton (5 dez): sem linhas de aconselhamento psicológico nem
+        // de crise. A NexSeed não é uma autoridade de saúde: aponta para quem é
+        // (o médico de família e a linha geral do SNS), sem avaliar nem aconselhar.
         apoio: [
-          { nome: "O teu médico de família", detalhe: "No centro de saúde." },
-          { nome: "SNS 24 · 808 24 24 24, opção 4", detalhe: "Aconselhamento psicológico, 24 horas por dia.", tel: "808242424" },
-          { nome: "1411", detalhe: "Linha Nacional de Prevenção do Suicídio e Apoio Psicológico, 24 horas.", tel: "1411" },
-          { nome: "112", detalhe: "Em perigo imediato.", tel: "112" },
+          { nome: "Alguém de confiança", detalhe: "Uma pessoa da família, uma amiga, um amigo. Dizer em voz alta já ajuda." },
+          { nome: "O teu médico de família", detalhe: "No centro de saúde. É quem te pode acompanhar." },
+          { nome: "SNS 24 · 808 24 24 24", detalhe: "A linha do Serviço Nacional de Saúde, a qualquer hora. Orienta-te para o apoio certo.", tel: "808242424" },
+          { nome: "112", detalhe: "Numa emergência.", tel: "112" },
         ],
+        nota: "Estas leituras são ideias e ferramentas do dia a dia. Não substituem o acompanhamento de um profissional de saúde.",
         seNao: { titulo: "Se hoje é um desses dias.", texto: "Não tens de decidir nada já. Uma chamada, uma mensagem a alguém de confiança, chega como primeiro passo." },
         frase: "Cuidar de ti também é cuidar deles.",
       },

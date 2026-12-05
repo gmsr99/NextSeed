@@ -125,7 +125,7 @@ Elton: segue a ordem, com uma conta de duas crianças do 1.º ao 4.º ano. Na co
 | V-132 | Menu › Para ti (conta da equipa: Elton ou Andrea; depois de publicado) | Abrir "Para ti"; tocar em "Cuidar de ti"; abrir "Uma só coisa", tocar em "Li esta" e depois em "Seguinte" | No fim do menu há "Cuidar de quem cuida › Para ti". A página mostra a palavra desta semana, os dois percursos e "Quando é demais". O visto fica; ao voltar, o percurso diz "1 de 5 lidas". Numa conta de família normal o separador não aparece (I-46) |  |
 | V-133 | Início (conta da equipa, depois de publicado) | Ver o fim do Início; tocar em "Agora não"; recarregar | Aparece "🌱 A palavra desta semana, para ti." com Ler e Agora não; depois de "Agora não" ou "Ler" não volta nessa semana; na segunda seguinte volta (I-46) |  |
 | V-134 | Para ti, noutro dispositivo (só depois da migração 048) | Abrir o "Para ti" no telemóvel com a mesma conta | As leituras marcadas no computador aparecem como lidas; a outra pessoa da família não vê os vistos de quem leu (I-46) |  |
-| V-135 | Para ti › Quando é demais (no telemóvel) | Tocar em "SNS 24 · 808 24 24 24, opção 4" | Abre a chamada para o 808 242 424; a página não tem "Li esta" nem conta para o "N de M" (I-46) |  |
+| V-135 | Para ti › Quando é demais (no telemóvel) | Tocar em "SNS 24 · 808 24 24 24" | Abre a chamada para a linha do SNS 24; não há linhas de aconselhamento psicológico nem de crise; no fim, "Não substituem o acompanhamento de um profissional de saúde"; a página não tem "Li esta" nem conta para o "N de M" (I-46) |  |
 
 ## Ordem de implementação
 
@@ -296,7 +296,7 @@ Ideias para quando o núcleo estiver sólido.
 | I-04 | Subscrição com Stripe | Docs (FASE 4.1). Para o lançamento de janeiro | A/M | M | Em estudo |
 | I-05 | Página pública da coorte fundadora e do sinal de 20 euros | Docs 07 | M/M | M | Em estudo |
 | I-06 | Gerador de ideias grátis, sem login | Docs 02 | B/B | M | Em estudo |
-| I-46 | "Para ti" (CUI-01): último separador, cuidar de quem cuida. Palavra da semana (uma linha no Início) e percursos de leituras curtas com visto; v1 com "Cuidar de ti" e "Os dois papéis" e a página "Quando é demais". Spec `docs/specs/I-46_para_ti.md` | Elton, 27 nov e 5 dez (chat). Problema 3 (insegurança dos pais). Sem dados de crianças nem IA | M/M | S | Código no ramo `feat/para-ti` (5 dez), só a equipa vê até o Elton rever os textos na app (`PARA_TI_REVISTO`). BD: migração 048 por aplicar (sem ela o visto fica só no browser). Falta confirmar os números de apoio no site do SNS 24 |
+| I-46 | "Para ti" (CUI-01): último separador, cuidar de quem cuida. Palavra da semana (uma linha no Início) e percursos de leituras curtas com visto; v1 com "Cuidar de ti" e "Os dois papéis" e a página "Quando é demais". Spec `docs/specs/I-46_para_ti.md` | Elton, 27 nov e 5 dez (chat). Problema 3 (insegurança dos pais). Sem dados de crianças nem IA | M/M | S | Código no ramo `feat/para-ti` (5 dez), só a equipa vê até o Elton rever os textos na app (`PARA_TI_REVISTO`). BD: migração 048 por aplicar (sem ela o visto fica só no browser). |
 
 ## E11 · Financinhas
 
