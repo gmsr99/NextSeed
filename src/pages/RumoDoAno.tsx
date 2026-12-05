@@ -5,7 +5,7 @@
 // mudar de vista. Só a vista ativa é montada.
 import { useEffect } from "react";
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
-import { CalendarRange, LayoutList, Map as MapIcon, Users } from "lucide-react";
+import { CalendarRange, LayoutList, Lightbulb, Map as MapIcon, Users } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useChildren } from "@/hooks/useChildren";
@@ -13,6 +13,9 @@ import { useAnnualPlans } from "@/hooks/useAnnualPlan";
 import CalendarView from "@/components/rumo/CalendarView";
 import AreasView from "@/components/rumo/AreasView";
 import RhythmBanner from "@/components/rumo/RhythmBanner";
+import { ContentPanelProvider } from "@/components/rumo/ContentPanel";
+import SchoolYearScopeNotice from "@/components/SchoolYearScopeNotice";
+import { Button } from "@/components/ui/button";
 import {
   FAMILY, isRumoView, lastRumoView, legacyAreasTarget, rememberRumoView, rumoPath,
   RUMO_VIEW_LABEL, RUMO_VIEWS, type RumoView,
@@ -41,7 +44,7 @@ export default function RumoDoAno() {
   const { vista } = useParams<{ vista: string }>();
   const [params, setParams] = useSearchParams();
   const { children } = useChildren();
-  const { plans } = useAnnualPlans(children, new Date());
+  const { plans, progress, isLoading } = useAnnualPlans(children, new Date());
   const view: RumoView | null = isRumoView(vista) ? vista : null;
 
   useEffect(() => { if (view) rememberRumoView(view); }, [view]);
@@ -61,6 +64,8 @@ export default function RumoDoAno() {
     next.delete("disciplina");
     setParams(next, { replace: true });
   };
+  const child = selectedId !== FAMILY ? children.find((c) => c.id === selectedId) : undefined;
+  const nothingMarked = !!child && !Object.values(progress[child.id] ?? {}).some((st) => st !== "a_aprender");
   // Os separadores levam a criança e o resto, menos a origem (conta-se uma vez)
   const carry = new URLSearchParams(params);
   carry.delete("origem");
@@ -115,9 +120,30 @@ export default function RumoDoAno() {
           })}
         </nav>
 
-        {view === "calendario"
-          ? <CalendarView selectedId={selectedId} />
-          : <AreasView selectedId={selectedId} />}
+        {/* Estados vazios, sem culpa (P-46 fase 2) */}
+        {!isLoading && child && !child.school_year && (
+          <div className="rounded-xl border border-dashed p-5 text-center">
+            <p className="font-semibold text-foreground">{child.name} ainda não tem rumo</p>
+            <p className="mt-1 text-sm text-muted-foreground">O rumo nasce do ano escolar. Indiquem-no na ficha da criança e a NexSeed reparte o ano por semanas.</p>
+            <Button asChild size="sm" className="mt-3"><Link to="/children">Abrir a ficha da criança</Link></Button>
+          </div>
+        )}
+        {!isLoading && child && <SchoolYearScopeNotice schoolYear={child.school_year} />}
+        {!isLoading && child && plans[child.id] && nothingMarked && (
+          <p className="flex items-start gap-2 rounded-xl bg-primary/5 px-4 py-3 text-sm text-foreground/80">
+            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+            <span>
+              Ainda não marcaram nada. Marcar o que já deram faz o plano semanal acertar melhor: toquem numa matéria, no
+              Calendário ou nas Áreas, ou usem "Fechar a semana" à sexta.
+            </span>
+          </p>
+        )}
+
+        <ContentPanelProvider childId={selectedId && selectedId !== FAMILY ? selectedId : null}>
+          {view === "calendario"
+            ? <CalendarView selectedId={selectedId} />
+            : <AreasView selectedId={selectedId} />}
+        </ContentPanelProvider>
       </div>
     </AppLayout>
   );

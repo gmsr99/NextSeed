@@ -2,6 +2,7 @@
 // separador único). Disciplinas, conteúdos e estados da criança escolhida.
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useOpenContent } from "./openContent";
 import { Loader2, BookOpen, ChevronDown, ChevronRight, CheckCircle2, Circle, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -16,47 +17,20 @@ import {
   STATUS_ORDER,
 } from "@/lib/gcConstants";
 import type { ContentProgressStatus } from "@/lib/types";
-import type { DomainGroup, DisciplineGroup, ContentWithProgress } from "@/hooks/useChildCurriculum";
+import type { DomainGroup, DisciplineGroup } from "@/hooks/useChildCurriculum";
 
-// ── Rating selector ───────────────────────────────────────────────────────────
+// ── Estado (só mostra; muda-se no painel do conteúdo, P-46) ─────────────────
 
-const RATING_ICONS = [
-  { status: "a_aprender"   as ContentProgressStatus, icon: Circle,       label: "1 — A aprender"   },
-  { status: "em_progresso" as ContentProgressStatus, icon: Clock,        label: "2 — Em progresso"  },
-  { status: "dominado"     as ContentProgressStatus, icon: CheckCircle2, label: "3 — Dominado"      },
-];
+const STATUS_ICON: Record<ContentProgressStatus, typeof Circle> = {
+  a_aprender: Circle, em_progresso: Clock, dominado: CheckCircle2,
+};
 
-function RatingPicker({
-  item,
-  onRate,
-  saving,
-}: {
-  item: ContentWithProgress;
-  onRate: (contentId: string, status: ContentProgressStatus) => void;
-  saving: boolean;
-}) {
-  const current = item.progress?.status ?? "a_aprender";
+function StatusBadge({ status }: { status: ContentProgressStatus }) {
+  const Icon = STATUS_ICON[status];
   return (
-    <div className="flex gap-1.5 shrink-0">
-      {RATING_ICONS.map(({ status, icon: Icon, label }) => (
-        <button
-          key={status}
-          title={label}
-          aria-label={`${label}: ${item.content}`}
-          aria-pressed={current === status}
-          disabled={saving}
-          onClick={() => onRate(item.id, status)}
-          className={cn(
-            "h-7 w-7 rounded-full flex items-center justify-center border transition-all duration-150",
-            current === status
-              ? cn("border-transparent", STATUS_CONFIG[status].classes)
-              : "border-border/50 text-muted-foreground hover:border-foreground/30 hover:text-foreground bg-transparent"
-          )}
-        >
-          <Icon className="h-3.5 w-3.5" />
-        </button>
-      ))}
-    </div>
+    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs", STATUS_CONFIG[status].classes)}>
+      <Icon className="h-3 w-3" aria-hidden /> {STATUS_CONFIG[status].label}
+    </span>
   );
 }
 
@@ -64,13 +38,10 @@ function RatingPicker({
 
 function DomainSection({
   group,
-  onRate,
-  saving,
 }: {
   group: DomainGroup;
-  onRate: (contentId: string, status: ContentProgressStatus) => void;
-  saving: boolean;
 }) {
+  const openContent = useOpenContent();
   const [open, setOpen] = useState(true);
   const mastered = group.contents.filter((c) => c.progress?.status === "dominado").length;
   const total = group.contents.length;
@@ -101,23 +72,29 @@ function DomainSection({
             className="overflow-hidden"
           >
             <div className="divide-y divide-border/30">
-              {group.contents.map((item) => (
-                <div
-                  key={item.id}
-                  className={cn(
-                    "flex items-start gap-3 px-4 py-3 transition-colors",
-                    item.progress?.status === "dominado" && "bg-emerald-50/40"
-                  )}
-                >
-                  <p className={cn(
-                    "flex-1 text-sm leading-relaxed",
-                    item.progress?.status === "dominado" && "line-through text-muted-foreground"
-                  )}>
-                    {item.content}
-                  </p>
-                  <RatingPicker item={item} onRate={onRate} saving={saving} />
-                </div>
-              ))}
+              {group.contents.map((item) => {
+                const st = (item.progress?.status ?? "a_aprender") as ContentProgressStatus;
+                const body = (
+                  <>
+                    <span className={cn("flex-1 text-sm leading-relaxed", st === "dominado" && "line-through text-muted-foreground")}>
+                      {item.content}
+                    </span>
+                    <StatusBadge status={st} />
+                  </>
+                );
+                const rowCls = cn("flex w-full items-start gap-3 px-4 py-3 text-left transition-colors", st === "dominado" && "bg-emerald-50/40");
+                return openContent ? (
+                  <button
+                    key={item.id} type="button" onClick={() => openContent(item)}
+                    aria-label={`${item.content}: ${STATUS_CONFIG[st].label.toLowerCase()}. Abrir o detalhe`}
+                    className={cn(rowCls, "hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring")}
+                  >
+                    {body}
+                  </button>
+                ) : (
+                  <div key={item.id} className={rowCls}>{body}</div>
+                );
+              })}
             </div>
           </motion.div>
         )}
@@ -130,12 +107,8 @@ function DomainSection({
 
 function DisciplinePanel({
   group,
-  onRate,
-  saving,
 }: {
   group: DisciplineGroup;
-  onRate: (contentId: string, status: ContentProgressStatus) => void;
-  saving: boolean;
 }) {
   const pctMastered = group.total > 0 ? Math.round((group.mastered / group.total) * 100) : 0;
   const pctStarted  = group.total > 0 ? Math.round((group.started  / group.total) * 100) : 0;
@@ -182,7 +155,7 @@ function DisciplinePanel({
             )}
             <div className="space-y-2">
               {periodDomains.map((d) => (
-                <DomainSection key={d.domain} group={d} onRate={onRate} saving={saving} />
+                <DomainSection key={d.domain} group={d} />
               ))}
             </div>
           </div>
@@ -197,7 +170,6 @@ function DisciplinePanel({
 /** Vista Áreas. A criança vem da página (seletor partilhado); a disciplina, do endereço. */
 export default function AreasView({ selectedId }: { selectedId: string }) {
   const { children, isLoading: childrenLoading } = useChildren();
-  const [saving, setSaving] = useState(false);
   const [params, setParams] = useSearchParams();
   const activeDisc = params.get("disciplina");
   const setActiveDisc = (d: string | null) => {
@@ -209,21 +181,12 @@ export default function AreasView({ selectedId }: { selectedId: string }) {
   // "A família" (só no Calendário) ou nenhuma escolha: a primeira criança
   const child = children.find((c) => c.id === selectedId) ?? children[0];
 
-  const { grouped, isLoading, hasData, upsertProgress } = useChildCurriculum(
+  const { grouped, isLoading, hasData } = useChildCurriculum(
     child?.id ?? null,
     child?.school_year ?? null
   );
 
 
-  const handleRate = async (contentId: string, status: ContentProgressStatus) => {
-    if (!child) return;
-    setSaving(true);
-    try {
-      await upsertProgress.mutateAsync({ contentId, status });
-    } finally {
-      setSaving(false);
-    }
-  };
 
   // Disciplina do endereço, se existir nesta criança; senão a primeira
   const activeGroup = grouped.find((g) => g.discipline === activeDisc) ?? grouped[0];
@@ -242,7 +205,7 @@ export default function AreasView({ selectedId }: { selectedId: string }) {
           <Card className="border-border/60">
             <CardContent className="flex flex-col items-center justify-center py-16 gap-3 text-center">
               <BookOpen className="h-8 w-8 opacity-30" />
-              <p className="text-muted-foreground text-sm">Adiciona uma criança primeiro na página Crianças.</p>
+              <p className="text-muted-foreground text-sm">Adicionem uma criança em Crianças para ver aqui as áreas dela.</p>
             </CardContent>
           </Card>
         )}
@@ -254,8 +217,8 @@ export default function AreasView({ selectedId }: { selectedId: string }) {
               <BookOpen className="h-8 w-8 opacity-30" />
               <p className="font-medium">{child.name} — {child.school_year}</p>
               <p className="text-sm text-muted-foreground">
-                Ainda não há conteúdos GC para este ano letivo.<br />
-                Disponível para Pré-escolar e 1º ao 4º ano.
+                Para este ano ainda não há conteúdos do currículo nesta vista (vai do pré-escolar ao 4.º ano).
+                No Calendário, o rumo pode seguir o índice dos vossos manuais.
               </p>
             </CardContent>
           </Card>
@@ -305,14 +268,11 @@ export default function AreasView({ selectedId }: { selectedId: string }) {
                     </CardTitle>
                     <CardDescription>
                       {child.name} · {child.school_year}
-                      {saving && <span className="ml-2 text-primary animate-pulse">A guardar...</span>}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <DisciplinePanel
                       group={activeGroup}
-                      onRate={handleRate}
-                      saving={saving}
                     />
                   </CardContent>
                 </Card>
