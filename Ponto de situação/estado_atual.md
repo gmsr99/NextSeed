@@ -20,19 +20,19 @@ React + TypeScript + Vite + Tailwind + shadcn/ui · TanStack Query · Supabase (
 
 As páginas de maqueta do Fórum, da Comunidade e da Formação para Pais foram apagadas a 3 dez (T-03).
 
-## Fórum (I-47, fase A, publicado a 5 dez, escondido; migração 049 por aplicar)
+## Fórum (I-47, fase A, publicado a 5 dez, escondido; migração 049 aplicada a 5 dez)
 - Rotas `/forum` (lista única com os espaços como filtros e "Por responder"), `/forum/conversa/:id`, `/forum/moderacao` (equipa). `/direitos` leva ao espaço "Lei e escola", onde vive o guia "Direitos e deveres" (I-13, continua só para a equipa até à revisão jurídica).
-- Sem a migração 049 aplicada, o Fórum não aparece a ninguém e `/direitos` mostra "Fórum: em breve" (também à equipa).
-- Migração 049 (por aplicar): `forum_config` (interruptor: fechado = só a equipa), `forum_profiles`, `forum_topics`, `forum_posts`, `forum_thanks`, `forum_follows`, `forum_reports`. RLS por autor (a única parte da app entre famílias). Aviso "dados de uma criança" esconde logo; dois avisos de famílias diferentes também. 20 mensagens por adulto e dia. Apagar a conta apaga o perfil e as respostas; as conversas abertas ficam sem texto ou saem.
+- Migração 049 aplicada na produção a 5 dez de 2026 (ensaio em `begin; … rollback;` e depois `begin; … commit;`, a seguir à 048): 7 tabelas `forum_*` com RLS ligada, 14 funções, `forum_config.aberto = false` (fechado: só a equipa vê). Sem fotos de crianças nem dados novos de famílias.
+- Migração 049 (aplicada a 5 dez): `forum_config` (interruptor: fechado = só a equipa), `forum_profiles`, `forum_topics`, `forum_posts`, `forum_thanks`, `forum_follows`, `forum_reports`. RLS por autor (a única parte da app entre famílias). Aviso "dados de uma criança" esconde logo; dois avisos de famílias diferentes também. 20 mensagens por adulto e dia. Apagar a conta apaga o perfil e as respostas; as conversas abertas ficam sem texto ou saem.
 - Sem fotos, sem IA. A exportação de dados leva só o Fórum de quem pede.
 - Sementeira: `supabase/seeds/049_forum_sementeira.sql` (9 conversas da equipa, a partir de perguntas reais anonimizadas).
-- Verificação automática do GitHub a 5 dez: typecheck, lint, vitest, build e testes de BD (com a 049) passam. ⚠️ Falta o teste no browser, que precisa da 049 aplicada.
+- Verificação automática do GitHub a 5 dez: typecheck, lint, vitest, build e testes de BD (com a 049) passam. ⚠️ Falta o teste no browser com uma conta da equipa (V-136 a V-141), agora possível com a 049 aplicada; depois, a sementeira (o Elton escolhe o nome no Fórum e revê os textos).
 
 ## "Para ti" (I-46 / CUI-01; publicado a 5 dez, aberto a todas as famílias)
 - Último separador do menu ("Cuidar de quem cuida › Para ti"): palavra da semana (roda à segunda; uma linha discreta no Início até a abrirem ou dispensarem) e percursos de leituras curtas com visto. v1: "Cuidar de ti" (5 leituras + "Quando é demais") e "Os dois papéis" (6 leituras).
 - Aberto a todas as famílias desde 5 dez (`PARA_TI_REVISTO = true` em src/lib/paraTi.ts). "Quando é demais" sem linhas de aconselhamento psicológico (decisão do Elton, 5 dez).
 - Conteúdo fixo em `src/content/paraTi.ts`; sem IA e sem dados de crianças.
-- Migração 048 (`para_ti_leituras_lidas`, por adulto) por aplicar. Sem ela, o visto fica guardado só no browser.
+- Migração 048 (`para_ti_leituras_lidas`, por adulto) aplicada na produção a 5 dez de 2026 (ensaio em `begin; … rollback;`, depois `begin; … commit;`): RLS ligada, 3 políticas (SELECT, INSERT e DELETE, cada adulto só as suas linhas). O visto passa a ficar guardado em todos os dispositivos.
 
 ## A criança autora do seu percurso (D-027, D-028; publicado a 27 nov)
 - Lógica em `src/lib/childWeek.ts` (fase da criança, título com interesses, tema da semana, linhas de abertura e de fecho, perguntas orientadoras P-31), testes em `src/lib/__tests__/childWeek.test.ts`.

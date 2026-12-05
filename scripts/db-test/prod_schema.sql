@@ -403,6 +403,83 @@ create table if not exists public.fin_snapshots (
   created_at timestamp with time zone not null
 );
 
+create table if not exists public.forum_config (
+  id boolean not null,
+  aberto boolean not null,
+  updated_at timestamp with time zone not null
+);
+
+create table if not exists public.forum_follows (
+  topic_id uuid not null,
+  user_id uuid not null,
+  last_read_at timestamp with time zone not null,
+  muted boolean not null
+);
+
+create table if not exists public.forum_posts (
+  id uuid not null,
+  topic_id uuid not null,
+  body text not null,
+  quoted_post_id uuid,
+  author_id uuid not null,
+  hidden boolean not null,
+  hidden_reason text,
+  created_at timestamp with time zone not null,
+  edited_at timestamp with time zone
+);
+
+create table if not exists public.forum_profiles (
+  user_id uuid not null,
+  display_name text not null,
+  municipality_code text,
+  about text,
+  rules_accepted_at timestamp with time zone,
+  created_at timestamp with time zone not null,
+  updated_at timestamp with time zone not null
+);
+
+create table if not exists public.forum_reports (
+  id uuid not null,
+  topic_id uuid not null,
+  post_id uuid,
+  reason text not null,
+  note text,
+  reporter_id uuid,
+  status text not null,
+  decided_by uuid,
+  decided_at timestamp with time zone,
+  decision_note text,
+  created_at timestamp with time zone not null
+);
+
+create table if not exists public.forum_thanks (
+  id uuid not null,
+  topic_id uuid not null,
+  post_id uuid,
+  user_id uuid not null,
+  created_at timestamp with time zone not null
+);
+
+create table if not exists public.forum_topics (
+  id uuid not null,
+  space text not null,
+  title text not null,
+  body text not null,
+  is_question boolean not null,
+  solved_post_id uuid,
+  region text,
+  municipality_code text,
+  pinned boolean not null,
+  hidden boolean not null,
+  hidden_reason text,
+  author_id uuid,
+  author_left boolean not null,
+  reply_count integer not null,
+  created_at timestamp with time zone not null,
+  edited_at timestamp with time zone,
+  last_activity_at timestamp with time zone not null
+);
+
 create table if not exists public.literacy_progress (
   id uuid not null,
   child_id uuid not null,
@@ -505,6 +582,13 @@ create table if not exists public.nexseed_curriculum (
   source text,
   is_active boolean not null,
   created_at timestamp with time zone not null
+);
+
+create table if not exists public.para_ti_leituras_lidas (
+  user_id uuid not null,
+  family_id uuid not null,
+  leitura_id text not null,
+  lida_em timestamp with time zone not null
 );
 
 create table if not exists public.pilot_features (
@@ -790,6 +874,285 @@ end
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.forum_after_write()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_topic uuid;
+begin
+  if tg_table_name = 'forum_topics' then v_topic := new.id; else v_topic := new.topic_id; end if;
+  if new.author_id is not null then
+    insert into public.forum_follows (topic_id, user_id, last_read_at)
+    values (v_topic, new.author_id, now())
+    on conflict (topic_id, user_id) do update set last_read_at = now();
+  end if;
+  if tg_table_name = 'forum_posts' then
+    update public.forum_topics
+       set reply_count = (select count(*) from public.forum_posts where topic_id = v_topic and not hidden),
+           last_activity_at = now()
+     where id = v_topic;
+  end if;
+  return null;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.forum_can_use()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select (select auth.uid()) is not null
+     and (public.is_team_admin() or coalesce((select aberto from public.forum_config where id), false));
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.forum_daily_limit()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_day_start timestamptz := date_trunc('day', now() at time zone 'Europe/Lisbon') at time zone 'Europe/Lisbon';
+  v_count integer;
+begin
+  if public.is_team_admin() then return new; end if;
+  select (select count(*) from public.forum_topics where author_id = new.author_id and created_at >= v_day_start)
+       + (select count(*) from public.forum_posts where author_id = new.author_id and created_at >= v_day_start)
+    into v_count;
+  if v_count >= 20 then
+    raise exception 'limite_diario' using hint = 'Chegaste ao limite de mensagens de hoje no Fórum. Amanhã há mais.';
+  end if;
+  return new;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.forum_has_profile()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select exists (
+    select 1 from public.forum_profiles
+    where user_id = (select auth.uid()) and rules_accepted_at is not null
+  );
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.forum_moderate(p_report_id uuid, p_action text, p_note text DEFAULT NULL::text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  r public.forum_reports;
+begin
+  if not public.is_team_admin() then raise exception 'forbidden'; end if;
+  if p_action not in ('manter', 'esconder') then raise exception 'ação inválida'; end if;
+  select * into r from public.forum_reports where id = p_report_id;
+  if not found then raise exception 'aviso não encontrado'; end if;
+  update public.forum_reports
+     set status = case when p_action = 'manter' then 'mantido' else 'escondido' end,
+         decided_by = auth.uid(), decided_at = now(), decision_note = left(p_note, 300)
+   where topic_id = r.topic_id and post_id is not distinct from r.post_id and status = 'pendente';
+  if r.post_id is null then
+    update public.forum_topics
+       set hidden = (p_action = 'esconder'),
+           hidden_reason = case when p_action = 'esconder' then coalesce(nullif(btrim(p_note), ''), 'Não segue as regras do Fórum.') end
+     where id = r.topic_id;
+  else
+    update public.forum_posts
+       set hidden = (p_action = 'esconder'),
+           hidden_reason = case when p_action = 'esconder' then coalesce(nullif(btrim(p_note), ''), 'Não segue as regras do Fórum.') end
+     where id = r.post_id;
+  end if;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.forum_posts_before_update()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if new.body is distinct from old.body then
+    new.edited_at := now();
+    if new.hidden and not exists (select 1 from public.forum_reports r
+                                  where r.post_id = new.id and r.status = 'pendente') then
+      insert into public.forum_reports (topic_id, post_id, reason, note, reporter_id)
+      values (new.topic_id, new.id, 'revisao', 'O autor editou a mensagem escondida e pede para voltar.', new.author_id);
+    end if;
+  end if;
+  return new;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.forum_posts_recount()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_topic uuid := coalesce(new.topic_id, old.topic_id);
+begin
+  update public.forum_topics
+     set reply_count = (select count(*) from public.forum_posts where topic_id = v_topic and not hidden)
+   where id = v_topic;
+  return null;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.forum_reports_after_insert()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_families integer;
+begin
+  if new.reason = 'revisao' then return null; end if;
+  select count(distinct coalesce(
+           (select f.id from public.families f where f.user_id = r.reporter_id limit 1),
+           (select m.family_id from public.family_members m where m.user_id = r.reporter_id limit 1)))
+    into v_families
+    from public.forum_reports r
+   where r.topic_id = new.topic_id
+     and r.post_id is not distinct from new.post_id
+     and r.status = 'pendente' and r.reason <> 'revisao';
+  if new.reason = 'crianca' or v_families >= 2 then
+    if new.post_id is null then
+      update public.forum_topics set hidden = true, hidden_reason = 'Em revisão pela equipa.' where id = new.topic_id;
+    else
+      update public.forum_posts set hidden = true, hidden_reason = 'Em revisão pela equipa.' where id = new.post_id;
+    end if;
+  end if;
+  return null;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.forum_set_open(p_aberto boolean)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if not public.is_team_admin() then raise exception 'forbidden'; end if;
+  update public.forum_config set aberto = coalesce(p_aberto, false), updated_at = now() where id;
+  return coalesce(p_aberto, false);
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.forum_set_pinned(p_topic_id uuid, p_pinned boolean)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if not public.is_team_admin() then raise exception 'forbidden'; end if;
+  update public.forum_topics set pinned = coalesce(p_pinned, false) where id = p_topic_id;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.forum_team_ids()
+ RETURNS uuid[]
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select case when public.forum_can_use()
+    then coalesce((select array_agg(user_id) from public.team_admins), array[]::uuid[])
+    else array[]::uuid[] end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.forum_topics_after_update()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  -- Conta apagada e ninguém mais respondeu: a conversa sai
+  if old.author_id is not null and new.author_id is null then
+    if not exists (select 1 from public.forum_posts p
+                   where p.topic_id = new.id and p.author_id <> old.author_id) then
+      delete from public.forum_topics where id = new.id;
+    end if;
+    return null;
+  end if;
+  if new.hidden and new.body is distinct from old.body
+     and not exists (select 1 from public.forum_reports r
+                     where r.topic_id = new.id and r.post_id is null and r.status = 'pendente') then
+    insert into public.forum_reports (topic_id, post_id, reason, note, reporter_id)
+    values (new.id, null, 'revisao', 'O autor editou a mensagem escondida e pede para voltar.', new.author_id);
+  end if;
+  return null;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.forum_topics_before_update()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  -- Conta apagada: a conversa fica sem texto e marcada como "saiu"
+  if old.author_id is not null and new.author_id is null then
+    new.body := '';
+    new.author_left := true;
+    new.is_question := false;
+    return new;
+  end if;
+  if new.solved_post_id is not null and new.solved_post_id is distinct from old.solved_post_id
+     and not exists (select 1 from public.forum_posts where id = new.solved_post_id and topic_id = new.id) then
+    raise exception 'a resposta não é desta conversa';
+  end if;
+  if new.title is distinct from old.title or new.body is distinct from old.body then
+    new.edited_at := now();
+  end if;
+  return new;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.forum_unread_count()
+ RETURNS integer
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select case when not public.forum_can_use() then 0 else (
+    select count(*)::integer
+      from public.forum_follows f
+     where f.user_id = (select auth.uid()) and not f.muted
+       and exists (select 1 from public.forum_posts p
+                    where p.topic_id = f.topic_id and p.created_at > f.last_read_at
+                      and p.author_id <> (select auth.uid()) and not p.hidden)
+  ) end;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.handle_new_user_family()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -951,35 +1314,37 @@ end;
 $function$
 ;
 
-alter table public.activities alter column photos set default '{}'::text[];
-
-alter table public.activities alter column id set default extensions.uuid_generate_v4();
+alter table public.activities alter column updated_at set default now();
 
 alter table public.activities alter column extra_disciplines set default '{}'::text[];
 
-alter table public.activities alter column updated_at set default now();
+alter table public.activities alter column id set default extensions.uuid_generate_v4();
 
-alter table public.activities alter column created_at set default now();
+alter table public.activities alter column photos set default '{}'::text[];
 
 alter table public.activities alter column is_public set default false;
+
+alter table public.activities alter column created_at set default now();
 
 alter table public.ai_usage alter column calls set default 0;
 
 alter table public.ai_usage alter column day set default ((now() AT TIME ZONE 'Europe/Lisbon'::text))::date;
 
+alter table public.analytics_events alter column created_at set default now();
+
 alter table public.analytics_events alter column id set default gen_random_uuid();
 
-alter table public.analytics_events alter column created_at set default now();
+alter table public.analytics_events alter column user_id set default auth.uid();
 
 alter table public.analytics_events alter column props set default '{}'::jsonb;
 
-alter table public.analytics_events alter column user_id set default auth.uid();
+alter table public.calendar_events alter column id set default gen_random_uuid();
 
 alter table public.calendar_events alter column type set default 'evento'::text;
 
 alter table public.calendar_events alter column created_at set default now();
 
-alter table public.calendar_events alter column id set default gen_random_uuid();
+alter table public.child_content_progress alter column review_count set default 0;
 
 alter table public.child_content_progress alter column id set default gen_random_uuid();
 
@@ -989,67 +1354,67 @@ alter table public.child_content_progress alter column updated_at set default no
 
 alter table public.child_content_progress alter column status set default 'a_aprender'::text;
 
-alter table public.child_content_progress alter column review_count set default 0;
-
-alter table public.child_manuals alter column entries set default '[]'::jsonb;
+alter table public.child_manuals alter column start_date set default CURRENT_DATE;
 
 alter table public.child_manuals alter column updated_at set default now();
 
 alter table public.child_manuals alter column created_at set default now();
 
-alter table public.child_manuals alter column start_date set default CURRENT_DATE;
+alter table public.child_manuals alter column entries set default '[]'::jsonb;
 
 alter table public.child_manuals alter column id set default gen_random_uuid();
 
-alter table public.child_milestones alter column category set default 'geral'::text;
-
 alter table public.child_milestones alter column created_at set default now();
+
+alter table public.child_milestones alter column category set default 'geral'::text;
 
 alter table public.child_milestones alter column id set default gen_random_uuid();
 
-alter table public.children alter column id set default extensions.uuid_generate_v4();
+alter table public.children alter column created_at set default now();
 
 alter table public.children alter column interests set default '{}'::text[];
 
 alter table public.children alter column updated_at set default now();
 
-alter table public.children alter column created_at set default now();
+alter table public.children alter column id set default extensions.uuid_generate_v4();
 
-alter table public.community_events alter column recurrence set default 'none'::text;
-
-alter table public.community_events alter column updated_at set default now();
-
-alter table public.community_events alter column created_at set default now();
+alter table public.community_events alter column source set default 'manual'::text;
 
 alter table public.community_events alter column submitted_by set default auth.uid();
 
 alter table public.community_events alter column status set default 'pendente'::text;
 
-alter table public.community_events alter column source set default 'manual'::text;
+alter table public.community_events alter column id set default gen_random_uuid();
 
-alter table public.community_events alter column all_day set default false;
+alter table public.community_events alter column updated_at set default now();
 
 alter table public.community_events alter column kind set default 'evento'::text;
 
-alter table public.community_events alter column id set default gen_random_uuid();
+alter table public.community_events alter column created_at set default now();
+
+alter table public.community_events alter column all_day set default false;
+
+alter table public.community_events alter column recurrence set default 'none'::text;
 
 alter table public.curriculum_contents alter column created_at set default now();
 
-alter table public.curriculum_contents alter column sort_order set default 0;
-
 alter table public.curriculum_contents alter column id set default gen_random_uuid();
 
-alter table public.curriculum_coverage alter column id set default gen_random_uuid();
+alter table public.curriculum_contents alter column sort_order set default 0;
 
 alter table public.curriculum_coverage alter column created_at set default now();
 
 alter table public.curriculum_coverage alter column source set default 'ai'::text;
 
+alter table public.curriculum_coverage alter column id set default gen_random_uuid();
+
 alter table public.curriculum_disciplines alter column created_at set default now();
+
+alter table public.curriculum_disciplines alter column objectives set default '[]'::jsonb;
 
 alter table public.curriculum_disciplines alter column id set default gen_random_uuid();
 
-alter table public.curriculum_disciplines alter column objectives set default '[]'::jsonb;
+alter table public.extracurricular_activities alter column travel_time_minutes set default 0;
 
 alter table public.extracurricular_activities alter column created_at set default now();
 
@@ -1057,19 +1422,17 @@ alter table public.extracurricular_activities alter column id set default gen_ra
 
 alter table public.extracurricular_activities alter column is_active set default true;
 
-alter table public.extracurricular_activities alter column travel_time_minutes set default 0;
-
 alter table public.families alter column onboarding_step set default 0;
-
-alter table public.families alter column created_at set default now();
 
 alter table public.families alter column id set default extensions.uuid_generate_v4();
 
+alter table public.families alter column created_at set default now();
+
 alter table public.families alter column financinhas_enabled set default false;
 
-alter table public.family_calendars alter column updated_at set default now();
-
 alter table public.family_calendars alter column breaks set default '[]'::jsonb;
+
+alter table public.family_calendars alter column updated_at set default now();
 
 alter table public.family_calendars alter column review_weeks set default true;
 
@@ -1077,149 +1440,205 @@ alter table public.family_event_settings alter column preferences set default '{
 
 alter table public.family_event_settings alter column updated_at set default now();
 
-alter table public.family_invites alter column id set default gen_random_uuid();
-
 alter table public.family_invites alter column created_at set default now();
 
+alter table public.family_invites alter column id set default gen_random_uuid();
+
 alter table public.family_invites alter column status set default 'pending'::text;
+
+alter table public.family_members alter column joined_at set default now();
 
 alter table public.family_members alter column id set default gen_random_uuid();
 
 alter table public.family_members alter column role set default 'member'::text;
 
-alter table public.family_members alter column joined_at set default now();
+alter table public.family_methodologies alter column priority set default 1;
 
 alter table public.family_methodologies alter column selected_at set default now();
-
-alter table public.family_methodologies alter column priority set default 1;
 
 alter table public.family_notification_prefs alter column sunday_reminder set default true;
 
 alter table public.family_notification_prefs alter column updated_at set default now();
 
+alter table public.family_traditions alter column updated_at set default now();
+
+alter table public.family_traditions alter column proprio_pt set default true;
+
+alter table public.family_traditions alter column calendar set default 'atual'::text;
+
 alter table public.family_traditions alter column catechism_pos set default 0;
 
 alter table public.family_traditions alter column catechism_questions set default '[]'::jsonb;
 
-alter table public.family_traditions alter column updated_at set default now();
-
 alter table public.family_traditions alter column consented_at set default now();
-
-alter table public.family_traditions alter column calendar set default 'atual'::text;
-
-alter table public.family_traditions alter column proprio_pt set default true;
-
-alter table public.family_usage alter column day set default ((now() AT TIME ZONE 'Europe/Lisbon'::text))::date;
 
 alter table public.family_usage alter column calls set default 0;
 
-alter table public.family_week_routines alter column days set default '["full", "full", "full", "full", "full"]'::jsonb;
+alter table public.family_usage alter column day set default ((now() AT TIME ZONE 'Europe/Lisbon'::text))::date;
 
 alter table public.family_week_routines alter column outing set default true;
 
+alter table public.family_week_routines alter column schedule_mode set default 'blocos'::text;
+
 alter table public.family_week_routines alter column updated_at set default now();
 
-alter table public.family_week_routines alter column schedule_mode set default 'blocos'::text;
+alter table public.family_week_routines alter column days set default '["full", "full", "full", "full", "full"]'::jsonb;
+
+alter table public.feedback_answers alter column id set default gen_random_uuid();
 
 alter table public.feedback_answers alter column user_id set default auth.uid();
 
 alter table public.feedback_answers alter column created_at set default now();
 
-alter table public.feedback_answers alter column id set default gen_random_uuid();
-
 alter table public.feedback_config alter column updated_at set default now();
-
-alter table public.feedback_submissions alter column created_at set default now();
-
-alter table public.feedback_submissions alter column id set default gen_random_uuid();
 
 alter table public.feedback_submissions alter column user_id set default auth.uid();
 
+alter table public.feedback_submissions alter column id set default gen_random_uuid();
+
+alter table public.feedback_submissions alter column created_at set default now();
+
 alter table public.feedback_submissions alter column status set default 'shown'::text;
-
-alter table public.feedback_trigger_state alter column consumed set default false;
-
-alter table public.feedback_trigger_state alter column updated_at set default now();
-
-alter table public.feedback_trigger_state alter column shown_count set default 0;
-
-alter table public.feedback_trigger_state alter column counter set default 0;
-
-alter table public.feedback_trigger_state alter column meta set default '{}'::jsonb;
 
 alter table public.feedback_trigger_state alter column user_id set default auth.uid();
 
-alter table public.fin_lessons alter column source set default 'app'::text;
+alter table public.feedback_trigger_state alter column counter set default 0;
 
-alter table public.fin_lessons alter column module_week set default 1;
+alter table public.feedback_trigger_state alter column shown_count set default 0;
+
+alter table public.feedback_trigger_state alter column consumed set default false;
+
+alter table public.feedback_trigger_state alter column meta set default '{}'::jsonb;
+
+alter table public.feedback_trigger_state alter column updated_at set default now();
 
 alter table public.fin_lessons alter column skill_codes set default '{}'::text[];
 
-alter table public.fin_lessons alter column theme_numbers set default '{}'::smallint[];
+alter table public.fin_lessons alter column module_week set default 1;
 
-alter table public.fin_lessons alter column status set default 'por_dar'::text;
+alter table public.fin_lessons alter column source set default 'app'::text;
+
+alter table public.fin_lessons alter column id set default gen_random_uuid();
 
 alter table public.fin_lessons alter column updated_at set default now();
 
 alter table public.fin_lessons alter column created_at set default now();
 
-alter table public.fin_lessons alter column id set default gen_random_uuid();
+alter table public.fin_lessons alter column status set default 'por_dar'::text;
 
-alter table public.fin_profiles alter column updated_at set default now();
-
-alter table public.fin_profiles alter column stage set default 'trilho'::text;
+alter table public.fin_lessons alter column theme_numbers set default '{}'::smallint[];
 
 alter table public.fin_profiles alter column ritual_weekday set default 6;
 
-alter table public.fin_profiles alter column character_mode set default 'generico'::text;
-
-alter table public.fin_profiles alter column started_on set default CURRENT_DATE;
+alter table public.fin_profiles alter column stage set default 'trilho'::text;
 
 alter table public.fin_profiles alter column created_at set default now();
 
-alter table public.fin_rituals alter column done set default true;
+alter table public.fin_profiles alter column started_on set default CURRENT_DATE;
 
-alter table public.fin_rituals alter column updated_at set default now();
+alter table public.fin_profiles alter column character_mode set default 'generico'::text;
 
-alter table public.fin_rituals alter column created_at set default now();
+alter table public.fin_profiles alter column updated_at set default now();
 
 alter table public.fin_rituals alter column floor_restored set default false;
 
 alter table public.fin_rituals alter column floor_used set default false;
 
+alter table public.fin_rituals alter column done set default true;
+
 alter table public.fin_rituals alter column id set default gen_random_uuid();
 
-alter table public.fin_signals alter column created_at set default now();
+alter table public.fin_rituals alter column updated_at set default now();
 
-alter table public.fin_signals alter column id set default gen_random_uuid();
+alter table public.fin_rituals alter column created_at set default now();
 
 alter table public.fin_signals alter column origin set default 'aula'::text;
 
+alter table public.fin_signals alter column id set default gen_random_uuid();
+
+alter table public.fin_signals alter column created_at set default now();
+
 alter table public.fin_signals alter column status set default 'pendente'::text;
-
-alter table public.fin_skill_events alter column observed_on set default CURRENT_DATE;
-
-alter table public.fin_skill_events alter column id set default gen_random_uuid();
 
 alter table public.fin_skill_events alter column created_at set default now();
 
+alter table public.fin_skill_events alter column id set default gen_random_uuid();
+
+alter table public.fin_skill_events alter column observed_on set default CURRENT_DATE;
+
 alter table public.fin_snapshots alter column created_at set default now();
+
+alter table public.fin_snapshots alter column id set default gen_random_uuid();
 
 alter table public.fin_snapshots alter column taken_on set default CURRENT_DATE;
 
 alter table public.fin_snapshots alter column answers set default '{}'::jsonb;
 
-alter table public.fin_snapshots alter column id set default gen_random_uuid();
+alter table public.forum_config alter column updated_at set default now();
 
-alter table public.literacy_progress alter column updated_at set default now();
+alter table public.forum_config alter column id set default true;
+
+alter table public.forum_config alter column aberto set default false;
+
+alter table public.forum_follows alter column user_id set default auth.uid();
+
+alter table public.forum_follows alter column last_read_at set default now();
+
+alter table public.forum_follows alter column muted set default false;
+
+alter table public.forum_posts alter column created_at set default now();
+
+alter table public.forum_posts alter column author_id set default auth.uid();
+
+alter table public.forum_posts alter column hidden set default false;
+
+alter table public.forum_posts alter column id set default gen_random_uuid();
+
+alter table public.forum_profiles alter column created_at set default now();
+
+alter table public.forum_profiles alter column updated_at set default now();
+
+alter table public.forum_profiles alter column user_id set default auth.uid();
+
+alter table public.forum_reports alter column reporter_id set default auth.uid();
+
+alter table public.forum_reports alter column created_at set default now();
+
+alter table public.forum_reports alter column status set default 'pendente'::text;
+
+alter table public.forum_reports alter column id set default gen_random_uuid();
+
+alter table public.forum_thanks alter column user_id set default auth.uid();
+
+alter table public.forum_thanks alter column created_at set default now();
+
+alter table public.forum_thanks alter column id set default gen_random_uuid();
+
+alter table public.forum_topics alter column last_activity_at set default now();
+
+alter table public.forum_topics alter column hidden set default false;
+
+alter table public.forum_topics alter column reply_count set default 0;
+
+alter table public.forum_topics alter column created_at set default now();
+
+alter table public.forum_topics alter column author_left set default false;
+
+alter table public.forum_topics alter column pinned set default false;
+
+alter table public.forum_topics alter column is_question set default false;
+
+alter table public.forum_topics alter column id set default gen_random_uuid();
+
+alter table public.forum_topics alter column author_id set default auth.uid();
 
 alter table public.literacy_progress alter column id set default gen_random_uuid();
 
 alter table public.literacy_progress alter column status set default 'not_started'::text;
 
-alter table public.methodologies alter column sort_order set default 0;
+alter table public.literacy_progress alter column updated_at set default now();
 
-alter table public.methodologies alter column keywords set default '{}'::text[];
+alter table public.methodologies alter column sort_order set default 0;
 
 alter table public.methodologies alter column id set default gen_random_uuid();
 
@@ -1227,25 +1646,27 @@ alter table public.methodologies alter column created_at set default now();
 
 alter table public.methodologies alter column is_active set default true;
 
-alter table public.methodology_activities alter column created_at set default now();
-
-alter table public.methodology_activities alter column sort_order set default 0;
+alter table public.methodologies alter column keywords set default '{}'::text[];
 
 alter table public.methodology_activities alter column materials set default '{}'::text[];
 
 alter table public.methodology_activities alter column id set default gen_random_uuid();
 
-alter table public.methodology_principles alter column sort_order set default 0;
+alter table public.methodology_activities alter column created_at set default now();
+
+alter table public.methodology_activities alter column sort_order set default 0;
 
 alter table public.methodology_principles alter column id set default gen_random_uuid();
 
 alter table public.methodology_principles alter column created_at set default now();
 
+alter table public.methodology_principles alter column sort_order set default 0;
+
 alter table public.mission_completions alter column points_earned set default 10;
 
-alter table public.mission_completions alter column id set default extensions.uuid_generate_v4();
-
 alter table public.mission_completions alter column completed_at set default now();
+
+alter table public.mission_completions alter column id set default extensions.uuid_generate_v4();
 
 alter table public.mission_rewards alter column created_at set default now();
 
@@ -1253,71 +1674,73 @@ alter table public.mission_rewards alter column id set default gen_random_uuid()
 
 alter table public.mission_rewards alter column is_active set default true;
 
-alter table public.nexseed_curriculum alter column source set default 'nexseed'::text;
-
 alter table public.nexseed_curriculum alter column created_at set default now();
 
 alter table public.nexseed_curriculum alter column is_active set default true;
 
+alter table public.nexseed_curriculum alter column source set default 'nexseed'::text;
+
 alter table public.nexseed_curriculum alter column id set default gen_random_uuid();
+
+alter table public.para_ti_leituras_lidas alter column lida_em set default now();
 
 alter table public.pilot_features alter column created_at set default now();
 
 alter table public.projects alter column created_at set default now();
 
-alter table public.projects alter column updated_at set default now();
-
-alter table public.projects alter column phases set default '[]'::jsonb;
-
 alter table public.projects alter column id set default extensions.uuid_generate_v4();
 
 alter table public.projects alter column status set default 'active'::text;
 
+alter table public.projects alter column phases set default '[]'::jsonb;
+
+alter table public.projects alter column updated_at set default now();
+
 alter table public.reward_redemptions alter column requested_at set default now();
 
-alter table public.reward_redemptions alter column id set default gen_random_uuid();
-
 alter table public.reward_redemptions alter column status set default 'pending'::text;
+
+alter table public.reward_redemptions alter column id set default gen_random_uuid();
 
 alter table public.sunday_reminders_sent alter column sent_at set default now();
 
 alter table public.team_admins alter column created_at set default now();
 
+alter table public.user_spaces alter column spaces set default ARRAY['nexseed'::text];
+
 alter table public.user_spaces alter column updated_at set default now();
 
 alter table public.user_spaces alter column created_at set default now();
 
-alter table public.user_spaces alter column spaces set default ARRAY['nexseed'::text];
-
-alter table public.weekly_plan_items alter column sort_order set default 0;
+alter table public.weekly_plan_items alter column id set default extensions.uuid_generate_v4();
 
 alter table public.weekly_plan_items alter column materials set default '{}'::text[];
 
-alter table public.weekly_plan_items alter column id set default extensions.uuid_generate_v4();
+alter table public.weekly_plan_items alter column is_friday_world set default false;
+
+alter table public.weekly_plan_items alter column sort_order set default 0;
 
 alter table public.weekly_plan_items alter column created_at set default now();
 
-alter table public.weekly_plan_items alter column is_friday_world set default false;
-
-alter table public.weekly_plans alter column status set default 'draft'::text;
-
 alter table public.weekly_plans alter column child_interests set default '{}'::jsonb;
-
-alter table public.weekly_plans alter column version set default 1;
-
-alter table public.weekly_plans alter column id set default extensions.uuid_generate_v4();
 
 alter table public.weekly_plans alter column updated_at set default now();
 
 alter table public.weekly_plans alter column created_at set default now();
 
-alter table public.world_missions alter column points set default 10;
+alter table public.weekly_plans alter column status set default 'draft'::text;
 
-alter table public.world_missions alter column id set default extensions.uuid_generate_v4();
+alter table public.weekly_plans alter column version set default 1;
+
+alter table public.weekly_plans alter column id set default extensions.uuid_generate_v4();
+
+alter table public.world_missions alter column created_at set default now();
 
 alter table public.world_missions alter column is_template set default false;
 
-alter table public.world_missions alter column created_at set default now();
+alter table public.world_missions alter column points set default 10;
+
+alter table public.world_missions alter column id set default extensions.uuid_generate_v4();
 
 alter table public.activities add constraint activities_extra_disciplines_len CHECK ((cardinality(extra_disciplines) <= 8));
 
@@ -1535,6 +1958,44 @@ alter table public.fin_snapshots add constraint fin_snapshots_kind_check CHECK (
 
 alter table public.fin_snapshots add constraint fin_snapshots_pkey PRIMARY KEY (id);
 
+alter table public.forum_config add constraint forum_config_id_check CHECK (id);
+
+alter table public.forum_config add constraint forum_config_pkey PRIMARY KEY (id);
+
+alter table public.forum_follows add constraint forum_follows_pkey PRIMARY KEY (topic_id, user_id);
+
+alter table public.forum_posts add constraint forum_posts_body_check CHECK (((char_length(btrim(body)) >= 1) AND (char_length(btrim(body)) <= 3000)));
+
+alter table public.forum_posts add constraint forum_posts_pkey PRIMARY KEY (id);
+
+alter table public.forum_profiles add constraint forum_profiles_about_check CHECK (((about IS NULL) OR (char_length(about) <= 200)));
+
+alter table public.forum_profiles add constraint forum_profiles_display_name_check CHECK (((char_length(btrim(display_name)) >= 2) AND (char_length(btrim(display_name)) <= 40)));
+
+alter table public.forum_profiles add constraint forum_profiles_pkey PRIMARY KEY (user_id);
+
+alter table public.forum_reports add constraint forum_reports_decision_note_check CHECK (((decision_note IS NULL) OR (char_length(decision_note) <= 300)));
+
+alter table public.forum_reports add constraint forum_reports_note_check CHECK (((note IS NULL) OR (char_length(note) <= 300)));
+
+alter table public.forum_reports add constraint forum_reports_pkey PRIMARY KEY (id);
+
+alter table public.forum_reports add constraint forum_reports_reason_check CHECK ((reason = ANY (ARRAY['crianca'::text, 'respeito'::text, 'publicidade'::text, 'outro'::text, 'revisao'::text])));
+
+alter table public.forum_reports add constraint forum_reports_status_check CHECK ((status = ANY (ARRAY['pendente'::text, 'mantido'::text, 'escondido'::text])));
+
+alter table public.forum_thanks add constraint forum_thanks_pkey PRIMARY KEY (id);
+
+alter table public.forum_topics add constraint forum_topics_body_check CHECK ((char_length(body) <= 3000));
+
+alter table public.forum_topics add constraint forum_topics_pkey PRIMARY KEY (id);
+
+alter table public.forum_topics add constraint forum_topics_region_check CHECK (((region IS NULL) OR (region = ANY (ARRAY['norte'::text, 'centro'::text, 'lisboa'::text, 'alentejo'::text, 'algarve'::text, 'acores'::text, 'madeira'::text]))));
+
+alter table public.forum_topics add constraint forum_topics_space_check CHECK ((space = ANY (ARRAY['apresentacoes'::text, 'estudo'::text, 'lei-e-escola'::text, 'dia-a-dia'::text, 'perto'::text])));
+
+alter table public.forum_topics add constraint forum_topics_title_check CHECK (((char_length(btrim(title)) >= 3) AND (char_length(btrim(title)) <= 100)));
+
 alter table public.literacy_progress add constraint literacy_progress_area_check CHECK ((area = ANY (ARRAY['financial'::text, 'digital'::text])));
 
 alter table public.literacy_progress add constraint literacy_progress_child_id_area_module_id_key UNIQUE (child_id, area, module_id);
@@ -1592,6 +2053,10 @@ alter table public.municipalities add constraint municipalities_pkey PRIMARY KEY
 alter table public.nexseed_curriculum add constraint nexseed_curriculum_difficulty_check CHECK ((difficulty = ANY (ARRAY['introdução'::text, 'consolidação'::text, 'extensão'::text])));
 
 alter table public.nexseed_curriculum add constraint nexseed_curriculum_pkey PRIMARY KEY (id);
+
+alter table public.para_ti_leituras_lidas add constraint para_ti_leituras_lidas_leitura_id_check CHECK ((leitura_id ~ '^[a-z0-9-]{1,80}$'::text));
+
+alter table public.para_ti_leituras_lidas add constraint para_ti_leituras_lidas_pkey PRIMARY KEY (user_id, leitura_id);
 
 alter table public.pilot_features add constraint pilot_features_pkey PRIMARY KEY (family_id, feature);
 
@@ -1737,13 +2202,47 @@ alter table public.fin_snapshots add constraint fin_snapshots_child_id_fkey FORE
 
 alter table public.fin_snapshots add constraint fin_snapshots_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
 
+alter table public.forum_follows add constraint forum_follows_topic_id_fkey FOREIGN KEY (topic_id) REFERENCES forum_topics(id) ON DELETE CASCADE;
+
+alter table public.forum_follows add constraint forum_follows_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+alter table public.forum_posts add constraint forum_posts_author_id_fkey FOREIGN KEY (author_id) REFERENCES forum_profiles(user_id) ON DELETE CASCADE;
+
+alter table public.forum_posts add constraint forum_posts_quoted_post_id_fkey FOREIGN KEY (quoted_post_id) REFERENCES forum_posts(id) ON DELETE SET NULL;
+
+alter table public.forum_posts add constraint forum_posts_topic_id_fkey FOREIGN KEY (topic_id) REFERENCES forum_topics(id) ON DELETE CASCADE;
+
+alter table public.forum_profiles add constraint forum_profiles_municipality_code_fkey FOREIGN KEY (municipality_code) REFERENCES municipalities(code);
+
+alter table public.forum_profiles add constraint forum_profiles_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+alter table public.forum_reports add constraint forum_reports_decided_by_fkey FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+
+alter table public.forum_reports add constraint forum_reports_post_id_fkey FOREIGN KEY (post_id) REFERENCES forum_posts(id) ON DELETE CASCADE;
+
+alter table public.forum_reports add constraint forum_reports_reporter_id_fkey FOREIGN KEY (reporter_id) REFERENCES auth.users(id) ON DELETE SET NULL;
+
+alter table public.forum_reports add constraint forum_reports_topic_id_fkey FOREIGN KEY (topic_id) REFERENCES forum_topics(id) ON DELETE CASCADE;
+
+alter table public.forum_thanks add constraint forum_thanks_post_id_fkey FOREIGN KEY (post_id) REFERENCES forum_posts(id) ON DELETE CASCADE;
+
+alter table public.forum_thanks add constraint forum_thanks_topic_id_fkey FOREIGN KEY (topic_id) REFERENCES forum_topics(id) ON DELETE CASCADE;
+
+alter table public.forum_thanks add constraint forum_thanks_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+alter table public.forum_topics add constraint forum_topics_author_id_fkey FOREIGN KEY (author_id) REFERENCES forum_profiles(user_id) ON DELETE SET NULL;
+
+alter table public.forum_topics add constraint forum_topics_municipality_code_fkey FOREIGN KEY (municipality_code) REFERENCES municipalities(code);
+
+alter table public.forum_topics add constraint forum_topics_solved_post_fkey FOREIGN KEY (solved_post_id) REFERENCES forum_posts(id) ON DELETE SET NULL;
+
 alter table public.literacy_progress add constraint literacy_progress_child_id_fkey FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE;
 
 alter table public.methodology_activities add constraint methodology_activities_methodology_id_fkey FOREIGN KEY (methodology_id) REFERENCES methodologies(id) ON DELETE CASCADE;
 
-alter table public.methodology_compatibility add constraint methodology_compatibility_methodology_a_id_fkey FOREIGN KEY (methodology_a_id) REFERENCES methodologies(id) ON DELETE CASCADE;
-
 alter table public.methodology_compatibility add constraint methodology_compatibility_methodology_b_id_fkey FOREIGN KEY (methodology_b_id) REFERENCES methodologies(id) ON DELETE CASCADE;
+
+alter table public.methodology_compatibility add constraint methodology_compatibility_methodology_a_id_fkey FOREIGN KEY (methodology_a_id) REFERENCES methodologies(id) ON DELETE CASCADE;
 
 alter table public.methodology_principles add constraint methodology_principles_methodology_id_fkey FOREIGN KEY (methodology_id) REFERENCES methodologies(id) ON DELETE CASCADE;
 
@@ -1752,6 +2251,10 @@ alter table public.mission_completions add constraint mission_completions_child_
 alter table public.mission_completions add constraint mission_completions_mission_id_fkey FOREIGN KEY (mission_id) REFERENCES world_missions(id) ON DELETE CASCADE;
 
 alter table public.mission_rewards add constraint mission_rewards_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
+
+alter table public.para_ti_leituras_lidas add constraint para_ti_leituras_lidas_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
+
+alter table public.para_ti_leituras_lidas add constraint para_ti_leituras_lidas_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 alter table public.pilot_features add constraint pilot_features_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
 
@@ -1845,6 +2348,22 @@ CREATE INDEX fin_skill_events_signal_id_idx ON public.fin_skill_events USING btr
 
 CREATE INDEX fin_snapshots_family_id_idx ON public.fin_snapshots USING btree (family_id);
 
+CREATE INDEX forum_follows_user_idx ON public.forum_follows USING btree (user_id);
+
+CREATE INDEX forum_posts_author_idx ON public.forum_posts USING btree (author_id, created_at);
+
+CREATE INDEX forum_posts_topic_idx ON public.forum_posts USING btree (topic_id, created_at);
+
+CREATE INDEX forum_reports_pending_idx ON public.forum_reports USING btree (status, created_at);
+
+CREATE UNIQUE INDEX forum_thanks_once_idx ON public.forum_thanks USING btree (topic_id, COALESCE(post_id, '00000000-0000-0000-0000-000000000000'::uuid), user_id);
+
+CREATE INDEX forum_topics_activity_idx ON public.forum_topics USING btree (last_activity_at DESC);
+
+CREATE INDEX forum_topics_author_idx ON public.forum_topics USING btree (author_id, created_at);
+
+CREATE INDEX forum_topics_space_idx ON public.forum_topics USING btree (space, last_activity_at DESC);
+
 CREATE INDEX idx_analytics_events_event_created ON public.analytics_events USING btree (event, created_at DESC);
 
 CREATE INDEX idx_analytics_events_family_created ON public.analytics_events USING btree (family_id, created_at DESC);
@@ -1919,6 +2438,8 @@ CREATE INDEX mission_completions_mission_id_idx ON public.mission_completions US
 
 CREATE INDEX mission_rewards_family_id_idx ON public.mission_rewards USING btree (family_id);
 
+CREATE INDEX para_ti_leituras_lidas_family_id_idx ON public.para_ti_leituras_lidas USING btree (family_id);
+
 CREATE INDEX projects_child_id_idx ON public.projects USING btree (child_id);
 
 CREATE INDEX projects_family_id_idx ON public.projects USING btree (family_id);
@@ -1934,6 +2455,24 @@ CREATE INDEX weekly_plan_items_plan_id_idx ON public.weekly_plan_items USING btr
 CREATE INDEX world_missions_family_id_idx ON public.world_missions USING btree (family_id);
 
 CREATE TRIGGER community_events_guard BEFORE UPDATE ON public.community_events FOR EACH ROW EXECUTE FUNCTION community_events_guard();
+
+CREATE TRIGGER forum_posts_after_insert AFTER INSERT ON public.forum_posts FOR EACH ROW EXECUTE FUNCTION forum_after_write();
+
+CREATE TRIGGER forum_posts_before_update BEFORE UPDATE ON public.forum_posts FOR EACH ROW EXECUTE FUNCTION forum_posts_before_update();
+
+CREATE TRIGGER forum_posts_daily_limit BEFORE INSERT ON public.forum_posts FOR EACH ROW EXECUTE FUNCTION forum_daily_limit();
+
+CREATE TRIGGER forum_posts_recount AFTER DELETE OR UPDATE OF hidden ON public.forum_posts FOR EACH ROW EXECUTE FUNCTION forum_posts_recount();
+
+CREATE TRIGGER forum_reports_after_insert AFTER INSERT ON public.forum_reports FOR EACH ROW EXECUTE FUNCTION forum_reports_after_insert();
+
+CREATE TRIGGER forum_topics_after_insert AFTER INSERT ON public.forum_topics FOR EACH ROW EXECUTE FUNCTION forum_after_write();
+
+CREATE TRIGGER forum_topics_after_update AFTER UPDATE ON public.forum_topics FOR EACH ROW EXECUTE FUNCTION forum_topics_after_update();
+
+CREATE TRIGGER forum_topics_before_update BEFORE UPDATE ON public.forum_topics FOR EACH ROW EXECUTE FUNCTION forum_topics_before_update();
+
+CREATE TRIGGER forum_topics_daily_limit BEFORE INSERT ON public.forum_topics FOR EACH ROW EXECUTE FUNCTION forum_daily_limit();
 
 CREATE TRIGGER on_auth_user_created_family AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION handle_new_user_family();
 
@@ -2013,6 +2552,20 @@ alter table public.fin_skill_events enable row level security;
 
 alter table public.fin_snapshots enable row level security;
 
+alter table public.forum_config enable row level security;
+
+alter table public.forum_follows enable row level security;
+
+alter table public.forum_posts enable row level security;
+
+alter table public.forum_profiles enable row level security;
+
+alter table public.forum_reports enable row level security;
+
+alter table public.forum_thanks enable row level security;
+
+alter table public.forum_topics enable row level security;
+
 alter table public.literacy_progress enable row level security;
 
 alter table public.methodologies enable row level security;
@@ -2030,6 +2583,8 @@ alter table public.mission_rewards enable row level security;
 alter table public.municipalities enable row level security;
 
 alter table public.nexseed_curriculum enable row level security;
+
+alter table public.para_ti_leituras_lidas enable row level security;
 
 alter table public.pilot_features enable row level security;
 
@@ -2183,6 +2738,42 @@ create policy fin_snapshots_own on public.fin_snapshots as permissive for ALL to
    FROM children
   WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id))))));
 
+create policy forum_config_read on public.forum_config as permissive for SELECT to authenticated using (true);
+
+create policy forum_follows_own on public.forum_follows as permissive for ALL to authenticated using ((user_id = ( SELECT auth.uid() AS uid))) with check (((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT forum_can_use() AS forum_can_use)));
+
+create policy forum_posts_delete_own on public.forum_posts as permissive for DELETE to authenticated using ((author_id = ( SELECT auth.uid() AS uid)));
+
+create policy forum_posts_insert_own on public.forum_posts as permissive for INSERT to authenticated with check ((( SELECT forum_can_use() AS forum_can_use) AND ( SELECT forum_has_profile() AS forum_has_profile) AND (author_id = ( SELECT auth.uid() AS uid)) AND (NOT hidden)));
+
+create policy forum_posts_read on public.forum_posts as permissive for SELECT to authenticated using ((( SELECT forum_can_use() AS forum_can_use) AND ((NOT hidden) OR (author_id = ( SELECT auth.uid() AS uid)) OR ( SELECT is_team_admin() AS is_team_admin))));
+
+create policy forum_posts_update_own on public.forum_posts as permissive for UPDATE to authenticated using (((author_id = ( SELECT auth.uid() AS uid)) AND ( SELECT forum_can_use() AS forum_can_use))) with check ((author_id = ( SELECT auth.uid() AS uid)));
+
+create policy forum_profiles_insert_own on public.forum_profiles as permissive for INSERT to authenticated with check (((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT forum_can_use() AS forum_can_use)));
+
+create policy forum_profiles_read on public.forum_profiles as permissive for SELECT to authenticated using (( SELECT forum_can_use() AS forum_can_use));
+
+create policy forum_profiles_update_own on public.forum_profiles as permissive for UPDATE to authenticated using ((user_id = ( SELECT auth.uid() AS uid))) with check ((user_id = ( SELECT auth.uid() AS uid)));
+
+create policy forum_reports_insert on public.forum_reports as permissive for INSERT to authenticated with check (((reporter_id = ( SELECT auth.uid() AS uid)) AND ( SELECT forum_can_use() AS forum_can_use) AND (status = 'pendente'::text) AND (reason <> 'revisao'::text)));
+
+create policy forum_reports_read_team on public.forum_reports as permissive for SELECT to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy forum_thanks_delete_own on public.forum_thanks as permissive for DELETE to authenticated using ((user_id = ( SELECT auth.uid() AS uid)));
+
+create policy forum_thanks_insert_own on public.forum_thanks as permissive for INSERT to authenticated with check (((user_id = ( SELECT auth.uid() AS uid)) AND ( SELECT forum_can_use() AS forum_can_use)));
+
+create policy forum_thanks_read on public.forum_thanks as permissive for SELECT to authenticated using (( SELECT forum_can_use() AS forum_can_use));
+
+create policy forum_topics_delete_own on public.forum_topics as permissive for DELETE to authenticated using ((author_id = ( SELECT auth.uid() AS uid)));
+
+create policy forum_topics_insert_own on public.forum_topics as permissive for INSERT to authenticated with check ((( SELECT forum_can_use() AS forum_can_use) AND ( SELECT forum_has_profile() AS forum_has_profile) AND (author_id = ( SELECT auth.uid() AS uid)) AND (NOT hidden) AND (NOT pinned) AND (solved_post_id IS NULL) AND (NOT author_left)));
+
+create policy forum_topics_read on public.forum_topics as permissive for SELECT to authenticated using ((( SELECT forum_can_use() AS forum_can_use) AND ((NOT hidden) OR (author_id = ( SELECT auth.uid() AS uid)) OR ( SELECT is_team_admin() AS is_team_admin))));
+
+create policy forum_topics_update_own on public.forum_topics as permissive for UPDATE to authenticated using (((author_id = ( SELECT auth.uid() AS uid)) AND ( SELECT forum_can_use() AS forum_can_use))) with check ((author_id = ( SELECT auth.uid() AS uid)));
+
 create policy family_literacy_progress on public.literacy_progress as permissive for ALL to public using ((child_id IN ( SELECT children.id
    FROM children
   WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id))))) with check ((child_id IN ( SELECT children.id
@@ -2206,6 +2797,12 @@ create policy family_mission_rewards on public.mission_rewards as permissive for
 create policy municipalities_read on public.municipalities as permissive for SELECT to public using (true);
 
 create policy "Leitura pública do currículo NexSeed" on public.nexseed_curriculum as permissive for SELECT to public using (true);
+
+create policy para_ti_lidas_delete_own on public.para_ti_leituras_lidas as permissive for DELETE to authenticated using ((user_id = ( SELECT auth.uid() AS uid)));
+
+create policy para_ti_lidas_insert_own on public.para_ti_leituras_lidas as permissive for INSERT to authenticated with check (((user_id = ( SELECT auth.uid() AS uid)) AND (family_id = ( SELECT my_family_id() AS my_family_id))));
+
+create policy para_ti_lidas_select_own on public.para_ti_leituras_lidas as permissive for SELECT to authenticated using ((user_id = ( SELECT auth.uid() AS uid)));
 
 create policy pilot_features_read_own on public.pilot_features as permissive for SELECT to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
@@ -2433,6 +3030,48 @@ grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.fin_snapshots to service_role;
 
+grant SELECT, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_config to anon;
+
+grant SELECT, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_config to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_config to service_role;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_follows to anon;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_follows to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_follows to service_role;
+
+grant INSERT, SELECT, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_posts to anon;
+
+grant INSERT, SELECT, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_posts to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_posts to service_role;
+
+grant INSERT, SELECT, UPDATE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_profiles to anon;
+
+grant INSERT, SELECT, UPDATE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_profiles to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_profiles to service_role;
+
+grant INSERT, SELECT, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_reports to anon;
+
+grant INSERT, SELECT, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_reports to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_reports to service_role;
+
+grant INSERT, SELECT, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_thanks to anon;
+
+grant INSERT, SELECT, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_thanks to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_thanks to service_role;
+
+grant INSERT, SELECT, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_topics to anon;
+
+grant INSERT, SELECT, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_topics to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.forum_topics to service_role;
+
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.literacy_progress to anon;
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.literacy_progress to authenticated;
@@ -2486,6 +3125,10 @@ grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.nexseed_curriculum to authenticated;
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.nexseed_curriculum to service_role;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.para_ti_leituras_lidas to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.para_ti_leituras_lidas to service_role;
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.pilot_features to anon;
 
@@ -2550,6 +3193,34 @@ revoke all on function ai_quota_take(integer) from public, anon, authenticated; 
 revoke all on function bump_trigger_counter(text) from public, anon, authenticated; grant execute on function bump_trigger_counter(text) to authenticated; grant execute on function bump_trigger_counter(text) to service_role;
 
 revoke all on function community_events_guard() from public, anon, authenticated; grant execute on function community_events_guard() to public; grant execute on function community_events_guard() to anon; grant execute on function community_events_guard() to authenticated; grant execute on function community_events_guard() to service_role;
+
+revoke all on function forum_after_write() from public, anon, authenticated; grant execute on function forum_after_write() to service_role;
+
+revoke all on function forum_can_use() from public, anon, authenticated; grant execute on function forum_can_use() to authenticated; grant execute on function forum_can_use() to service_role;
+
+revoke all on function forum_daily_limit() from public, anon, authenticated; grant execute on function forum_daily_limit() to service_role;
+
+revoke all on function forum_has_profile() from public, anon, authenticated; grant execute on function forum_has_profile() to authenticated; grant execute on function forum_has_profile() to service_role;
+
+revoke all on function forum_moderate(uuid,text,text) from public, anon, authenticated; grant execute on function forum_moderate(uuid,text,text) to authenticated; grant execute on function forum_moderate(uuid,text,text) to service_role;
+
+revoke all on function forum_posts_before_update() from public, anon, authenticated; grant execute on function forum_posts_before_update() to service_role;
+
+revoke all on function forum_posts_recount() from public, anon, authenticated; grant execute on function forum_posts_recount() to service_role;
+
+revoke all on function forum_reports_after_insert() from public, anon, authenticated; grant execute on function forum_reports_after_insert() to service_role;
+
+revoke all on function forum_set_open(boolean) from public, anon, authenticated; grant execute on function forum_set_open(boolean) to authenticated; grant execute on function forum_set_open(boolean) to service_role;
+
+revoke all on function forum_set_pinned(uuid,boolean) from public, anon, authenticated; grant execute on function forum_set_pinned(uuid,boolean) to authenticated; grant execute on function forum_set_pinned(uuid,boolean) to service_role;
+
+revoke all on function forum_team_ids() from public, anon, authenticated; grant execute on function forum_team_ids() to authenticated; grant execute on function forum_team_ids() to service_role;
+
+revoke all on function forum_topics_after_update() from public, anon, authenticated; grant execute on function forum_topics_after_update() to service_role;
+
+revoke all on function forum_topics_before_update() from public, anon, authenticated; grant execute on function forum_topics_before_update() to service_role;
+
+revoke all on function forum_unread_count() from public, anon, authenticated; grant execute on function forum_unread_count() to authenticated; grant execute on function forum_unread_count() to service_role;
 
 revoke all on function handle_new_user_family() from public, anon, authenticated; grant execute on function handle_new_user_family() to service_role;
 

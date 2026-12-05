@@ -28,6 +28,17 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 ### Testes NexSeed (5 dez, I-48, logótipo em todos os sítios)
 - Na caixa do V-149, acrescentar o mesmo texto.
 
+### NexSeed | Backlog (5 dez, migrações 048 e 049 aplicadas)
+- **I-46**, coluna Estado: substituir `Migração 048 por aplicar (prompt para o Antigravity dado no chat a 5 dez); sem ela, o visto fica só no browser` por `Migração 048 aplicada a 5 dez: o visto fica guardado em todos os dispositivos`.
+- **I-47**, coluna Estado: substituir `⚠️ Invisível para todos até se aplicar a migração 049 (por aplicar: precisa de uma sessão com os tokens da produção); depois, ` por `Migração 049 aplicada a 5 dez (Fórum fechado: aberto = false); `; substituir `Até lá, nexseed.pt/direitos mostra "Fórum: em breve" também à equipa.` por `Até lá, as famílias veem "Fórum: em breve"; a equipa já vê o Fórum.`; em "Falta:", tirar `aplicar a 049, `.
+
+### Missões do Gil (5 dez, migrações 048 e 049 aplicadas)
+- Caixa "Aplicar a migração 048 (Para ti)": marcar como feita, com a nota `Aplicada pelo Claude a 5 dez (ensaio com rollback e depois commit; RLS e 3 políticas confirmadas; snapshot e tipos atualizados)`.
+- Caixa "Ligar o Fórum (I-47)", ponto 1: marcar como feito, com a nota `048 e 049 aplicadas pelo Claude a 5 dez, por ordem (ensaio das duas com rollback; depois commit); 7 tabelas forum_* com RLS, 14 funções, Fórum fechado; snapshot e tipos atualizados`. Os pontos 2 a 5 continuam por fazer.
+
+### Sheet de proveniência (5 dez, migrações 048 e 049)
+O commit e o merge deste registo (ramo `chore/048-049-aplicadas`) entram na entrada seguinte, com Spec `I-46 e I-47` e Aprovado por `Elton (5 dez 2026, no chat: aplicar a 048; "consegues fazer a migração 049?")`.
+
 ### NexSeed | Backlog (5 dez, I-48 logótipo da Financinhas)
 - Secção E11 · Financinhas, a seguir à última linha I, linha nova (vai para ✅ FEITO; texto igual ao do `BACKLOG.md`): `I-48 | Financinhas: novo logótipo (mealheiro com uma moeda por cima, a traço branco num círculo verde-azulado, no estilo do logótipo NexSeed) em vez da moeda cor de laranja com rebento; e a Financinhas sai da barra lateral da NexSeed ("Aprender"): é um espaço à parte e entra-se pelo interruptor do topo | Elton, 5 dez | M/B | S | Publicado a 5 dez. V-149`
 - Tabela "Para testar", linha nova: `V-149 | Menu da NexSeed e espaço Financinhas | Ver a barra à esquerda da NexSeed; mudar para Financinhas no interruptor do topo | A Financinhas já não aparece em "Aprender"; entra-se só pelo interruptor. No espaço Financinhas, o logótipo é um círculo verde-azulado com um mealheiro e uma moeda por cima, a branco (I-48)`
