@@ -21,6 +21,15 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (5 dez, T-22)
+- Linha nova na secção E8 · Correções rápidas (feito, vai para ✅ FEITO): `T-22 | Ao entrar, aparecia "Sem acesso à família"; ao abrir uma página, "Failed to fetch dynamically imported module" | Elton, 5 dez (chat) | A/A | S | Publicado a 5 dez: a app espera pela família e tenta de novo se a rede falhar; quando há versão nova, recarrega sozinha. V-130, V-131`
+- Tabela "Para testar", linhas novas:
+  - `V-130 | Entrar em nexseed.pt (várias vezes, também no telemóvel) | Abrir a app já com sessão iniciada | Círculo a carregar e depois o Início; nunca "Sem acesso à família" (T-22)`
+  - `V-131 | Qualquer página, com a app aberta antes de uma publicação nova | Depois de uma publicação, abrir o Financinhas ou o Planeador | A página recarrega sozinha e abre, sem erro (T-22)`
+
+### Sheet de proveniência (5 dez, T-22)
+Mesmas colunas da entrada do I-45. Spec `T-22 (BACKLOG.md)`; no merge, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026; pedido no chat a 5 dez)`, Data de aprovação `2026-12-05`. Os hashes ficam no histórico do `main` (commit `fix: T-22 …` e o merge seguinte).
+
 ### NexSeed | Backlog (5 dez, I-45 fase 1)
 - Linha nova na secção E11 · Financinhas (por fazer, fica na E11): `I-45 | Separar a navegação da NexSeed e da Financinhas: a família liga ou desliga a Financinhas; cada adulto escolhe NexSeed, Financinhas ou as duas | Elton, 5 dez | A/A | L | Fase 1 publicada a 5 dez: migração 047; Definições › "O que uso na app"; menu, Planeador, Relatórios, manual e PDF do email só mostram a Financinhas a quem a usa. Fases 2 a 5 em curso. V-119`
 - Tabela "Para testar", linha nova: `V-119 | Definições › O que uso na app (conta do Elton e da Andrea) | O Elton desmarca "NexSeed"; a Andrea desmarca "Financinhas" | A Andrea deixa de ver a Financinhas; a família continua com ela e o Elton continua a vê-la (I-45)`

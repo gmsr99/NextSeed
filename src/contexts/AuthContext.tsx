@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { track } from "@/lib/analytics";
@@ -13,6 +13,8 @@ interface AuthContextValue {
   registeredAt: string | null;
   /** True se o utilizador é o dono da família (não um adulto convidado). */
   isOwner: boolean;
+  /** True se a família não carregou por erro (rede, servidor), ao contrário de "não tem família". */
+  familyError: boolean;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signUp: (email: string, password: string, familyName: string, consentedAt: string) => Promise<{ error: string | null }>;
@@ -36,57 +38,99 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setFamily((prev) => (prev && next && JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
   const [registeredAt, setRegisteredAt] = useState<string | null>(null);
   const [isOwner, setIsOwner] = useState(false);
-  const [loading, setLoading] = useState(true);
+  // A sessão vem do armazenamento local (rápido); a família vem do servidor.
+  // "loading" só termina quando as duas estão resolvidas para o utilizador
+  // atual: antes, o ecrã "Sem acesso à família" aparecia nesse intervalo.
+  const [authReady, setAuthReady] = useState(false);
+  const [familyFor, setFamilyFor] = useState<string | null>(null);
+  const [familyError, setFamilyError] = useState(false);
+  const loadSeq = useRef(0);
+  const familyRef = useRef<Family | null>(null);
+  familyRef.current = family;
 
-  const loadFamily = async (userId: string) => {
+  const fetchFamilyOnce = async (userId: string) => {
     // Verifica se é o dono da família
-    const { data: owned } = await supabase
+    const { data: owned, error: ownedError } = await supabase
       .from("families")
       .select("*")
       .eq("user_id", userId)
       .maybeSingle();
-
-    if (owned) {
-      keepFamily(owned as Family);
-      setRegisteredAt((owned as Family).created_at ?? null);
-      setIsOwner(true);
-      return;
-    }
+    if (ownedError) throw ownedError;
+    if (owned) return { family: owned as Family, registeredAt: (owned as Family).created_at ?? null, isOwner: true };
 
     // Verifica se é membro convidado
-    const { data: membership } = await supabase
+    const { data: membership, error: memberError } = await supabase
       .from("family_members")
       .select("joined_at, families(*)")
       .eq("user_id", userId)
+      .limit(1)
       .maybeSingle();
+    if (memberError) throw memberError;
+    return {
+      family: (membership?.families as unknown as Family) ?? null,
+      registeredAt: membership?.joined_at ?? null,
+      isOwner: false,
+    };
+  };
 
-    keepFamily((membership?.families as unknown as Family) ?? null);
-    setRegisteredAt(membership?.joined_at ?? null);
-    setIsOwner(false);
+  const loadFamily = async (userId: string) => {
+    const seq = ++loadSeq.current;
+    // Falhas de rede ou do servidor não querem dizer "sem família": tentar
+    // de novo algumas vezes antes de desistir.
+    const delays = [0, 600, 1500, 3000];
+    let lastError: unknown = null;
+    for (const delay of delays) {
+      if (delay) await new Promise((r) => setTimeout(r, delay));
+      if (seq !== loadSeq.current) return;
+      try {
+        const result = await fetchFamilyOnce(userId);
+        if (seq !== loadSeq.current) return;
+        keepFamily(result.family);
+        setRegisteredAt(result.registeredAt);
+        setIsOwner(result.isOwner);
+        setFamilyError(false);
+        setFamilyFor(userId);
+        return;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    if (seq !== loadSeq.current) return;
+    console.error("[NexSeed] Falha ao carregar a família", lastError);
+    // Se já havia família carregada (ex.: regresso ao primeiro plano), mantém-na.
+    if (!familyRef.current) setFamilyError(true);
+    setFamilyFor(userId);
   };
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) loadFamily(session.user.id);
-      setLoading(false);
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const apply = (session: Session | null) => {
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
         loadFamily(session.user.id);
       } else {
+        loadSeq.current++;
         setFamily(null);
         setRegisteredAt(null);
         setIsOwner(false);
+        setFamilyError(false);
+        setFamilyFor(null);
       }
+      setAuthReady(true);
+    };
+
+    supabase.auth.getSession().then(({ data: { session } }) => apply(session));
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Chamar o Supabase dentro deste callback pode bloquear o cliente
+      // (recomendação da própria Supabase): adia-se para fora dele.
+      setTimeout(() => apply(session), 0);
     });
 
     return () => subscription.unsubscribe();
   }, []);
+
+  const loading = !authReady || (!!session?.user && familyFor !== session.user.id);
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -170,7 +214,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ session, user, family, registeredAt, isOwner, loading, signIn, signUp, signOut, updateFamilyName, updateOnboarding, deleteAccount, reloadFamily }}>
+    <AuthContext.Provider value={{ session, user, family, registeredAt, isOwner, familyError, loading, signIn, signUp, signOut, updateFamilyName, updateOnboarding, deleteAccount, reloadFamily }}>
       {children}
     </AuthContext.Provider>
   );
