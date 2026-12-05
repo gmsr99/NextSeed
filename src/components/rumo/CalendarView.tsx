@@ -1,13 +1,10 @@
-// Rumo do ano (P-13 fase 1): o ano letivo semana a semana, calculado a partir
-// do currículo. A família vê o ano inteiro de uma vez e o plano semanal segue
+// Rumo do ano › Calendário (P-13; P-46: vista dentro do separador único).
+// O ano letivo semana a semana, calculado a partir do currículo. A família vê o ano inteiro de uma vez e o plano semanal segue
 // este rumo, sem lhe perguntar o que quer ensinar (doc 10, INS-14).
 import { createContext, useContext, useState } from "react";
 import { Link } from "react-router-dom";
-import { Map as MapIcon, CheckCircle2, Circle, Clock, CalendarDays, Sparkles, BookMarked, Download, Users } from "lucide-react";
-import { motion } from "framer-motion";
-import AppLayout from "@/components/AppLayout";
+import { Map as MapIcon, CheckCircle2, Circle, Clock, CalendarDays, Sparkles, BookMarked, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { yearOverview } from "@/lib/yearOverview";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +31,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useReviewCounts } from "@/hooks/useReviewCounts";
 import { isOnHold, REVIEW_HOLD_AFTER } from "@/lib/dashboard";
+import { FAMILY } from "@/lib/rumo";
 
 const PERIOD_LABELS: Record<Period, string> = { "1": "1.º período", "2": "2.º período", "3": "3.º período" };
 const PERIODS: Period[] = ["1", "2", "3"];
@@ -213,7 +211,6 @@ function ByDiscipline({ plan, status }: { plan: AnnualPlan; status: Status }) {
   );
 }
 
-const FAMILY = "__familia__";
 
 /** P-24: as crianças lado a lado, semana a semana, com o que podem fazer juntas. */
 function FamilyWeekCard({ row, isCurrent, isPast, progress }: {
@@ -355,11 +352,11 @@ function PaceLine({ plan, status }: { plan?: AnnualPlan; status: Status }) {
   );
 }
 
-export default function RoteiroAnual() {
+/** Vista Calendário. A criança escolhida vem da página (seletor partilhado). */
+export default function CalendarView({ selectedId }: { selectedId: string }) {
   const { children } = useChildren();
   const today = new Date();
   const { plans, progress, isLoading } = useAnnualPlans(children, today);
-  const [selectedId, setSelectedId] = useState<string>("");
   const [tab, setTab] = useState<string>("ano");
   const [closing, setClosing] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -419,36 +416,7 @@ export default function RoteiroAnual() {
   const yearRoundCount = plan ? Object.values(plan.yearRound).flat().length : 0;
 
   return (
-    <AppLayout>
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-3xl space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-          <div className="flex-1">
-            <h1 className="flex items-center gap-2 font-heading text-3xl font-bold text-foreground">
-              <MapIcon className="h-7 w-7 text-primary" /> Rumo do ano
-            </h1>
-            <p className="mt-1 text-muted-foreground">
-              O ano inteiro, semana a semana. A NexSeed distribui o currículo pelas semanas e o plano semanal segue este rumo.
-            </p>
-          </div>
-          {children.length > 1 && (selected || familyView) && (
-            <Select value={familyView ? FAMILY : selected!.id} onValueChange={setSelectedId}>
-              <SelectTrigger className="w-[180px]" aria-label="Criança">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {withPlan.length > 1 && (
-                  <SelectItem value={FAMILY}>
-                    <span className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5" /> A família</span>
-                  </SelectItem>
-                )}
-                {children.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        </div>
-
+      <div className="space-y-6">
         {isLoading && (
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (
@@ -632,7 +600,6 @@ export default function RoteiroAnual() {
             dívida: se uma semana correr de outra maneira, ele continua aqui e o plano semanal ajusta-se ao que já está dominado.
           </p>
         )}
-      </motion.div>
-    </AppLayout>
+      </div>
   );
 }

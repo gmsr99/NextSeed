@@ -25,9 +25,10 @@ import { GC_DISCIPLINE_LABELS } from '@/lib/gcConstants';
 import { DISCIPLINE_LABELS } from '@/lib/planGenerator';
 import { cn } from '@/lib/utils';
 import {
-  weekSummary, paceState, paceSentence, PACE_LABEL, shouldOfferClose,
+  weekSummary, paceState, PACE_LABEL, shouldOfferClose,
   type PaceState, type WeekState,
 } from '@/lib/dashboard';
+import { PACE_TONE } from '@/lib/paceTones';
 
 function greeting() {
   const h = new Date().getHours();
@@ -50,22 +51,6 @@ const WEEK_TONE: Record<WeekState, string> = {
   quase: 'border-amber-200 bg-amber-50/70 text-amber-900',
   por_preparar: 'border-border bg-card text-foreground',
   preparada: 'border-border bg-card text-foreground',
-};
-
-const PACE_TONE: Record<PaceState, string> = {
-  bom: 'border-emerald-200 bg-emerald-50/70 text-emerald-900',
-  folga: 'border-amber-200 bg-amber-50/70 text-amber-900',
-  ajuste: 'border-rose-200 bg-rose-50/70 text-rose-900',
-  a_ganhar: 'border-border bg-card text-foreground',
-  sem_marcas: 'border-border bg-card text-foreground',
-};
-
-const BAR_TONE: Record<PaceState, string> = {
-  bom: 'bg-emerald-500',
-  folga: 'bg-amber-500',
-  ajuste: 'bg-rose-500',
-  a_ganhar: 'bg-primary/60',
-  sem_marcas: 'bg-primary/60',
 };
 
 const labelOf = (d: string) => GC_DISCIPLINE_LABELS[d] ?? d;
@@ -95,7 +80,7 @@ export default function Index() {
   const [traditionSeen, setTraditionSeen] = useState(() => readFlag('nexseed:tradicao-aviso'));
   const showTraditionNotice = fam.invited && !fam.tradition && !fam.isLoading && !traditionSeen;
 
-  const [open, setOpen] = useState<'semana' | 'ano' | null>(null);
+  const [open, setOpen] = useState<'semana' | null>(null);
   const [closing, setClosing] = useState(false);
   const closedKey = closeShownKey(weekStart);
   const [closed, setClosed] = useState(() => readFlag(closedKey));
@@ -255,8 +240,9 @@ export default function Index() {
             </p>
             <ChevronDown className={cn('mt-1 h-4 w-4 opacity-50 transition-transform', open === 'semana' && 'rotate-180')} />
           </button>
+          {/* P-46: a caixa "O ano" abre o Rumo do ano (Calendário), com o ritmo na faixa do topo */}
           <button
-            type="button" onClick={() => setOpen(open === 'ano' ? null : 'ano')} aria-expanded={open === 'ano'}
+            type="button" onClick={() => navigate('/roteiro-anual/calendario?origem=inicio')}
             className={cn('rounded-2xl border p-4 text-left transition-shadow hover:shadow-soft', yearState ? PACE_TONE[yearState] : 'border-border bg-card')}
           >
             <p className="text-xs font-medium uppercase tracking-wider opacity-70">O ano</p>
@@ -264,7 +250,7 @@ export default function Index() {
             <p className="text-sm opacity-80">
               {clock ? (clock.current ? `semana ${clock.current} de ${clock.totalWeeks}` : 'semana de pausa') : 'falta o ano da criança'}
             </p>
-            <ChevronDown className={cn('mt-1 h-4 w-4 opacity-50 transition-transform', open === 'ano' && 'rotate-180')} />
+            <ArrowRight className="mt-1 h-4 w-4 opacity-50" aria-hidden />
           </button>
         </section>
 
@@ -318,57 +304,6 @@ export default function Index() {
                 </p>
                 <Attention rows={year.rows.map((r) => ({ name: r.child.name, n: r.steps.consolidating }))} />
                 <p className="text-xs text-muted-foreground">O que não for dado passa para a semana seguinte.</p>
-              </div>
-            </motion.section>
-          )}
-          {open === 'ano' && (
-            <motion.section key="ano" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden">
-              <div className="rounded-2xl bg-card shadow-soft p-5 space-y-5">
-                {!clock || year.rows.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">O ritmo do ano aparece quando a criança tem o ano escolar definido ou um manual com índice.</p>
-                ) : (
-                  <>
-                    {yearState === 'sem_marcas' ? (
-                      <p className="text-sm text-muted-foreground">Ainda não há temas marcados como dados. Ao fechar a semana, o ritmo do ano aparece aqui.</p>
-                    ) : yearState && <p className="text-sm text-foreground">{paceSentence(year.total, clock)}</p>}
-                    {year.rows.map((r) => (
-                      <div key={r.child.id} className="space-y-2">
-                        {year.rows.length > 1 && <p className="font-semibold text-foreground">{r.child.name}</p>}
-                        {r.disciplines.map((d) => {
-                          const st = paceState(d, clock);
-                          const pct = Math.round((d.given / d.total) * 100);
-                          const mark = Math.min(100, Math.round((d.plannedByNow / d.total) * 100));
-                          return (
-                            <div key={d.discipline} className="space-y-1">
-                              <div className="flex items-baseline justify-between gap-2 text-sm">
-                                <span className="font-medium">{labelOf(d.discipline)}{d.manual ? <span className="text-muted-foreground font-normal"> · {d.manual}</span> : null}</span>
-                                <span className="text-xs text-muted-foreground">{d.given} de {d.total} · {PACE_LABEL[st]}</span>
-                              </div>
-                              <div className="relative h-2 rounded-full bg-muted overflow-hidden" aria-hidden>
-                                <div className={cn('h-full rounded-full', BAR_TONE[st])} style={{ width: `${pct}%` }} />
-                                <div className="absolute top-0 h-full w-0.5 bg-foreground/40" style={{ left: `${mark}%` }} title="previsto até hoje" />
-                              </div>
-                            </div>
-                          );
-                        })}
-                        {r.steps.consolidating > 0 && (
-                          <p className="text-xs text-muted-foreground">a consolidar: {r.steps.consolidating} {r.steps.consolidating === 1 ? 'tema' : 'temas'}</p>
-                        )}
-                      </div>
-                    ))}
-                    <p className="text-xs text-muted-foreground">A barra é o que foi dado; o traço, o que o rumo previa até hoje.</p>
-                    {yearState === 'ajuste' || year.rows.some((r) => r.disciplines.some((d) => paceState(d, clock) === 'ajuste')) ? (
-                      <Button variant="outline" size="sm" onClick={() => navigate('/roteiro-anual')}>
-                        Acertar o rumo <ArrowRight className="w-4 h-4 ml-1" />
-                      </Button>
-                    ) : (
-                      <Button variant="ghost" size="sm" onClick={() => navigate('/roteiro-anual')}>
-                        Ver o rumo do ano <ArrowRight className="w-4 h-4 ml-1" />
-                      </Button>
-                    )}
-                  </>
-                )}
               </div>
             </motion.section>
           )}

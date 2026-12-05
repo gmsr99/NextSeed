@@ -31,14 +31,15 @@ const SettingsPage      = React.lazy(() => import("./pages/SettingsPage"));
 const CreativeEngine    = React.lazy(() => import("./pages/CreativeEngine"));
 const Financinhas = React.lazy(() => import("./pages/Financinhas"));
 const DigitalLiteracy   = React.lazy(() => import("./pages/DigitalLiteracy"));
-const LearningAreas     = React.lazy(() => import("./pages/LearningAreas"));
 const WorldMissions     = React.lazy(() => import("./pages/WorldMissions"));
 const ChildWeek         = React.lazy(() => import("./pages/ChildWeek"));
 const Extracurricular   = React.lazy(() => import("./pages/Extracurricular"));
 const AcceptInvite      = React.lazy(() => import("./pages/AcceptInvite"));
 const Metodologias      = React.lazy(() => import("./pages/Metodologias"));
 const Direitos          = React.lazy(() => import("./pages/Direitos"));
-const RoteiroAnual      = React.lazy(() => import("./pages/RoteiroAnual"));
+const RumoDoAno         = React.lazy(() => import("./pages/RumoDoAno"));
+const RumoIndex         = React.lazy(() => import("./pages/RumoDoAno").then((m) => ({ default: m.RumoIndex })));
+const LegacyAreasRedirect = React.lazy(() => import("./pages/RumoDoAno").then((m) => ({ default: m.LegacyAreasRedirect })));
 const Manual            = React.lazy(() => import("./pages/Manual"));
 const Onboarding        = React.lazy(() => import("./pages/Onboarding"));
 const PrivacyPolicy     = React.lazy(() => import("./pages/PrivacyPolicy"));
@@ -190,7 +191,8 @@ function AppRoutes() {
         <Route path="/"               element={<ProtectedRoute><Index /></ProtectedRoute>} />
         <Route path="/weekly-planner" element={<ProtectedRoute><WeeklyPlanner /></ProtectedRoute>} />
         <Route path="/children"       element={<ProtectedRoute><Children /></ProtectedRoute>} />
-        <Route path="/curriculum"     element={<Navigate to="/learning-areas" replace />} />
+        {/* P-46: as Áreas de Aprendizagem são agora a vista Áreas do Rumo do ano */}
+        <Route path="/curriculum"     element={<LegacyAreasRedirect />} />
         <Route path="/activities"     element={<ProtectedRoute><Activities /></ProtectedRoute>} />
         <Route path="/creative-engine"element={<ProtectedRoute><CreativeEngine /></ProtectedRoute>} />
         <Route path="/projects"       element={<ProtectedRoute><Projects /></ProtectedRoute>} />
@@ -206,8 +208,9 @@ function AppRoutes() {
         <Route path="/settings"       element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
         <Route path="/metodologias"   element={<ProtectedRoute><Metodologias /></ProtectedRoute>} />
         <Route path="/direitos"       element={<ProtectedRoute><Direitos /></ProtectedRoute>} />
-        <Route path="/learning-areas" element={<ProtectedRoute><LearningAreas /></ProtectedRoute>} />
-        <Route path="/roteiro-anual"  element={<ProtectedRoute><RoteiroAnual /></ProtectedRoute>} />
+        <Route path="/learning-areas" element={<LegacyAreasRedirect />} />
+        <Route path="/roteiro-anual"  element={<ProtectedRoute><RumoIndex /></ProtectedRoute>} />
+        <Route path="/roteiro-anual/:vista" element={<ProtectedRoute><RumoDoAno /></ProtectedRoute>} />
         <Route path="/ajuda"          element={<ProtectedRoute><Manual /></ProtectedRoute>} />
         <Route path="/ajuda/:slug"    element={<ProtectedRoute><Manual /></ProtectedRoute>} />
         <Route path="/onboarding"     element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />

@@ -1,9 +1,10 @@
+// Rumo do ano › Áreas (antes "Áreas de Aprendizagem"; P-46: vista dentro do
+// separador único). Disciplinas, conteúdos e estados da criança escolhida.
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Loader2, BookOpen, ChevronDown, ChevronRight, CheckCircle2, Circle, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import AppLayout from "@/components/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useChildren } from "@/hooks/useChildren";
@@ -41,6 +42,8 @@ function RatingPicker({
         <button
           key={status}
           title={label}
+          aria-label={`${label}: ${item.content}`}
+          aria-pressed={current === status}
           disabled={saving}
           onClick={() => onRate(item.id, status)}
           className={cn(
@@ -191,23 +194,26 @@ function DisciplinePanel({
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 
-export default function LearningAreas() {
+/** Vista Áreas. A criança vem da página (seletor partilhado); a disciplina, do endereço. */
+export default function AreasView({ selectedId }: { selectedId: string }) {
   const { children, isLoading: childrenLoading } = useChildren();
-  const [selectedChildId, setSelectedChildId] = useState<string>("__first__");
   const [saving, setSaving] = useState(false);
-  const [activeDisc, setActiveDisc] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const activeDisc = params.get("disciplina");
+  const setActiveDisc = (d: string | null) => {
+    const next = new URLSearchParams(params);
+    if (d) next.set("disciplina", d); else next.delete("disciplina");
+    setParams(next, { replace: true });
+  };
 
-  const child = selectedChildId === "__first__" ? children[0] : children.find((c) => c.id === selectedChildId);
+  // "A família" (só no Calendário) ou nenhuma escolha: a primeira criança
+  const child = children.find((c) => c.id === selectedId) ?? children[0];
 
   const { grouped, isLoading, hasData, upsertProgress } = useChildCurriculum(
     child?.id ?? null,
     child?.school_year ?? null
   );
 
-  // Set active discipline when data loads
-  if (grouped.length > 0 && activeDisc === null) {
-    setActiveDisc(grouped[0].discipline);
-  }
 
   const handleRate = async (contentId: string, status: ContentProgressStatus) => {
     if (!child) return;
@@ -219,36 +225,11 @@ export default function LearningAreas() {
     }
   };
 
-  const activeGroup = grouped.find((g) => g.discipline === activeDisc);
+  // Disciplina do endereço, se existir nesta criança; senão a primeira
+  const activeGroup = grouped.find((g) => g.discipline === activeDisc) ?? grouped[0];
 
   return (
-    <AppLayout>
       <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-heading font-bold text-foreground">Áreas de Aprendizagem</h1>
-            <p className="text-muted-foreground mt-1">
-              Gestão de Conteúdos por criança — avalia de 1 (a aprender) a 3 (dominado).
-            </p>
-          </div>
-          {children.length > 1 && (
-            <Select
-              value={selectedChildId}
-              onValueChange={(v) => { setSelectedChildId(v); setActiveDisc(null); }}
-            >
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Selecionar criança" />
-              </SelectTrigger>
-              <SelectContent>
-                {children.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        </div>
-
         {/* Loading */}
         {(childrenLoading || isLoading) && (
           <div className="flex items-center justify-center py-20">
@@ -282,18 +263,18 @@ export default function LearningAreas() {
 
         {/* Main content */}
         {!childrenLoading && !isLoading && child && hasData && grouped.length > 0 && (
-          <div className="flex gap-6">
-            {/* Discipline sidebar */}
-            <div className="w-52 shrink-0 space-y-1">
+          <div className="flex flex-col gap-4 md:flex-row md:gap-6">
+            {/* Disciplinas: coluna no computador, fila deslizante no telemóvel */}
+            <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 md:mx-0 md:block md:w-52 md:shrink-0 md:space-y-1 md:overflow-visible md:px-0" aria-label="Disciplinas" role="group">
               {grouped.map((g) => {
                 const pct = g.total > 0 ? Math.round((g.mastered / g.total) * 100) : 0;
-                const isActive = g.discipline === activeDisc;
+                const isActive = g.discipline === activeGroup?.discipline;
                 return (
                   <button
                     key={g.discipline}
-                    onClick={() => setActiveDisc(g.discipline)}
+                    onClick={() => setActiveDisc(g.discipline)} aria-pressed={isActive}
                     className={cn(
-                      "w-full text-left px-3 py-3 rounded-xl transition-all duration-150 border",
+                      "w-40 shrink-0 text-left px-3 py-3 rounded-xl transition-all duration-150 border md:w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isActive
                         ? "bg-primary/10 border-primary/30 text-primary"
                         : "bg-transparent border-transparent text-foreground hover:bg-muted/50"
@@ -340,6 +321,5 @@ export default function LearningAreas() {
           </div>
         )}
       </div>
-    </AppLayout>
   );
 }
