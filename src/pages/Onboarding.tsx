@@ -15,6 +15,10 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
+import { useSearchParams } from "react-router-dom";
+import { useSpaces } from "@/contexts/SpacesContext";
+import SpacesChoice from "@/components/spaces/SpacesChoice";
+import { pickToSpaces, type SpacesPick } from "@/lib/spaces";
 import {
   Sprout, CalendarCheck, ListChecks, BookHeart, BarChart3,
   Plus, ArrowRight, ArrowLeft, Check, Loader2, PartyPopper,
@@ -39,8 +43,17 @@ export default function Onboarding() {
   const { data: methodologies = [] } = useAllMethodologies();
   const setFamilyMethodologies = useSetFamilyMethodologies();
 
-  const initialStep = Math.min(Math.max(family?.onboarding_step ?? 0, 0), STEPS.length - 1);
-  const [step, setStep] = useState(initialStep);
+  // I-45: o que este adulto quer usar decide o caminho do arranque
+  const spaces = useSpaces();
+  const [params] = useSearchParams();
+  // Ativou a NexSeed depois de ter só a Financinhas: só o que falta da NexSeed
+  const completeNexseed = params.get("completar") === "nexseed";
+  const [picked, setPicked] = useState(false);
+  const choosing = !picked && !completeNexseed && spaces.available && !spaces.hasChoice && !family?.onboarding_completed_at;
+  const finOnly = !completeNexseed && !spaces.nexseed;
+
+  const initialStep = completeNexseed ? 0 : Math.min(Math.max(family?.onboarding_step ?? 0, 0), STEPS.length - 1);
+  const [step, setStep] = useState(finOnly && initialStep === 0 ? 1 : initialStep);
   const [familyName, setFamilyName] = useState(family?.name ?? "");
   const [busy, setBusy] = useState(false);
 
@@ -68,8 +81,25 @@ export default function Onboarding() {
   };
 
   const go = async (next: number) => {
+    // Só a NexSeed em falta: da introdução salta para a metodologia
+    if (completeNexseed && next > 0 && next < 3) next = 3;
     setStep(next);
-    await updateOnboarding({ onboarding_step: next });
+    if (!completeNexseed) await updateOnboarding({ onboarding_step: next });
+  };
+
+  const chooseSpaces = async (pick: SpacesPick) => {
+    setBusy(true);
+    try {
+      const chosen = pickToSpaces(pick);
+      if (chosen.includes("financinhas") && !spaces.familyFinancinhas) await spaces.setFamilyFinancinhas(true);
+      await spaces.setSpaces(chosen);
+      setPicked(true);
+      if (!chosen.includes("nexseed")) setStep(1);
+    } catch {
+      toast({ title: "Não foi possível guardar", description: "Tentem outra vez daqui a pouco.", variant: "destructive" });
+    } finally {
+      setBusy(false);
+    }
   };
 
   const saveFamilyName = async () => {
@@ -122,15 +152,29 @@ export default function Onboarding() {
 
   const finish = async (destination: string) => {
     setBusy(true);
+    if (completeNexseed) {
+      navigate(destination, { replace: true });
+      return;
+    }
     await updateOnboarding({ onboarding_completed_at: new Date().toISOString(), onboarding_step: STEPS.length - 1 });
     track("onboarding_completed", {
       days_since_signup: family?.created_at ? daysSince(family.created_at) : null,
     });
-    toast({ title: "Tudo pronto!", description: "Bem-vindos à NexSeed 🌱" });
+    toast({ title: "Tudo pronto!", description: finOnly ? "Bem-vindos à Financinhas." : "Bem-vindos à NexSeed 🌱" });
     navigate(destination, { replace: true });
   };
 
   const progress = (step / (STEPS.length - 1)) * 100;
+
+  if (choosing) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="w-full max-w-2xl mx-auto px-4 py-10">
+          <SpacesChoice busy={busy} onConfirm={chooseSpaces} />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -141,7 +185,7 @@ export default function Onboarding() {
             <Sprout className="h-5 w-5 text-white" />
           </div>
           <div className="flex-1">
-            <p className="font-bold leading-tight">NexSeed</p>
+            <p className="font-bold leading-tight">{finOnly ? "Financinhas" : "NexSeed"}</p>
             <p className="text-xs text-muted-foreground">Passo {step + 1} de {STEPS.length} · {STEPS[step]}</p>
           </div>
           {step === 0 && (
@@ -255,9 +299,16 @@ export default function Onboarding() {
 
             <div className="flex justify-between">
               <Button variant="ghost" onClick={() => go(1)}><ArrowLeft className="mr-2 h-4 w-4" /> Voltar</Button>
-              <Button onClick={() => go(3)} disabled={children.length === 0}>
-                Continuar <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
+              {finOnly ? (
+                // Só a Financinhas: as crianças chegam; o resto da NexSeed fica de fora
+                <Button onClick={() => finish("/financinhas")} disabled={children.length === 0 || busy}>
+                  Começar a Financinhas <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              ) : (
+                <Button onClick={() => go(3)} disabled={children.length === 0}>
+                  Continuar <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              )}
             </div>
           </div>
         )}
