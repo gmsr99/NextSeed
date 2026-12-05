@@ -2,10 +2,9 @@
 // lib/__tests__/paraTi.test.ts.
 import { PALAVRAS, PERCURSOS, type Leitura, type Palavra, type Percurso } from "@/content/paraTi";
 
-// Enquanto o Elton não tiver revisto os textos na app, só a equipa vê o
-// separador (mesmo padrão de Direitos e deveres). Depois da revisão, mudar
-// para true e registar a data no backlog.
-export const PARA_TI_REVISTO = false;
+// Aberto a todas as famílias desde 5 dez 2026 (Elton, no chat: "Podes publicar").
+// Para voltar a mostrar só à equipa (ex.: um percurso novo em revisão), pôr false.
+export const PARA_TI_REVISTO = true;
 
 export function canSeeParaTi(isTeamAdmin: boolean): boolean {
   return PARA_TI_REVISTO || isTeamAdmin;

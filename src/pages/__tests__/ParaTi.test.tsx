@@ -83,10 +83,10 @@ describe("Para ti", () => {
     expect(screen.getByText("A palavra desta semana")).toBeInTheDocument();
   });
 
-  it("quem não é da equipa vê 'em breve' enquanto os textos não estiverem revistos", () => {
+  it("quem não é da equipa vê o mesmo que a equipa (aberto a todas as famílias)", () => {
     state.isAdmin = false;
     renderAt("/para-ti");
-    expect(screen.getByText("Para ti: em breve")).toBeInTheDocument();
-    expect(screen.queryByText("Cuidar de ti")).toBeNull();
+    expect(screen.getByText("Cuidar de ti")).toBeInTheDocument();
+    expect(screen.queryByText(/Só a equipa vê/)).toBeNull();
   });
 });

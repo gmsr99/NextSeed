@@ -21,6 +21,15 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (5 dez, tarde, I-46 aberto a todas as famílias)
+- Linha I-46, última coluna, substituir por: `Publicado a 5 dez, aberto a todas as famílias (Elton: "Podes publicar"). "Quando é demais" sem linhas de aconselhamento psicológico (decisão do Elton, 5 dez). Migração 048 por aplicar (prompt para o Antigravity dado no chat a 5 dez); sem ela, o visto fica só no browser`
+- V-132: onde passa a `Menu › Para ti (qualquer conta; recarregar a app se não aparecer)`; no resultado, tirar a frase final sobre as contas de família normais.
+- V-133: onde passa a `Início (qualquer conta)`.
+
+### Sheet de proveniência (5 dez, tarde, I-46 aberto)
+Spec `I-46`; Aprovado por `Elton, no chat a 5 dez 2026 16:30: "Ainda não me aparece a alteração. Podes publicar."`; Data de aprovação `2026-12-05`. Ramo `feat/para-ti-publico`.
+
+
 ### NexSeed | Backlog (5 dez, I-46 "Para ti")
 - Linha nova na secção E10 · Comunidade, conteúdos e negócio (por publicar, fica na E10): `I-46 | "Para ti" (CUI-01): último separador, cuidar de quem cuida. Palavra da semana (uma linha no Início) e percursos de leituras curtas com visto; v1 com "Cuidar de ti" e "Os dois papéis" e a página "Quando é demais" | Elton, 27 nov e 5 dez (chat). Problema 3 | M/M | S | Código no ramo feat/para-ti (5 dez); só a equipa vê até o Elton rever os textos na app. Migração 048 por aplicar`
 - Tabela "Para testar", linhas novas:
