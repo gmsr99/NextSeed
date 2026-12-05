@@ -29,8 +29,9 @@
 - [x] Corrigido de passagem: a ajuda "i" aberta pelo rato não fechava ao primeiro Escape (InfoTip)
 
 ## Fase 4 · Emails e export
-- [ ] `send-weekly-plan` e `send-sunday-reminder` só para quem tem a NexSeed
-- [ ] `export-family-data` com os campos novos
+- [x] `send-weekly-plan` e `send-sunday-reminder` só para quem tem a NexSeed (regra única em `supabase/functions/_shared/spaces.ts`, igual à da app; testes em `emailSpaces.test.ts`)
+- [x] `export-family-data` com os campos novos (`user_spaces`; `families.financinhas_enabled` já vinha)
+- [x] Links dos emails: o plano não tem links; o lembrete abre o Planeador (só vai a quem tem a NexSeed) e as Definições (comum); boas-vindas e convite abrem o arranque e o convite (comuns), onde se escolhe o espaço
 - [ ] Funções publicadas
 
 ## Fase 5 · Manual, ajuda, polimento

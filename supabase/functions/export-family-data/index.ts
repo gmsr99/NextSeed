@@ -37,6 +37,7 @@ const TABLES = [
   "family_traditions",
   "pilot_features",
   "family_notification_prefs",
+  "user_spaces",
   "sunday_reminders_sent",
   "fin_profiles",
   "fin_lessons",

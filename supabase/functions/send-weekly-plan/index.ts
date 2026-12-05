@@ -1,12 +1,15 @@
 // Email do plano da semana (P-42, T-19, 3 dez 2026).
 // - A família e os destinatários vêm do login (JWT): o responsável e os
 //   membros da família. O "to" e o "familyId" do pedido são ignorados.
+// - Só para os adultos que usam a NexSeed (I-45): quem escolheu só a
+//   Financinhas não recebe o plano.
 // - Anexos: só PDF, de uma lista fechada de tipos, com limite de tamanho.
 // - Limite de envios por família e por dia (migração 045, usage_take).
 // verify_jwt=true.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { escapeHtml, KIND_LABEL, parseRequest } from "./lib.ts";
+import { receivesNexseed, spacesByUser, type SpacesRow } from "../_shared/spaces.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
 const FROM_EMAIL = Deno.env.get("FROM_EMAIL") ?? "geral@nexseed.pt";
@@ -52,16 +55,20 @@ serve(async (req) => {
   }
 
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const [{ data: family }, { data: members }] = await Promise.all([
-    admin.from("families").select("name, email").eq("id", familyId).maybeSingle(),
-    admin.from("family_members").select("email").eq("family_id", familyId).not("email", "is", null).limit(20),
+  const [{ data: family }, { data: members }, { data: spacesRows }] = await Promise.all([
+    admin.from("families").select("*").eq("id", familyId).maybeSingle(),
+    admin.from("family_members").select("user_id, email").eq("family_id", familyId).not("email", "is", null).limit(20),
+    // Sem a migração 047 dá erro e data fica null: todos contam como NexSeed
+    admin.from("user_spaces").select("user_id, spaces").eq("family_id", familyId),
   ]);
   if (!family) return json({ error: "Sem família associada a esta conta." }, 403);
 
+  const famFin = (family as { financinhas_enabled?: boolean }).financinhas_enabled;
+  const byUser = spacesByUser(spacesRows as SpacesRow[] | null);
   const recipients = new Set<string>();
-  if (family.email) recipients.add(family.email);
-  for (const m of members ?? []) if (m.email) recipients.add(m.email);
-  if (recipients.size === 0) return json({ error: "A família não tem email." }, 400);
+  if (family.email && receivesNexseed(family.user_id, byUser, famFin)) recipients.add(family.email);
+  for (const m of members ?? []) if (m.email && receivesNexseed(m.user_id, byUser, famFin)) recipients.add(m.email);
+  if (recipients.size === 0) return json({ error: "Ninguém da família usa a NexSeed com email. Podem descarregar os PDF em Descarregar PDFs." }, 400);
   // Cópia oculta para a equipa: mantém-se (decisão do Elton, 3 dez 2026)
   const bcc = [ADMIN_EMAIL, ADMIN_EMAIL_2].filter((e): e is string => !!e && !recipients.has(e));
 

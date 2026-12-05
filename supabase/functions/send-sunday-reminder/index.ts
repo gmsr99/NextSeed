@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { fetchAll, isServiceCaller } from "./lib.ts";
+import { receivesNexseed, spacesByUser, type SpacesRow } from "../_shared/spaces.ts";
 
 // Lembrete de domingo (DASH fase 5, P-26; migração 033).
 // Chamado pelo pg_cron ao domingo às 19h e 20h UTC. Só envia quando em Lisboa
@@ -10,7 +11,8 @@ import { fetchAll, isServiceCaller } from "./lib.ts";
 //   - ainda não há plano para a semana que começa amanhã;
 //   - a semana que vem não é pausa (calendário da família, ou as férias
 //     habituais do Natal e do verão quando não há calendário);
-//   - tem o arranque feito e pelo menos uma criança.
+//   - tem o arranque feito e pelo menos uma criança;
+//   - o responsável usa a NexSeed (I-45: quem escolheu só a Financinhas não recebe).
 // Não envia nada sobre as crianças: nem nomes, nem conteúdos.
 // verify_jwt=true; além disso, só aceita uma chave de serviço (o pedido do cron; ver lib.ts).
 
@@ -113,7 +115,7 @@ serve(async (req) => {
 
   const load = () =>
     Promise.all([
-      fetchAll((a, b) => admin.from("families").select("id, email, onboarding_completed_at").order("id").range(a, b)),
+      fetchAll((a, b) => admin.from("families").select("*").order("id").range(a, b)),
       fetchAll((a, b) => admin.from("family_notification_prefs").select("family_id, sunday_reminder").order("family_id").range(a, b)),
       fetchAll((a, b) => admin.from("weekly_plans").select("family_id").eq("week_start", nextMonday).order("id").range(a, b)),
       fetchAll((a, b) => admin.from("sunday_reminders_sent").select("family_id").eq("week_start", nextMonday).order("family_id").range(a, b)),
@@ -129,6 +131,15 @@ serve(async (req) => {
     return json({ error: "leitura falhou" }, 500);
   }
   const [families, prefs, plans, sent, calendars, kids] = rows;
+  // Escolhas de espaço (I-45). Se a leitura falhar (ex.: antes da migração
+  // 047), todos contam como NexSeed, como era.
+  let spacesRows: SpacesRow[] = [];
+  try {
+    spacesRows = await fetchAll((a, b) => admin.from("user_spaces").select("user_id, spaces").order("user_id").range(a, b)) as SpacesRow[];
+  } catch (e) {
+    console.error("lembrete de domingo: espaços não lidos", (e as Error).message);
+  }
+  const byUser = spacesByUser(spacesRows);
 
   const off = new Set(prefs.filter((p) => p.sunday_reminder === false).map((p) => p.family_id));
   const planned = new Set(plans.map((p) => p.family_id));
@@ -143,6 +154,7 @@ serve(async (req) => {
       !f.email ? "sem email"
       : !f.onboarding_completed_at ? "arranque por fazer"
       : !withKids.has(f.id) ? "sem crianças"
+      : !receivesNexseed(f.user_id, byUser, f.financinhas_enabled) ? "só Financinhas"
       : off.has(f.id) ? "desligado"
       : planned.has(f.id) ? "já tem plano"
       : !onlyFamily && already.has(f.id) ? "já enviado"
