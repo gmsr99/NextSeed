@@ -21,6 +21,11 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (5 dez, I-46 especificação do Fórum)
+- Tabela "Perguntas à espera de resposta", linha nova a seguir à Q-20: `Q-21 | Fórum (I-46): aprovas a decisão D-036 (o Fórum entra no lançamento de janeiro, no plano grátis, com "Direitos e deveres" dentro de Lei e escola) e fazemos a fase A logo a seguir às entregas do portefólio de dezembro? | A especificação está em docs/specs/I-46_forum.md e no projeto (claude/FORUM_Especificacao.md). Sem OK não começo: compete com o portefólio |`
+- Linha nova na secção E10 · Comunidade, conteúdos e negócio (por fazer, fica na E10), a seguir à I-03: `I-46 | Fórum da comunidade: uma lista única com cinco espaços como filtros (Apresentações, Organizar o estudo, Lei e escola, Dia a dia, Perto de nós); perguntas com "Isto ajudou-me"; nome na comunidade; regras e moderação; "Direitos e deveres" passa a guia dentro de Lei e escola | Elton, 5 dez (problemas 1, 2, 3 e 6; D-001, D-002). Spec em docs/specs/I-46_forum.md. BD (048) | M/A | L | Especificado a 5 dez; à espera do OK (Q-21, D-036). Fases A (abrir), B (encontrar), C (só com sinais)`
+- **I-13**, coluna Estado, acrescentar no fim: `Vai passar a guia dentro do espaço Lei e escola do Fórum (I-46).`
+
 ### NexSeed | Backlog (5 dez, T-22)
 - Linha nova na secção E8 · Correções rápidas (feito, vai para ✅ FEITO): `T-22 | Ao entrar, aparecia "Sem acesso à família"; ao abrir uma página, "Failed to fetch dynamically imported module" | Elton, 5 dez (chat) | A/A | S | Publicado a 5 dez: a app espera pela família e tenta de novo se a rede falhar; quando há versão nova, recarrega sozinha. V-130, V-131`
 - Tabela "Para testar", linhas novas:
