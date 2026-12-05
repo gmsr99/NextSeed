@@ -27,5 +27,11 @@ if (!res.ok) {
 }
 const [{ ddl }] = await res.json();
 const header = `-- Estrutura do esquema public da produção (${ref}), sem dados.\n-- Gerado por scripts/db-test/snapshot.mjs a ${new Date().toISOString().slice(0, 10)}. Não editar à mão.\n\n`;
-writeFileSync(resolve(here, "prod_schema.sql"), header + ddl + "\n");
+// As funções saem por ordem alfabética: uma pode chamar outra que só aparece
+// mais abaixo (ex.: forum_* → is_team_admin). Como no pg_dump, não se valida o
+// corpo das funções ao carregar a fotografia; volta a validar-se no fim, para
+// as migrações testadas a seguir serem verificadas por inteiro.
+const guard = "set check_function_bodies = off;\n\n";
+const unguard = "\nreset check_function_bodies;\n";
+writeFileSync(resolve(here, "prod_schema.sql"), header + guard + ddl + "\n" + unguard);
 console.log(`prod_schema.sql: ${ddl.split("\n").length} linhas`);

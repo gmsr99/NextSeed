@@ -18,6 +18,9 @@ insert into public.family_members (family_id, user_id, email, role)
   select id, '00000000-0000-4000-8000-0000000000c6', 'c6@exemplo.invalid', 'member' from public.families where user_id = '00000000-0000-4000-8000-0000000000a6';
 delete from public.families where user_id = '00000000-0000-4000-8000-0000000000c6';
 insert into public.team_admins (user_id) values ('00000000-0000-4000-8000-0000000000e6');
+-- A linha de configuração vem da 049 (dados, não estrutura): a fotografia do
+-- esquema não a tem, por isso cria-se aqui, fechada, como na produção.
+insert into public.forum_config (id, aberto) values (true, false) on conflict (id) do nothing;
 create temp table ids (k text primary key, v uuid);
 grant select, insert, update on ids to authenticated;
 
