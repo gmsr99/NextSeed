@@ -25,7 +25,7 @@ As páginas de maqueta do Fórum, da Comunidade e da Formação para Pais foram 
 - Migração 048 (por aplicar): `forum_config` (interruptor: fechado = só a equipa), `forum_profiles`, `forum_topics`, `forum_posts`, `forum_thanks`, `forum_follows`, `forum_reports`. RLS por autor (a única parte da app entre famílias). Aviso "dados de uma criança" esconde logo; dois avisos de famílias diferentes também. 20 mensagens por adulto e dia. Apagar a conta apaga o perfil e as respostas; as conversas abertas ficam sem texto ou saem.
 - Sem fotos, sem IA. A exportação de dados leva só o Fórum de quem pede.
 - Sementeira: `supabase/seeds/048_forum_sementeira.sql` (9 conversas da equipa, a partir de perguntas reais anonimizadas).
-- ⚠️ Escrito sem as dependências instaladas: não compilado nem testado no browser. A migração e a sementeira foram testadas em Postgres local.
+- Verificação automática do GitHub a 5 dez: typecheck, lint, vitest, build e testes de BD (com a 048) passam. ⚠️ Falta o teste no browser, que precisa da 048 aplicada.
 
 ## A criança autora do seu percurso (D-027, D-028; publicado a 27 nov)
 - Lógica em `src/lib/childWeek.ts` (fase da criança, título com interesses, tema da semana, linhas de abertura e de fecho, perguntas orientadoras P-31), testes em `src/lib/__tests__/childWeek.test.ts`.

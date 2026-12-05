@@ -25,14 +25,15 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 - Tabela "Perguntas à espera de resposta": **tirar a linha Q-21** (respondida no chat a 5 dez, 12:19: implementar já e esconder até janeiro). Se já tinha sido acrescentada, apagar; se não, não acrescentar.
 - **I-46** (secção E10), coluna Estado, substituir por: `Fase A feita a 5 dez no ramo feat/i-46-forum, escondida: só a equipa vê (abre-se em Fórum › Moderação, sem publicar código). Falta: compilar e testar no browser, merge, aplicar a migração 048, publicar a exportação, escolher o nome no Fórum e correr a sementeira (9 conversas da equipa). Abrir em janeiro, com a Política de Privacidade e os Termos a falar do Fórum. Aprovado: Elton, 5 dez, 12:19 (D-036). V-132 a V-138`
 - Tabela "Para testar", linhas novas (só depois de o Gil publicar): V-132 a V-138, tal como estão no `BACKLOG.md`.
+- No texto do I-46, onde diz "Falta: compilar e testar no browser", ler "Falta: testar no browser" (a compilação e os testes automáticos passaram).
 
 ### Testes NexSeed (5 dez, I-46)
 Acrescentar, como caixas, os testes V-132 a V-138 do `BACKLOG.md`, com a nota: "Só depois de o Gil dizer que o Fórum está publicado. Testar com a conta do Elton e a da Andrea; o Fórum continua fechado às famílias."
 
 ### Missões do Gil (5 dez, I-46 Fórum, ramo `feat/i-46-forum`)
-Caixa nova: "Publicar o Fórum, escondido (I-46)". O código foi escrito num ambiente sem dependências: **não foi compilado nem testado no browser**.
-1. No ramo: `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`. Corrigir o que falhar (o mais provável: tipos em `src/hooks/useForum.ts`, que usa um cliente sem tipos até à 048 estar nos tipos gerados).
-2. `npm run db:test -- supabase/migrations/047_espacos_nexseed_financinhas.sql supabase/migrations/048_forum.sql` (localmente passou em Postgres 16) e a reversão `supabase/rollback/048_forum.sql`.
+Caixa nova: "Publicar o Fórum, escondido (I-46)". A verificação automática do GitHub passou a 5 dez (typecheck, lint, vitest, build, testes de BD com a 048) e a pré-visualização da Vercel compilou. **Falta o teste no browser.**
+1. (Feito pelo GitHub) build e testes. Falta só testar a reversão `supabase/rollback/048_forum.sql` (passou em Postgres 16 local).
+2. Aplicar a 048 primeiro numa transação desfeita (`begin; … rollback;`) na produção, como manda o modo autónomo.
 3. Teste no browser com a conta de demonstração e uma conta da equipa: V-132 a V-137.
 4. Merge para `main`; aplicar a 048 na produção (só cria tabelas, funções e políticas); `npm run db:snapshot` e `npm run db:types`.
 5. Publicar a função `export-family-data` (passa a exportar só o Fórum de quem pede).
