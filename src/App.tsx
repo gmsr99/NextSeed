@@ -13,77 +13,90 @@ import { Button } from "@/components/ui/button";
 import CookieBanner from "@/components/CookieBanner";
 import HelpMenu from "@/components/help/HelpMenu";
 import TourOverlay from "@/components/tour/TourOverlay";
+import { lazyWithReload, isChunkLoadError, reloadForNewVersion } from "@/lib/chunkReload";
 
 // ─── Lazy imports — cada rota só carrega quando visitada ─────────────────────
-const LoginPage         = React.lazy(() => import("./pages/LoginPage"));
-const WeeklyPlanner     = React.lazy(() => import("./pages/WeeklyPlanner"));
-const Index             = React.lazy(() => import("./pages/Index"));
-const Children          = React.lazy(() => import("./pages/Children"));
-const Activities        = React.lazy(() => import("./pages/Activities"));
-const Projects          = React.lazy(() => import("./pages/Projects"));
-const Portfolio         = React.lazy(() => import("./pages/Portfolio"));
-const Reports           = React.lazy(() => import("./pages/Reports"));
-const CalendarPage      = React.lazy(() => import("./pages/CalendarPage"));
-const AgendaPropose     = React.lazy(() => import("./pages/AgendaPropose"));
-const AgendaProposals   = React.lazy(() => import("./pages/AgendaProposals"));
-const AgendaTriage      = React.lazy(() => import("./pages/AgendaTriage"));
-const SettingsPage      = React.lazy(() => import("./pages/SettingsPage"));
-const CreativeEngine    = React.lazy(() => import("./pages/CreativeEngine"));
-const Financinhas = React.lazy(() => import("./pages/Financinhas"));
-const DigitalLiteracy   = React.lazy(() => import("./pages/DigitalLiteracy"));
-const WorldMissions     = React.lazy(() => import("./pages/WorldMissions"));
-const ChildWeek         = React.lazy(() => import("./pages/ChildWeek"));
-const Extracurricular   = React.lazy(() => import("./pages/Extracurricular"));
-const AcceptInvite      = React.lazy(() => import("./pages/AcceptInvite"));
-const Metodologias      = React.lazy(() => import("./pages/Metodologias"));
-const Direitos          = React.lazy(() => import("./pages/Direitos"));
-const RumoDoAno         = React.lazy(() => import("./pages/RumoDoAno"));
-const RumoIndex         = React.lazy(() => import("./pages/RumoDoAno").then((m) => ({ default: m.RumoIndex })));
-const LegacyAreasRedirect = React.lazy(() => import("./pages/RumoDoAno").then((m) => ({ default: m.LegacyAreasRedirect })));
-const Manual            = React.lazy(() => import("./pages/Manual"));
-const Onboarding        = React.lazy(() => import("./pages/Onboarding"));
-const PrivacyPolicy     = React.lazy(() => import("./pages/PrivacyPolicy"));
-const AdminFeedback     = React.lazy(() => import("./pages/AdminFeedback"));
-const TermsAndConditions = React.lazy(() => import("./pages/TermsAndConditions"));
-const NotFound          = React.lazy(() => import("./pages/NotFound"));
+const LoginPage         = lazyWithReload(() => import("./pages/LoginPage"));
+const WeeklyPlanner     = lazyWithReload(() => import("./pages/WeeklyPlanner"));
+const Index             = lazyWithReload(() => import("./pages/Index"));
+const Children          = lazyWithReload(() => import("./pages/Children"));
+const Activities        = lazyWithReload(() => import("./pages/Activities"));
+const Projects          = lazyWithReload(() => import("./pages/Projects"));
+const Portfolio         = lazyWithReload(() => import("./pages/Portfolio"));
+const Reports           = lazyWithReload(() => import("./pages/Reports"));
+const CalendarPage      = lazyWithReload(() => import("./pages/CalendarPage"));
+const AgendaPropose     = lazyWithReload(() => import("./pages/AgendaPropose"));
+const AgendaProposals   = lazyWithReload(() => import("./pages/AgendaProposals"));
+const AgendaTriage      = lazyWithReload(() => import("./pages/AgendaTriage"));
+const SettingsPage      = lazyWithReload(() => import("./pages/SettingsPage"));
+const CreativeEngine    = lazyWithReload(() => import("./pages/CreativeEngine"));
+const Financinhas = lazyWithReload(() => import("./pages/Financinhas"));
+const DigitalLiteracy   = lazyWithReload(() => import("./pages/DigitalLiteracy"));
+const WorldMissions     = lazyWithReload(() => import("./pages/WorldMissions"));
+const ChildWeek         = lazyWithReload(() => import("./pages/ChildWeek"));
+const Extracurricular   = lazyWithReload(() => import("./pages/Extracurricular"));
+const AcceptInvite      = lazyWithReload(() => import("./pages/AcceptInvite"));
+const Metodologias      = lazyWithReload(() => import("./pages/Metodologias"));
+const Direitos          = lazyWithReload(() => import("./pages/Direitos"));
+const RumoDoAno         = lazyWithReload(() => import("./pages/RumoDoAno"));
+const RumoIndex         = lazyWithReload(() => import("./pages/RumoDoAno").then((m) => ({ default: m.RumoIndex })));
+const LegacyAreasRedirect = lazyWithReload(() => import("./pages/RumoDoAno").then((m) => ({ default: m.LegacyAreasRedirect })));
+const Manual            = lazyWithReload(() => import("./pages/Manual"));
+const Onboarding        = lazyWithReload(() => import("./pages/Onboarding"));
+const PrivacyPolicy     = lazyWithReload(() => import("./pages/PrivacyPolicy"));
+const AdminFeedback     = lazyWithReload(() => import("./pages/AdminFeedback"));
+const TermsAndConditions = lazyWithReload(() => import("./pages/TermsAndConditions"));
+const NotFound          = lazyWithReload(() => import("./pages/NotFound"));
 
 // ─── Error Boundary ───────────────────────────────────────────────────────────
 // Apanha erros de runtime que não são tratados localmente e apresenta um ecrã
 // de recuperação em vez de um blank screen.
 
-interface EBState { hasError: boolean; message: string }
+interface EBState { hasError: boolean; message: string; newVersion: boolean }
 
 class ErrorBoundary extends Component<{ children: React.ReactNode }, EBState> {
   constructor(props: { children: React.ReactNode }) {
     super(props);
-    this.state = { hasError: false, message: "" };
+    this.state = { hasError: false, message: "", newVersion: false };
   }
 
   static getDerivedStateFromError(error: Error): EBState {
-    return { hasError: true, message: error.message };
+    return { hasError: true, message: error.message, newVersion: isChunkLoadError(error) };
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
+    // Uma versão nova foi publicada enquanto a app estava aberta: recarregar
+    // uma vez resolve, sem mostrar o ecrã de erro.
+    if (isChunkLoadError(error) && reloadForNewVersion()) return;
     // Ponto central para integrar logging futuro (ex: Sentry)
     console.error("[NexSeed ErrorBoundary]", error, info.componentStack);
   }
 
   render() {
     if (this.state.hasError) {
+      const { newVersion } = this.state;
       return (
         <div className="flex h-screen items-center justify-center bg-background px-4">
           <div className="max-w-sm w-full text-center space-y-4">
             <AlertTriangle className="h-12 w-12 text-destructive mx-auto" />
-            <h1 className="text-xl font-heading font-bold">Algo correu mal</h1>
+            <h1 className="text-xl font-heading font-bold">
+              {newVersion ? "Há uma versão nova da NexSeed" : "Algo correu mal"}
+            </h1>
             <p className="text-sm text-muted-foreground">
-              {this.state.message || "Ocorreu um erro inesperado."}
+              {newVersion
+                ? "Recarrega a página para continuar. Se não resultar, verifica a ligação à internet."
+                : this.state.message || "Ocorreu um erro inesperado."}
             </p>
             <div className="flex gap-2 justify-center">
               <Button
                 variant="outline"
-                onClick={() => this.setState({ hasError: false, message: "" })}
+                onClick={() =>
+                  newVersion
+                    ? window.location.reload()
+                    : this.setState({ hasError: false, message: "", newVersion: false })
+                }
               >
-                Tentar novamente
+                {newVersion ? "Recarregar" : "Tentar novamente"}
               </Button>
               <Button onClick={() => window.location.href = "/"}>
                 Ir para o início
@@ -128,6 +141,30 @@ function NoFamilyScreen() {
   );
 }
 
+// ─── Família por carregar (erro de rede) ───────────────────────────────────────
+
+function FamilyLoadErrorScreen() {
+  const { reloadFamily } = useAuth();
+  const [trying, setTrying] = React.useState(false);
+  return (
+    <div className="flex h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-sm w-full text-center space-y-4">
+        <div className="text-4xl">🌿</div>
+        <h1 className="text-xl font-heading font-bold">Não foi possível abrir a família</h1>
+        <p className="text-muted-foreground text-sm">
+          A ligação falhou ao carregar os dados. Verifica a internet e tenta outra vez.
+        </p>
+        <Button
+          disabled={trying}
+          onClick={async () => { setTrying(true); await reloadFamily(); setTrying(false); }}
+        >
+          {trying ? "A tentar…" : "Tentar outra vez"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 // ─── Rota protegida ───────────────────────────────────────────────────────────
 
 // Rotas acessíveis mesmo com o onboarding por concluir (o próprio wizard e o manual).
@@ -135,10 +172,11 @@ const onboardingExempt = (path: string) =>
   path === "/onboarding" || path === "/ajuda" || path.startsWith("/ajuda/");
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { session, family, loading } = useAuth();
+  const { session, family, familyError, loading } = useAuth();
   const location = useLocation();
   if (loading) return <AppLoader />;
   if (!session) return <Navigate to="/login" replace />;
+  if (!family && familyError) return <FamilyLoadErrorScreen />;
   if (!family) return <NoFamilyScreen />;
   if (!family.onboarding_completed_at && !onboardingExempt(location.pathname)) {
     return <Navigate to="/onboarding" replace />;
