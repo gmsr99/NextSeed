@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+// O teste não fala com o servidor; sem isto, o cliente Supabase falha no CI (sem variáveis VITE_).
+vi.mock("../supabase", () => ({ supabase: {} }));
 import { CONTENT_STATUSES, STATUS_CHOICE, STATUS_QUERY_KEYS, whereInPlan } from "../contentStatus";
 import { closeStatus } from "../dashboard";
 import type { AnnualPlan } from "../annualPlan";
