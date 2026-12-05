@@ -43,6 +43,19 @@ pol as (
       case when p.qual is not null then ' using ('||p.qual||')' else '' end,
       case when p.with_check is not null then ' with check ('||p.with_check||')' else '' end) s
   from pg_policies p where p.schemaname='public'),
+-- O Postgres de teste dá tudo por omissão (shim: default privileges); tirar
+-- primeiro, para ficarem só as permissões da produção
+trevoke as (
+  select 89 ord, t.relname k, format('revoke all on public.%I from public, anon, authenticated;', t.relname) s
+  from tabs t where t.oid not in (select objid from ext_objs)),
+-- Permissões por coluna (ex.: a família só pode mudar algumas colunas de forum_topics)
+cgrants as (
+  select 92 ord, t.relname||x.grantee::regrole::text||x.privilege_type k,
+    format('grant %s (%s) on public.%I to %s;', x.privilege_type, string_agg(quote_ident(a.attname), ', ' order by a.attnum), t.relname,
+      case when x.grantee=0 then 'public' else quote_ident(x.grantee::regrole::text) end) s
+  from tabs t join pg_attribute a on a.attrelid=t.oid and a.attnum>0 and not a.attisdropped, aclexplode(a.attacl) x
+  where x.grantee=0 or x.grantee::regrole::text in ('anon','authenticated','service_role')
+  group by t.relname, x.grantee, x.privilege_type),
 tgrants as (
   select 90 ord, t.relname||a.grantee::regrole::text k,
     format('grant %s on public.%I to %s;', string_agg(a.privilege_type, ', '), t.relname,
@@ -60,4 +73,5 @@ fgrants as (
 select string_agg(s, E'\n\n' order by ord, k) as ddl from (
   select * from t_create union all select * from t_identity union all select * from fns union all select * from defs
   union all select * from cons union all select * from idx union all select * from trg union all select * from rls
-  union all select * from pol union all select * from tgrants union all select * from fgrants) x;
+  union all select * from pol union all select * from trevoke union all select * from tgrants union all select * from cgrants
+  union all select * from fgrants) x;

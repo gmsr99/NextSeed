@@ -37,7 +37,13 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 - Caixa "Ligar o Fórum (I-47)", ponto 1: marcar como feito, com a nota `048 e 049 aplicadas pelo Claude a 5 dez, por ordem (ensaio das duas com rollback; depois commit); 7 tabelas forum_* com RLS, 14 funções, Fórum fechado; snapshot e tipos atualizados`. Os pontos 2 a 5 continuam por fazer.
 
 ### Sheet de proveniência (5 dez, migrações 048 e 049)
-O commit e o merge deste registo (ramo `chore/048-049-aplicadas`) entram na entrada seguinte, com Spec `I-46 e I-47` e Aprovado por `Elton (5 dez 2026, no chat: aplicar a 048; "consegues fazer a migração 049?")`.
+Mesmas colunas das outras entradas. Spec `I-46 (048) e I-47 (049)`; nos merges, Aprovado por `Elton (5 dez 2026, no chat: aplicar a 048; "consegues fazer a migração 049?")`, e no da correção da fotografia `Elton (5 dez 2026, no chat: "Agora avança com a missão anterior até ao fim")`. Data de aprovação `2026-12-05`.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-05 | `06780b8b85` | Migrações 048 e 049 aplicadas na produção (fotografia, tipos, registos) | chore |
+| 2026-12-05 | `7c1fd03739` | Merge: migrações 048 e 049 aplicadas na produção | merge |
+
+O commit e o merge da correção da fotografia do esquema (ramo `fix/db-snapshot-ordem`) entram na entrada seguinte.
 
 ### NexSeed | Backlog (5 dez, I-48 logótipo da Financinhas)
 - Secção E11 · Financinhas, a seguir à última linha I, linha nova (vai para ✅ FEITO; texto igual ao do `BACKLOG.md`): `I-48 | Financinhas: novo logótipo (mealheiro com uma moeda por cima, a traço branco num círculo verde-azulado, no estilo do logótipo NexSeed) em vez da moeda cor de laranja com rebento; e a Financinhas sai da barra lateral da NexSeed ("Aprender"): é um espaço à parte e entra-se pelo interruptor do topo | Elton, 5 dez | M/B | S | Publicado a 5 dez. V-149`
