@@ -22,7 +22,7 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 ## Por aplicar
 
 ### NexSeed | Backlog (5 dez, I-47 ligação do Fórum)
-- **I-47** (secção E10), coluna Estado: substituir o texto que começa em "Falta: publicar export-family-data, teste no browser" e acaba em "correr a sementeira" (até antes de "(`supabase/seeds…`)") (V-136 a V-141), escolher o nome no Fórum por `A 5 dez: export-family-data publicada (exporta só o Fórum de quem pede; testada) e teste em nexseed.pt com a conta de demonstração (sem "Comunidade" nem "Fórum" no menu; /forum e /direitos com "Fórum: em breve"; o resto da app sem erros). Falta: teste no browser com uma conta da equipa (V-136 a V-141), escolher o nome no Fórum e correr a sementeira` (o resto da célula fica igual).
+- **I-47** (secção E10), coluna Estado: o trecho "Falta: publicar export-family-data, teste no browser (V-136 a V-141), escolher o nome no Fórum e correr a sementeira" passa a `A 5 dez: export-family-data publicada (exporta só o Fórum de quem pede; testada) e teste em nexseed.pt com a conta de demonstração (sem "Comunidade" nem "Fórum" no menu; /forum e /direitos com "Fórum: em breve"; o resto da app sem erros). Falta: teste no browser com uma conta da equipa (V-136 a V-141), escolher o nome no Fórum e correr a sementeira`. O resto da célula fica igual.
 
 ### Missões do Gil (5 dez, I-47 ligação do Fórum)
 - Caixa "Ligar o Fórum (I-47)": ponto 2 (publicar `export-family-data`) feito pelo Claude a 5 dez, testado com a conta de demonstração. Ponto 4 (sementeira) por correr: ainda não há perfil da equipa no Fórum. Ponto 3 (V-136 a V-141 com uma conta da equipa) por fazer. Fórum continua fechado.
