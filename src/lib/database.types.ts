@@ -2008,6 +2008,36 @@ export type Database = {
         }
         Relationships: []
       }
+      para_ti_leituras_lidas: {
+        Row: {
+          family_id: string
+          leitura_id: string
+          lida_em: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          family_id: string
+          leitura_id: string
+          lida_em?: string
+          user_id: string
+        }
+        Update: {
+          family_id?: string
+          leitura_id?: string
+          lida_em?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "para_ti_leituras_lidas_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pilot_features: {
         Row: {
           created_at: string

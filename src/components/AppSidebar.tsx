@@ -17,6 +17,7 @@ import {
   MessageSquareText,
   PiggyBank,
   Scale,
+  HeartHandshake,
 } from "lucide-react";
 import { useMemo } from "react";
 import { NavLink } from "@/components/NavLink";
@@ -26,6 +27,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import { useSpaces } from "@/contexts/SpacesContext";
 import { canSeeDireitos } from "@/lib/direitosAccess";
+import { canSeeParaTi } from "@/lib/paraTi";
 import {
   Sidebar,
   SidebarContent,
@@ -83,6 +85,15 @@ const financinhasItem: NavItem = { title: "Financinhas", url: "/financinhas", ic
 // I-13: Direitos e deveres (src/content/direitos.ts). Só a equipa vê enquanto
 // os textos não estiverem revistos (DIREITOS_REVISTO); depois, todas as famílias.
 const direitosItem: NavItem = { title: "Direitos e deveres", url: "/direitos", icon: Scale };
+
+// CUI-01: "Para ti" é o último separador, à parte: não é para isto que as
+// famílias pagam, é o cuidado com quem cuida. Só a equipa vê enquanto os
+// textos não estiverem revistos (PARA_TI_REVISTO).
+const paraTiGroup = {
+  label: "Cuidar de quem cuida",
+  items: [{ title: "Para ti", url: "/para-ti", icon: HeartHandshake }] as NavItem[],
+  tourId: "nav-para-ti",
+};
 
 const adminItems: NavItem[] = [
   { title: "Feedback", url: "/admin/feedback", icon: MessageSquareText, badge: "Admin" },
@@ -155,7 +166,7 @@ export function AppSidebar() {
 
   const groups = useMemo(
     () =>
-      navGroups.map((group) => {
+      [...navGroups, ...(canSeeParaTi(isAdmin) ? [paraTiGroup] : [])].map((group) => {
         if (group.label === "Sistema") {
           const items = [...group.items];
           if (canSeeDireitos(isAdmin)) items.splice(items.findIndex((it) => it.url === "/ajuda"), 0, direitosItem);
