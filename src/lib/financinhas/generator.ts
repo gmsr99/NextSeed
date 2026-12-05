@@ -36,7 +36,8 @@ export interface GenerationContext {
 
 // ─── Resposta do modelo ─────────────────────────────────────────────────────
 
-export interface GenSlide { title: string; text: string; visual: string }
+/** Slide sem título: um parágrafo corrido para ler e, se fizer sentido, uma frase em destaque. */
+export interface GenSlide { text: string; highlight: string; visual: string }
 export interface GenQuiz { question: string; options: string[]; answer: string }
 export interface GenActivity { title: string; how: string }
 export interface GenObserve { skill_code: string; description: string }
@@ -70,7 +71,7 @@ export const LESSON_SCHEMA = {
     protagonist_look: S,
     universe: S,
     victory: S,
-    slides: { type: "ARRAY", items: { type: "OBJECT", properties: { title: S, text: S, visual: S }, required: ["title", "text", "visual"] } },
+    slides: { type: "ARRAY", items: { type: "OBJECT", properties: { text: S, highlight: S, visual: S }, required: ["text", "highlight", "visual"] } },
     quiz: { type: "ARRAY", items: { type: "OBJECT", properties: { question: S, options: SA, answer: S }, required: ["question", "options", "answer"] } },
     activities: { type: "ARRAY", items: { type: "OBJECT", properties: { title: S, how: S }, required: ["title", "how"] } },
     younger_version: S,
@@ -124,7 +125,7 @@ export function buildGenerationPrompt(ctx: GenerationContext, correction?: strin
 
   const format = tier === "9-12"
     ? `ESCALÃO 9–12: NÃO há apresentação nem desenhos animados. "slides" vem vazio. Escreve uma FICHA DE CASO em "case_study": situação real com números realistas e aritmética certa; 4 a 6 perguntas por ordem (do facto ao dilema); um contra-exemplo obrigatório (alguém que fez diferente e porquê também pode fazer sentido); e uma pergunta que fica sem resposta. Tom de respeito entre pares, nunca condescendente. A vitória é a sensação de competência e controlo. "quiz" vem vazio (o caso discute-se em conversa).`
-    : `APRESENTAÇÃO: exatamente ${nSlides} slides. Arco: Desejo → Conflito → Descoberta → Compreensão → Libertação → Vitória interna. ${young ? "Versão curta: 1 título, 1–2 contexto, 1–2 conflito, 1–2 descoberta, 1 resolução, 1 mensagem." : "Slide 1 título; 2–4 contexto; 5–7 conflito; 8–10 descoberta; 11–12 resolução; 13 mensagem para lembrar (é a grelha típica, a descoberta pode chegar mais cedo ou mais tarde)."} Cada slide: título que descreve a CENA (nunca o método), texto para a criança com 2–4 frases curtas (no máximo 300 caracteres), visual detalhado (no máximo 260 caracteres). "case_study" vem com campos vazios.`;
+    : `APRESENTAÇÃO: exatamente ${nSlides} slides. Arco: Desejo → Conflito → Descoberta → Compreensão → Libertação → Vitória interna. ${young ? "Versão curta: 1 abertura, 1–2 contexto, 1–2 conflito, 1–2 descoberta, 1 resolução, 1 mensagem." : "Slide 1 abertura da história; 2–4 contexto; 5–7 conflito; 8–10 descoberta; 11–12 resolução; 13 mensagem para lembrar (é a grelha típica, a descoberta pode chegar mais cedo ou mais tarde)."} Os slides NÃO têm título. Cada slide: "text" é um só parágrafo corrido para ler em voz alta, 2–4 frases curtas ligadas entre si (no máximo 320 caracteres), que continua a história do slide anterior; "highlight" é uma frase curta (no máximo 70 caracteres) a destacar uma ideia ou um momento, ou vazio quando não fizer falta (nunca dá nome ao momento de descoberta nem ao método); "visual" é a sugestão de imagem, detalhada (no máximo 260 caracteres). "case_study" vem com campos vazios.`;
 
   const quiz = tier === "5-6"
     ? `QUIZ (5–6): 5 perguntas FALADAS, sem opções ("options" vazio): 3 sobre a história (o que aconteceu, por que ordem, o que a personagem escolheu) e 2 de ligação à vida dela. Em "answer" a resposta esperada, só para o adulto (nas de ligação à vida: "resposta livre").`
@@ -197,8 +198,8 @@ export function parseGenerated(text: string): GeneratedLesson {
     victory: str(raw.victory),
     slides: arr(raw.slides, (s) => {
       const o = (s ?? {}) as Record<string, unknown>;
-      return { title: str(o.title), text: str(o.text), visual: str(o.visual) };
-    }).filter((s) => s.title || s.text),
+      return { text: str(o.text), highlight: str(o.highlight), visual: str(o.visual) };
+    }).filter((s) => s.text),
     quiz: arr(raw.quiz, (q) => {
       const o = (q ?? {}) as Record<string, unknown>;
       return { question: str(o.question), options: arr(o.options, str).filter(Boolean), answer: str(o.answer) };
@@ -243,7 +244,7 @@ export function validateGenerated(g: GeneratedLesson, plan: LessonPlan, strict =
     if (g.quiz.length < 5 && strict) problems.push(`O quiz tem de ter 5 perguntas (veio com ${g.quiz.length}).`);
   }
   if (!g.activities.length) problems.push("Faltam as atividades.");
-  const childText = [g.title, ...g.slides.flatMap((s) => [s.title, s.text]), ...g.quiz.map((q) => q.question), g.case_study.situation].join(" ");
+  const childText = [g.title, ...g.slides.flatMap((s) => [s.text, s.highlight]), ...g.quiz.map((q) => q.question), g.case_study.situation].join(" ");
   const bad = childText.match(FORBIDDEN);
   if (bad) problems.push(`Aparece um termo proibido ("${bad[0]}"): reescreve sem produtos financeiros nem termos técnicos.`);
   if (/\bMD\s?[1-8]\b/.test(childText)) problems.push("Aparece um código interno (MD…) no texto.");
@@ -274,7 +275,7 @@ function notebookHeader(g: GeneratedLesson, plan: LessonPlan, topic: string, mod
     "Linguagem simples, calorosa e positiva; sem termos financeiros técnicos. O dinheiro é sempre oportunidade, escolha e propósito, nunca medo ou culpa. Se houver contas, mostra-as com moedas grandes, somas passo a passo, balança e caderninho. Termina com vitória interna e mensagem positiva.",
     characters,
     g.protagonist_look ? `Protagonista: ${plan.protagonist}, ${clean(g.protagonist_look)}. Mantém o mesmo aspeto em todos os slides.` : `Protagonista: ${plan.protagonist}. Mantém o mesmo aspeto em todos os slides.`,
-    "Cada slide tem: Título, Texto para a criança (2–4 frases) e Sugestão visual detalhada.",
+    "Os slides NÃO têm título. Cada slide mostra só o texto para a criança, num parágrafo corrido que se lê de seguida, e, quando houver, uma frase curta em destaque. Não acrescentes títulos aos slides.",
   ].join("\n");
 }
 
@@ -296,7 +297,7 @@ export function buildNotebookPrompt(g: GeneratedLesson, plan: LessonPlan, mode: 
       header,
       "",
       ...g.slides.map((s, i) =>
-        `${i + 1}. Título: "${clean(s.title).replace(/"/g, "'")}" | Texto: ${cut(clean(s.text), maxText)} | Visual: ${cut(clean(s.visual), maxVisual)}`),
+        `${i + 1}. Texto: ${cut(clean(s.text), maxText)}${s.highlight ? ` | Destaque: "${cut(clean(s.highlight), 90).replace(/"/g, "'")}"` : ""} | Visual: ${cut(clean(s.visual), maxVisual)}`),
       "",
       FOOTER,
     ].join("\n");

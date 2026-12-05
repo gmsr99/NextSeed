@@ -21,6 +21,16 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (5 dez, I-49 e I-50)
+- Secção E11 · Financinhas, linhas novas (vão para ✅ FEITO; texto igual ao do `BACKLOG.md`): **I-49** (personagens de marca pelo nome para qualquer família) e **I-50** (slides sem título).
+- Tabela "Para testar", linhas novas: **V-150** e **V-151** (texto igual ao do `BACKLOG.md`).
+
+### Testes NexSeed (5 dez, I-49 e I-50)
+- Na secção da Financinhas, caixas novas: V-150 e V-151 (texto igual ao da tabela "Para testar").
+
+### Sheet de proveniência (5 dez, I-49 e I-50)
+Spec `I-49, I-50 (BACKLOG.md, E11)`; Aprovado por `Elton (5 dez 2026, no chat: "Vamos fazer dos ajustes ao Financinhas")`, Data de aprovação `2026-12-05`. Commit: o do merge de hoje (`Merge: I-49 e I-50`), tipo feat.
+
 ### NexSeed | Backlog (5 dez, I-47 ligação do Fórum)
 - **I-47** (secção E10), coluna Estado: o trecho "Falta: publicar export-family-data, teste no browser (V-136 a V-141), escolher o nome no Fórum e correr a sementeira" passa a `A 5 dez: export-family-data publicada (exporta só o Fórum de quem pede; testada) e teste em nexseed.pt com a conta de demonstração (sem "Comunidade" nem "Fórum" no menu; /forum e /direitos com "Fórum: em breve"; o resto da app sem erros). Falta: teste no browser com uma conta da equipa (V-136 a V-141), escolher o nome no Fórum e correr a sementeira`. O resto da célula fica igual.
 

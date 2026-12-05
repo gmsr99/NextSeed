@@ -12,7 +12,6 @@ import { Download, Loader2, Settings2, Upload } from "lucide-react";
 import { FinancinhasBadge } from "@/components/spaces/FinancinhasMark";
 import { useToast } from "@/hooks/use-toast";
 import { useChildren } from "@/hooks/useChildren";
-import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import { useFinancinhas } from "@/hooks/useFinancinhas";
 import { ageOn, formatEuros, planNextLesson, tierForAge, type EngineLesson } from "@/lib/financinhas/engine";
 import { currentLevels, lastEventBySkill } from "@/lib/financinhas/levels";
@@ -40,7 +39,7 @@ function errorText(e: unknown) {
   return (e as Error)?.message ?? "Erro desconhecido";
 }
 
-function ChildPanel({ child, age, tier, fin, isAdmin, familyNames }: { child: Child; age: number; tier: Tier; fin: Fin; isAdmin: boolean; familyNames: string[] }) {
+function ChildPanel({ child, age, tier, fin, familyNames }: { child: Child; age: number; tier: Tier; fin: Fin; familyNames: string[] }) {
   const { toast } = useToast();
   const today = todayIso();
   const { data } = fin;
@@ -130,7 +129,7 @@ function ChildPanel({ child, age, tier, fin, isAdmin, familyNames }: { child: Ch
         <Badge variant="secondary">{age} anos · escalão {tier}</Badge>
         <Badge variant="secondary">{profile.stage === "trilho" ? `Trilho de Iniciação · ${trackDone} de 12` : "Ciclo semanal"}</Badge>
         {profile.allowance_cents != null && <Badge variant="outline">Semanada {formatEuros(profile.allowance_cents)} · {WEEKDAYS[profile.ritual_weekday - 1]}</Badge>}
-        {profile.character_mode === "original" && <Badge variant="outline">Personagens de marca (uso privado)</Badge>}
+        {profile.character_mode === "original" && <Badge variant="outline">Personagens preferidas pelo nome</Badge>}
         <Button size="sm" variant="ghost" onClick={() => setProfileOpen(true)}><Settings2 className="h-4 w-4 mr-1" /> Ajustar</Button>
       </div>
 
@@ -264,7 +263,7 @@ function ChildPanel({ child, age, tier, fin, isAdmin, familyNames }: { child: Ch
 
       <ProfileDialog
         open={profileOpen} onOpenChange={setProfileOpen} profile={profile} firstName={firstName(child.name)}
-        canUseOriginal={isAdmin} saving={fin.saveProfile.isPending}
+        saving={fin.saveProfile.isPending}
         onSave={(p) => fin.saveProfile.mutate({ child_id: child.id, ...p }, {
           onSuccess: () => { setProfileOpen(false); toast({ title: "Guardado" }); },
           onError: onError("Não foi possível guardar"),
@@ -278,7 +277,6 @@ export default function Financinhas() {
   const { children, isLoading: childrenLoading } = useChildren();
   const fin = useFinancinhas();
   const spaces = useSpaces();
-  const { isAdmin } = useIsTeamAdmin();
   const { toast } = useToast();
   const [selected, setSelected] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -358,7 +356,7 @@ export default function Financinhas() {
                 ))}
               </div>
             )}
-            <ChildPanel key={current.child.id} child={current.child} age={current.age} tier={current.tier} fin={fin} isAdmin={isAdmin} familyNames={children.map((c) => c.name)} />
+            <ChildPanel key={current.child.id} child={current.child} age={current.age} tier={current.tier} fin={fin} familyNames={children.map((c) => c.name)} />
             {outside.length > 0 && (
               <p className="text-xs text-muted-foreground">Fora dos 5–12 anos, por agora: {outside.map((x) => firstName(x.child.name)).join(", ")}.</p>
             )}
