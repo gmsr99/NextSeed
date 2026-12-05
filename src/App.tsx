@@ -1,6 +1,7 @@
 import React, { Suspense, Component } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SpacesProvider } from "@/contexts/SpacesContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
@@ -208,6 +209,7 @@ const App = () => (
         <Toaster />
         <BrowserRouter>
           <AuthProvider>
+            <SpacesProvider>
             <TourProvider>
               <FeedbackProvider>
                 <AppRoutes />
@@ -216,6 +218,7 @@ const App = () => (
                 <CookieBanner />
               </FeedbackProvider>
             </TourProvider>
+            </SpacesProvider>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>

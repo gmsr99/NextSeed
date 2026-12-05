@@ -12,6 +12,8 @@ interface PlanActionsProps {
   onDownload: () => void;
   /** R-07: folha compacta para imprimir */
   onDownloadCompact?: () => void;
+  /** I-45: a Financinhas está nos espaços do adulto */
+  financinhas?: boolean;
   onSendEmail: () => void;
 }
 
@@ -24,6 +26,7 @@ export function PlanActions({
   onSave,
   onDownload,
   onDownloadCompact,
+  financinhas = false,
   onSendEmail,
 }: PlanActionsProps) {
   return (
@@ -55,7 +58,7 @@ export function PlanActions({
           )}
           {sent ? "Email enviado!" : "Enviar por Email"}
         </Button>
-        <InfoTip label="O que vai nos PDF">Horário, guia de atividades, mapa de cada criança, folha da semana, Financinhas (se houver aula) e leitura. O email vai para quem faz parte da família.</InfoTip>
+        <InfoTip label="O que vai nos PDF">Horário, guia de atividades, mapa de cada criança, folha da semana{financinhas ? ", Financinhas (se houver aula)" : ""} e leitura. O email vai para quem faz parte da família.</InfoTip>
       </div>
     </div>
   );

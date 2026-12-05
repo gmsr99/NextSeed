@@ -4,7 +4,8 @@ import AppLayout from "@/components/AppLayout";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Search, LifeBuoy } from "lucide-react";
-import { MANUAL_SECTIONS, type ManualBlock, type ManualSection } from "@/content/manual";
+import { MANUAL_SECTIONS as ALL_SECTIONS, type ManualBlock, type ManualSection } from "@/content/manual";
+import { useSpaces } from "@/contexts/SpacesContext";
 
 // ─── Formatação inline: **negrito** e [texto](rota/url) ─────────────────────────
 function renderInline(text: string): React.ReactNode[] {
@@ -84,10 +85,13 @@ export default function Manual() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
 
+  // I-45: só as secções dos espaços que o adulto usa
+  const { financinhas: finOn } = useSpaces();
+  const MANUAL_SECTIONS = useMemo(() => ALL_SECTIONS.filter((s) => finOn || s.slug !== "financinhas"), [finOn]);
   const q = query.trim().toLowerCase();
   const visibleSections = useMemo(
     () => (q ? MANUAL_SECTIONS.filter((s) => sectionMatches(s, q)) : MANUAL_SECTIONS),
-    [q],
+    [q, MANUAL_SECTIONS],
   );
 
   const active =

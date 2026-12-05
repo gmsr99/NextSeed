@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import AppLayout from "@/components/AppLayout";
 import FamilyTraditionCard from "@/components/FamilyTraditionCard";
 import SundayReminderCard from "@/components/SundayReminderCard";
+import SpacesSettingsCard from "@/components/spaces/SpacesSettingsCard";
 import EventPreferencesCard from "@/components/agenda/EventPreferencesCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -146,6 +147,9 @@ const SettingsPage = () => {
           <h1 className="text-3xl font-heading font-bold">Definições</h1>
           <p className="text-muted-foreground mt-1">Configurar preferências da conta.</p>
         </div>
+
+        {/* I-45: o que cada adulto usa e a Financinhas da família */}
+        <SpacesSettingsCard />
 
         {/* Perfil da família */}
         <section className="rounded-2xl border bg-card p-6 space-y-4">

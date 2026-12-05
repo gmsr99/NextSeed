@@ -22,6 +22,7 @@ import { DISCIPLINE_LABELS, DISCIPLINE_COLORS } from "@/lib/planGenerator";
 import { useLiteracyProgress } from '@/hooks/useLiteracyProgress';
 import { ALL_DIGITAL_MODULES } from '@/lib/literacyContent';
 import { useChildMilestones, MILESTONE_CATEGORIES } from "@/hooks/useChildMilestones";
+import { useSpaces } from "@/contexts/SpacesContext";
 
 const PERIODS = [
   { id: "week",    label: "Esta semana" },
@@ -130,6 +131,8 @@ export default function Reports() {
   const [exporting, setExporting] = useState(false);
   // Financinhas no relatório (I-22): a família decide se entra
   const [includeFinancinhas, setIncludeFinancinhas] = useState(true);
+  // I-45: a Financinhas só entra para quem a usa e com a família ligada
+  const { financinhas: finOn } = useSpaces();
 
   const { milestones: allMilestones } = useChildMilestones(selectedChildId === "all" ? undefined : selectedChildId);
 
@@ -211,7 +214,7 @@ export default function Reports() {
       ]);
       // Financinhas (I-22): só competências observadas pelo adulto, até ao fim do período
       let financinhas = null;
-      if (includeFinancinhas) {
+      if (includeFinancinhas && finOn) {
         const { data: events } = await supabase
           .from("fin_skill_events")
           .select("skill_code, level, origin, observed_on, created_at")
@@ -255,7 +258,7 @@ export default function Reports() {
             </h1>
             <p className="text-muted-foreground mt-1">Visão geral do percurso de aprendizagem.</p>
           </div>
-          {canExportPDF && (
+          {canExportPDF && finOn && (
             <label className="flex items-center gap-2 text-sm text-muted-foreground" title="Só entram competências que observaste">
               <Checkbox checked={includeFinancinhas} onCheckedChange={(c) => setIncludeFinancinhas(c === true)} />
               Incluir Financinhas

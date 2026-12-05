@@ -743,6 +743,7 @@ export type Database = {
         Row: {
           created_at: string | null
           email: string
+          financinhas_enabled: boolean
           id: string
           name: string
           onboarding_completed_at: string | null
@@ -753,6 +754,7 @@ export type Database = {
         Insert: {
           created_at?: string | null
           email: string
+          financinhas_enabled?: boolean
           id?: string
           name: string
           onboarding_completed_at?: string | null
@@ -762,6 +764,7 @@ export type Database = {
         Update: {
           created_at?: string | null
           email?: string
+          financinhas_enabled?: boolean
           id?: string
           name?: string
           onboarding_completed_at?: string | null
@@ -2185,6 +2188,42 @@ export type Database = {
         }
         Relationships: []
       }
+      user_spaces: {
+        Row: {
+          created_at: string
+          family_id: string | null
+          last_space: string | null
+          spaces: string[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          family_id?: string | null
+          last_space?: string | null
+          spaces?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          family_id?: string | null
+          last_space?: string | null
+          spaces?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_spaces_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       weekly_plan_items: {
         Row: {
           child_id: string
@@ -2383,6 +2422,7 @@ export type Database = {
       is_team_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_family_id: { Args: Record<PropertyKey, never>; Returns: string }
       remove_family_member: { Args: { p_user_id: string }; Returns: undefined }
+      set_financinhas_enabled: { Args: { p_on: boolean }; Returns: boolean }
       set_plan_item_titles: { Args: { p_changes: Json }; Returns: number }
       usage_take: { Args: { p_kind: string; p_limit: number }; Returns: Json }
     }

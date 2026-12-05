@@ -50,9 +50,7 @@ import { fetchChildManuals } from "@/hooks/useChildManuals";
 import { fetchReviewCounts } from "@/hooks/useReviewCounts";
 import { isOnHold } from "@/lib/dashboard";
 import { useFinancinhas } from "@/hooks/useFinancinhas";
-import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
-import { usePilotFeature } from "@/hooks/usePilotFeature";
-import { canSeeFinancinhas } from "@/lib/financinhas/access";
+import { useSpaces } from "@/contexts/SpacesContext";
 import { weekSessions } from "@/lib/financinhas/weekSession";
 import FinancinhasWeekCard from "@/components/financinhas/FinancinhasWeekCard";
 
@@ -101,10 +99,10 @@ export default function WeeklyPlanner() {
   const { catechism: familyCatechism } = useFamilyCatechism(!!tradition);
   const weekCat = tradition ? weekCatechism(familyCatechism) : null;
   // I-21: a sessão Financinhas da semana, para quem tem o módulo e perfis criados
-  const { isAdmin: finAdmin } = useIsTeamAdmin();
-  const { invited: finInvited } = usePilotFeature("financinhas");
+  // I-45: só para quem usa a Financinhas e com a família ligada
+  const { financinhas: finOn } = useSpaces();
   const { data: finData } = useFinancinhas();
-  const finSessions = canSeeFinancinhas(finAdmin, finInvited) && finData.available
+  const finSessions = finOn && finData.available
     ? weekSessions(children.map((c) => c.id), finData.profiles, finData.lessons)
     : [];
   const { notifyEvent } = useFeedback();
@@ -885,6 +883,7 @@ export default function WeeklyPlanner() {
         ) : (
           <div className="space-y-6">
             <PlanActions
+              financinhas={finOn}
               planId={planId}
               saving={saving}
               sending={sending}
