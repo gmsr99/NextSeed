@@ -1,6 +1,6 @@
 # Sincronização com os Google Docs
 
-Desde 3 dez 2026 (modo autónomo), o agente não abre os Google Docs, os Sheets nem o Drive. Tudo o que devia ir para lá fica escrito aqui, no mesmo commit que muda o `BACKLOG.md`. O Elton aplica as alterações e diz no chat o que fez; nessa altura as entradas passam de "Por aplicar" para "Aplicado".
+Desde 3 dez 2026 (modo autónomo), o agente não abre os Google Docs, os Sheets nem o Drive. Tudo o que devia ir para lá fica escrito aqui, no mesmo commit que muda o `BACKLOG.md`. O Elton pede numa conversa com o Claude 'sincroniza os docs' e o Claude aplica as alterações com os conectores Google; nessa altura as entradas passam de "Por aplicar" para "Aplicado".
 
 Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto exato. Edições pontuais: nunca recriar o documento, para não perder comentários nem o link.
 
@@ -20,6 +20,33 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 | NexSeed \| Registo de proveniência do código (Sheet) | https://docs.google.com/spreadsheets/d/1_DU-AgUHTfi-TxfmJF6mk5M7b-8H9IfYaZV-kmHN0pM/edit |
 
 ## Por aplicar
+
+### NexSeed | Backlog (5 dez, I-45 revisão: correções)
+- **I-45** (secção E11), coluna Estado: antes de "Relatório:", acrescentar `Correções da revisão a 5 dez: (1) as páginas da equipa (Triagem da Agenda, Feedback) abrem em qualquer espaço, só para a equipa, com a entrada "Equipa" no menu da Financinhas; (2) Crianças no espaço Financinhas só com nome, data de nascimento e ano escolar, sem apagar os campos da NexSeed, e aviso de eliminar com o que se apaga mesmo; (3) lembrete de domingo para o responsável e os membros que usam a NexSeed, num só email; (4) ajuda e visitas guiadas certas no espaço Financinhas.`; no fim, "V-119 a V-125, V-130" → "V-119 a V-125, V-130, V-144 a V-147".
+- Secção Qualidade técnica, linha nova a seguir à T-21 (por fazer, fica na secção): `T-23 | Teste automático "o painel funciona por teclado" (Rumo do ano) falha de vez em quando: ao carregar em Escape, o painel do conteúdo fica aberto | Claude, 5 dez (I-45 revisão) | B/M | S | Por fazer. Já falhava antes da revisão do I-45 (2 em 6; 1 em 6 depois). Não se viu ainda em uso real`
+- Tabela "Para testar", linhas novas (texto igual ao do `BACKLOG.md`): V-144 (equipa só na Financinhas), V-145 (Crianças no espaço Financinhas), V-146 (lembrete de domingo para os adultos com a NexSeed), V-147 (ajuda no espaço Financinhas).
+- IDs: V-131 e V-132 são do T-22 (como já está no Doc). O teste do I-46 "Menu › Para ti", que era V-132, passa a V-143 (ver a entrada do I-46 acima). Os testes desta revisão começam em V-144, porque V-133 a V-142 já são do I-46 e do I-47.
+
+### Testes NexSeed (5 dez, I-45 revisão)
+- Na secção "NexSeed e Financinhas: cada um no seu espaço (5 dez)", caixas novas: V-144, V-145, V-146, V-147 (texto igual ao da tabela "Para testar").
+
+### Sheet de proveniência (5 dez, I-45 revisão)
+Mesmas colunas das entradas do I-45. Spec `I-45 (docs/specs/I-45_separacao_espacos.md)` (a linha `10fa6223fb`: Spec `P-46 (docs/specs/P-46_rumo_do_ano_unificado.md)`); nos merges, Aprovado por `Elton (5 dez 2026, no chat: fechar as falhas do I-45 encontradas na revisão)`, Data de aprovação `2026-12-05`.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-05 | `885cec8c83` | Páginas da equipa em qualquer espaço, só para a equipa (I-45 revisão 1) | fix |
+| 2026-12-05 | `e25a024948` | Merge: I-45 revisão 1, páginas da equipa em qualquer espaço | merge |
+| 2026-12-05 | `edef681fb1` | Página Crianças mínima no espaço Financinhas (I-45 revisão 2) | fix |
+| 2026-12-05 | `43b141e4ae` | Merge: I-45 revisão 2, Crianças mínima no espaço Financinhas | merge |
+| 2026-12-05 | `3311d5d156` | Lembrete de domingo para todos os adultos com a NexSeed (I-45 revisão 3) | fix |
+| 2026-12-05 | `f0594e542b` | Merge: I-45 revisão 3, lembrete de domingo | merge |
+| 2026-12-05 | `e3a5758828` | Ajuda e visitas guiadas certas no espaço Financinhas (I-45 revisão 4) | fix |
+| 2026-12-05 | `0e577d0c13` | .gitignore apanha também o link node_modules | chore |
+| 2026-12-05 | `3ba4f8a461` | Tirar o link node_modules do repositório | chore |
+| 2026-12-05 | `10fa6223fb` | Links antigos das Áreas guardam a âncora; testes do Rumo estáveis (P-46) | fix |
+| 2026-12-05 | `c6ff1c9137` | Merge: I-45 revisão 4, ajuda e visitas; node_modules; âncora das Áreas | merge |
+
+O commit e o merge desta documentação entram na entrada seguinte.
 
 ### NexSeed | Backlog (5 dez, I-47 Fórum; era I-46 na especificação)
 - ⚠️ O Fórum passou de **I-46 a I-47** (o I-46 é o "Para ti", publicado antes). Se já acrescentaste ao Doc uma linha "I-46 | Fórum da comunidade…" ou a pergunta **Q-21**: mudar o ID dessa linha para I-47 e apagar a Q-21 (respondida a 5 dez, 12:19).
@@ -43,7 +70,7 @@ Linha nova: Spec `I-47 (docs/specs/I-47_forum.md; claude/FORUM_Especificacao.md 
 
 ### NexSeed | Backlog (5 dez, tarde, I-46 aberto a todas as famílias)
 - Linha I-46, última coluna, substituir por: `Publicado a 5 dez, aberto a todas as famílias (Elton: "Podes publicar"). "Quando é demais" sem linhas de aconselhamento psicológico (decisão do Elton, 5 dez). Migração 048 por aplicar (prompt para o Antigravity dado no chat a 5 dez); sem ela, o visto fica só no browser`
-- V-132: onde passa a `Menu › Para ti (qualquer conta; recarregar a app se não aparecer)`; no resultado, tirar a frase final sobre as contas de família normais.
+- V-143 (era V-132; o número passou para o T-22): onde passa a `Menu › Para ti (qualquer conta; recarregar a app se não aparecer)`; no resultado, tirar a frase final sobre as contas de família normais.
 - V-133: onde passa a `Início (qualquer conta)`.
 
 ### Sheet de proveniência (5 dez, tarde, I-46 aberto)
@@ -53,7 +80,7 @@ Spec `I-46`; Aprovado por `Elton, no chat a 5 dez 2026 16:30: "Ainda não me apa
 ### NexSeed | Backlog (5 dez, I-46 "Para ti")
 - Linha nova na secção E10 · Comunidade, conteúdos e negócio (por publicar, fica na E10): `I-46 | "Para ti" (CUI-01): último separador, cuidar de quem cuida. Palavra da semana (uma linha no Início) e percursos de leituras curtas com visto; v1 com "Cuidar de ti" e "Os dois papéis" e a página "Quando é demais" | Elton, 27 nov e 5 dez (chat). Problema 3 | M/M | S | Código no ramo feat/para-ti (5 dez); só a equipa vê até o Elton rever os textos na app. Migração 048 por aplicar`
 - Tabela "Para testar", linhas novas:
-  - `V-132 | Menu › Para ti (conta da equipa, depois de publicado) | Abrir "Para ti"; "Cuidar de ti"; "Uma só coisa"; "Li esta"; "Seguinte" | No fim do menu há "Cuidar de quem cuida › Para ti"; palavra da semana, dois percursos e "Quando é demais"; o percurso diz "1 de 5 lidas"; contas de família normais não veem o separador (I-46)`
+  - `V-143 | Menu › Para ti (conta da equipa, depois de publicado) | Abrir "Para ti"; "Cuidar de ti"; "Uma só coisa"; "Li esta"; "Seguinte" | No fim do menu há "Cuidar de quem cuida › Para ti"; palavra da semana, dois percursos e "Quando é demais"; o percurso diz "1 de 5 lidas"; contas de família normais não veem o separador (I-46)`
   - `V-133 | Início (conta da equipa) | Ver o fim do Início; "Agora não"; recarregar | Aparece "🌱 A palavra desta semana, para ti." com Ler e Agora não; não volta nessa semana; volta na segunda seguinte (I-46)`
   - `V-134 | Para ti noutro dispositivo (só depois da migração 048) | Abrir no telemóvel com a mesma conta | As leituras marcadas noutro dispositivo aparecem como lidas; a outra pessoa da família não vê os vistos (I-46)`
   - `V-135 | Para ti › Quando é demais (no telemóvel) | Tocar em "SNS 24 · 808 24 24 24" | Abre a chamada para a linha do SNS 24; sem linhas de aconselhamento psicológico nem de crise; no fim, a nota de que não substitui um profissional de saúde; sem "Li esta" (I-46)`
@@ -64,47 +91,51 @@ Mesmas colunas da entrada do I-45. Spec `I-46 (docs/specs/I-46_para_ti.md; CUI-0
 ### Missões do Gil (5 dez, I-46)
 - `Aplicar a migração 048 (supabase/migrations/048_para_ti_leituras_lidas.sql) a partir do main, depois do merge do ramo feat/para-ti: npm run db:test -- supabase/migrations/048_para_ti_leituras_lidas.sql, begin; … commit; na produção, depois npm run db:snapshot e npm run db:types. Só acrescenta uma tabela (leituras lidas do "Para ti", por adulto).`
 
-### NexSeed | Backlog (5 dez, T-22)
+## Aplicado
+
+- **5 dez, sincronizado pelo Claude com os conectores Google (T-22 com os testes V-131 e V-132):** I-45 fases 1 a 5, fecho e email de boas-vindas; P-46 fases 1 a 3; T-22, incluindo as 4 linhas do Sheet `b4b231e`, `d41c011`, `8d2305b` e `ece54f5`. As entradas, tal como estavam em "Por aplicar":
+
+#### NexSeed | Backlog (5 dez, T-22)
 - Linha nova na secção E8 · Correções rápidas (feito, vai para ✅ FEITO): `T-22 | Ao entrar, aparecia "Sem acesso à família"; ao abrir uma página, "Failed to fetch dynamically imported module" | Elton, 5 dez (chat) | A/A | S | Publicado a 5 dez: a app espera pela família e tenta de novo se a rede falhar; quando há versão nova, recarrega sozinha. V-130, V-131`
 - Tabela "Para testar", linhas novas:
   - `V-130 | Entrar em nexseed.pt (várias vezes, também no telemóvel) | Abrir a app já com sessão iniciada | Círculo a carregar e depois o Início; nunca "Sem acesso à família" (T-22)`
   - `V-131 | Qualquer página, com a app aberta antes de uma publicação nova | Depois de uma publicação, abrir o Financinhas ou o Planeador | A página recarrega sozinha e abre, sem erro (T-22)`
 
-### Sheet de proveniência (5 dez, T-22)
+#### Sheet de proveniência (5 dez, T-22)
 Mesmas colunas da entrada do I-45. Spec `T-22 (BACKLOG.md)`; no merge, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026; pedido no chat a 5 dez)`, Data de aprovação `2026-12-05`. Linhas: `2026-12-05 | b4b231e | Entrada sem "Sem acesso à família"; recarga quando há versão nova (T-22) | fix`; `2026-12-05 | d41c011 | Teste contentStatus sem cliente Supabase real (CI vermelho desde P-46) | test`; `2026-12-05 | ece54f5c0e | Merge: T-22 | merge`.
 
-### NexSeed | Backlog (5 dez, I-45 fase 1)
+#### NexSeed | Backlog (5 dez, I-45 fase 1)
 - Linha nova na secção E11 · Financinhas (por fazer, fica na E11): `I-45 | Separar a navegação da NexSeed e da Financinhas: a família liga ou desliga a Financinhas; cada adulto escolhe NexSeed, Financinhas ou as duas | Elton, 5 dez | A/A | L | Fase 1 publicada a 5 dez: migração 047; Definições › "O que uso na app"; menu, Planeador, Relatórios, manual e PDF do email só mostram a Financinhas a quem a usa. Fases 2 a 5 em curso. V-119`
 - Tabela "Para testar", linha nova: `V-119 | Definições › O que uso na app (conta do Elton e da Andrea) | O Elton desmarca "NexSeed"; a Andrea desmarca "Financinhas" | A Andrea deixa de ver a Financinhas; a família continua com ela e o Elton continua a vê-la (I-45)`
 
-### NexSeed | Backlog (5 dez, I-45 fase 2)
+#### NexSeed | Backlog (5 dez, I-45 fase 2)
 - **I-45**, coluna Estado, acrescentar: `Fase 2 publicada a 5 dez: espaço Financinhas com aspeto próprio, seletor de espaço no topo para quem usa as duas, guardas de rota com mensagem, entrada no último espaço usado. V-120, V-121`
 - Tabela "Para testar", linhas novas:
   - `V-120 | Entrar com a conta do Elton depois de escolher só a Financinhas | Entrar; depois abrir nexseed.pt/weekly-planner | Abre logo a Financinhas, com o logótipo e as cores dela e um menu só dela; o link do Planeador volta à Financinhas com a mensagem "Essa página é da NexSeed" (I-45)`
   - `V-121 | Conta com as duas | Usar o seletor no topo; sair e voltar a entrar | O seletor muda de espaço; ao voltar a entrar, a app abre no último espaço usado (I-45)`
 
-### NexSeed | Backlog (5 dez, I-45 fase 3)
+#### NexSeed | Backlog (5 dez, I-45 fase 3)
 - **I-45** (secção E11, fica na E11), coluna Estado, acrescentar: `Fase 3 publicada a 5 dez: no arranque, "O que querem usar?" (NexSeed, Financinhas ou as duas), com caminho curto só para a Financinhas; quem junta a NexSeed mais tarde faz só os passos que faltam; quem aceita um convite escolhe o que usa. V-122, V-123`
 - Tabela "Para testar", linhas novas:
   - `V-122 | Conta do Elton, só com a Financinhas › Definições › O que uso na app | Voltar a marcar "NexSeed" | Abre um arranque curto da NexSeed, só com o que falta; no fim volta à NexSeed, sem repetir o nome da família nem as crianças (I-45)`
   - `V-123 | Convidar um adulto novo e abrir o convite com essa conta | Aceitar o convite | Aparece "O que querem usar?" (as duas já marcadas, porque a família tem a Financinhas); a escolha abre o espaço certo (I-45)`
 - Topo do Doc: "Última atualização" → 5 de dezembro de 2026.
 
-### NexSeed | Backlog (5 dez, I-45 fase 4)
+#### NexSeed | Backlog (5 dez, I-45 fase 4)
 - **I-45** (secção E11, fica na E11), coluna Estado, acrescentar: `Fase 4 publicada a 5 dez: o email do plano e o lembrete de domingo só vão para os adultos que usam a NexSeed; a exportação de dados inclui as escolhas de espaço. V-124`
 - Tabela "Para testar", linha nova: `V-124 | Planeador › Enviar por email (conta da Andrea, só NexSeed), com o Elton só na Financinhas | Enviar o plano da semana | O email chega à Andrea e não ao Elton (I-45)`
 
-### NexSeed | Backlog (5 dez, I-45 fase 5)
+#### NexSeed | Backlog (5 dez, I-45 fase 5)
 - **I-45** (secção E11), coluna Estado, acrescentar: `Fase 5 publicada a 5 dez: manual separado por espaço e entrada "Como escolher o que vejo na app"; Definições sem os cartões da NexSeed para quem usa só a Financinhas; quem usa as duas vê a Financinhas no espaço dela. Relatório: docs/RELATORIO_ESPACOS_2026-12-05.md. V-125`. A linha fica na E11 até o Elton confirmar os testes V-119 a V-125; depois vai para ✅ FEITO.
 - Tabela "Para testar", linha nova: `V-125 | Ajuda (conta do Elton, só Financinhas) | Abrir a Ajuda no menu da Financinhas | Só "Financinhas", "Como escolher o que vejo na app" e "Família, conta e privacidade"; nas Definições não aparecem o lembrete de domingo, a Tradição nem as preferências da Agenda (I-45)`
 
-### NexSeed | Backlog (5 dez, I-45 fecho)
+#### NexSeed | Backlog (5 dez, I-45 fecho)
 - Linha nova na secção E8 · Técnica (por fazer, fica na secção técnica onde está o T-20): `T-21 | Teste automático da ajuda "i" no Rumo do ano falha de vez em quando ao fechar com Escape | Claude, 5 dez (I-45) | B/M | S | Por investigar. Já falhava antes do I-45; a 5 dez corrigido um defeito real do InfoTip e passou a falhar cerca de 1 em 3. Sem efeito conhecido nas famílias`
 
-### Testes NexSeed (5 dez, I-45)
+#### Testes NexSeed (5 dez, I-45)
 - Na parte dos testes, uma caixa por linha, por esta ordem (texto igual ao da tabela "Para testar"): V-119, V-120, V-125, V-124, V-122, V-121, V-123. Ordem e contexto em `docs/RELATORIO_ESPACOS_2026-12-05.md`.
 
-### Sheet de proveniência (5 dez, I-45)
+#### Sheet de proveniência (5 dez, I-45)
 Uma linha por commit e merge, no topo. Colunas: Data · Commit · Autor · Descrição · IDs · Coautoria IA · Modelo · Sessão · Tipo · Link · Spec · Aprovado por · Data de aprovação. Em todas: Autor `Elton Malta (Claude Code)`, Coautoria IA `sim`, Modelo `Claude Opus 5.5`, Sessão `86efc238-cdb1-4e1a-82d6-0e57ec81a149`, Link `https://github.com/gmsr99/NextSeed/commit/<commit>`, Spec `I-45 (docs/specs/I-45_separacao_espacos.md)`. Nos merges, Aprovado por `Elton (pedido de 5 dez 2026 no chat: separar a navegação NexSeed / Financinhas, modo autónomo)` e Data de aprovação `2026-12-05`; nos commits, vazio.
 
 | Data | Commit | Descrição | Tipo |
@@ -124,39 +155,39 @@ Uma linha por commit e merge, no topo. Colunas: Data · Commit · Autor · Descr
 
 O commit e o merge do relatório (ramo `feat/espacos-convite-relatorio`) entram na entrada seguinte, porque o hash só existe depois do merge.
 
-### NexSeed | Backlog (5 dez, P-46 fase 1)
+#### NexSeed | Backlog (5 dez, P-46 fase 1)
 - Linha nova na secção E3 · Rumo do ano (por fazer, fica na E3): `P-46 | Rumo do ano e Áreas de Aprendizagem num só separador "Rumo do ano": vistas Calendário e Áreas, faixa "Ritmo do ano", um painel por conteúdo | Elton, 5 dez, 01:54 (chat) | A/A | L | Fase 1 publicada a 5 dez: um só separador com as vistas Calendário e Áreas, seletor de criança partilhado, faixa "Ritmo do ano", uma só entrada no menu, caixa "O ano" do Início abre o Calendário; endereços antigos redirecionam. V-126, V-127`
 - Tabela "Para testar", linhas novas:
   - `V-126 | Menu › Rumo do ano (conta da Andrea) | Passar entre "Calendário" e "Áreas" com outra criança escolhida; usar o "voltar" do browser | Uma só entrada no menu; a criança mantém-se; o "voltar" regressa à vista anterior; a faixa "Ritmo do ano" abre o detalhe (P-46)`
   - `V-127 | Início › caixa "O ano"; favorito antigo de nexseed.pt/learning-areas | Tocar na caixa; abrir o favorito | A caixa abre o Calendário; o favorito abre a vista Áreas, sem erro (P-46)`
 
-### Sheet de proveniência (5 dez, fecho do I-45)
+#### Sheet de proveniência (5 dez, fecho do I-45)
 Mesmas colunas e valores da entrada do I-45 acima:
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
 | 2026-12-05 | `d1d97163ef` | Convite com escolha de espaço; relatório da manhã (I-45, T-21) | test |
 | 2026-12-05 | `50aa3ddbee` | Merge: I-45 fecho, teste do convite e relatório da manhã | merge |
 
-### NexSeed | Backlog (5 dez, P-46 fase 2)
+#### NexSeed | Backlog (5 dez, P-46 fase 2)
 - **P-46** (secção E3, fica na E3), coluna Estado, acrescentar: `Fase 2 publicada a 5 dez: um painel por conteúdo, o mesmo nas duas vistas, onde se muda o estado (vê-se logo na outra vista); um só caminho para gravar o estado; estados vazios sem culpa. V-128`
 - Tabela "Para testar", linha nova: `V-128 | Rumo do ano › Áreas | Tocar num conteúdo, escolher "Em progresso"; passar ao Calendário › Por disciplina e tocar no mesmo conteúdo | O mesmo painel nas duas vistas, com o mesmo estado; depois repor o estado que tinha (P-46)`
 
-### Sheet de proveniência (5 dez, P-46 fase 1)
+#### Sheet de proveniência (5 dez, P-46 fase 1)
 Colunas e valores como nas entradas do I-45, com Spec `P-46 (docs/specs/P-46_rumo_do_ano_unificado.md)` e, nos merges, Aprovado por `Elton (5 dez 2026, 01:54, no chat: juntar o Rumo do ano e as Áreas de Aprendizagem no separador "Rumo do ano", vistas Calendário e Áreas, faixa Ritmo do ano)`.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
 | 2026-12-05 | `0901d3b8a4` | Rumo do ano e Áreas de Aprendizagem num só separador (P-46 fase 1) | feat |
 | 2026-12-05 | `922329e139` | Merge: P-46 fase 1, Rumo do ano num só separador | merge |
 
-### NexSeed | Backlog (5 dez, P-46 fase 3)
+#### NexSeed | Backlog (5 dez, P-46 fase 3)
 - **P-46** (secção E3), coluna Estado, acrescentar: `Fase 3 publicada a 5 dez: visita guiada do Rumo do ano, manual numa só secção (com "Onde estão as Áreas de Aprendizagem?"), ajudas "i", contador de aberturas (vista e origem). Relatório: docs/RELATORIO_RUMO_2026-12-05.md. V-129`. A linha fica na E3 até o Elton confirmar os testes V-126 a V-129; depois vai para ✅ FEITO.
 - **T-21**: Estado → `Feito a 5 dez (P-46): a ajuda reabria depois do Escape quando o rato estava parado por cima; agora só reabre quando o rato sai e volta`; mover a linha para ✅ FEITO.
 - Tabela "Para testar", linha nova: `V-129 | Rumo do ano pela primeira vez num dispositivo; Ajuda › "Onde estão as Áreas de Aprendizagem?" | Abrir o Rumo do ano; depois a entrada da ajuda e o link dela | Aparece a visita guiada; a entrada leva à vista Áreas (P-46)`
 
-### Testes NexSeed (5 dez, P-46)
+#### Testes NexSeed (5 dez, P-46)
 - Na parte dos testes, uma caixa por linha, por esta ordem: V-126, V-127, V-128, V-129 (texto igual ao da tabela "Para testar"). Contexto em `docs/RELATORIO_RUMO_2026-12-05.md`.
 
-### Sheet de proveniência (5 dez, P-46 fase 2)
+#### Sheet de proveniência (5 dez, P-46 fase 2)
 Colunas e valores como na entrada da fase 1 do P-46.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
@@ -165,23 +196,21 @@ Colunas e valores como na entrada da fase 1 do P-46.
 
 O commit e o merge da fase 3 entram na entrada seguinte (o hash só existe depois do merge).
 
-### Sheet de proveniência (5 dez, P-46 fase 3)
+#### Sheet de proveniência (5 dez, P-46 fase 3)
 Colunas e valores como na entrada da fase 1 do P-46.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
 | 2026-12-05 | `6d5e4d978b` | Visita guiada, manual, ajudas e contador do Rumo do ano (P-46 fase 3) | feat |
 | 2026-12-05 | `cbd0c23564` | Merge: P-46 fase 3, visita, manual, ajudas e contador | merge |
 
-### NexSeed | Backlog (5 dez, I-45 correção do email de boas-vindas)
+#### NexSeed | Backlog (5 dez, I-45 correção do email de boas-vindas)
 - **I-45** (secção E11), coluna Estado, acrescentar antes de "Relatório:": `Correção a 5 dez: o email de boas-vindas sai depois da escolha do arranque e fala da NexSeed, da Financinhas ou das duas, uma só vez.`; no fim, "V-119 a V-125" → "V-119 a V-125, V-130".
 - Tabela "Para testar", linha nova: `V-130 | Email de boas-vindas (conta nova, com um email a que tenham acesso) | Criar conta e, no arranque, escolher só "Financinhas" | Chega "Bem-vindos à Financinhas", com o botão "Abrir a Financinhas" e sem falar do plano semanal; com "NexSeed" ou "As duas" chega o de sempre (nas duas, com um parágrafo da Financinhas). Sai só uma vez (I-45)`
 
-### Testes NexSeed (5 dez, I-45 email de boas-vindas)
+#### Testes NexSeed (5 dez, I-45 email de boas-vindas)
 - Na parte dos testes, uma caixa nova: V-130 (texto igual ao da tabela "Para testar").
 
 O commit e o merge desta correção entram na entrada seguinte do Sheet de proveniência, com Spec `I-45 (docs/specs/I-45_separacao_espacos.md)` e Aprovado por `Elton (5 dez 2026, no chat: "O email de boas-vindas ainda fala da NexSeed a quem depois escolhe só a Financinhas. - corrige isto")`.
-
-## Aplicado
 
 - **3 dez (aplicado pelo Elton, confirmado no chat a 3 dez):** todas as entregas de 3 dez (1 a 9, fim do dia e a decisão da cópia oculta): Backlog, Testes NexSeed, Missões do Gil e Sheet de proveniência (linha do selo). IDs: B-05, B-11, I-03a, I-08, P-24, P-35, P-36, P-37, P-39, P-41, P-42, P-43, P-44, P-45, R-15, R-16, R-17, T-02, T-03, T-04, T-13, T-16, T-17, T-18, T-19, T-20, V-68, V-69, V-70, V-71, V-100, V-101, V-103, V-104, V-105, V-106, V-107, V-108, V-109, V-110, V-111, V-112, V-113, V-114, V-115, V-116, V-117, V-118. No Doc do Backlog, os itens feitos ficaram na secção ✅ FEITO.
 
