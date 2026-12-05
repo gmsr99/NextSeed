@@ -2,7 +2,8 @@ import React, { Suspense, Component } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SpacesProvider, useSpaces } from "@/contexts/SpacesContext";
-import { entrySpace, redirectFor } from "@/lib/spaces";
+import { entrySpace, isTeamRoute, redirectFor } from "@/lib/spaces";
+import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
@@ -193,8 +194,11 @@ const ENTERED_KEY = "nexseed:espaco-entrada";
 function SpaceGuard({ children }: { children: React.ReactNode }) {
   const spaces = useSpaces();
   const location = useLocation();
-  if (spaces.loading) return <AppLoader />;
-  const redirect = redirectFor(location.pathname, spaces);
+  // Páginas da equipa: comuns para quem é da equipa (I-45); espera pela resposta
+  const team = useIsTeamAdmin();
+  const teamRoute = isTeamRoute(location.pathname);
+  if (spaces.loading || (teamRoute && team.isLoading)) return <AppLoader />;
+  const redirect = redirectFor(location.pathname, spaces, { teamAdmin: team.isAdmin });
   if (redirect) return <Navigate to={redirect.to} replace state={{ spaceRedirect: redirect.reason }} />;
   let entered = true;
   try { entered = sessionStorage.getItem(ENTERED_KEY) === "1"; sessionStorage.setItem(ENTERED_KEY, "1"); } catch { /* sem armazenamento */ }

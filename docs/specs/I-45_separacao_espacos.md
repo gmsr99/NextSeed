@@ -45,5 +45,11 @@ Na mesma família, um adulto usa a NexSeed todos os dias e nunca a Financinhas; 
 
 ## Riscos
 - **Adulto só-Financinhas numa família que a desliga:** fica sem espaço. Mitigação: nesse caso vê a NexSeed, com um aviso.
-- **Emails:** o lembrete de domingo vai para o email do responsável. Se este tiver só a Financinhas, não recebe.
+- **Emails:** o lembrete de domingo ia só para o email do responsável; se este tivesse só a Financinhas, ninguém o recebia. Resolvido na revisão de 5 dez (ponto 3).
 - **Vercel:** se não publicar (B-11), a separação não chega às famílias. Fica registado no relatório.
+
+## Revisão de 5 dez (aprovada pelo Elton no chat: fechar as falhas do I-45 encontradas na revisão)
+1. **Páginas da equipa** (`/admin/feedback`, `/agenda/triagem`): para quem está em `team_admins` são comuns e abrem em qualquer espaço, no invólucro do último espaço usado; para os outros continuam da NexSeed (e a página só abre à equipa). Regra única em `lib/spaces.ts` (`TEAM_ROUTES`, `routeSpace(pathname, { teamAdmin })`). No espaço Financinhas, a equipa tem uma entrada "Equipa" com as duas páginas.
+2. **Crianças no espaço Financinhas:** só nome, data de nascimento e ano escolar, editar e eliminar. Os campos da NexSeed nunca se apagam: ficam escondidos e voltam no espaço NexSeed; editar no espaço Financinhas grava só os campos visíveis. O aviso de eliminar diz o que a base de dados apaga mesmo. O invólucro da página vem de `shellFor` (lib/spaces.ts) através de `useCurrentShell()`.
+3. **Lembrete de domingo:** vai para o responsável e para os membros que usam a NexSeed (a mesma regra do email do plano), num só email por família e por domingo. Ninguém com a NexSeed: não envia, com o motivo registado.
+4. **Ajuda e visitas no espaço Financinhas:** a ajuda das páginas comuns liga à secção da Financinhas ou à secção comum certa, nunca a "Como começar" da NexSeed; as visitas guiadas da NexSeed não arrancam no invólucro da Financinhas.

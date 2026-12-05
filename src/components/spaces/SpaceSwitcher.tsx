@@ -2,6 +2,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import InfoTip from "@/components/InfoTip";
 import { useSpaces } from "@/contexts/SpacesContext";
+import { useCurrentShell } from "@/contexts/shell";
 import { routeSpace, SPACE_HOME, SPACE_LABEL, SPACES, type Space } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
 
@@ -9,9 +10,9 @@ export default function SpaceSwitcher({ tone = "nexseed" }: { tone?: Space }) {
   const s = useSpaces();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const current = useCurrentShell();
   if (!s.both) return null;
   const here = routeSpace(pathname);
-  const current: Space = here === "common" ? (s.lastSpace ?? "nexseed") : here;
 
   const go = (space: Space) => {
     s.rememberSpace(space);

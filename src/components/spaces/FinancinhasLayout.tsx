@@ -4,7 +4,11 @@
 // núcleo (src/lib/financinhas), que não sabe em que app vive (D-030).
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { HelpCircle, LogOut, Menu, PiggyBank, Settings, Users } from "lucide-react";
+import { ChevronDown, HelpCircle, LogOut, Menu, MessageSquareText, PiggyBank, Settings, ShieldCheck, Users } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import InfoTip from "@/components/InfoTip";
+import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
+import { ShellContext } from "@/contexts/shell";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSpaces } from "@/contexts/SpacesContext";
@@ -21,6 +25,62 @@ const NAV = [
   { to: "/ajuda/financinhas", label: "Ajuda", icon: HelpCircle },
   { to: "/settings", label: "Definições", icon: Settings },
 ];
+
+// Só para a equipa (team_admins): as páginas da equipa abrem em qualquer espaço
+const TEAM_NAV = [
+  { to: "/agenda/triagem", label: "Triagem da Agenda", icon: ShieldCheck },
+  { to: "/admin/feedback", label: "Feedback das famílias", icon: MessageSquareText },
+];
+const TEAM_TIP = "Só a equipa da NexSeed vê isto. Abre aqui, no espaço Financinhas, sem mudar o que usam na app.";
+
+function TeamMenu() {
+  const { pathname } = useLocation();
+  const active = TEAM_NAV.some((n) => pathname.startsWith(n.to));
+  return (
+    <span className="flex items-center gap-0.5">
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          className={cn(
+            "flex items-center gap-1 rounded-full px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E9C99]",
+            active ? "bg-[#0E9C99]/10 text-[#0E9C99]" : "text-[#7C7490] hover:text-[#332C43] hover:bg-black/5",
+          )}
+        >
+          <ShieldCheck className="h-4 w-4" aria-hidden /> Equipa <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          {TEAM_NAV.map((n) => (
+            <DropdownMenuItem key={n.to} asChild>
+              <Link to={n.to} className="flex items-center gap-2"><n.icon className="h-4 w-4" aria-hidden />{n.label}</Link>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <InfoTip label="Equipa">{TEAM_TIP}</InfoTip>
+    </span>
+  );
+}
+
+function TeamItems({ onClick }: { onClick?: () => void }) {
+  return (
+    <div className="mt-3 border-t pt-3" style={{ borderColor: FIN_BRAND.line }}>
+      <p className="flex items-center gap-1 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-[#7C7490]">
+        Equipa <InfoTip label="Equipa">{TEAM_TIP}</InfoTip>
+      </p>
+      {TEAM_NAV.map((n) => (
+        <NavLink
+          key={n.to} to={n.to} onClick={onClick}
+          className={({ isActive }) => cn(
+            "flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E9C99]",
+            isActive ? "bg-[#0E9C99]/10 text-[#0E9C99]" : "text-[#7C7490] hover:text-[#332C43] hover:bg-black/5",
+          )}
+        >
+          <n.icon className="h-4 w-4" aria-hidden />
+          {n.label}
+        </NavLink>
+      ))}
+    </div>
+  );
+}
 
 function NavItems({ onClick }: { onClick?: () => void }) {
   return (
@@ -44,6 +104,7 @@ function NavItems({ onClick }: { onClick?: () => void }) {
 export default function FinancinhasLayout({ children }: { children: React.ReactNode }) {
   const { signOut } = useAuth();
   const s = useSpaces();
+  const { isAdmin: teamAdmin } = useIsTeamAdmin();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
 
@@ -62,6 +123,7 @@ export default function FinancinhasLayout({ children }: { children: React.ReactN
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
+    <ShellContext.Provider value="financinhas">
     <div className="min-h-screen" style={{ backgroundColor: FIN_BRAND.bg, color: FIN_BRAND.ink }}>
       <SpaceNotice />
       <header className="sticky top-0 z-20 border-b backdrop-blur-md" style={{ borderColor: FIN_BRAND.line, backgroundColor: `${FIN_BRAND.bg}E6` }}>
@@ -71,6 +133,7 @@ export default function FinancinhasLayout({ children }: { children: React.ReactN
           </Link>
           <nav aria-label="Financinhas" className="ml-4 hidden items-center gap-1 md:flex">
             <NavItems />
+            {teamAdmin && <TeamMenu />}
           </nav>
           <div className="flex-1" />
           <div className="hidden sm:block"><SpaceSwitcher tone="financinhas" /></div>
@@ -90,6 +153,7 @@ export default function FinancinhasLayout({ children }: { children: React.ReactN
               <SheetTitle className="mb-4"><FinancinhasLogo /></SheetTitle>
               <nav aria-label="Financinhas" className="flex flex-col gap-1">
                 <NavItems onClick={() => setOpen(false)} />
+                {teamAdmin && <TeamItems onClick={() => setOpen(false)} />}
                 <button type="button" onClick={signOut} className="mt-2 flex items-center gap-2 rounded-full px-3 py-2 text-left text-sm text-[#7C7490] hover:bg-black/5">
                   <LogOut className="h-4 w-4" aria-hidden /> Sair da conta
                 </button>
@@ -104,5 +168,6 @@ export default function FinancinhasLayout({ children }: { children: React.ReactN
         Financinhas · da NexSeed
       </footer>
     </div>
+    </ShellContext.Provider>
   );
 }

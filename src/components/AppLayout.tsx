@@ -6,7 +6,9 @@ import { useLocation } from "react-router-dom";
 import HelpLink from "@/components/HelpLink";
 import { HELP_BY_ROUTE } from "@/lib/helpRoutes";
 import { useSpaces } from "@/contexts/SpacesContext";
-import { routeSpace } from "@/lib/spaces";
+import { routeSpace, shellFor } from "@/lib/spaces";
+import { ShellContext } from "@/contexts/shell";
+import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import FinancinhasLayout from "@/components/spaces/FinancinhasLayout";
 import SpaceSwitcher from "@/components/spaces/SpaceSwitcher";
 import SpaceNotice from "@/components/spaces/SpaceNotice";
@@ -19,22 +21,21 @@ const AppLayout = ({ children }: AppLayoutProps) => {
   const location = useLocation();
   const helpSlug = HELP_BY_ROUTE[location.pathname];
   const spaces = useSpaces();
+  const { isAdmin: teamAdmin } = useIsTeamAdmin();
 
   // Lembra que o último espaço foi a NexSeed (para a próxima entrada)
   useEffect(() => {
-    if (spaces.nexseed && routeSpace(location.pathname) === "nexseed") spaces.rememberSpace("nexseed");
-  }, [location.pathname, spaces.nexseed]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (spaces.nexseed && routeSpace(location.pathname, { teamAdmin }) === "nexseed") spaces.rememberSpace("nexseed");
+  }, [location.pathname, spaces.nexseed, teamAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // I-45: o espaço Financinhas tem invólucro próprio. Quem usa só a
-  // Financinhas vê também as páginas comuns (crianças, definições, ajuda) nele;
-  // quem usa as duas vê-o nas páginas da Financinhas e, nas comuns, quando o
-  // último espaço usado foi a Financinhas
-  const here = routeSpace(location.pathname);
-  const inFinancinhas = !spaces.nexseed
-    || (spaces.financinhas && (here === "financinhas" || (here === "common" && spaces.lastSpace === "financinhas")));
-  if (!spaces.loading && inFinancinhas) return <FinancinhasLayout>{children}</FinancinhasLayout>;
+  // I-45: o espaço Financinhas tem invólucro próprio (regra em shellFor)
+  const shell = shellFor(location.pathname, spaces, spaces.lastSpace, { teamAdmin });
+  if (!spaces.loading && shell === "financinhas") {
+    return <FinancinhasLayout>{children}</FinancinhasLayout>;
+  }
 
   return (
+    <ShellContext.Provider value="nexseed">
     <SidebarProvider>
       <SpaceNotice />
       <div className="min-h-screen flex w-full">
@@ -61,6 +62,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
         </main>
       </div>
     </SidebarProvider>
+    </ShellContext.Provider>
   );
 };
 
