@@ -1,15 +1,16 @@
 // I-45: "O que quer usar?" — no arranque e quando um adulto aceita um convite.
-import { useState } from "react";
-import { BookOpen, PiggyBank, Layers, Loader2 } from "lucide-react";
+import { useState, type ComponentType } from "react";
+import { BookOpen, Layers, Loader2 } from "lucide-react";
+import { FinancinhasBadge, FinancinhasIcon } from "./FinancinhasMark";
 import { Button } from "@/components/ui/button";
 import InfoTip from "@/components/InfoTip";
 import type { SpacesPick } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
 
-const OPTIONS: { id: SpacesPick; title: string; text: string; icon: typeof BookOpen }[] = [
+const OPTIONS: { id: SpacesPick; title: string; text: string; icon: ComponentType<{ className?: string }> }[] = [
   { id: "nexseed", title: "NexSeed", icon: BookOpen,
     text: "Para conduzir o ensino em casa: o plano da semana, o Rumo do ano, o Diário, o portefólio e os relatórios para a escola." },
-  { id: "financinhas", title: "Financinhas", icon: PiggyBank,
+  { id: "financinhas", title: "Financinhas", icon: FinancinhasIcon,
     text: "Só a literacia financeira: uma história e uma atividade por semana para as crianças aprenderem a decidir com dinheiro." },
   { id: "ambas", title: "As duas", icon: Layers,
     text: "Tudo. Passam de uma para a outra com um seletor no topo." },
@@ -42,7 +43,11 @@ export default function SpacesChoice({ initial = "nexseed", busy = false, onConf
               pick === o.id ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50",
             )}
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><o.icon className="h-5 w-5" /></span>
+            {o.id === "financinhas" ? (
+              <FinancinhasBadge size={36} className="shrink-0" />
+            ) : (
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><o.icon className="h-5 w-5" /></span>
+            )}
             <span>
               <span className="block font-semibold">{o.title}</span>
               <span className="block text-sm text-muted-foreground leading-snug">{o.text}</span>
