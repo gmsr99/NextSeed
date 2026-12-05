@@ -33,6 +33,9 @@ import { cn } from "@/lib/utils";
 import { useChildren } from "@/hooks/useChildren";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
+import InfoTip from "@/components/InfoTip";
+import { useCurrentShell } from "@/contexts/shell";
+import { childUpdate, deleteWarning, schoolYearOptions } from "@/lib/childProfile";
 import type { Child } from "@/lib/types";
 
 // Data de nascimento: escolher ano e mês diretamente em listas, em vez de
@@ -73,7 +76,14 @@ const emptyForm = {
   learningPace: "",
 };
 
+// I-45: no espaço Financinhas a página é mínima (nome, data de nascimento e
+// ano escolar); o invólucro vem do AppLayout, por isso o conteúdo vive dentro dele
 export default function Children() {
+  return <AppLayout><ChildrenContent /></AppLayout>;
+}
+
+function ChildrenContent() {
+  const fin = useCurrentShell() === "financinhas";
   const { children, isLoading, createChild, updateChild, deleteChild } = useChildren();
   const { family } = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -126,18 +136,8 @@ export default function Children() {
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingChild || !editForm.name || !editForm.birthDate || !editForm.schoolYear) return;
-    await updateChild.mutateAsync({
-      id: editingChild.id,
-      name: editForm.name,
-      birth_date: format(editForm.birthDate, "yyyy-MM-dd"),
-      school_year: editForm.schoolYear,
-      school: editForm.school || null,
-      curriculum: editForm.curriculum || null,
-      manuals: editForm.manuals || null,
-      interests: editForm.interests,
-      learning_preferences: editForm.learningPreferences || null,
-      learning_pace: editForm.learningPace || null,
-    });
+    // No espaço Financinhas grava só os campos visíveis: os da NexSeed ficam como estão
+    await updateChild.mutateAsync({ id: editingChild.id, ...childUpdate(editForm, fin ? "financinhas" : "nexseed") });
     setEditDialogOpen(false);
     setEditingChild(null);
   };
@@ -171,12 +171,21 @@ export default function Children() {
     name ? name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase() : "?";
 
   return (
-    <AppLayout>
+    <>
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-heading font-bold text-foreground">Crianças</h1>
-            <p className="text-muted-foreground mt-1">Gerir perfis e acompanhar cada criança.</p>
+            {fin ? (
+              <p className="text-muted-foreground mt-1 flex items-center gap-1">
+                As crianças da família.
+                <InfoTip label="Crianças na Financinhas">
+                  Aqui só precisam do nome, da data de nascimento e do ano escolar. Se a família também usa a NexSeed, o resto da ficha (currículo, manuais, interesses) continua guardado e aparece lá.
+                </InfoTip>
+              </p>
+            ) : (
+              <p className="text-muted-foreground mt-1">Gerir perfis e acompanhar cada criança.</p>
+            )}
           </div>
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
@@ -223,7 +232,8 @@ export default function Children() {
                     </Select>
                   </div>
                 </div>
-                <SchoolYearScopeNotice schoolYear={form.schoolYear} />
+                {!fin && <SchoolYearScopeNotice schoolYear={form.schoolYear} />}
+{!fin && (<>
                 <div className="space-y-2">
                   <Label>Escola / Agrupamento (opcional)</Label>
                   <Input value={form.school} onChange={(e) => setForm({ ...form, school: e.target.value })} placeholder="Nome da escola ou agrupamento" />
@@ -269,6 +279,7 @@ export default function Children() {
                     </SelectContent>
                   </Select>
                 </div>
+</>)}
                 <div className="flex justify-end gap-3 pt-2">
                   <Button type="button" variant="ghost" onClick={() => { resetForm(); setDialogOpen(false); }}>Cancelar</Button>
                   <Button type="submit" disabled={createChild.isPending}>
@@ -301,7 +312,7 @@ export default function Children() {
                           <p className="text-sm text-muted-foreground">{getAge(child.birth_date) ?? "?"} anos · {child.school_year}</p>
                         </div>
                       </div>
-                      {(child.interests ?? []).length > 0 && (
+                      {!fin && (child.interests ?? []).length > 0 && (
                         <div className="flex flex-wrap gap-1.5">
                           {(child.interests ?? []).map((interest) => (
                             <Badge key={interest} variant="secondary" className="gap-1 text-xs font-medium">
@@ -314,12 +325,14 @@ export default function Children() {
                         <Button variant="outline" size="sm" className="flex-1 gap-2" onClick={() => openEdit(child)}>
                           <Pencil className="h-3.5 w-3.5" /> Editar
                         </Button>
+                        {!fin && (<>
                         <Button variant="outline" size="sm" title="Currículo GC" onClick={() => setCurriculumChild(child)}>
                           <GraduationCap className="h-4 w-4" />
                         </Button>
                         <Button variant="outline" size="sm" title="Relatório de cobertura" onClick={() => setReportChild(child)}>
                           <BarChart2 className="h-4 w-4" />
                         </Button>
+                        </>)}
                         <Button
                           variant="outline"
                           size="sm"
@@ -341,6 +354,7 @@ export default function Children() {
       </div>
 
       {/* Dialog de relatório de cobertura */}
+      {!fin && <>
       <Dialog open={!!reportChild} onOpenChange={(o) => { if (!o) setReportChild(null); }}>
         <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -363,6 +377,7 @@ export default function Children() {
           {curriculumChild && <ChildCurriculumView child={curriculumChild} />}
         </DialogContent>
       </Dialog>
+      </>}
 
       {/* Dialog de edição */}
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
@@ -400,14 +415,15 @@ export default function Children() {
                 <Select value={editForm.schoolYear} onValueChange={(v) => setEditForm({ ...editForm, schoolYear: v })}>
                   <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
                   <SelectContent>
-                    {["Pré-escolar", "1º ano", "2º ano", "3º ano", "4º ano", "5º ano", "6º ano"].map((y) => (
+                    {schoolYearOptions(editingChild?.school_year).map((y) => (
                       <SelectItem key={y} value={y}>{y}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
             </div>
-            <SchoolYearScopeNotice schoolYear={editForm.schoolYear} />
+            {!fin && <SchoolYearScopeNotice schoolYear={editForm.schoolYear} />}
+{!fin && (<>
             <div className="space-y-2">
               <Label>Escola / Agrupamento (opcional)</Label>
               <Input value={editForm.school} onChange={(e) => setEditForm({ ...editForm, school: e.target.value })} placeholder="Nome da escola ou agrupamento" />
@@ -453,6 +469,7 @@ export default function Children() {
                 </SelectContent>
               </Select>
             </div>
+</>)}
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="ghost" onClick={() => setEditDialogOpen(false)}>Cancelar</Button>
               <Button type="submit" disabled={updateChild.isPending}>
@@ -468,10 +485,10 @@ export default function Children() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Eliminar o perfil de {childToDelete?.name}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta ação é permanente e não pode ser anulada. São também eliminados os planos
-              semanais, atividades do portefólio, projetos, marcos, progresso curricular e
-              missões desta criança.
+            <AlertDialogDescription asChild>
+              <div className="space-y-2">
+                {deleteWarning(fin ? "financinhas" : "nexseed").map((line) => <p key={line}>{line}</p>)}
+              </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-2">
@@ -498,6 +515,6 @@ export default function Children() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </AppLayout>
+    </>
   );
 }
