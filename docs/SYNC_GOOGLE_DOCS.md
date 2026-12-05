@@ -122,6 +122,22 @@ Colunas e valores como na entrada da fase 1 do P-46.
 
 O commit e o merge da fase 3 entram na entrada seguinte (o hash só existe depois do merge).
 
+### Sheet de proveniência (5 dez, P-46 fase 3)
+Colunas e valores como na entrada da fase 1 do P-46.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-05 | `6d5e4d978b` | Visita guiada, manual, ajudas e contador do Rumo do ano (P-46 fase 3) | feat |
+| 2026-12-05 | `cbd0c23564` | Merge: P-46 fase 3, visita, manual, ajudas e contador | merge |
+
+### NexSeed | Backlog (5 dez, I-45 correção do email de boas-vindas)
+- **I-45** (secção E11), coluna Estado, acrescentar antes de "Relatório:": `Correção a 5 dez: o email de boas-vindas sai depois da escolha do arranque e fala da NexSeed, da Financinhas ou das duas, uma só vez.`; no fim, "V-119 a V-125" → "V-119 a V-125, V-130".
+- Tabela "Para testar", linha nova: `V-130 | Email de boas-vindas (conta nova, com um email a que tenham acesso) | Criar conta e, no arranque, escolher só "Financinhas" | Chega "Bem-vindos à Financinhas", com o botão "Abrir a Financinhas" e sem falar do plano semanal; com "NexSeed" ou "As duas" chega o de sempre (nas duas, com um parágrafo da Financinhas). Sai só uma vez (I-45)`
+
+### Testes NexSeed (5 dez, I-45 email de boas-vindas)
+- Na parte dos testes, uma caixa nova: V-130 (texto igual ao da tabela "Para testar").
+
+O commit e o merge desta correção entram na entrada seguinte do Sheet de proveniência, com Spec `I-45 (docs/specs/I-45_separacao_espacos.md)` e Aprovado por `Elton (5 dez 2026, no chat: "O email de boas-vindas ainda fala da NexSeed a quem depois escolhe só a Financinhas. - corrige isto")`.
+
 ## Aplicado
 
 - **3 dez (aplicado pelo Elton, confirmado no chat a 3 dez):** todas as entregas de 3 dez (1 a 9, fim do dia e a decisão da cópia oculta): Backlog, Testes NexSeed, Missões do Gil e Sheet de proveniência (linha do selo). IDs: B-05, B-11, I-03a, I-08, P-24, P-35, P-36, P-37, P-39, P-41, P-42, P-43, P-44, P-45, R-15, R-16, R-17, T-02, T-03, T-04, T-13, T-16, T-17, T-18, T-19, T-20, V-68, V-69, V-70, V-71, V-100, V-101, V-103, V-104, V-105, V-106, V-107, V-108, V-109, V-110, V-111, V-112, V-113, V-114, V-115, V-116, V-117, V-118. No Doc do Backlog, os itens feitos ficaram na secção ✅ FEITO.
