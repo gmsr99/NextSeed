@@ -42,6 +42,7 @@ const RumoDoAno         = lazyWithReload(() => import("./pages/RumoDoAno"));
 const RumoIndex         = lazyWithReload(() => import("./pages/RumoDoAno").then((m) => ({ default: m.RumoIndex })));
 const LegacyAreasRedirect = lazyWithReload(() => import("./pages/RumoDoAno").then((m) => ({ default: m.LegacyAreasRedirect })));
 const Manual            = lazyWithReload(() => import("./pages/Manual"));
+const ParaTi            = lazyWithReload(() => import("./pages/ParaTi"));
 const Onboarding        = lazyWithReload(() => import("./pages/Onboarding"));
 const PrivacyPolicy     = lazyWithReload(() => import("./pages/PrivacyPolicy"));
 const AdminFeedback     = lazyWithReload(() => import("./pages/AdminFeedback"));
@@ -251,6 +252,10 @@ function AppRoutes() {
         <Route path="/roteiro-anual/:vista" element={<ProtectedRoute><RumoDoAno /></ProtectedRoute>} />
         <Route path="/ajuda"          element={<ProtectedRoute><Manual /></ProtectedRoute>} />
         <Route path="/ajuda/:slug"    element={<ProtectedRoute><Manual /></ProtectedRoute>} />
+        {/* CUI-01: Para ti (cuidar de quem cuida) */}
+        <Route path="/para-ti"        element={<ProtectedRoute><ParaTi /></ProtectedRoute>} />
+        <Route path="/para-ti/:percurso" element={<ProtectedRoute><ParaTi /></ProtectedRoute>} />
+        <Route path="/para-ti/:percurso/:leitura" element={<ProtectedRoute><ParaTi /></ProtectedRoute>} />
         <Route path="/onboarding"     element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
         <Route path="/world-missions" element={<ProtectedRoute><WorldMissions /></ProtectedRoute>} />
         <Route path="/semana-da-crianca" element={<ProtectedRoute><ChildWeek /></ProtectedRoute>} />

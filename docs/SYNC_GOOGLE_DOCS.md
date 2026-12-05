@@ -21,6 +21,17 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (5 dez, I-46 "Para ti")
+- Linha nova na secção E10 · Comunidade, conteúdos e negócio (por publicar, fica na E10): `I-46 | "Para ti" (CUI-01): último separador, cuidar de quem cuida. Palavra da semana (uma linha no Início) e percursos de leituras curtas com visto; v1 com "Cuidar de ti" e "Os dois papéis" e a página "Quando é demais" | Elton, 27 nov e 5 dez (chat). Problema 3 | M/M | S | Código no ramo feat/para-ti (5 dez); só a equipa vê até o Elton rever os textos na app. Migração 048 por aplicar. Falta confirmar os números de apoio no site do SNS 24`
+- Tabela "Para testar", linhas novas:
+  - `V-132 | Menu › Para ti (conta da equipa, depois de publicado) | Abrir "Para ti"; "Cuidar de ti"; "Uma só coisa"; "Li esta"; "Seguinte" | No fim do menu há "Cuidar de quem cuida › Para ti"; palavra da semana, dois percursos e "Quando é demais"; o percurso diz "1 de 5 lidas"; contas de família normais não veem o separador (I-46)`
+  - `V-133 | Início (conta da equipa) | Ver o fim do Início; "Agora não"; recarregar | Aparece "🌱 A palavra desta semana, para ti." com Ler e Agora não; não volta nessa semana; volta na segunda seguinte (I-46)`
+  - `V-134 | Para ti noutro dispositivo (só depois da migração 048) | Abrir no telemóvel com a mesma conta | As leituras marcadas noutro dispositivo aparecem como lidas; a outra pessoa da família não vê os vistos (I-46)`
+  - `V-135 | Para ti › Quando é demais (no telemóvel) | Tocar em "SNS 24 · 808 24 24 24, opção 4" | Abre a chamada; a página não tem "Li esta" nem conta para o "N de M" (I-46)`
+
+### Missões do Gil (5 dez, I-46)
+- `Aplicar a migração 048 (supabase/migrations/048_para_ti_leituras_lidas.sql) a partir do main, depois do merge do ramo feat/para-ti: npm run db:test -- supabase/migrations/048_para_ti_leituras_lidas.sql, begin; … commit; na produção, depois npm run db:snapshot e npm run db:types. Só acrescenta uma tabela (leituras lidas do "Para ti", por adulto).`
+
 ### NexSeed | Backlog (5 dez, T-22)
 - Linha nova na secção E8 · Correções rápidas (feito, vai para ✅ FEITO): `T-22 | Ao entrar, aparecia "Sem acesso à família"; ao abrir uma página, "Failed to fetch dynamically imported module" | Elton, 5 dez (chat) | A/A | S | Publicado a 5 dez: a app espera pela família e tenta de novo se a rede falhar; quando há versão nova, recarrega sozinha. V-130, V-131`
 - Tabela "Para testar", linhas novas:
