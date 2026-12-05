@@ -3,7 +3,7 @@
 // (disciplinas e estados). As vistas são sub-rotas, para o "voltar" do browser
 // e os links funcionarem; a criança escolhida vai no endereço e mantém-se ao
 // mudar de vista. Só a vista ativa é montada.
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { CalendarRange, LayoutList, Lightbulb, Map as MapIcon, Users } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
@@ -16,11 +16,13 @@ import RhythmBanner from "@/components/rumo/RhythmBanner";
 import { ContentPanelProvider } from "@/components/rumo/ContentPanel";
 import SchoolYearScopeNotice from "@/components/SchoolYearScopeNotice";
 import { Button } from "@/components/ui/button";
+import InfoTip from "@/components/InfoTip";
 import {
-  FAMILY, isRumoView, lastRumoView, legacyAreasTarget, rememberRumoView, rumoPath,
+  FAMILY, isRumoView, lastRumoView, toRumoOrigin, legacyAreasTarget, rememberRumoView, rumoPath,
   RUMO_VIEW_LABEL, RUMO_VIEWS, type RumoView,
 } from "@/lib/rumo";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 
 const VIEW_ICON: Record<RumoView, typeof CalendarRange> = { calendario: CalendarRange, areas: LayoutList };
 const VIEW_HINT: Record<RumoView, string> = {
@@ -30,8 +32,8 @@ const VIEW_HINT: Record<RumoView, string> = {
 
 /** /roteiro-anual → a última vista usada neste dispositivo, com os parâmetros. */
 export function RumoIndex() {
-  const { search } = useLocation();
-  return <Navigate to={rumoPath(lastRumoView(), search)} replace />;
+  const { search, state } = useLocation();
+  return <Navigate to={rumoPath(lastRumoView(), search)} replace state={state} />;
 }
 
 /** /learning-areas e /curriculum (endereços antigos) → vista Áreas. */
@@ -48,6 +50,24 @@ export default function RumoDoAno() {
   const view: RumoView | null = isRumoView(vista) ? vista : null;
 
   useEffect(() => { if (view) rememberRumoView(view); }, [view]);
+
+  // Analytics (P-46): uma contagem por abertura de vista, com a origem
+  // (menu, inicio, email, redirect, link). Só a vista e a origem; nada das crianças.
+  const location = useLocation();
+  const counted = useRef<string | null>(null);
+  useEffect(() => {
+    if (!view || counted.current === view) return;
+    const switched = counted.current !== null; // trocou de separador dentro da página
+    counted.current = view;
+    const fromMenu = (location.state as { from?: string } | null)?.from === "menu";
+    const origem = switched ? "vista" : params.get("origem") ? toRumoOrigin(params.get("origem")) : fromMenu ? "menu" : "link";
+    track("rumo_opened", { vista: view, origem });
+    if (params.get("origem")) {
+      const next = new URLSearchParams(params);
+      next.delete("origem");
+      setParams(next, { replace: true });
+    }
+  }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!view) return <Navigate to={rumoPath("calendario", params.toString())} replace />;
 
@@ -101,7 +121,8 @@ export default function RumoDoAno() {
 
         <RhythmBanner />
 
-        <nav aria-label="Vistas do Rumo do ano" className="flex gap-1 rounded-xl bg-muted/60 p-1" data-tour="rumo-vistas">
+        <div className="flex items-center gap-1">
+        <nav aria-label="Vistas do Rumo do ano" className="flex flex-1 gap-1 rounded-xl bg-muted/60 p-1" data-tour="rumo-vistas">
           {RUMO_VIEWS.map((v) => {
             const Icon = VIEW_ICON[v];
             const active = v === view;
@@ -119,6 +140,10 @@ export default function RumoDoAno() {
             );
           })}
         </nav>
+        <InfoTip label="Vistas do Rumo do ano">
+          Duas formas de ver a mesma lista: o Calendário mostra o ano por períodos e semanas; as Áreas, cada disciplina com o estado de cada conteúdo. Marcar numa vista vê-se logo na outra.
+        </InfoTip>
+        </div>
 
         {/* Estados vazios, sem culpa (P-46 fase 2) */}
         {!isLoading && child && !child.school_year && (

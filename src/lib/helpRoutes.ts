@@ -10,7 +10,7 @@ export const HELP_BY_ROUTE: Record<string, string> = {
   "/reports": "relatorios",
   "/roteiro-anual": "roteiro-anual",
   "/roteiro-anual/calendario": "roteiro-anual",
-  "/roteiro-anual/areas": "areas-aprendizagem",
+  "/roteiro-anual/areas": "roteiro-anual",
   "/world-missions": "missoes-recompensas",
   "/semana-da-crianca": "planeador",
   "/financinhas": "financinhas",

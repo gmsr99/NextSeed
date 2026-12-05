@@ -33,6 +33,12 @@ describe("InfoTip", () => {
     enter();
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     expect(screen.getAllByText("Explicação")).toHaveLength(1);
+    // depois de fechar, a passagem do rato só volta a abrir quando o ponteiro sai e volta
+    enter();
+    expect(screen.getAllByText("Explicação")).toHaveLength(1);
+    const leave = new Event("pointerout", { bubbles: true });
+    Object.defineProperty(leave, "pointerType", { value: "mouse" });
+    fireEvent(b, leave);
     // aberto só pelo rato (sem clique), o Escape também fecha à primeira
     enter();
     expect(screen.getAllByText("Explicação")).toHaveLength(2);

@@ -3,7 +3,7 @@
 // do atributo `data-tour="<target>"`. O TourOverlay trata do spotlight e da
 // navegação; aqui vive apenas o conteúdo e as regras de arranque.
 
-export type TourId = "boas-vindas" | "planeador" | "plano-gerado" | "diario";
+export type TourId = "boas-vindas" | "planeador" | "plano-gerado" | "diario" | "rumo";
 
 export interface TourStep {
   /** Valor do atributo data-tour do elemento a destacar. Sem target = cartão centrado. */
@@ -162,6 +162,34 @@ export const TOURS: TourDef[] = [
         target: "diario-guardar",
         title: "Direto ao Portfólio",
         body: "Ao guardar, o registo entra automaticamente no Portfólio e alimenta os Relatórios trimestrais. Sem trabalho extra.",
+      },
+    ],
+  },
+  {
+    // P-46: substitui a visita das Áreas de Aprendizagem (INS-07)
+    id: "rumo",
+    name: "Visita ao Rumo do ano",
+    route: "/roteiro-anual/calendario",
+    autoStart: true,
+    steps: [
+      {
+        title: "O Rumo do ano 🧭",
+        body: "O ano de cada criança num só sítio: o que dar em cada altura e o que já ficou aprendido. O plano semanal segue este rumo.",
+      },
+      {
+        target: "rumo-ritmo",
+        title: "Ritmo do ano",
+        body: "Numa linha, como vai o ano. É uma orientação, não uma dívida: toquem para ver o detalhe por disciplina.",
+      },
+      {
+        target: "rumo-vistas",
+        title: "Duas vistas, a mesma lista",
+        body: "No Calendário, o ano por períodos e semanas. Nas Áreas, cada disciplina com o estado de cada conteúdo. As antigas Áreas de Aprendizagem estão aqui.",
+      },
+      {
+        target: "rumo-conteudos",
+        title: "Um conteúdo, um painel",
+        body: "Toquem numa matéria, em qualquer das vistas, para ver o detalhe e marcar o que já deram. Marcar faz o plano semanal acertar melhor.",
       },
     ],
   },

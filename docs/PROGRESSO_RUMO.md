@@ -26,9 +26,11 @@
 - [x] O gerador do plano semanal não mudou: lê `child_content_progress` como antes; os estados são os mesmos
 
 ## Fase 3 · Tour, manual, ajuda, analytics, polimento
-- [ ] Visita guiada do Rumo do ano
-- [ ] Manual: uma secção "Rumo do ano" e "Onde estão as Áreas de Aprendizagem?"; `helpRoutes`
-- [ ] Ajuda "i" nas vistas, na faixa e no "precisa de mais"
-- [ ] Evento `rumo_opened` (vista, origem)
-- [ ] 375 px, teclado e leitor de ecrã
-- [ ] Relatório `docs/RELATORIO_RUMO_2026-12-05.md`
+- [x] Visita guiada do Rumo do ano (faixa, vistas, painel), com arranque na primeira visita ao Calendário
+- [x] Manual: secção "Rumo do ano" com as duas vistas, o painel, os estados e a faixa; "Onde estão as Áreas de Aprendizagem?" no endereço antigo da ajuda; `helpRoutes` com as sub-rotas
+- [x] Ajuda "i" nas vistas, na faixa e no "precisa de mais" (InfoTip: teclado, toque e leitor de ecrã)
+- [x] Evento `rumo_opened` (vista, origem: menu, inicio, link, redirect, vista); verificado na base de dados, só com estas duas chaves
+- [x] 375 px, teclado e leitor de ecrã (e2e); menu destacado nas sub-rotas
+- [x] Links em emails e PDFs: nenhum aponta para estas rotas; funções sem alterações
+- [x] T-21 resolvido: ajuda "i" reabria sozinha depois do Escape com o rato parado por cima
+- [x] Relatório `docs/RELATORIO_RUMO_2026-12-05.md`

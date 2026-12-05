@@ -65,8 +65,8 @@ export function legacyAreasTarget(search: string, hash: string): string {
   return `${RUMO_BASE}/areas${q ? `?${q}` : ""}${hash ?? ""}`;
 }
 
-export type RumoOrigin = "menu" | "inicio" | "email" | "redirect" | "link";
-export const RUMO_ORIGINS: RumoOrigin[] = ["menu", "inicio", "email", "redirect", "link"];
+export type RumoOrigin = "menu" | "inicio" | "email" | "redirect" | "link" | "vista";
+export const RUMO_ORIGINS: RumoOrigin[] = ["menu", "inicio", "email", "redirect", "link", "vista"];
 export const toRumoOrigin = (v: string | null | undefined): RumoOrigin =>
   (RUMO_ORIGINS as string[]).includes(v ?? "") ? (v as RumoOrigin) : "link";
 

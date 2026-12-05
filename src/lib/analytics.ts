@@ -28,7 +28,8 @@ export type AnalyticsEvent =
   | "financinhas_lesson_generated"
   | "financinhas_lesson_given"
   | "financinhas_ritual_logged"
-  | "financinhas_signal_resolved";
+  | "financinhas_signal_resolved"
+  | "rumo_opened";
 
 interface AnalyticsContext {
   userId: string;
