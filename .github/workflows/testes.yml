@@ -28,3 +28,36 @@ jobs:
       # Migrações novas e testes de RLS num Postgres 17 local, com a estrutura
       # da produção (sem dados): scripts/db-test/
       - run: npm run db:test -- $(ls supabase/migrations/*.sql | awk -F/ '$NF >= "043"')
+
+  # Motor do Safari (WebKit), em Linux: no Mac da equipa o WebKit do Playwright
+  # não clica (8 dez). Testa o site publicado (nexseed.pt). Sem segredos corre
+  # só o público; com os segredos E2E_EMAIL e E2E_PASSWORD (conta de
+  # demonstração, fictícia) corre também os essenciais com login.
+  e2e-webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.ref == 'refs/heads/main'
+    env:
+      E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+      E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - name: Esperar que a Vercel publique este commit
+        run: sleep 150
+      - name: Público (sem login)
+        run: npx playwright test e2e/publico.spec.ts
+        env:
+          E2E_BROWSER: webkit
+          E2E_BASE_URL: https://nexseed.pt
+      - name: Essenciais com login (só com os segredos da conta de demonstração)
+        if: env.E2E_EMAIL != ''
+        run: npx playwright test e2e/planos.spec.ts e2e/espacos.spec.ts
+        env:
+          E2E_BROWSER: webkit
+          E2E_BASE_URL: https://nexseed.pt

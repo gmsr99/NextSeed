@@ -8,6 +8,8 @@ import { hasCredentials, login, open } from "./helpers";
 // Precisa da migração 052 e da função calendar-feed na produção. No fim, os
 // endereços de teste são apagados (scripts/e2e-agenda.mjs).
 test.skip(!hasCredentials, "sem credenciais da conta de demonstração");
+// Os scripts de preparação usam a Keychain do Mac: não correm no CI
+test.skip(!!process.env.CI, "precisa da Keychain do Mac");
 test.describe.configure({ mode: "serial" });
 
 const limpar = () => execFileSync("node", ["scripts/e2e-agenda.mjs"], { encoding: "utf8" });
