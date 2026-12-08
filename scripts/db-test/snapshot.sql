@@ -3,11 +3,31 @@
 with
 tabs as (select c.oid, c.relname from pg_class c where c.relnamespace='public'::regnamespace and c.relkind='r'),
 ext_objs as (select objid from pg_depend where deptype='e'),
+-- Extensões no esquema extensions (ex.: unaccent, pg_trgm da 054) e
+-- configurações de pesquisa do esquema public (ex.: pt_unaccent), antes das
+-- tabelas: as colunas calculadas e os índices dependem delas.
+exts as (
+  select 1 ord, e.extname k, format('create extension if not exists %I with schema extensions;', e.extname) s
+  from pg_extension e where e.extnamespace = 'extensions'::regnamespace and e.extname not in ('pgcrypto', 'uuid-ossp')),
+tscfg as (
+  select 3 ord, c.cfgname k, format('create text search configuration public.%I (parser = %s);', c.cfgname, p.prsname) s
+  from pg_ts_config c join pg_ts_parser p on p.oid = c.cfgparser where c.cfgnamespace = 'public'::regnamespace),
+tsmap as (
+  select 4 ord, c.cfgname || lpad(m.maptokentype::text, 3, '0') k,
+    format('alter text search configuration public.%I add mapping for %s with %s;', c.cfgname, tt.alias,
+      string_agg(quote_ident(dn.nspname) || '.' || quote_ident(d.dictname), ', ' order by m.mapseqno)) s
+  from pg_ts_config c join pg_ts_config_map m on m.mapcfg = c.oid
+  join pg_ts_dict d on d.oid = m.mapdict join pg_namespace dn on dn.oid = d.dictnamespace
+  cross join lateral ts_token_type(c.cfgparser) tt
+  where c.cfgnamespace = 'public'::regnamespace and tt.tokid = m.maptokentype
+  group by c.cfgname, m.maptokentype, tt.alias),
 t_create as (
   select 10 ord, t.relname k, format(E'create table if not exists public.%I (\n%s\n);', t.relname,
     string_agg(format('  %I %s%s', a.attname, format_type(a.atttypid, a.atttypmod),
+      case when a.attgenerated = 's' then ' generated always as (' || pg_get_expr(gd.adbin, gd.adrelid) || ') stored' else '' end ||
       case when a.attnotnull then ' not null' else '' end), E',\n' order by a.attnum)) s
   from tabs t join pg_attribute a on a.attrelid=t.oid and a.attnum>0 and not a.attisdropped
+  left join pg_attrdef gd on gd.adrelid = a.attrelid and gd.adnum = a.attnum and a.attgenerated = 's'
   where t.oid not in (select objid from ext_objs)
   group by t.relname),
 t_identity as (
@@ -71,6 +91,7 @@ fgrants as (
         from aclexplode(p.proacl) a where a.privilege_type='EXECUTE' and (a.grantee=0 or a.grantee::regrole::text in ('anon','authenticated','service_role'))),'')) s
   from pg_proc p where p.pronamespace='public'::regnamespace and p.prokind='f' and p.proacl is not null and p.oid not in (select objid from ext_objs))
 select string_agg(s, E'\n\n' order by ord, k) as ddl from (
+  select * from exts union all select * from tscfg union all select * from tsmap union all
   select * from t_create union all select * from t_identity union all select * from fns union all select * from defs
   union all select * from cons union all select * from idx union all select * from trg union all select * from rls
   union all select * from pol union all select * from trevoke union all select * from tgrants union all select * from cgrants
