@@ -21,7 +21,30 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
-Nada por aplicar.
+### Noite 1 (8 dez) · I-04 Stripe pronto a ligar
+
+#### NexSeed | Backlog (I-04)
+- **I-04** (secção E10), linha inteira: substituir pela linha nova e **mover para ✅ FEITO** (E10):
+  - `| I-04 | Subscrição com Stripe: dois planos (Comunidade grátis, Família pago pelo número de crianças), programa de arranque com cupão, tudo pronto a ligar e desligado | Docs (FASE 4.1). Para o lançamento de janeiro; missão da noite 1 (8 dez) | A/M | L | Feito a 8 dez, desligado (app_config.billing_enabled = false: ninguém paga, todos têm tudo). Migração 050 aplicada; funções billing-checkout, billing-portal, billing-prices e stripe-webhook (exceção ao verify_jwt, com assinatura) publicadas; matriz provisória em src/lib/billing/plans.ts (a final na noite 3); cartão em Definições e /planos só para a equipa; scripts/stripe/setup.mjs. Falta: a chave de teste do Stripe na Keychain (nexseed-stripe-test-key) para experimentar o Checkout; Q-22 (faturas); lista do dia em docs/STRIPE_LIGAR.md. Spec: docs/specs/I-04_stripe.md. V-159, V-160 |`
+- Tabela "Perguntas à espera de resposta", linha nova a seguir à Q-20:
+  - `| Q-22 | Que programa certificado emite as faturas (Portal das Finanças, InvoiceXpress, Moloni…) e em nome de quem? | I-04: em Portugal, os recibos do Stripe podem não valer como fatura certificada (hipótese a validar com o contabilista). Sem resposta, não se ligam os pagamentos (docs/STRIPE_LIGAR.md, passo 2) |  |`
+- Tabela "Para testar", duas linhas novas a seguir à V-158:
+  - `| V-159 | Definições (conta do Elton, da equipa; recarregar a app se não aparecer) | Ver o cartão "Plano e pagamento" | Diz "Só a equipa vê este cartão. Os pagamentos ainda não estão ligados: nada é cobrado." e "Hoje todas as famílias têm tudo, sem custos."; numa conta de família normal o cartão não aparece (I-04) |  |`
+  - `| V-160 | nexseed.pt/planos (conta do Elton) | Abrir a página; trocar entre Mensal e Anual | Dois planos, Comunidade (grátis) e Família, cada um com o que inclui; no Família, o escalão pelas crianças ("2 crianças") e "Preço por definir" até haver a chave de teste do Stripe; no fim, "Cancelas quando quiseres. Os teus registos ficam sempre contigo." Numa conta de família normal, /planos volta ao Início (I-04) |  |`
+
+#### Testes NexSeed (I-04)
+- Secção **2. Para testar**, subsecção nova **Pagamentos (só a equipa, nada é cobrado)**: caixas V-159 e V-160 (texto igual ao da tabela "Para testar").
+
+#### Sheet de proveniência (I-04)
+Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94a-30f0d60bfe6d`. Spec `I-04 (docs/specs/I-04_stripe.md)`; no merge, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-08`.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-08 | `a90385c` | I-04 Stripe pronto a ligar, sem cobrar nada (migração 050, 4 funções, matriz, ecrãs só da equipa) | feat |
+| 2026-12-08 | `637ee94` | I-04 spec, lista para ligar o Stripe e exceção ao verify_jwt | docs |
+| 2026-12-08 | `f8a6d29` | Testes ponta a ponta também no motor do Safari (E2E_BROWSER=webkit) | chore |
+| 2026-12-08 | `2372296` | Merge: I-04, Stripe pronto a ligar, sem cobrar nada | merge |
+
+O commit deste registo (docs) e o seu merge entram na entrada seguinte, com os hashes.
 
 ## Aplicado
 
