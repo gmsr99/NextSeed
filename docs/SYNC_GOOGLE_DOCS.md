@@ -21,17 +21,23 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
-### NexSeed | Backlog (8 dez, P-49)
+Nada por aplicar.
+
+## Aplicado
+
+- **8 dez, 14h50, aplicado pelo Claude com os conectores Google:** P-47, P-48, R-18 e P-49. O P-47 e o P-48 já estavam no Doc do backlog, no Testes NexSeed e no Sheet (aplicados antes); entraram agora R-18 e P-49 em ✅ FEITO (E6 e E3), V-156 e V-157 na tabela "Para testar" e no Testes NexSeed, as duas notas de 7 dez passaram para "Notas já respondidas", e no Sheet entraram `d5907f8`, `d5ead40`, `990abc0`, `56dfe06`, `7ebee5b` e `c562236`.
+
+#### NexSeed | Backlog (8 dez, P-49)
 - Secção **✅ FEITO**, parte E3 · Rumo do ano, linha nova a seguir à P-48 (item novo já feito):
   - `| P-49 | Criança do pré-escolar passa a ver as áreas das OCEPE (Formação Pessoal e Social, Expressão e Comunicação, Conhecimento do Mundo) em vez das disciplinas do 1.º ciclo | Elton, nota de 7 dez no Testes NexSeed: "quando se trata de uma criança em idade pré-escolar, não são estas as disciplinas que ela tem" | A/A | S | Feito a 8 dez: Diário › Nova Atividade ("Área Curricular", "Também trabalhou" e "Do plano da semana") com as áreas pela etapa (e sem os blocos fixos do dia, como Almoço, que apareciam a todos); Manuais no pré-escolar mostram uma frase em vez de "Adicionar manual" (o rumo do ano começa no 1.º ano; os já guardados ficam); Rumo do ano › Áreas com texto próprio. Sem migração; registos antigos ficam como estão. Spec: docs/specs/P-49_areas_pre_escolar.md. V-157 |`
 - Tabela "Para testar", linha nova a seguir à V-156:
   - `| V-157 | Criança do pré-escolar | Abrir os Manuais (Rumo do ano › Calendário), o Diário › Nova Atividade e o Rumo do ano › Áreas | Só aparecem as áreas do pré-escolar (Formação Pessoal e Social, Expressão e Comunicação, Conhecimento do Mundo), ou a frase de que os manuais entram no 1.º ano (P-49) |  |`
 
-### Testes NexSeed (8 dez, P-49)
+#### Testes NexSeed (8 dez, P-49)
 - Nota do Elton "está um erro com esta parte no site, quando se trata de uma criança em idade pré-escolar…": marcar a caixa, mover para **Notas já respondidas** e acrescentar por baixo, na mesma caixa: `Resposta (8 dez): corrigido em três sítios. (1) Diário › Nova Atividade: a "Área Curricular" e o "Também trabalhou" mostravam as disciplinas do 1.º ciclo (e até o Almoço e a Pausa); agora, para o pré-escolar, mostram só Formação Pessoal e Social, Expressão e Comunicação e Conhecimento do Mundo. (2) Manuais: no pré-escolar já não aparece "Adicionar manual", porque o rumo do ano começa no 1.º ano; aparece uma frase a explicar. (3) Rumo do ano › Áreas: texto próprio para o pré-escolar. Se a nota era sobre outro ecrã (por exemplo o Planeador, que mostra "Português" e "Matemática" nas atividades do pré-escolar), diz-me qual. Teste V-157.`
 - Secção **2. Para testar**, caixa nova: V-157 (texto igual ao da tabela "Para testar").
 
-### Sheet de proveniência (8 dez, P-49)
+#### Sheet de proveniência (8 dez, P-49)
 Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `claude-opus-5-5`), sessão `014yPfzooPmbKuhkn5cNqrpj`. Spec `P-49 (docs/specs/P-49_areas_pre_escolar.md)`; no merge, Aprovado por `Elton ("No fim de cada prompt, podes publicar tudo", no chat, 8 dez 02:11)`, Data de aprovação `2026-12-08`.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
@@ -41,17 +47,17 @@ Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `cla
 
 O commit deste registo (docs) e o merge `Merge: P-49` entram na entrada seguinte, com os hashes.
 
-### NexSeed | Backlog (8 dez, R-18)
+#### NexSeed | Backlog (8 dez, R-18)
 - Secção **✅ FEITO**, parte E6 · Registo, portefólio e relatórios, linha nova (item novo já feito):
   - `| R-18 | Nova atividade para várias crianças de uma vez: no Diário › Nova Atividade (e pelo botão do portefólio), caixas com o nome de cada criança e "Todas"; guarda um registo por criança, cada um com a sua cópia das fotos | Elton, nota de 7 dez no Testes NexSeed: "Quando adicionamos uma nova atividade pelo portefólio deveria dar para adicionar mais do que uma criança ao mesmo tempo." | M/A | S | Feito a 8 dez: com uma só criança fica como antes; fotos comprimidas uma vez e carregadas para cada criança à parte, por isso apagar uma não mexe na outra; se uma gravação falhar, a app diz quais ficaram e deixa marcadas só as que faltam; "Do plano da semana" marca a criança da atividade e deixa marcar outras. Sem migração. V-156 |`
 - Tabela "Para testar", linha nova a seguir à V-155:
   - `| V-156 | Portefólio › Nova atividade (família com duas crianças) | Marcar as duas crianças, juntar uma foto e guardar; depois apagar a de uma | As duas ficam com a atividade e a foto; apagar uma não mexe na outra (R-18) |  |`
 
-### Testes NexSeed (8 dez, R-18)
+#### Testes NexSeed (8 dez, R-18)
 - Nota do Elton "Quando adicionamos uma nova atividade pelo portfólio deveria dar para adicionar mais do que uma criança ao mesmo tempo": marcar a caixa, mover para **Notas já respondidas** e acrescentar por baixo, na mesma caixa: `Resposta (8 dez): feito. Em Nova Atividade aparecem caixas com o nome de cada criança e "Todas". Ao guardar, cada criança fica com a atividade e as fotos no seu portefólio; apagar a de uma não mexe na da outra. Teste V-156.`
 - Secção **2. Para testar**, caixa nova: V-156 (texto igual ao da tabela "Para testar").
 
-### Sheet de proveniência (8 dez, R-18)
+#### Sheet de proveniência (8 dez, R-18)
 Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `claude-opus-5-5`), sessão `014yPfzooPmbKuhkn5cNqrpj`. Spec `R-18 (BACKLOG.md, E6)`; no merge, Aprovado por `Elton ("No fim de cada prompt, podes publicar tudo", no chat, 8 dez 02:11)`, Data de aprovação `2026-12-08`.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
@@ -61,17 +67,17 @@ Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `cla
 
 O commit deste registo (docs) e o merge `Merge: R-18` entram na entrada seguinte, com os hashes.
 
-### NexSeed | Backlog (8 dez, P-48)
+#### NexSeed | Backlog (8 dez, P-48)
 - Secção **✅ FEITO**, parte E3 · Rumo do ano, linha nova (item novo já feito):
   - `| P-48 | "Como seguem este livro?" (Manuais) passa a duas opções claras, lado a lado: "A NexSeed marca o ritmo" e "Vocês marcam o ritmo", cada uma com uma frase; "Na dúvida, escolham a primeira." | Elton, nota de 7 dez no Testes NexSeed (com imagem): "Isto aqui está confuso. Qual é a diferença?" | M/A | S | Feito a 8 dez: rádio com nome e descrição (teclado e leitor de ecrã), uma por baixo da outra no telemóvel; cartão Manuais e manual de ajuda com as mesmas palavras; a lógica e os dados guardados não mudam. V-155 |`
 - Tabela "Para testar", linha nova a seguir à V-154:
   - `| V-155 | Rumo do ano › Manuais › Adicionar manual (também no telemóvel) | Ler as duas opções de "Como seguem este livro?" | Percebe-se sem ajuda quem marca o ritmo em cada uma; escolher e guardar funciona como antes (P-48) |  |`
 
-### Testes NexSeed (8 dez, P-48)
+#### Testes NexSeed (8 dez, P-48)
 - Nota do Elton "isto aqui está confuso. qual é a diferença?…" (Como seguem este livro?): marcar a caixa, mover para **Notas já respondidas** e acrescentar por baixo, na mesma caixa: `Resposta (8 dez): ficou mais claro. A diferença é quem marca o ritmo. "A NexSeed marca o ritmo": escrevem o índice e a NexSeed reparte os temas e as páginas pelas semanas do ano, e cada semana sabem o que fazer. "Vocês marcam o ritmo": fazem a lição seguinte do livro quando der; o plano diz "lição seguinte" e prepara o resto à volta (com o índice, mostra também as lições previstas). Agora são duas opções lado a lado, cada uma com esta frase. Teste V-155.`
 - Secção **2. Para testar**, caixa nova: V-155 (texto igual ao da tabela "Para testar").
 
-### Sheet de proveniência (8 dez, P-48)
+#### Sheet de proveniência (8 dez, P-48)
 Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `claude-opus-5-5`), sessão `01054ffa-c1a6-4a7a-8042-314765b782d4`. Spec `P-48 (BACKLOG.md, E3)`; no merge, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-08`.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
@@ -81,7 +87,7 @@ Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `cla
 
 O commit deste registo (docs) e o merge `Merge: P-48` entram na entrada seguinte, com os hashes.
 
-### NexSeed | Backlog (8 dez, P-47 e T-26)
+#### NexSeed | Backlog (8 dez, P-47 e T-26)
 - Secção **✅ FEITO**, parte E2 · Atividades melhores no plano semanal, linha nova (item novo já feito):
   - `| P-47 | O plano da semana diz, para cada criança, que páginas (ou que lição) fazer em cada manual: "📖 <manual>: <tema> (pp. …)", feito pela app a partir do rumo do ano e guardado com o plano | Elton, nota de 7 dez no Testes NexSeed. Causa: as páginas só apareciam se a IA as escrevesse na descrição e, desde as regras de 3 dez, deixou de as escrever (confirmado a 8 dez: 0 de 23 atividades com páginas) | A/A | S | Feito a 8 dez: quadro "Manuais desta semana" no Planeador, no "Ver o dia" e no guia em PDF (e por isso no email); "lição seguinte" e as lições previstas, quando há índice; sem migração. Spec: docs/specs/P-47_paginas_do_manual.md. V-154 |`
 - Secção **E8 · Correções rápidas**, linha nova por fazer (fica na E8, a seguir à T-25):
@@ -89,11 +95,11 @@ O commit deste registo (docs) e o merge `Merge: P-48` entram na entrada seguinte
 - Tabela "Para testar", linha nova a seguir à V-153:
   - `| V-154 | Plano Semanal (criança com manual com páginas, numa semana de aulas, não de balanço) | Gerar o plano; abrir o Planeador, o "Ver o dia" do Início e o guia em PDF | Aparece "Manuais desta semana" e cada disciplina com manual diz "📖 <manual>: <tema> (pp. …)" com as páginas desta semana; em "Lição seguinte" diz "lição seguinte". No PDF a linha vai sem o 📖 (P-47) |  |`
 
-### Testes NexSeed (8 dez, P-47)
+#### Testes NexSeed (8 dez, P-47)
 - Nota do Elton "Porque é que agora o plano da semana já não indica quais as páginas dos manuais/PDFs que são para fazer?…": marcar a caixa, mover para **Notas já respondidas** e acrescentar por baixo, na mesma caixa: `Resposta (8 dez): sim, o plano segue os índices e o ponto onde vão: a NexSeed reparte o que falta de cada manual pelas semanas que restam, a partir do tema ou da página que indicaram. As páginas tinham deixado de aparecer porque dependiam de a IA as escrever na descrição; agora é a app que as escreve, num quadro "Manuais desta semana" no Planeador, no "Ver o dia" e no guia em PDF. Nas semanas de balanço (fim de período) não há páginas, de propósito. Teste V-154.`
 - Secção **2. Para testar**, caixa nova: V-154 (texto igual ao da tabela "Para testar").
 
-### Sheet de proveniência (8 dez, P-47)
+#### Sheet de proveniência (8 dez, P-47)
 Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `claude-opus-5-5`), sessão `01054ffa-c1a6-4a7a-8042-314765b782d4`. Spec `P-47 (docs/specs/P-47_paginas_do_manual.md)`; no merge, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-08`.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
@@ -102,8 +108,6 @@ Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `cla
 | 2026-12-08 | `dbd6a7f` | O plano da semana diz que páginas fazer em cada manual (P-47) | feat |
 
 O commit deste registo (docs) e o merge `Merge: P-47` entram na entrada seguinte, com os hashes.
-
-## Aplicado
 
 - **8 dez, aplicado a 8 dez pelo Claude com os conectores Google:** todas as entradas de 5 dez e a de 8 dez (T-24 e T-25), incluindo o Sheet de proveniência (entraram `5956c671ae`, `374f2e4c03`, `14d5b46d28`, `d42ca5e542`, `7c1fd03739` e `06780b8b85`). No Doc do backlog, T-24 e T-25 ficaram numa tabela nova **"E8 · Correções rápidas" dentro de ✅ FEITO**. Os commits de documentação e de merge de cada trabalho passam a entrar na entrada seguinte, com os hashes. As entradas de P-47 e P-48 (8 dez, depois) continuam em "Por aplicar".
 
