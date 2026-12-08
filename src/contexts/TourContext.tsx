@@ -5,8 +5,8 @@ import { track } from "@/lib/analytics";
 import { useSpaces } from "@/contexts/SpacesContext";
 import { useShellForRoute } from "@/hooks/useShellForRoute";
 import {
-  TOURS,
   getTour,
+  getToursForRoute,
   getSeenTours,
   markTourSeen,
   type TourDef,
@@ -125,7 +125,7 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!user || !family?.onboarding_completed_at) return;
     if (activeRef.current || shell === "financinhas" || !nexseedOk) return;
-    const tour = TOURS.find((t) => t.autoStart && t.route === location.pathname);
+    const tour = getToursForRoute(location.pathname).find((t) => t.autoStart);
     if (!tour || getSeenTours(user.id)[tour.id]) return;
     const timer = setTimeout(() => {
       if (!activeRef.current && !finShellRef.current) startTour(tour.id);

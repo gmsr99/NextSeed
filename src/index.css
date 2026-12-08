@@ -160,3 +160,9 @@
     box-shadow: var(--shadow-glow);
   }
 }
+
+/* I-55 · Navegação nova no telemóvel: os botões flutuantes sobem acima da barra de baixo */
+@media (max-width: 767px) {
+  html[data-nav="v2"] [data-floating="feedback"] { bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  html[data-nav="v2"] [data-floating="ajuda"] { bottom: calc(8.75rem + env(safe-area-inset-bottom)); }
+}

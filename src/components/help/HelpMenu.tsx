@@ -77,6 +77,7 @@ export default function HelpMenu() {
         <button
           aria-label="Ajuda"
           data-tour="help-button"
+          data-floating="ajuda"
           className="fixed bottom-[4.75rem] right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-card text-primary border border-border shadow-elevated hover:scale-105 hover:shadow-glow transition-all"
         >
           <LifeBuoy className="h-5 w-5" />

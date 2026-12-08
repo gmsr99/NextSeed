@@ -7,6 +7,7 @@ import SpacesSettingsCard from "@/components/spaces/SpacesSettingsCard";
 import EventPreferencesCard from "@/components/agenda/EventPreferencesCard";
 import PlanSettingsCard from "@/components/billing/PlanSettingsCard";
 import CalendarSyncCard from "@/components/agenda/CalendarSyncCard";
+import NavChoiceCard from "@/components/nav/NavChoiceCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSpaces } from "@/contexts/SpacesContext";
 import { supabase } from "@/lib/supabase";
@@ -151,6 +152,9 @@ const SettingsPage = () => {
           <h1 className="text-3xl font-heading font-bold">Definições</h1>
           <p className="text-muted-foreground mt-1">Configurar preferências da conta.</p>
         </div>
+
+        {/* I-55: navegação nova ou antiga (só a equipa) */}
+        <NavChoiceCard />
 
         {/* I-45: o que cada adulto usa e a Financinhas da família */}
         <SpacesSettingsCard />
