@@ -1,0 +1,86 @@
+import { test, expect, type Page } from "@playwright/test";
+import { autoDismissOverlays, open } from "../helpers";
+
+// Testes com o papel de EQUIPA verdadeiro, contra o Supabase LOCAL do CI
+// (scripts/e2e-local/setup.mjs): utilizador de equipa e família fictícios,
+// palavras-passe aleatórias desta execução, RLS real. Nunca a produção.
+test.skip(process.env.E2E_LOCAL !== "1", "só no CI, com o Supabase local");
+test.describe.configure({ mode: "serial" });
+
+async function entrar(page: Page, email: string, password: string) {
+  await autoDismissOverlays(page);
+  await page.goto("/login");
+  await page.locator("#login-email").fill(email);
+  await page.locator("#login-password").fill(password);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page).not.toHaveURL(/\/login/, { timeout: 30_000 });
+  await page.waitForLoadState("networkidle");
+}
+const equipa = (page: Page) => entrar(page, process.env.E2E_EMAIL!, process.env.E2E_PASSWORD!);
+const familia = (page: Page) => entrar(page, process.env.E2E_FAMILIA_EMAIL!, process.env.E2E_FAMILIA_PASSWORD!);
+
+test("Fórum (V-137, V-138): a equipa entra, escolhe o nome, aceita as regras e abre uma conversa", async ({ page }) => {
+  await equipa(page);
+  await open(page, "/forum");
+  await expect(page.getByRole("heading", { name: "Fórum" })).toBeVisible();
+  await page.getByRole("button", { name: "Começar" }).click();
+  const dlg = page.getByRole("dialog");
+  await dlg.locator("#forum-name").fill("Equipa de teste");
+  await expect(dlg.getByRole("button", { name: "Entrar no Fórum" })).toBeDisabled();
+  await dlg.getByRole("checkbox").click();
+  await dlg.getByRole("button", { name: "Entrar no Fórum" }).click();
+  await expect(dlg).toBeHidden();
+
+  await page.getByRole("button", { name: "Abrir conversa" }).click();
+  const nova = page.getByRole("dialog");
+  await nova.getByLabel("Título").fill("Como organizam as férias de verão?");
+  await nova.getByLabel("Texto").fill("Fazemos pausa em agosto. A Inês adora 🌊 e d'água.");
+  await expect(nova.getByText("Escreveste o nome de uma criança. Queres trocar pela idade?")).toBeVisible();
+  await nova.getByRole("button", { name: "Trocar pela idade" }).click();
+  await expect(nova.getByLabel("Texto")).toHaveValue(/A criança de \d+ anos adora/);
+  await nova.getByRole("button", { name: "Publicar" }).click();
+  await expect(page).toHaveURL(/\/forum\/conversa\//);
+  await page.locator("#forum-reply").fill("Nós também, e voltamos em setembro.");
+  await page.getByRole("button", { name: "Responder" }).click();
+  await expect(page.getByText("Nós também, e voltamos em setembro.")).toBeVisible();
+});
+
+test("Fórum fase B: pesquisa sem acentos e 'Já se falou disto?', com a RLS real", async ({ page }) => {
+  await equipa(page);
+  await open(page, "/forum");
+  await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("ferias");
+  await expect(page.getByTestId("forum-resultado")).toHaveCount(1);
+  await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("setembro");
+  await expect(page.getByTestId("forum-resultado")).toContainText("numa resposta");
+  await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("");
+  await page.getByRole("button", { name: "Abrir conversa" }).click();
+  await page.getByRole("dialog").getByLabel("Título").fill("Férias de verão com crianças pequenas");
+  await expect(page.getByTestId("forum-semelhantes")).toContainText("Como organizam as férias de verão?");
+});
+
+test("Páginas da equipa abrem para a equipa (moderação, programa, Financinhas, feedback, triagem)", async ({ page }) => {
+  await equipa(page);
+  for (const [path, heading] of [
+    ["/forum/moderacao", "Moderação do Fórum"],
+    ["/equipa/programa", "Programa de arranque"],
+    ["/equipa/financinhas", "Feedback da Financinhas"],
+    ["/admin/feedback", "Feedback da equipa"],
+    ["/agenda/triagem", /Triagem da Agenda/],
+  ] as const) {
+    await open(page, path);
+    await expect(page.getByRole("heading", { name: heading }).first()).toBeVisible();
+  }
+});
+
+test("Uma família não vê o Fórum fechado nem as páginas da equipa", async ({ page }) => {
+  await familia(page);
+  await open(page, "/forum");
+  await expect(page.getByText("Fórum: em breve")).toBeVisible();
+  for (const path of ["/equipa/programa", "/equipa/financinhas", "/admin/feedback"]) {
+    await page.goto(path);
+    await expect(page).not.toHaveURL(new RegExp(path));
+  }
+  // a conversa da equipa não se lê com o Fórum fechado (RLS real)
+  await page.goto("/forum");
+  await expect(page.getByText("Como organizam as férias de verão?")).toHaveCount(0);
+});
