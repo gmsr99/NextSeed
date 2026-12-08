@@ -5,6 +5,7 @@ import FamilyTraditionCard from "@/components/FamilyTraditionCard";
 import SundayReminderCard from "@/components/SundayReminderCard";
 import SpacesSettingsCard from "@/components/spaces/SpacesSettingsCard";
 import EventPreferencesCard from "@/components/agenda/EventPreferencesCard";
+import PlanSettingsCard from "@/components/billing/PlanSettingsCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSpaces } from "@/contexts/SpacesContext";
 import { supabase } from "@/lib/supabase";
@@ -283,6 +284,9 @@ const SettingsPage = () => {
             <EventPreferencesCard />
           </>
         )}
+
+        {/* I-04: plano e pagamento (só a equipa enquanto a faturação estiver desligada) */}
+        <PlanSettingsCard />
 
         {/* Privacidade e dados */}
         <section className="rounded-2xl border bg-card p-6 space-y-4">
