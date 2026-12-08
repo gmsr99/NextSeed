@@ -44,3 +44,7 @@ Com a faturação desligada, o cartão "Plano e pagamento" e `/planos` só apare
 ## Motor do Safari
 
 `E2E_BROWSER=webkit` corre os testes no WebKit do Playwright (`npx playwright install webkit`). Nota de 8 dez 2026: neste Mac (macOS 26) o WebKit do Playwright não consegue clicar em nada (o `html` "interceta" todos os cliques, até no separador do login), embora a página responda bem; é um problema da ferramenta. O Safari testa-se no iPhone.
+
+## Agenda na Google Calendar (I-52, `agenda-google.spec.ts`)
+
+Cria um endereço da agenda para o adulto da conta de demonstração, lê o `.ics` sem login, confirma o 404 com um token errado e depois de "Desligar". No fim, `node scripts/e2e-agenda.mjs` apaga os endereços de teste desta conta. Precisa da migração 052 e da função `calendar-feed` na produção.
