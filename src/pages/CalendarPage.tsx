@@ -13,6 +13,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLinkedEventStatus } from '@/hooks/useCommunityEvents';
 import AgendaNearby from '@/components/agenda/AgendaNearby';
+import CalendarSyncCard from '@/components/agenda/CalendarSyncCard';
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
@@ -117,6 +118,8 @@ const CalendarPage = () => {
                 )}
               </div>
             </div>
+            {/* I-52: a agenda na Google Calendar (só a equipa, até abrir) */}
+            <CalendarSyncCard />
         </div>
           </TabsContent>
         </Tabs>

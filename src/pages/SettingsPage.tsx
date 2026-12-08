@@ -6,6 +6,7 @@ import SundayReminderCard from "@/components/SundayReminderCard";
 import SpacesSettingsCard from "@/components/spaces/SpacesSettingsCard";
 import EventPreferencesCard from "@/components/agenda/EventPreferencesCard";
 import PlanSettingsCard from "@/components/billing/PlanSettingsCard";
+import CalendarSyncCard from "@/components/agenda/CalendarSyncCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSpaces } from "@/contexts/SpacesContext";
 import { supabase } from "@/lib/supabase";
@@ -282,6 +283,9 @@ const SettingsPage = () => {
             <FamilyTraditionCard />
 
             <EventPreferencesCard />
+
+            {/* I-52: a agenda na Google Calendar (só a equipa, até abrir) */}
+            <CalendarSyncCard />
           </>
         )}
 
