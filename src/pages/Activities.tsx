@@ -21,14 +21,17 @@ import QuickDayLog from "@/components/QuickDayLog";
 import PlanActivityPicker, { type PickedPlanItem } from "@/components/PlanActivityPicker";
 import { DISCIPLINE_LABELS } from "@/lib/planGenerator";
 import { withObservations } from "@/lib/activityAreas";
+import { saveSummary } from "@/lib/activityMulti";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const DISCIPLINES = Object.entries(DISCIPLINE_LABELS).map(([id, name]) => ({ id, name }));
 
 const Activities = () => {
   const { children } = useChildren();
-  const { createActivity } = useActivities();
+  const { createActivities } = useActivities();
 
-  const [childId, setChildId] = useState("");
+  // R-18: uma ou várias crianças (com uma só criança, escolhe-se como antes)
+  const [childIds, setChildIds] = useState<string[]>([]);
   const [title, setTitle] = useState("");
   const [discipline, setDiscipline] = useState("");
   const [description, setDescription] = useState("");
@@ -42,7 +45,12 @@ const Activities = () => {
   const [saved, setSaved] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const isFormValid = childId && title.trim() && date;
+  const isFormValid = childIds.length > 0 && title.trim() && date;
+  const multi = children.length > 1;
+  const allSelected = multi && children.every((c) => childIds.includes(c.id));
+  const toggleChild = (id: string) =>
+    setChildIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const toggleAll = () => setChildIds(allSelected ? [] : children.map((c) => c.id));
 
   const MAX_FILE_SIZE_MB = 10;
   const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
@@ -81,7 +89,8 @@ const Activities = () => {
   const pickFromPlan = (p: PickedPlanItem | null) => {
     if (!p) { setFromPlan(null); return; }
     setFromPlan(p.key);
-    setChildId(p.childId);
+    // R-18: a criança da atividade fica marcada; a família pode marcar outras
+    setChildIds((prev) => (prev.includes(p.childId) ? prev : [...prev, p.childId]));
     setTitle(p.title);
     setDiscipline(p.discipline && DISCIPLINE_LABELS[p.discipline] ? p.discipline : "");
     setDescription(p.description);
@@ -94,8 +103,8 @@ const Activities = () => {
   const handleSave = async () => {
     if (!isFormValid) return;
     try {
-      const res = await createActivity.mutateAsync({
-        child_id: childId,
+      const results = await createActivities.mutateAsync({
+        childIds,
         title: title.trim(),
         discipline: discipline || undefined,
         extra_disciplines: extraAreas.filter((d) => d !== discipline),
@@ -103,11 +112,20 @@ const Activities = () => {
         activity_date: format(date, "yyyy-MM-dd"),
         photoFiles,
       });
+      const nameOf = (id: string) => children.find((c) => c.id === id)?.name ?? "uma criança";
+      const summary = saveSummary(results, nameOf);
+      if (!summary.allOk) {
+        // Nada falha em silêncio: diz o que ficou e deixa marcadas só as que faltam
+        toast({ title: summary.title, description: summary.description, variant: "destructive" });
+        setChildIds(summary.failedIds);
+        return;
+      }
+      const extrasMissing = results.some((r) => r.extrasSaved === false);
       setSaved(true);
-      toast(res && !res.extrasSaved
-        ? { title: "Atividade guardada no portfólio! 🌱", description: "As outras áreas ficam disponíveis depois de uma atualização da base de dados; guardámos a principal." }
-        : { title: "Atividade guardada no portfólio! 🌱" });
-      setChildId("");
+      toast(extrasMissing
+        ? { title: summary.title, description: "As outras áreas ficam disponíveis depois de uma atualização da base de dados; guardámos a principal." }
+        : { title: summary.title });
+      setChildIds([]);
       setTitle("");
       setDiscipline("");
       setDescription("");
@@ -151,17 +169,35 @@ const Activities = () => {
 
             {/* Criança + Data */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Criança</Label>
-                <Select value={childId} onValueChange={setChildId}>
-                  <SelectTrigger><SelectValue placeholder="Selecionar criança" /></SelectTrigger>
-                  <SelectContent>
+              {multi ? (
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-medium leading-none mb-2">Crianças</legend>
+                  <div className="flex flex-wrap gap-x-4 gap-y-2">
+                    <label className="flex items-center gap-2 text-sm cursor-pointer">
+                      <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
+                      Todas
+                    </label>
                     {children.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>{c.name} — {c.school_year}</SelectItem>
+                      <label key={c.id} className="flex items-center gap-2 text-sm cursor-pointer">
+                        <Checkbox checked={childIds.includes(c.id)} onCheckedChange={() => toggleChild(c.id)} />
+                        {c.name}
+                      </label>
                     ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                  </div>
+                </fieldset>
+              ) : (
+                <div className="space-y-2">
+                  <Label>Criança</Label>
+                  <Select value={childIds[0] ?? ""} onValueChange={(v) => setChildIds([v])}>
+                    <SelectTrigger><SelectValue placeholder="Selecionar criança" /></SelectTrigger>
+                    <SelectContent>
+                      {children.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>{c.name} — {c.school_year}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
 
               <div className="space-y-2">
                 <Label>Data</Label>
@@ -295,11 +331,11 @@ const Activities = () => {
             <div className="pt-1" data-tour="diario-guardar">
               <Button
                 onClick={handleSave}
-                disabled={!isFormValid || createActivity.isPending || saved}
+                disabled={!isFormValid || createActivities.isPending || saved}
                 size="lg"
                 className="w-full sm:w-auto gap-2"
               >
-                {createActivity.isPending ? (
+                {createActivities.isPending ? (
                   <><Loader2 className="h-5 w-5 animate-spin" /> A guardar...</>
                 ) : saved ? (
                   <><CheckCircle2 className="h-5 w-5" /> Guardado!</>
