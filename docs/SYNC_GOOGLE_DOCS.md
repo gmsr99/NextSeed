@@ -21,16 +21,22 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
-### NexSeed | Backlog (8 dez, P-49 2.ª parte)
+Nada por aplicar.
+
+## Aplicado
+
+- **8 dez, 15h10, aplicado pelo Claude com os conectores Google:** P-49, 2.ª e 3.ª partes (Planeador, "Ver o dia" e PDF do pré-escolar). Estado do P-49 e linha V-158 no Doc do backlog; atualização por baixo da nota do pré-escolar e caixa V-158 no Testes NexSeed; no Sheet entraram `b11c677`, `9918999`, `ca57613`, `bd56feb`, `a08b2c8`, `5cbcf2f` e `224f035`.
+
+#### NexSeed | Backlog (8 dez, P-49 2.ª parte)
 - **P-49** (✅ FEITO › E3), coluna Estado: substituir `Rumo do ano › Áreas com texto próprio. Sem migração;` por `Rumo do ano › Áreas com texto próprio. 8 dez, 2.ª parte (a nota era sobre o Planeador, confirmado pelo Elton com imagem): "Ajustar os conteúdos desta semana" do pré-escolar passa às três áreas (em vez de Linguagem, Matemática, Expressão Artística e Explorar o Mundo) e as atividades do pré-escolar mostram a área das OCEPE no Planeador, no "Ver o dia" e nos PDF do plano (guia e folha da semana; só a etiqueta, os dados não mudam). Sem migração;` e, no fim, `V-157` por `V-157, V-158`.
 - Tabela "Para testar", linha nova a seguir à V-157:
   - `| V-158 | Plano Semanal, criança do pré-escolar | Abrir "Ajustar os conteúdos desta semana"; gerar o plano e ver as atividades | Os campos são Formação Pessoal e Social, Expressão e Comunicação e Conhecimento do Mundo; no Planeador, no "Ver o dia" do Início e no guia em PDF, as atividades do pré-escolar dizem "Expressão e Comunicação" ou "Conhecimento do Mundo" em vez de "Português" ou "Matemática" (P-49) |  |`
 
-### Testes NexSeed (8 dez, P-49 2.ª parte)
+#### Testes NexSeed (8 dez, P-49 2.ª parte)
 - Nota "está um erro com esta parte no site, quando se trata de uma criança em idade pré-escolar…" (em Notas já respondidas): acrescentar por baixo da resposta, na mesma caixa: `Atualização (8 dez, tarde): era o Planeador, obrigado pela imagem. Em "Ajustar os conteúdos desta semana", o pré-escolar passa a ter Formação Pessoal e Social, Expressão e Comunicação e Conhecimento do Mundo; e no Planeador, no "Ver o dia" e no guia em PDF as atividades dela dizem a área (por exemplo "Expressão e Comunicação") em vez de "Português" ou "Matemática". Teste V-158.`
 - Secção **2. Para testar › Plano Semanal e Rumo do ano**, caixa nova a seguir à V-157: V-158 (texto igual ao da tabela "Para testar").
 
-### Sheet de proveniência (8 dez, P-49 2.ª parte)
+#### Sheet de proveniência (8 dez, P-49 2.ª parte)
 Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `014yPfzooPmbKuhkn5cNqrpj`. Spec `P-49 (docs/specs/P-49_areas_pre_escolar.md)`; no merge, Aprovado por `Elton ("No fim de cada prompt, podes publicar tudo", no chat, 8 dez 02:11; ecrã confirmado a 8 dez 14:52)`, Data de aprovação `2026-12-08`.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
@@ -39,8 +45,6 @@ Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `014yPfzooPmbKuhkn5cNqr
 | 2026-12-08 | `a08b2c8` | Áreas das OCEPE também no "Ver o dia" e nos PDF do plano (P-49) | fix |
 
 O commit deste registo (docs) e o merge entram na entrada seguinte, com os hashes.
-
-## Aplicado
 
 - **8 dez, 14h50, aplicado pelo Claude com os conectores Google:** P-47, P-48, R-18 e P-49. O P-47 e o P-48 já estavam no Doc do backlog, no Testes NexSeed e no Sheet (aplicados antes); entraram agora R-18 e P-49 em ✅ FEITO (E6 e E3), V-156 e V-157 na tabela "Para testar" e no Testes NexSeed, as duas notas de 7 dez passaram para "Notas já respondidas", e no Sheet entraram `d5907f8`, `d5ead40`, `990abc0`, `56dfe06`, `7ebee5b` e `c562236`.
 
