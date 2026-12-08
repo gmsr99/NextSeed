@@ -21,6 +21,26 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (8 dez, P-48)
+- Secção **✅ FEITO**, parte E3 · Rumo do ano, linha nova (item novo já feito):
+  - `| P-48 | "Como seguem este livro?" (Manuais) passa a duas opções claras, lado a lado: "A NexSeed marca o ritmo" e "Vocês marcam o ritmo", cada uma com uma frase; "Na dúvida, escolham a primeira." | Elton, nota de 7 dez no Testes NexSeed (com imagem): "Isto aqui está confuso. Qual é a diferença?" | M/A | S | Feito a 8 dez: rádio com nome e descrição (teclado e leitor de ecrã), uma por baixo da outra no telemóvel; cartão Manuais e manual de ajuda com as mesmas palavras; a lógica e os dados guardados não mudam. V-155 |`
+- Tabela "Para testar", linha nova a seguir à V-154:
+  - `| V-155 | Rumo do ano › Manuais › Adicionar manual (também no telemóvel) | Ler as duas opções de "Como seguem este livro?" | Percebe-se sem ajuda quem marca o ritmo em cada uma; escolher e guardar funciona como antes (P-48) |  |`
+
+### Testes NexSeed (8 dez, P-48)
+- Nota do Elton "isto aqui está confuso. qual é a diferença?…" (Como seguem este livro?): marcar a caixa, mover para **Notas já respondidas** e acrescentar por baixo, na mesma caixa: `Resposta (8 dez): ficou mais claro. A diferença é quem marca o ritmo. "A NexSeed marca o ritmo": escrevem o índice e a NexSeed reparte os temas e as páginas pelas semanas do ano, e cada semana sabem o que fazer. "Vocês marcam o ritmo": fazem a lição seguinte do livro quando der; o plano diz "lição seguinte" e prepara o resto à volta (com o índice, mostra também as lições previstas). Agora são duas opções lado a lado, cada uma com esta frase. Teste V-155.`
+- Secção **2. Para testar**, caixa nova: V-155 (texto igual ao da tabela "Para testar").
+
+### Sheet de proveniência (8 dez, P-48)
+Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `claude-opus-5-5`), sessão `01054ffa-c1a6-4a7a-8042-314765b782d4`. Spec `P-48 (BACKLOG.md, E3)`; no merge, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-08`.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-08 | `0785106` | P-47 no backlog, teste V-154, T-26 registado, SYNC e estado (da entrada anterior; Spec P-47) | docs |
+| 2026-12-08 | `8907c73218` | Merge: P-47, páginas de cada manual no plano da semana (da entrada anterior; Spec P-47) | merge |
+| 2026-12-08 | `8c7b112` | "Como seguem este livro?" diz quem marca o ritmo (P-48) | feat |
+
+O commit deste registo (docs) e o merge `Merge: P-48` entram na entrada seguinte, com os hashes.
+
 ### NexSeed | Backlog (8 dez, P-47 e T-26)
 - Secção **✅ FEITO**, parte E2 · Atividades melhores no plano semanal, linha nova (item novo já feito):
   - `| P-47 | O plano da semana diz, para cada criança, que páginas (ou que lição) fazer em cada manual: "📖 <manual>: <tema> (pp. …)", feito pela app a partir do rumo do ano e guardado com o plano | Elton, nota de 7 dez no Testes NexSeed. Causa: as páginas só apareciam se a IA as escrevesse na descrição e, desde as regras de 3 dez, deixou de as escrever (confirmado a 8 dez: 0 de 23 atividades com páginas) | A/A | S | Feito a 8 dez: quadro "Manuais desta semana" no Planeador, no "Ver o dia" e no guia em PDF (e por isso no email); "lição seguinte" e as lições previstas, quando há índice; sem migração. Spec: docs/specs/P-47_paginas_do_manual.md. V-154 |`
