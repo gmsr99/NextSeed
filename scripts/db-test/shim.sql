@@ -8,6 +8,8 @@ do $$ begin
 end $$;
 
 create schema if not exists extensions;
+-- Como no Supabase: os papéis da app usam as extensões (ex.: unaccent na pesquisa do Fórum, 054)
+grant usage on schema extensions to anon, authenticated, service_role;
 create extension if not exists pgcrypto with schema extensions;
 create extension if not exists "uuid-ossp" with schema extensions;
 alter database postgres set search_path = "$user", public, extensions;
