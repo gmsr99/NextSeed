@@ -57,7 +57,7 @@ export default function ForumProfileDialog({
         about,
         acceptRules: firstTime,
       });
-      toast({ title: firstTime ? "Bem-vindos ao Fórum" : "Guardado" });
+      toast({ title: firstTime ? "Boas-vindas ao Fórum" : "Guardado" });
       onOpenChange(false);
     } catch (e) {
       toast({ title: forumErrorMessage(e), variant: "destructive" });

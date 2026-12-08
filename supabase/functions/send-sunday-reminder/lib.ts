@@ -51,3 +51,14 @@ export async function fetchAll<T>(page: (from: number, to: number) => Page<T>, s
     if ((data ?? []).length < size) return all;
   }
 }
+
+/**
+ * I-47 fase B · Linha do Fórum no lembrete de domingo: só com novidades
+ * (forum_unread_count_for já devolve 0 se o Fórum estiver fechado e a pessoa
+ * não for da equipa). Sem títulos nem nomes: só o número.
+ */
+export function forumLine(n: number, siteUrl: string): string {
+  if (!Number.isInteger(n) || n <= 0) return "";
+  const what = n === 1 ? "1 conversa que seguem tem respostas novas" : `${n} conversas que seguem têm respostas novas`;
+  return `<p style="margin-top:20px;">💬 No Fórum, ${what}. <a href="${siteUrl}/forum" style="color:#2D4A2D;">Ver no Fórum</a></p>`;
+}

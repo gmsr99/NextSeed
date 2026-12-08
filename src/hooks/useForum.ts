@@ -14,7 +14,7 @@ import type { ForumPost, ForumProfile, ForumTopic } from "@/lib/forum";
 const db = supabase as unknown as SupabaseClient;
 
 const TOPIC_FIELDS =
-  "id, space, title, body, is_question, solved_post_id, region, pinned, hidden, hidden_reason, author_id, author_left, reply_count, created_at, edited_at, last_activity_at, author:forum_profiles(display_name, municipality_code)";
+  "id, space, title, body, is_question, solved_post_id, region, municipality_code, pinned, hidden, hidden_reason, author_id, author_left, reply_count, created_at, edited_at, last_activity_at, author:forum_profiles(display_name, municipality_code)";
 const POST_FIELDS =
   "id, topic_id, body, quoted_post_id, author_id, hidden, hidden_reason, created_at, edited_at, author:forum_profiles(display_name, municipality_code)";
 
@@ -210,6 +210,8 @@ export interface NewTopicInput {
   body: string;
   is_question: boolean;
   region: ForumRegionId | null;
+  /** I-47 fase B: concelho opcional em "Perto de nós" */
+  municipality_code?: string | null;
 }
 
 export function useForumMutations() {
@@ -237,7 +239,7 @@ export function useForumMutations() {
     mutationFn: async (t: NewTopicInput) => {
       const { data, error } = await db
         .from("forum_topics")
-        .insert({ ...t, title: t.title.trim(), body: t.body.trim(), region: t.space === "perto" ? t.region : null })
+        .insert({ ...t, title: t.title.trim(), body: t.body.trim(), region: t.space === "perto" ? t.region : null, municipality_code: t.space === "perto" ? t.municipality_code ?? null : null })
         .select("id")
         .single();
       if (error) throw error;

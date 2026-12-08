@@ -22,7 +22,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (p) => readFileSync(resolve(root, p), "utf8");
 const migrations = process.argv.slice(2);
 const dir = mkdtempSync(join(tmpdir(), "nexseed-pg-"));
-const pg = new EmbeddedPostgres({ databaseDir: dir, user: "postgres", password: "local", port: 54329 + Math.floor(Math.random() * 500), persistent: false, onLog: () => {}, onError: () => {} });
+const pg = new EmbeddedPostgres({ databaseDir: dir, user: "postgres", password: "local", port: 54329 + Math.floor(Math.random() * 500), persistent: false, initdbFlags: ["--encoding=UTF8", `--locale=${process.platform === "darwin" ? "en_US.UTF-8" : "C.UTF-8"}`], onLog: () => {}, onError: () => {} });
 
 let failed = 0;
 const step = async (client, label, sql) => {
