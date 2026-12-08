@@ -3,8 +3,9 @@
 // Regra RGPD (Secção 0.6): campos de texto livre mostram sempre RGPD_NOTE.
 
 import type { InstrumentId } from "@/lib/feedback/submit";
+import { PROGRAM_TEXT, Q1_OPTIONS, Q2_OPTIONS, Q5_CONTINUAR_OPTIONS, type Round } from "@/lib/programa";
 
-export type QuestionType = "free_text" | "single_choice" | "multi_choice" | "number_eur";
+export type QuestionType = "free_text" | "single_choice" | "multi_choice" | "number_eur" | "scale_0_10";
 
 export interface SurveyOption {
   value: string;
@@ -26,10 +27,19 @@ export interface SurveyQuestion {
   /** number_eur: só mostra quando a flag de config estiver ativa. */
   gatedByConfig?: string;
   placeholder?: string;
+  /** Não deixa continuar sem resposta (I-51). */
+  required?: boolean;
+  /** free_text: mínimo de caracteres quando há resposta (com required, é obrigatório). */
+  minLength?: number;
+  /** free_text: máximo de caracteres. */
+  maxLength?: number;
+  /** multi_choice: máximo de opções escolhidas. */
+  maxChoices?: number;
 }
 
 export interface Instrument {
-  id: Extract<InstrumentId, "A" | "B1" | "B2" | "B3" | "B4" | "B5" | "C">;
+  /** "ARR": programa de arranque (I-51), grava em program_feedback e não em feedback_answers. */
+  id: Extract<InstrumentId, "A" | "B1" | "B2" | "B3" | "B4" | "B5" | "C"> | "ARR";
   /** Título curto mostrado no topo do survey. */
   title: string;
   /**
@@ -40,6 +50,10 @@ export interface Instrument {
    */
   presentation: "dialog" | "corner";
   questions: SurveyQuestion[];
+  /** Nota por baixo das caixas de texto (por omissão, RGPD_NOTE). */
+  textNote?: string;
+  /** Mensagem depois de responder (por omissão, FEEDBACK_CONFIRMATION). */
+  doneText?: string;
 }
 
 export const RGPD_NOTE = "Evita incluir dados pessoais dos teus filhos nas respostas.";
@@ -306,7 +320,7 @@ const INSTRUMENT_C: Instrument = {
   ],
 };
 
-export const INSTRUMENTS: Record<Instrument["id"], Instrument> = {
+export const INSTRUMENTS: Record<Exclude<Instrument["id"], "ARR">, Instrument> = {
   A: INSTRUMENT_A,
   B1: INSTRUMENT_B1,
   B2: INSTRUMENT_B2,
@@ -325,3 +339,28 @@ export const FEEDBACK_D_TYPES: SurveyOption[] = [
 
 export const FEEDBACK_CONFIRMATION =
   "Recebido. É com isto que construímos o NexSeed — obrigado.";
+
+// ─── Programa de arranque (I-51 / ARR-01) — textos exatos do pedido ──────────
+
+export function programInstrument(round: Round): Instrument {
+  const q5: SurveyQuestion[] = round === 3
+    ? [
+        { key: "q5_continuar", type: "single_choice", text: "Vais continuar depois do programa? Porquê?", options: [...Q5_CONTINUAR_OPTIONS], required: true },
+        { key: "q5_porque", type: "free_text", text: "Porquê? (opcional)", maxLength: 1000 },
+      ]
+    : [{ key: "q5", type: "free_text", text: "Mais alguma coisa que nos queiras dizer? (opcional)", maxLength: 2000 }];
+  return {
+    id: "ARR",
+    title: PROGRAM_TEXT.title,
+    presentation: "dialog",
+    textNote: PROGRAM_TEXT.note,
+    doneText: PROGRAM_TEXT.thanks,
+    questions: [
+      { key: "q1", type: "single_choice", text: "Este mês, a NexSeed poupou-te tempo?", options: [...Q1_OPTIONS], required: true },
+      { key: "q2", type: "multi_choice", text: "O que te foi mais útil? (até 2)", options: [...Q2_OPTIONS], required: true, maxChoices: 2 },
+      { key: "q3", type: "scale_0_10", text: "De 0 a 10, quanto recomendavas a NexSeed a uma família amiga?", required: true },
+      { key: "q4", type: "free_text", text: "Se pudesses mudar uma coisa no próximo mês, o que seria?", required: true, minLength: 10, maxLength: 1000 },
+      ...q5,
+    ],
+  };
+}

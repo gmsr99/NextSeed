@@ -32,6 +32,7 @@ import {
 import { PACE_TONE } from '@/lib/paceTones';
 import { useIsTeamAdmin } from '@/hooks/useIsTeamAdmin';
 import { canSeeParaTi, palavraVistaKey } from '@/lib/paraTi';
+import ProgramFeedbackCard from '@/components/programa/ProgramFeedbackCard';
 
 function greeting() {
   const h = new Date().getHours();
@@ -234,6 +235,9 @@ export default function Index() {
             )}
           </div>
         </section>
+
+        {/* I-51: programa de arranque, depois do Hoje (nunca o empurra para baixo) */}
+        <ProgramFeedbackCard />
 
         {/* ── A semana · O ano ─────────────────────────────────────────── */}
         <section className="grid grid-cols-2 gap-3">

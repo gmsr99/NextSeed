@@ -51,6 +51,7 @@ const Onboarding        = lazyWithReload(() => import("./pages/Onboarding"));
 const PrivacyPolicy     = lazyWithReload(() => import("./pages/PrivacyPolicy"));
 const AdminFeedback     = lazyWithReload(() => import("./pages/AdminFeedback"));
 const Planos            = lazyWithReload(() => import("./pages/Planos"));
+const EquipaPrograma    = lazyWithReload(() => import("./pages/EquipaPrograma"));
 const TermsAndConditions = lazyWithReload(() => import("./pages/TermsAndConditions"));
 const NotFound          = lazyWithReload(() => import("./pages/NotFound"));
 
@@ -275,6 +276,8 @@ function AppRoutes() {
         <Route path="/admin/feedback" element={<ProtectedRoute><AdminFeedback /></ProtectedRoute>} />
         {/* I-04: planos e pagamento (só a equipa enquanto billing_enabled = false) */}
         <Route path="/planos"         element={<ProtectedRoute><Planos /></ProtectedRoute>} />
+        {/* I-51: programa de arranque (só a equipa) */}
+        <Route path="/equipa/programa" element={<ProtectedRoute><EquipaPrograma /></ProtectedRoute>} />
         <Route path="*"               element={<NotFound />} />
       </Routes>
     </Suspense>

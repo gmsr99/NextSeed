@@ -78,7 +78,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
 
   // Mostra um survey (se o cap de sessão o permitir e não houver diálogo aberto).
   const showSurvey = useCallback(
-    async (instrumentId: Instrument["id"], eventoGatilho: string) => {
+    async (instrumentId: Exclude<Instrument["id"], "ARR">, eventoGatilho: string) => {
       if (showingRef.current) return;
       if (activeSurvey || feedbackOpen) return;
       // Nunca sobrepor um survey a uma visita guiada — o gatilho não é

@@ -96,6 +96,7 @@ const paraTiGroup = {
 
 const adminItems: NavItem[] = [
   { title: "Feedback", url: "/admin/feedback", icon: MessageSquareText, badge: "Admin" },
+  { title: "Programa de arranque", url: "/equipa/programa", icon: MessageSquareText, badge: "Admin" },
 ];
 
 // ─── Grupos com label ─────────────────────────────────────────────────────────
