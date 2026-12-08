@@ -2,6 +2,7 @@
 // como no guia que segue por email: modo, objetivo, como se faz, o que o
 // adulto explica, materiais, duração e o que guardar para o portefólio.
 // Carrega as descrições só quando a janela abre, pelos ids de hoje.
+import { planLabelForChild } from "@/lib/childDisciplines";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
@@ -86,7 +87,7 @@ export default function DayDetailDialog({ open, onOpenChange, itemIds, dayLabel,
                     <article key={r.id} className={cn("rounded-xl border p-4 space-y-2", optional && "opacity-80")}>
                       <header className="space-y-0.5">
                         <p className="text-xs text-muted-foreground">
-                          {DISCIPLINE_LABELS[r.discipline] ?? r.discipline}
+                          {planLabelForChild(r.discipline, child, DISCIPLINE_LABELS)}
                           {child.school_year ? ` · ${durationLabel(child.school_year)}` : ""}
                           {d.mode ? ` · ${modeLabel(d.mode)}` : ""}
                         </p>

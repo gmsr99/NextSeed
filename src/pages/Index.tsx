@@ -2,6 +2,7 @@
 // Hoje em cima, sem cor; por baixo, duas caixas: A semana e O ano.
 // Três momentos: dias de aulas, sexta (fechar a semana) e fim de semana sem
 // plano (a próxima semana). Missões ficam na página delas (D-DASH-3).
+import { planLabelForChild } from "@/lib/childDisciplines";
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format, differenceInYears, parseISO, addDays } from 'date-fns';
@@ -176,7 +177,7 @@ export default function Index() {
                               className="mt-0.5 h-5 w-5 shrink-0"
                             />
                             <label htmlFor={`hoje-${item.id}`} className={cn('text-sm leading-snug cursor-pointer', done && 'line-through text-muted-foreground')}>
-                              {item.discipline && <span className="font-medium">{DISCIPLINE_LABELS[item.discipline] ?? item.discipline} · </span>}
+                              {item.discipline && <span className="font-medium">{planLabelForChild(item.discipline, children.find((c) => c.id === childId), DISCIPLINE_LABELS)} · </span>}
                               {item.title}
                             </label>
                           </li>
