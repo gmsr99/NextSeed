@@ -46,7 +46,7 @@ export function resolveSpaces({ familyFinancinhas, chosen }: SpacesInput): Resol
 
 /** Rotas que pertencem a cada espaço; o resto é da NexSeed. */
 const FINANCINHAS_ROUTES = ["/financinhas", "/financial-literacy"];
-const COMMON_ROUTES = ["/settings", "/children", "/ajuda", "/privacidade", "/termos", "/onboarding", "/accept-invite", "/login"];
+const COMMON_ROUTES = ["/settings", "/planos", "/children", "/ajuda", "/privacidade", "/termos", "/onboarding", "/accept-invite", "/login"];
 
 /**
  * Páginas da equipa (team_admins): triagem da Agenda e feedback das famílias.

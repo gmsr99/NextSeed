@@ -56,6 +56,27 @@ async function deleteUserOrThrow(admin: Admin, uid: string) {
   if (error) throw new Error(error.message ?? String(error));
 }
 
+// I-04: cancela já (sem esperar pelo fim do período) as subscrições pagas da
+// família no Stripe. Sem chave do Stripe ou sem subscrições, não faz nada.
+// Uma falha aqui pára o apagamento: não se apaga a conta a quem continuaria a pagar.
+async function cancelStripeSubscriptions(admin: Admin, familyId: string) {
+  const { data: subs, error } = await admin
+    .from("subscriptions")
+    .select("stripe_subscription_id, status")
+    .eq("family_id", familyId)
+    .in("status", ["active", "trialing", "past_due", "unpaid", "incomplete", "paused"]);
+  if (error || !subs?.length) return; // sem a migração 050 ou sem subscrições
+  const key = Deno.env.get("STRIPE_SECRET_KEY");
+  if (!key) throw new Error("subscrição ativa sem chave do Stripe");
+  for (const s of subs as { stripe_subscription_id: string }[]) {
+    const res = await fetch(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(s.stripe_subscription_id)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${key}` },
+    });
+    if (!res.ok && res.status !== 404) throw new Error("cancelar subscrição no Stripe");
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método não permitido" }, 405);
@@ -89,6 +110,10 @@ Deno.serve(async (req) => {
       const memberIds: string[] = (members ?? [])
         .map((m: { user_id: string }) => m.user_id)
         .filter((id: string) => id !== user.id);
+
+      // I-04: parar a cobrança antes de apagar (as linhas de faturação, do
+      // programa de arranque e da agenda caem em cascata com a família)
+      await cancelStripeSubscriptions(admin, family.id);
 
       // Storage primeiro (depois de apagar os users deixava de haver referência)
       await removePrefix(admin, "activity-photos", family.id);

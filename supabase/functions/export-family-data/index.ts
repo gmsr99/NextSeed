@@ -93,6 +93,25 @@ Deno.serve(async (req) => {
     data[table] = error ? [] : (rows ?? []);
   }
 
+  // Tabelas que a equipa (team_admins) lê de todas as famílias: filtrar sempre
+  // pela família de quem pede, para a exportação de alguém da equipa não levar
+  // dados de outras famílias. Sem a migração respetiva, ficam vazias.
+  // I-04 (050): faturação. I-51 (051): programa de arranque. I-52 (052): agenda na Google.
+  const { data: myFamily } = await userClient.rpc("my_family_id");
+  const FAMILY_SCOPED = ["billing_customers", "subscriptions", "program_enrollments", "program_feedback"];
+  for (const table of FAMILY_SCOPED) {
+    if (!myFamily) { data[table] = []; continue; }
+    const { data: rows, error } = await userClient.from(table).select("*").eq("family_id", myFamily);
+    data[table] = error ? [] : (rows ?? []);
+  }
+  // Endereços da agenda: só os do próprio adulto, sem o hash do token
+  {
+    const { data: rows, error } = await userClient.from("calendar_feeds")
+      .select("id, include_study_days, show_child_names, created_at, last_access_at, revoked_at")
+      .eq("user_id", user.id);
+    data.calendar_feeds = error ? [] : (rows ?? []);
+  }
+
   const payload = {
     app: "NexSeed",
     exported_at: new Date().toISOString(),

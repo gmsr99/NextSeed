@@ -50,6 +50,7 @@ const ParaTi            = lazyWithReload(() => import("./pages/ParaTi"));
 const Onboarding        = lazyWithReload(() => import("./pages/Onboarding"));
 const PrivacyPolicy     = lazyWithReload(() => import("./pages/PrivacyPolicy"));
 const AdminFeedback     = lazyWithReload(() => import("./pages/AdminFeedback"));
+const Planos            = lazyWithReload(() => import("./pages/Planos"));
 const TermsAndConditions = lazyWithReload(() => import("./pages/TermsAndConditions"));
 const NotFound          = lazyWithReload(() => import("./pages/NotFound"));
 
@@ -272,6 +273,8 @@ function AppRoutes() {
         <Route path="/semana-da-crianca" element={<ProtectedRoute><ChildWeek /></ProtectedRoute>} />
         <Route path="/extracurricular"element={<ProtectedRoute><Extracurricular /></ProtectedRoute>} />
         <Route path="/admin/feedback" element={<ProtectedRoute><AdminFeedback /></ProtectedRoute>} />
+        {/* I-04: planos e pagamento (só a equipa enquanto billing_enabled = false) */}
+        <Route path="/planos"         element={<ProtectedRoute><Planos /></ProtectedRoute>} />
         <Route path="*"               element={<NotFound />} />
       </Routes>
     </Suspense>

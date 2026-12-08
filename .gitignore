@@ -48,3 +48,6 @@ supabase/private/
 docs/fontes/
 test-results/
 playwright-report/
+
+# Stripe: valores dos preços (I-04). Só o exemplo, com zeros, vai para o git
+stripe.config.local.json

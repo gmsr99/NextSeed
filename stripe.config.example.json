@@ -1,0 +1,12 @@
+{
+  "_leia": "Copiar para stripe.config.local.json (fora do git) e pôr os valores em cêntimos, com IVA incluído. Este ficheiro fica com zeros: o repositório é público.",
+  "currency": "eur",
+  "prices": {
+    "familia_1_mensal": 0,
+    "familia_1_anual": 0,
+    "familia_2_mensal": 0,
+    "familia_2_anual": 0,
+    "familia_3_mensal": 0,
+    "familia_3_anual": 0
+  }
+}
