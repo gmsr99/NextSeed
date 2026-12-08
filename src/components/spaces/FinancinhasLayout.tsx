@@ -31,6 +31,7 @@ const NAV = [
 const TEAM_NAV = [
   { to: "/agenda/triagem", label: "Triagem da Agenda", icon: ShieldCheck },
   { to: "/admin/feedback", label: "Feedback das famílias", icon: MessageSquareText },
+  { to: "/equipa/programa", label: "Programa de arranque", icon: MessageSquareText },
 ];
 const TEAM_TIP = "Só a equipa da NexSeed vê isto. Abre aqui, no espaço Financinhas, sem mudar o que usam na app.";
 

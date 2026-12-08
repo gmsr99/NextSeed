@@ -32,3 +32,15 @@ npx playwright test
 Os scripts usam a chave do Supabase da Keychain (`nexseed-supabase-token`) e só tocam nestas contas.
 
 **Equipa (`equipa.spec.ts`):** a conta de demonstração não é da equipa e não deve passar a ser (veria o feedback real das famílias). O teste simula no browser a resposta de `team_admins`; a RLS no servidor não muda.
+
+## Programa de arranque (I-51, `programa.spec.ts`)
+
+O teste cria uma inscrição de teste no programa **só na família fictícia da conta de demonstração** (`node scripts/e2e-programa.mjs aberta|prazo`) e apaga-a no fim (`apagar`), com as respostas de teste. Precisa da migração 051 na produção. Não toca em nenhuma outra família.
+
+## Pagamentos (I-04, `planos.spec.ts`)
+
+Com a faturação desligada, o cartão "Plano e pagamento" e `/planos` só aparecem à equipa (simulada no browser, como em `equipa.spec.ts`). Nada é cobrado.
+
+## Motor do Safari
+
+`E2E_BROWSER=webkit` corre os testes no WebKit do Playwright (`npx playwright install webkit`). Nota de 8 dez 2026: neste Mac (macOS 26) o WebKit do Playwright não consegue clicar em nada (o `html` "interceta" todos os cliques, até no separador do login), embora a página responda bem; é um problema da ferramenta. O Safari testa-se no iPhone.

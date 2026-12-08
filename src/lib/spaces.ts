@@ -53,7 +53,7 @@ const COMMON_ROUTES = ["/settings", "/planos", "/children", "/ajuda", "/privacid
  * Para quem é da equipa são comuns (abrem em qualquer espaço); para os outros
  * continuam da NexSeed, e a própria página só abre a quem é da equipa.
  */
-export const TEAM_ROUTES = ["/admin/feedback", "/agenda/triagem"];
+export const TEAM_ROUTES = ["/admin/feedback", "/agenda/triagem", "/equipa/programa"];
 
 export type RouteSpace = Space | "common";
 export interface RouteOptions {
