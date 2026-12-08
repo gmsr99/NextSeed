@@ -41,8 +41,36 @@ describe("Para ti", () => {
     expect(screen.getByText("A palavra desta semana")).toBeInTheDocument();
     expect(screen.getByText("Cuidar de ti")).toBeInTheDocument();
     expect(screen.getByText("Os dois papéis")).toBeInTheDocument();
-    expect(screen.getAllByText("Ainda não começado")).toHaveLength(2);
+    // a equipa vê também os 5 percursos novos, em rascunho (I-54)
+    expect(screen.getAllByText("Ainda não começado")).toHaveLength(7);
+    expect(screen.getAllByText("Rascunho")).toHaveLength(5);
     expect(screen.getByText(/Quando é demais/)).toBeInTheDocument();
+  });
+
+  it("uma família só vê o que está revisto, sem a etiqueta Rascunho (I-54)", () => {
+    state.isAdmin = false;
+    renderAt("/para-ti");
+    expect(screen.getAllByText("Ainda não começado")).toHaveLength(2);
+    expect(screen.queryByText("Rascunho")).toBeNull();
+    expect(screen.queryByText("Rotina sem rigidez")).toBeNull();
+  });
+
+  it("uma família que abre um percurso em rascunho volta ao Para ti", () => {
+    state.isAdmin = false;
+    renderAt("/para-ti/rotina-sem-rigidez");
+    expect(screen.queryByText("Rotina sem rigidez")).toBeNull();
+  });
+
+  it("Caixa de ferramentas: escolher um tema mostra as leituras desse tema, de vários percursos", () => {
+    state.isAdmin = false;
+    renderAt("/para-ti/caixa-de-ferramentas");
+    expect(screen.getByRole("heading", { name: "Caixa de ferramentas" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "comunicação" }));
+    expect(screen.getByText("Dizer o que vês, não o que pensas")).toBeInTheDocument();
+    expect(screen.getByText("A carga que não se vê")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "limites" }));
+    expect(screen.getByText("Dizer não sem culpa")).toBeInTheDocument();
+    expect(screen.queryByText("Dizer o que vês, não o que pensas")).toBeNull();
   });
 
   it("abrir a página conta como ter visto a palavra desta semana", () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PALAVRAS, PERCURSOS } from "@/content/paraTi";
+import { PALAVRAS, PERCURSOS } from "@/content/para-ti";
 import {
   palavraDaSemana, chaveDaSemana, findLeitura, leituraUrl, progresso, textoProgresso, canSeeParaTi, PARA_TI_REVISTO,
 } from "@/lib/paraTi";
