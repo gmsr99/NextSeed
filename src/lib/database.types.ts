@@ -1919,6 +1919,7 @@ export type Database = {
           hidden_reason: string | null
           id: string
           quoted_post_id: string | null
+          search_tsv: unknown
           topic_id: string
         }
         ComputedFields: never
@@ -1931,6 +1932,7 @@ export type Database = {
           hidden_reason?: string | null
           id?: string
           quoted_post_id?: string | null
+          search_tsv?: never
           topic_id: string
         }
         Update: {
@@ -1942,6 +1944,7 @@ export type Database = {
           hidden_reason?: string | null
           id?: string
           quoted_post_id?: string | null
+          search_tsv?: never
           topic_id?: string
         }
         Relationships: [
@@ -2121,6 +2124,7 @@ export type Database = {
           pinned: boolean
           region: string | null
           reply_count: number
+          search_tsv: unknown
           solved_post_id: string | null
           space: string
           title: string
@@ -2141,6 +2145,7 @@ export type Database = {
           pinned?: boolean
           region?: string | null
           reply_count?: number
+          search_tsv?: never
           solved_post_id?: string | null
           space: string
           title: string
@@ -2160,6 +2165,7 @@ export type Database = {
           pinned?: boolean
           region?: string | null
           reply_count?: number
+          search_tsv?: never
           solved_post_id?: string | null
           space?: string
           title?: string
@@ -3161,13 +3167,38 @@ export type Database = {
         Args: { p_action: string; p_note?: string; p_report_id: string }
         Returns: undefined
       }
+      forum_search: {
+        Args: { p_limit?: number; p_offset?: number; p_query: string }
+        Returns: {
+          last_activity_at: string
+          matched_in: string
+          rank: number
+          snippet: string
+          space: string
+          title: string
+          topic_id: string
+          total: number
+        }[]
+      }
       forum_set_open: { Args: { p_aberto: boolean }; Returns: boolean }
       forum_set_pinned: {
         Args: { p_pinned: boolean; p_topic_id: string }
         Returns: undefined
       }
+      forum_similar: {
+        Args: { p_title: string }
+        Returns: {
+          reply_count: number
+          score: number
+          space: string
+          title: string
+          topic_id: string
+        }[]
+      }
       forum_team_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      forum_unaccent: { Args: { t: string }; Returns: string }
       forum_unread_count: { Args: Record<PropertyKey, never>; Returns: number }
+      forum_unread_count_for: { Args: { p_user: string }; Returns: number }
       has_feature: { Args: { p_feature: string }; Returns: boolean }
       is_team_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_family_id: { Args: Record<PropertyKey, never>; Returns: string }
