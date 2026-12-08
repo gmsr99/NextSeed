@@ -67,7 +67,7 @@ function writeFlag(key: string) {
 export default function Index() {
   const navigate = useNavigate();
   const {
-    isLoading, hasPlan, todayItems, allItems, nextWeekPlanned, todayDow, weekStart,
+    isLoading, hasPlan, todayItems, allItems, nextWeekPlanned, todayDow, weekStart, manualWeek,
     familyName, toggleItemDone, setLightWeek,
   } = useTodayDashboard();
   const [askLight, setAskLight] = useState(false);
@@ -223,7 +223,7 @@ export default function Index() {
             )}
             <DayDetailDialog
               open={dayOpen} onOpenChange={setDayOpen} dayLabel={todayLabel}
-              itemIds={todayItems.map((i) => i.id)} children={children}
+              itemIds={todayItems.map((i) => i.id)} children={children} manualWeek={manualWeek}
             />
             {showCloseButton && (
               <span className="inline-flex items-center gap-1">

@@ -11,6 +11,8 @@ const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 export interface PlanDraft {
   childInterests: Record<string, string[]>;
   weeklyContent: Record<string, Record<string, string>>;
+  /** P-47: linhas "📖 manual: …" de cada criança (rascunhos antigos não as têm) */
+  manualWeek?: Record<string, string[]>;
   fridayActivity: string;
   /** P-31: a Ver Mundo escolhida só para esta semana (null = a de "A vossa semana") */
   weekOutings?: OutingPart[] | null;

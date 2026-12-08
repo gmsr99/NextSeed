@@ -7,6 +7,7 @@ import type { Child } from "@/lib/types";
 import { splitPortfolio, weekPortfolioList } from "@/lib/portfolioHints";
 import { GC_DISCIPLINE_LABELS } from "@/lib/gcConstants";
 import { manualLabel } from "@/lib/annualPlan";
+import { pdfManualLine, type ManualWeek } from "@/lib/manualWeek";
 import { dayQuestionsFor, QUESTION_TIP, SHORT_DAY, DAILY_LOG, WEEK_CLOSE, reviewLines } from "@/lib/weekGuide";
 import type { WeekRoutine } from "@/lib/familyRoutine";
 import type { WeekCatechism } from "@/lib/tradicao/catechism";
@@ -64,10 +65,13 @@ interface Props {
   liturgy?: WeekLiturgy | null;
   /** I-08 fase 2: a pergunta do catecismo da semana */
   catechism?: WeekCatechism | null;
+  /** P-47: páginas ou lição de cada manual nesta semana, guardadas com o plano */
+  manualWeek?: ManualWeek;
 }
 
-export default function ActivityGuidePDF({ children, planItems, weekStart, familyName, weekFocus = {}, weekTheme, routine = null, liturgy = null, catechism = null }: Props) {
+export default function ActivityGuidePDF({ children, planItems, weekStart, familyName, weekFocus = {}, weekTheme, routine = null, liturgy = null, catechism = null, manualWeek = {} }: Props) {
   const withFocus = children.filter((c) => weekFocus[c.id]);
+  const withManuals = children.filter((c) => (manualWeek[c.id] ?? []).length > 0);
   const allMaterials = collectMaterials(planItems);
 
   return (
@@ -113,6 +117,21 @@ export default function ActivityGuidePDF({ children, planItems, weekStart, famil
           </View>
         ) : null}
 
+        {/* P-47: que páginas ou que lição fazer em cada manual (feito pela app, guardado com o plano) */}
+        {withManuals.length > 0 && (
+          <View style={S.box} wrap={false}>
+            <Text style={S.boxTitle}>Manuais desta semana</Text>
+            {withManuals.map((child) => (
+              <View key={child.id}>
+                {children.length > 1 && <Text style={S.boxChild}>{child.name}</Text>}
+                {manualWeek[child.id].map((line) => (
+                  <Text key={line} style={S.boxLine}>{pdfManualLine(line)}</Text>
+                ))}
+              </View>
+            ))}
+          </View>
+        )}
+
         {/* P-22: a semana em resumo (conteúdos do Rumo do ano) */}
         {withFocus.length > 0 && (
           <View style={S.box} wrap={false}>
@@ -122,7 +141,10 @@ export default function ActivityGuidePDF({ children, planItems, weekStart, famil
             {withFocus.map((child) => (
               <View key={child.id}>
                 {children.length > 1 && <Text style={S.boxChild}>{child.name}</Text>}
-                {Object.entries(weekFocus[child.id].focus).map(([d, list]) => (
+                {Object.entries(weekFocus[child.id].focus)
+                  // P-47: os manuais já estão no quadro de cima, com as páginas guardadas
+                  .filter(([, list]) => !(manualWeek[child.id]?.length && list.some((c) => c.fromManual)))
+                  .map(([d, list]) => (
                   <Text key={d} style={S.boxLine}>
                     {GC_DISCIPLINE_LABELS[d] ?? d}{list[0]?.fromManual ? ` (${manualLabel(list)})` : ""}: {list.map((c) => c.content).join(" · ")}
                   </Text>

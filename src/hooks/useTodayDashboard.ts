@@ -3,6 +3,7 @@ import { lightWeekChanges } from '@/lib/essentialPlan';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
+import { splitWeeklyContent, type ManualWeek } from '@/lib/manualWeek';
 import { startOfWeek, endOfWeek, format, getISODay, addWeeks } from 'date-fns';
 
 export interface TodayPlanItem {
@@ -36,14 +37,14 @@ export function useTodayDashboard() {
     queryFn: async () => {
       const { data: plan } = await supabase
         .from('weekly_plans')
-        .select('id, week_start, status, sent_at')
+        .select('id, week_start, status, sent_at, weekly_content')
         .gte('week_start', format(weekStart, 'yyyy-MM-dd'))
         .lte('week_start', format(weekEnd, 'yyyy-MM-dd'))
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
 
-      if (!plan) return { plan: null, todayItems: [] as TodayPlanItem[], allItems: [] as TodayPlanItem[] };
+      if (!plan) return { plan: null, todayItems: [] as TodayPlanItem[], allItems: [] as TodayPlanItem[], manualWeek: {} as ManualWeek };
 
       const { data: items } = await supabase
         .from('weekly_plan_items')
@@ -53,7 +54,9 @@ export function useTodayDashboard() {
 
       const allItems = (items ?? []) as TodayPlanItem[];
       const todayItems = allItems.filter(i => i.day_of_week === todayDow);
-      return { plan, todayItems, allItems };
+      // P-47: páginas ou lição de cada manual, guardadas com o plano
+      const { manuals: manualWeek } = splitWeeklyContent(plan.weekly_content as Record<string, unknown> | null);
+      return { plan, todayItems, allItems, manualWeek };
     },
   });
 
@@ -163,6 +166,7 @@ export function useTodayDashboard() {
     todayDow,
     weekStart,
     todayItems: planData?.todayItems ?? [],
+    manualWeek: planData?.manualWeek ?? {},
     totalRegistered,
     totalPlannedWeek,
     children,

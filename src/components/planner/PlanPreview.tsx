@@ -7,6 +7,8 @@ import { Users, HelpCircle, RefreshCw, Camera } from "lucide-react";
 import { splitPortfolio, weekPortfolioList } from "@/lib/portfolioHints";
 import { DISCIPLINE_LABELS, DISCIPLINE_COLORS, DAY_LABELS, type GeneratedPlanItem } from "@/lib/planGenerator";
 import type { Child } from "@/lib/types";
+import type { ManualWeek } from "@/lib/manualWeek";
+import ManualWeekBox from "./ManualWeekBox";
 
 /** Chave estável de um item do plano (ainda sem id de BD na pré-visualização). */
 export function planItemKey(item: GeneratedPlanItem): string {
@@ -106,6 +108,8 @@ interface PlanPreviewProps {
   hours?: boolean;
   /** V-23: blocos fixos do horário (ritual, relaxamento, almoço, saídas), só para ver */
   fixedItems?: GeneratedPlanItem[];
+  /** P-47: páginas ou lição de cada manual nesta semana, por criança */
+  manualWeek?: ManualWeek;
 }
 
 interface ChildViewProps {
@@ -290,7 +294,7 @@ function FamilyView({ children, planItems, hours = false }: { children: Child[];
   );
 }
 
-export function PlanPreview({ children, planItems, weekTheme, onRegenerateItem, regeneratingKey, hours = false, fixedItems = [] }: PlanPreviewProps) {
+export function PlanPreview({ children, planItems, weekTheme, onRegenerateItem, regeneratingKey, hours = false, fixedItems = [], manualWeek = {} }: PlanPreviewProps) {
   const showFamilyTab = children.length > 1;
   const defaultTab = showFamilyTab ? "familia" : children[0]?.id ?? "familia";
 
@@ -303,6 +307,7 @@ export function PlanPreview({ children, planItems, weekTheme, onRegenerateItem, 
         <p className="mt-0.5 text-xs text-muted-foreground">É o tema que liga as disciplinas e as crianças ao longo da semana.</p>
       </div>
     )}
+    <ManualWeekBox children={children} manualWeek={manualWeek} className="mb-4" />
     <Tabs defaultValue={defaultTab}>
       {/* max-w-full + overflow: em mobile com várias crianças as tabs deslizam */}
       <TabsList className="max-w-full overflow-x-auto justify-start" data-tour="plano-preview">

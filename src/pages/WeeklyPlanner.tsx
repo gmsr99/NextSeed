@@ -31,6 +31,7 @@ import {
 } from "@/lib/planGenerator";
 import { Button } from "@/components/ui/button";
 import { loadDraft, removeDraft, saveDraft, type PlanDraft } from "@/lib/planDraft";
+import { joinWeeklyContent, manualWeekLines, splitWeeklyContent, type ManualWeek } from "@/lib/manualWeek";
 import { isOptional, OPTIONAL_PREFIX } from "@/lib/essentialPlan";
 import { outingsFromPlan, routineForPlan, showsHours, withWeekOutings, type OutingPart } from "@/lib/familyRoutine";
 import { getLastWeekTheme, generateWithGemini, regenerateActivity } from "@/lib/geminiPlanner";
@@ -119,6 +120,8 @@ export default function WeeklyPlanner() {
   const weekFocusByChild = useWeekFocus(children, weekStart);
   const [childInterests, setChildInterests] = useState<Record<string, string[]>>({});
   const [weeklyContent, setWeeklyContent] = useState<Record<string, Record<string, string>>>({});
+  // P-47: "📖 manual: tema (pp. …)" de cada criança, feito pela app e guardado com o plano
+  const [manualWeek, setManualWeek] = useState<ManualWeek>({});
   const [fridayActivity, setFridayActivity] = useState("");
   const [notes, setNotes] = useState("");
   const [weeklyReadingTheme, setWeeklyReadingTheme] = useState("");
@@ -184,6 +187,7 @@ export default function WeeklyPlanner() {
     setStep("form");
     setWeeklyReadingTheme("");
     setWeeklyContent({});
+    setManualWeek({});
     setLoadingExisting(true);
 
     const loadExisting = async () => {
@@ -206,6 +210,7 @@ export default function WeeklyPlanner() {
           setNotes("");
           setWeeklyReadingTheme("");
           setWeeklyContent({});
+          setManualWeek({});
           return;
         }
 
@@ -246,8 +251,10 @@ export default function WeeklyPlanner() {
 
         const interests = plan.child_interests as Record<string, string[]> | null;
         if (interests) setChildInterests(interests);
-        const wc = plan.weekly_content as Record<string, Record<string, string>> | null;
-        if (wc) setWeeklyContent(wc);
+        // P-47: as linhas dos manuais vêm no mesmo JSON, numa chave à parte
+        const wc = splitWeeklyContent(plan.weekly_content as Record<string, unknown> | null);
+        setWeeklyContent(wc.content);
+        setManualWeek(wc.manuals);
         if (plan.status === "sent") setSent(true);
         setStep("preview");
 
@@ -273,8 +280,8 @@ export default function WeeklyPlanner() {
   // ─── Rascunho neste dispositivo: nada se perde ao sair da página ────────────
   const weekKeyNow = format(weekStart, "yyyy-MM-dd");
   const draftState: PlanDraft = useMemo(
-    () => ({ childInterests, weeklyContent, fridayActivity, weekOutings, notes, weeklyReadingTheme, weekTheme, step, planItems, planId, isNewGeneration }),
-    [childInterests, weeklyContent, fridayActivity, weekOutings, notes, weeklyReadingTheme, weekTheme, step, planItems, planId, isNewGeneration],
+    () => ({ childInterests, weeklyContent, manualWeek, fridayActivity, weekOutings, notes, weeklyReadingTheme, weekTheme, step, planItems, planId, isNewGeneration }),
+    [childInterests, weeklyContent, manualWeek, fridayActivity, weekOutings, notes, weeklyReadingTheme, weekTheme, step, planItems, planId, isNewGeneration],
   );
   useEffect(() => {
     if (!family || loadingExisting || generating || loadedWeekRef.current !== weekKeyNow) return;
@@ -286,6 +293,7 @@ export default function WeeklyPlanner() {
       if (draft && JSON.stringify(draft) !== snapshot) {
         setChildInterests(draft.childInterests ?? {});
         setWeeklyContent(draft.weeklyContent ?? {});
+        setManualWeek(draft.manualWeek ?? {});
         setFridayActivity(draft.fridayActivity ?? "");
         setWeekOutings(draft.weekOutings ?? null);
         setNotes(draft.notes ?? "");
@@ -320,6 +328,8 @@ export default function WeeklyPlanner() {
 
   const handleGeneratePlan = async () => {
     let weekRoutine: WeekRoutine | null = routine;
+    // P-47: linhas dos manuais desta semana, feitas pela app (também se a IA falhar)
+    const manualWeekByChild: ManualWeek = {};
     setGenerating(true);
     setError(null);
     setPlanId(null);
@@ -394,6 +404,8 @@ export default function WeeklyPlanner() {
           // A "lição seguinte" reparte-se a partir da semana que se está a planear
           const childPlan = buildAnnualPlan((allContents ?? []) as AnnualContent[], planWeeks, childManuals, weekStart);
           const focus = weekFocus(childPlan, weekStart, (id) => progressMap.get(id) === "dominado");
+          const manualLines = manualWeekLines(focus);
+          if (manualLines.length > 0) manualWeekByChild[child.id] = manualLines;
 
           // DASH §4: o que não foi dado na semana anterior passa para esta, ao
           // lado do que está a consolidar (mesmo limite de dois por disciplina).
@@ -505,6 +517,7 @@ export default function WeeklyPlanner() {
       setGeneratingStep("A montar o horário...");
       setWeekTheme(getLastWeekTheme());
       setPlanItems(items);
+      setManualWeek(manualWeekByChild);
       setStep("preview");
       track("plan_generated", {
         source: "ai",
@@ -518,6 +531,7 @@ export default function WeeklyPlanner() {
       setGeneratingStep("A usar templates locais...");
       const items = generateWeeklyPlan(children, childInterests, fridayActivity, weeklyReadingTheme, weekRoutine);
       setPlanItems(items);
+      setManualWeek(manualWeekByChild);
       setStep("preview");
       setError(`IA indisponível (${msg}) — plano gerado com templates.`);
       track("plan_generated", {
@@ -563,14 +577,11 @@ export default function WeeklyPlanner() {
     if (!family) throw new Error("Família não encontrada");
 
     const weekKey = format(weekStart, "yyyy-MM-dd");
-    const hasWeeklyContent = Object.values(weeklyContent).some(
-      (disc) => Object.values(disc).some((v) => v.trim())
-    );
     const planPayload = {
       family_id: family.id,
       week_start: weekKey,
       child_interests: childInterests,
-      weekly_content: hasWeeklyContent ? weeklyContent : null,
+      weekly_content: joinWeeklyContent(weeklyContent, manualWeek),
       friday_activity: fridayActivity || null,
       notes: notes || null,
       reading_theme: weeklyReadingTheme || weekTheme || null,
@@ -710,7 +721,7 @@ export default function WeeklyPlanner() {
 
     const { default: ActivityGuidePDFComp } = await import("@/components/pdf/ActivityGuidePDF");
     out.push({ kind: "guia", name: `nexseed-guia-${day}.pdf`, blob: await pdf(
-      <ActivityGuidePDFComp children={children} planItems={planItems} weekStart={weekStart} familyName={familyName} weekFocus={weekFocusByChild} weekTheme={weeklyReadingTheme || weekTheme} routine={planRoutine} liturgy={weekLiturgy(weekStart, tradition)} catechism={weekCat} />
+      <ActivityGuidePDFComp children={children} planItems={planItems} weekStart={weekStart} familyName={familyName} weekFocus={weekFocusByChild} manualWeek={manualWeek} weekTheme={weeklyReadingTheme || weekTheme} routine={planRoutine} liturgy={weekLiturgy(weekStart, tradition)} catechism={weekCat} />
     ).toBlob() });
 
     // R-11: o mapa da semana de cada criança
@@ -940,6 +951,7 @@ export default function WeeklyPlanner() {
               onRegenerateItem={handleRegenerateItem}
               regeneratingKey={regeneratingKey}
               hours={showsHours(routine)}
+              manualWeek={manualWeek}
               fixedItems={getFixedScheduleBlocks(children, planRoutine).map((b) =>
                 tradition && b.title === "Ritual de Chegada" ? { ...b, title: "Orações e liturgia" } : b)}
             />
