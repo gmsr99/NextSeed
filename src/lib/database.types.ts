@@ -1367,6 +1367,110 @@ export type Database = {
         }
         Relationships: []
       }
+      fin_feedback_responses: {
+        Row: {
+          answers: NonNullable<Json>
+          created_at: string
+          family_id: string
+          id: string
+          instrument: string
+          lesson_id: string | null
+          tier: string | null
+          track_session: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers: NonNullable<Json>
+          created_at?: string
+          family_id: string
+          id?: string
+          instrument: string
+          lesson_id?: string | null
+          tier?: string | null
+          track_session?: number | null
+          user_id?: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          family_id?: string
+          id?: string
+          instrument?: string
+          lesson_id?: string | null
+          tier?: string | null
+          track_session?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_feedback_responses_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_feedback_responses_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "fin_lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_feedback_state: {
+        Row: {
+          family_id: string
+          key: string
+          shown_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          family_id: string
+          key: string
+          shown_at?: string
+          user_id?: string
+        }
+        Update: {
+          family_id?: string
+          key?: string
+          shown_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_feedback_state_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_lesson_discards: {
+        Row: {
+          discarded_on: string
+          discovery_mode: string | null
+          id: string
+          tier: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          discarded_on?: string
+          discovery_mode?: string | null
+          id?: string
+          tier?: string | null
+        }
+        Update: {
+          discarded_on?: string
+          discovery_mode?: string | null
+          id?: string
+          tier?: string | null
+        }
+        Relationships: []
+      }
       fin_lessons: {
         Row: {
           activities_md: string | null
@@ -3045,6 +3149,12 @@ export type Database = {
         }[]
       }
       family_plan: { Args: Record<PropertyKey, never>; Returns: string }
+      fin_feedback_answers_valid: {
+        Args: { a: Json; p_instrument: string }
+        Returns: boolean
+      }
+      fin_note_discard: { Args: { p_lesson: string }; Returns: undefined }
+      fin_usage_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
       forum_can_use: { Args: Record<PropertyKey, never>; Returns: boolean }
       forum_has_profile: { Args: Record<PropertyKey, never>; Returns: boolean }
       forum_moderate: {
@@ -3061,6 +3171,7 @@ export type Database = {
       has_feature: { Args: { p_feature: string }; Returns: boolean }
       is_team_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_family_id: { Args: Record<PropertyKey, never>; Returns: string }
+      my_last_survey_at: { Args: Record<PropertyKey, never>; Returns: string }
       program_answers_valid: {
         Args: { a: Json; p_round: number }
         Returns: boolean
