@@ -48,3 +48,11 @@ Com a faturação desligada, o cartão "Plano e pagamento" e `/planos` só apare
 ## Agenda na Google Calendar (I-52, `agenda-google.spec.ts`)
 
 Cria um endereço da agenda para o adulto da conta de demonstração, lê o `.ics` sem login, confirma o 404 com um token errado e depois de "Desligar". No fim, `node scripts/e2e-agenda.mjs` apaga os endereços de teste desta conta. Precisa da migração 052 e da função `calendar-feed` na produção.
+
+## Só Financinhas (`so-financinhas.spec.ts`) e público (`publico.spec.ts`)
+
+`so-financinhas` troca a conta de demonstração para "só Financinhas", confirma que Planos, Programa e Agenda na Google não aparecem a uma família (e que à equipa abrem no espaço dela) e repõe a conta no fim. `publico` não faz login: corre em qualquer browser e contra o site publicado (`E2E_BASE_URL=https://nexseed.pt`).
+
+## WebKit no CI
+
+O job `e2e-webkit` do GitHub (só no `main`) corre o `publico.spec.ts` no WebKit contra nexseed.pt. Com os segredos `E2E_EMAIL` e `E2E_PASSWORD` (conta de demonstração) no repositório, corre também `planos.spec.ts` e `espacos.spec.ts`. Os testes que precisam da Keychain (`programa`, `agenda-google`) saltam no CI.

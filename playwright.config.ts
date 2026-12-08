@@ -3,8 +3,13 @@ import { defineConfig } from "@playwright/test";
 // Testes ponta a ponta contra a app local ligada à produção, com a conta de
 // demonstração (família fictícia). Credenciais por variáveis de ambiente:
 //   E2E_EMAIL, E2E_PASSWORD   (ver e2e/README.md)
-// Usa o Chrome instalado no computador (channel "chrome"). Para o motor do
-// Safari: E2E_BROWSER=webkit (depois de `npx playwright install webkit`).
+// Usa o Chrome instalado no computador (channel "chrome").
+// Motor do Safari: E2E_BROWSER=webkit. Neste Mac o WebKit do Playwright não
+// clica (8 dez); corre no CI do GitHub (job e2e-webkit, Linux).
+// E2E_BASE_URL=https://nexseed.pt testa o site publicado, sem servidor local.
+const base = process.env.E2E_BASE_URL;
+const webkit = process.env.E2E_BROWSER === "webkit";
+
 export default defineConfig({
   testDir: "e2e",
   timeout: 120_000,
@@ -12,12 +17,12 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"]],
   use: {
-    baseURL: "http://localhost:8137",
-    ...(process.env.E2E_BROWSER === "webkit" ? { browserName: "webkit" as const } : { channel: "chrome" }),
+    baseURL: base ?? "http://localhost:8137",
+    ...(webkit ? { browserName: "webkit" as const } : process.env.CI ? {} : { channel: "chrome" }),
     locale: "pt-PT",
     trace: "retain-on-failure",
   },
-  webServer: {
+  webServer: base ? undefined : {
     command: "npx vite --port 8137 --strictPort",
     url: "http://localhost:8137",
     reuseExistingServer: true,

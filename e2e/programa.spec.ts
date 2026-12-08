@@ -6,6 +6,8 @@ import { hasCredentials, login, open } from "./helpers";
 // conta de demonstração, criada e apagada pelo scripts/e2e-programa.mjs (só
 // depois da migração 051). No fim, a inscrição e as respostas são apagadas.
 test.skip(!hasCredentials, "sem credenciais da conta de demonstração");
+// Os scripts de preparação usam a Keychain do Mac: não correm no CI
+test.skip(!!process.env.CI, "precisa da Keychain do Mac");
 test.describe.configure({ mode: "serial" });
 
 const programa = (mode: "aberta" | "prazo" | "apagar") =>
