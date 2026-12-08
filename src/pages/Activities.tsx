@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 import { CalendarIcon, Upload, X, Save, CheckCircle2, Loader2 } from "lucide-react";
@@ -22,9 +22,9 @@ import PlanActivityPicker, { type PickedPlanItem } from "@/components/PlanActivi
 import { DISCIPLINE_LABELS } from "@/lib/planGenerator";
 import { withObservations } from "@/lib/activityAreas";
 import { saveSummary } from "@/lib/activityMulti";
+import { disciplinesForChildren, planDisciplineForChild } from "@/lib/childDisciplines";
 import { Checkbox } from "@/components/ui/checkbox";
 
-const DISCIPLINES = Object.entries(DISCIPLINE_LABELS).map(([id, name]) => ({ id, name }));
 
 const Activities = () => {
   const { children } = useChildren();
@@ -51,6 +51,18 @@ const Activities = () => {
   const toggleChild = (id: string) =>
     setChildIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   const toggleAll = () => setChildIds(allSelected ? [] : children.map((c) => c.id));
+
+  // P-49: as áreas oferecidas dependem da etapa das crianças escolhidas
+  // (pré-escolar: as três das OCEPE). Sem nenhuma escolhida, as de todas.
+  const DISCIPLINES = useMemo(() => {
+    const chosen = children.filter((c) => childIds.includes(c.id));
+    return disciplinesForChildren(chosen.length ? chosen : children).map((id) => ({ id, name: DISCIPLINE_LABELS[id] ?? id }));
+  }, [children, childIds]);
+  useEffect(() => {
+    const ok = new Set(DISCIPLINES.map((d) => d.id));
+    if (discipline && !ok.has(discipline)) setDiscipline("");
+    setExtraAreas((prev) => (prev.every((d) => ok.has(d)) ? prev : prev.filter((d) => ok.has(d))));
+  }, [DISCIPLINES, discipline]);
 
   const MAX_FILE_SIZE_MB = 10;
   const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
@@ -92,7 +104,7 @@ const Activities = () => {
     // R-18: a criança da atividade fica marcada; a família pode marcar outras
     setChildIds((prev) => (prev.includes(p.childId) ? prev : [...prev, p.childId]));
     setTitle(p.title);
-    setDiscipline(p.discipline && DISCIPLINE_LABELS[p.discipline] ? p.discipline : "");
+    setDiscipline(planDisciplineForChild(p.discipline, children.find((c) => c.id === p.childId)) ?? "");
     setDescription(p.description);
     setDate(p.date);
   };

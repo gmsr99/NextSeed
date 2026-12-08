@@ -1,5 +1,6 @@
 // Rumo do ano › Áreas (antes "Áreas de Aprendizagem"; P-46: vista dentro do
 // separador único). Disciplinas, conteúdos e estados da criança escolhida.
+import { isPreschool } from "@/lib/childDisciplines";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useOpenContent } from "./openContent";
@@ -217,8 +218,9 @@ export default function AreasView({ selectedId }: { selectedId: string }) {
               <BookOpen className="h-8 w-8 opacity-30" />
               <p className="font-medium">{child.name} — {child.school_year}</p>
               <p className="text-sm text-muted-foreground">
-                Para este ano ainda não há conteúdos do currículo nesta vista (vai do pré-escolar ao 4.º ano).
-                No Calendário, o rumo pode seguir o índice dos vossos manuais.
+                {isPreschool(child.school_year)
+                  ? "No pré-escolar não há programa a cumprir: o plano da semana segue as três áreas das Orientações Curriculares (Formação Pessoal e Social, Expressão e Comunicação, Conhecimento do Mundo), a brincar."
+                  : "Para este ano ainda não há conteúdos do currículo nesta vista (vai do 1.º ao 4.º ano). No Calendário, o rumo pode seguir o índice dos vossos manuais."}
               </p>
             </CardContent>
           </Card>
