@@ -158,6 +158,83 @@ export type Database = {
           },
         ]
       }
+      app_config: {
+        Row: {
+          billing_enabled: boolean
+          free_features: string[]
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          billing_enabled?: boolean
+          free_features?: string[]
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          billing_enabled?: boolean
+          free_features?: string[]
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      billing_customers: {
+        Row: {
+          created_at: string
+          family_id: string
+          stripe_customer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          family_id: string
+          stripe_customer_id: string
+        }
+        Update: {
+          created_at?: string
+          family_id?: string
+          stripe_customer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_customers_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: true
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      billing_events: {
+        Row: {
+          error: string | null
+          id: string
+          processed_at: string | null
+          received_at: string
+          stripe_event_id: string
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          error?: string | null
+          id?: string
+          processed_at?: string | null
+          received_at?: string
+          stripe_event_id: string
+          type: string
+        }
+        Update: {
+          error?: string | null
+          id?: string
+          processed_at?: string | null
+          received_at?: string
+          stripe_event_id?: string
+          type?: string
+        }
+        Relationships: []
+      }
       calendar_events: {
         Row: {
           child_id: string | null
@@ -2500,6 +2577,57 @@ export type Database = {
           },
         ]
       }
+      subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          coupon: string | null
+          current_period_end: string | null
+          family_id: string
+          id: string
+          interval: string | null
+          price_lookup_key: string | null
+          status: string
+          stripe_subscription_id: string
+          tier: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancel_at_period_end?: boolean
+          coupon?: string | null
+          current_period_end?: string | null
+          family_id: string
+          id?: string
+          interval?: string | null
+          price_lookup_key?: string | null
+          status: string
+          stripe_subscription_id: string
+          tier?: number | null
+          updated_at?: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          coupon?: string | null
+          current_period_end?: string | null
+          family_id?: string
+          id?: string
+          interval?: string | null
+          price_lookup_key?: string | null
+          status?: string
+          stripe_subscription_id?: string
+          tier?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sunday_reminders_sent: {
         Row: {
           family_id: string
@@ -2777,6 +2905,7 @@ export type Database = {
       }
       ai_quota_take: { Args: { p_limit?: number }; Returns: Json }
       bump_trigger_counter: { Args: { p_key: string }; Returns: number }
+      family_plan: { Args: Record<PropertyKey, never>; Returns: string }
       forum_can_use: { Args: Record<PropertyKey, never>; Returns: boolean }
       forum_has_profile: { Args: Record<PropertyKey, never>; Returns: boolean }
       forum_moderate: {
@@ -2790,6 +2919,7 @@ export type Database = {
       }
       forum_team_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       forum_unread_count: { Args: Record<PropertyKey, never>; Returns: number }
+      has_feature: { Args: { p_feature: string }; Returns: boolean }
       is_team_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_family_id: { Args: Record<PropertyKey, never>; Returns: string }
       remove_family_member: { Args: { p_user_id: string }; Returns: undefined }
