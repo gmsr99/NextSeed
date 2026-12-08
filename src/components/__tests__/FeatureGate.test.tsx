@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+vi.mock("@/lib/supabase", () => ({ supabase: {} })); // no CI não há variáveis VITE_
 import { resolveEntitlements } from "@/hooks/useEntitlements";
 
 // Faturação LIGADA só neste teste (nunca na produção): simula o hook.
