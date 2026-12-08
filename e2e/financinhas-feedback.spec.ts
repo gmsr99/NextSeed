@@ -88,3 +88,60 @@ test("equipa: a página do feedback abre (e repor a conta)", async ({ page }) =>
   await setSpace(page, "financinhas", false);
   await setFamily(page, false);
 });
+
+// ─── I1 · depois da aula (pendente da noite 2) ──────────────────────────────
+const trilho = (n: number) => execFileSync("node", ["scripts/e2e-financinhas-feedback.mjs", "trilho", String(n)], { encoding: "utf8" });
+
+async function markGiven(page: Page) {
+  await open(page, "/financinhas");
+  const btn = page.getByRole("button", { name: "Marcar como dada" });
+  await expect(btn).toBeVisible({ timeout: 20_000 });
+  await btn.click();
+  await expect(page.getByText("Aula marcada como dada").first()).toBeVisible();
+}
+const i1 = (page: Page) => page.getByText("Como ficou a criança durante a aula?");
+
+test("I1: com um inquérito há menos de 7 dias, marcar a aula não pergunta", async ({ page }) => {
+  prep("apagar");
+  trilho(1);
+  await login(page);
+  await setFamily(page, true);
+  await setSpace(page, "financinhas", true);
+  await markGiven(page);
+  await page.waitForTimeout(4000);
+  await expect(i1(page)).toHaveCount(0);
+});
+
+test("I1: pergunta na 1.ª e na 3.ª aula dada, não na 2.ª (1 em cada 2)", async ({ page }) => {
+  prep("apagar");
+  await noRecentSurvey(page);
+  await login(page);
+  // 1.ª aula dada → pergunta (cartão no canto)
+  trilho(1);
+  await markGiven(page);
+  await expect(i1(page)).toBeVisible({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Muito envolvida" }).click();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Certa" }).click();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Continuar" }).click(); // o momento é opcional
+  await expect(page.getByText("Obrigado. É com isto que melhoramos a Financinhas.")).toBeVisible();
+  // 2.ª aula dada → não pergunta
+  trilho(2);
+  await markGiven(page);
+  await page.waitForTimeout(4000);
+  await expect(i1(page)).toHaveCount(0);
+  // 3.ª aula dada → pergunta outra vez
+  trilho(3);
+  await markGiven(page);
+  await expect(i1(page)).toBeVisible({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Agora não" }).click();
+  await expect(i1(page)).toHaveCount(0);
+});
+
+test("I1: repor a conta de demonstração", async ({ page }) => {
+  prep("apagar");
+  await login(page);
+  await setSpace(page, "financinhas", false);
+  await setFamily(page, false);
+});
