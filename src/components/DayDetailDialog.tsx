@@ -13,6 +13,7 @@ import { activityDetail, modeLabel } from "@/lib/dayDetail";
 import { durationLabel, isOptional } from "@/lib/essentialPlan";
 import { DISCIPLINE_LABELS } from "@/lib/planGenerator";
 import { cn } from "@/lib/utils";
+import type { ManualWeek } from "@/lib/manualWeek";
 
 interface Row {
   id: string;
@@ -24,12 +25,14 @@ interface Row {
   materials: string[] | null;
 }
 
-export default function DayDetailDialog({ open, onOpenChange, itemIds, dayLabel, children }: {
+export default function DayDetailDialog({ open, onOpenChange, itemIds, dayLabel, children, manualWeek = {} }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   itemIds: string[];
   dayLabel: string;
   children: { id: string; name: string; school_year: string | null }[];
+  /** P-47: páginas ou lição de cada manual nesta semana, por criança */
+  manualWeek?: ManualWeek;
 }) {
   const navigate = useNavigate();
   const { data, isLoading, isError } = useQuery({
@@ -68,6 +71,14 @@ export default function DayDetailDialog({ open, onOpenChange, itemIds, dayLabel,
             {byChild.map(({ child, items }) => (
               <section key={child.id} className="space-y-3">
                 {byChild.length > 1 && <h3 className="font-semibold text-foreground">{child.name}</h3>}
+                {(manualWeek[child.id] ?? []).length > 0 && (
+                  <div aria-label="Manuais desta semana" className="rounded-lg bg-muted/40 px-3 py-2 text-sm">
+                    <p className="text-xs font-medium text-muted-foreground">Manuais desta semana</p>
+                    <ul className="mt-0.5 space-y-0.5">
+                      {manualWeek[child.id].map((line) => <li key={line}>{line}</li>)}
+                    </ul>
+                  </div>
+                )}
                 {items.map((r) => {
                   const d = activityDetail(r.description);
                   const optional = isOptional({ title: r.title });

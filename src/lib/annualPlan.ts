@@ -30,6 +30,10 @@ export interface AnnualContent {
   fromManual?: boolean;
   /** Manual com páginas: última página desta fatia (o fecho da semana retoma a seguir) */
   pageTo?: number;
+  /** Manual: o tema e as páginas desta semana, sem o nome do manual ("Frações (pp. 24–27)") (P-47) */
+  manualSlice?: string;
+  /** Manual em "lição seguinte" (P-47) */
+  nextLesson?: boolean;
 }
 
 export interface SchoolWeek {
@@ -304,6 +308,7 @@ export function buildAnnualPlan(
           content: several ? `${manual.title}: lição seguinte` : "Lição seguinte",
           sort_order: k * 1000,
           fromManual: true,
+          nextLesson: true,
         });
       });
       return;
@@ -344,6 +349,8 @@ export function buildAnnualPlan(
             : several ? `${manual.title}: ${sliceLabel(s)}` : sliceLabel(s),
           sort_order: k * 1000 + line,
           fromManual: true,
+          manualSlice: sliceLabel(s),
+          ...(next ? { nextLesson: true } : {}),
           ...(s.pageTo ? { pageTo: s.pageTo } : {}),
         });
       }

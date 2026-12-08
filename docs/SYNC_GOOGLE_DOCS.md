@@ -21,6 +21,28 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (8 dez, P-47 e T-26)
+- Secção **✅ FEITO**, parte E2 · Atividades melhores no plano semanal, linha nova (item novo já feito):
+  - `| P-47 | O plano da semana diz, para cada criança, que páginas (ou que lição) fazer em cada manual: "📖 <manual>: <tema> (pp. …)", feito pela app a partir do rumo do ano e guardado com o plano | Elton, nota de 7 dez no Testes NexSeed. Causa: as páginas só apareciam se a IA as escrevesse na descrição e, desde as regras de 3 dez, deixou de as escrever (confirmado a 8 dez: 0 de 23 atividades com páginas) | A/A | S | Feito a 8 dez: quadro "Manuais desta semana" no Planeador, no "Ver o dia" e no guia em PDF (e por isso no email); "lição seguinte" e as lições previstas, quando há índice; sem migração. Spec: docs/specs/P-47_paginas_do_manual.md. V-154 |`
+- Secção **E8 · Correções rápidas**, linha nova por fazer (fica na E8, a seguir à T-25):
+  - `| T-26 | No plano gerado, algumas atividades ficam na disciplina ao lado (ex.: em Matemática, uma atividade de escrever; em Estudo do Meio, uma de tabuada): a disciplina do horário não bate com o conteúdo | Claude, 8 dez (ao testar o P-47 com a conta de demonstração, nos planos de 7 dez e 4 jan). Parece um desvio de uma posição ao juntar a resposta da IA aos blocos do horário | A/A | S | Por investigar |`
+- Tabela "Para testar", linha nova a seguir à V-153:
+  - `| V-154 | Plano Semanal (criança com manual com páginas, numa semana de aulas, não de balanço) | Gerar o plano; abrir o Planeador, o "Ver o dia" do Início e o guia em PDF | Aparece "Manuais desta semana" e cada disciplina com manual diz "📖 <manual>: <tema> (pp. …)" com as páginas desta semana; em "Lição seguinte" diz "lição seguinte". No PDF a linha vai sem o 📖 (P-47) |  |`
+
+### Testes NexSeed (8 dez, P-47)
+- Nota do Elton "Porque é que agora o plano da semana já não indica quais as páginas dos manuais/PDFs que são para fazer?…": marcar a caixa, mover para **Notas já respondidas** e acrescentar por baixo, na mesma caixa: `Resposta (8 dez): sim, o plano segue os índices e o ponto onde vão: a NexSeed reparte o que falta de cada manual pelas semanas que restam, a partir do tema ou da página que indicaram. As páginas tinham deixado de aparecer porque dependiam de a IA as escrever na descrição; agora é a app que as escreve, num quadro "Manuais desta semana" no Planeador, no "Ver o dia" e no guia em PDF. Nas semanas de balanço (fim de período) não há páginas, de propósito. Teste V-154.`
+- Secção **2. Para testar**, caixa nova: V-154 (texto igual ao da tabela "Para testar").
+
+### Sheet de proveniência (8 dez, P-47)
+Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `claude-opus-5-5`), sessão `01054ffa-c1a6-4a7a-8042-314765b782d4`. Spec `P-47 (docs/specs/P-47_paginas_do_manual.md)`; no merge, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-08`.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-08 | `57c10a7` | T-24 e T-25 no backlog, testes V-152 e V-153, SYNC e estado (da entrada anterior) | docs |
+| 2026-12-08 | `ef05f08cdd` | Merge: T-24 e T-25, tema onde vão nos manuais e plural de "missões" (da entrada anterior) | merge |
+| 2026-12-08 | `dbd6a7f` | O plano da semana diz que páginas fazer em cada manual (P-47) | feat |
+
+O commit deste registo (docs) e o merge `Merge: P-47` entram na entrada seguinte, com os hashes.
+
 ### NexSeed | Backlog (8 dez, T-24 e T-25)
 - "Última atualização": `8 de dezembro de 2026`.
 - Secção **✅ FEITO**, parte E8 · Correções rápidas, duas linhas novas (itens novos já feitos):
