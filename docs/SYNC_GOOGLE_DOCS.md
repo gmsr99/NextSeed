@@ -46,6 +46,30 @@ Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94
 
 O commit deste registo (docs) e o seu merge entram na entrada seguinte, com os hashes.
 
+### Noite 1 (8 dez) · I-51 Programa de arranque
+
+#### NexSeed | Backlog (I-51)
+- Secção **✅ FEITO**, parte E10, linha nova a seguir à I-04 (item novo já feito):
+  - `| I-51 | Programa de arranque (ARR-01): até 20 famílias com metade do preço durante 3 meses em troca de um formulário de 3 minutos no fim de cada mês; quem não responde passa ao preço normal e continua com tudo | Elton, missão da noite 1 (8 dez). Liga-se ao I-04 (cupão ARRANQUE50) | A/A | M | Feito a 8 dez. Migração 051 aplicada (program_enrollments, program_feedback); cartão "Como correu este mês?" no Início nos últimos 5 dias de cada mês do programa (depois do Hoje); mensagem do prazo uma vez; página da equipa /equipa/programa (código da família, resumo por ronda, CSV, aviso "Retirar cupão no Stripe"). A inscrição nasce com o cupão no Stripe (I-04) ou à mão, pela equipa. Spec: docs/specs/I-51_programa_arranque.md. V-161, V-162 |`
+- Tabela "Para testar", duas linhas novas a seguir à V-160:
+  - `| V-161 | Menu › Programa de arranque (conta do Elton, da equipa) | Abrir a página | "Resumo por ronda" com as três rondas, a lista "Famílias no programa" (vazia até haver inscrições), "Exportar CSV" e "Inscrever uma família à mão"; as famílias aparecem só pelo código P-XXXXXX. Numa conta de família normal, a entrada não aparece no menu e o endereço volta ao Início (I-51) |  |`
+  - `| V-162 | Início (conta do Elton; antes, pede no chat "inscreve a minha família no programa, para teste") | Abrir o Início; tocar em "Responder agora" e responder às 5 perguntas | O cartão "Como correu este mês?" aparece por baixo do Hoje; a pergunta 2 deixa escolher só 2; a 4 pede pelo menos 10 caracteres e tem a nota "Não escrevas nomes nem dados das crianças…"; no fim aparece "Obrigado. Lemos tudo. O preço do programa mantém-se no próximo mês." e o cartão desaparece. Depois, a inscrição de teste é apagada (I-51) |  |`
+
+#### Testes NexSeed (I-51)
+- Secção **2. Para testar**, subsecção **Pagamentos (só a equipa, nada é cobrado)**: caixas V-161 e V-162 (texto igual ao da tabela "Para testar").
+
+#### Sheet de proveniência (I-51 e registo do I-04)
+Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94a-30f0d60bfe6d`. Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-08`.
+| Data | Commit | Descrição | Spec | Tipo |
+|---|---|---|---|---|
+| 2026-12-08 | `b264f90` | I-04 no backlog (V-159, V-160, Q-22), SYNC, estado e esquema da produção | I-04 | docs |
+| 2026-12-08 | `57cf23b` | Merge: I-04 no backlog, SYNC, estado e esquema da produção | I-04 | merge |
+| 2026-12-08 | `4657ea5` | I-51 programa de arranque e feedback mensal (migração 051, cartão, página da equipa) | I-51 (docs/specs/I-51_programa_arranque.md) | feat |
+| 2026-12-08 | `49c23ad` | I-51 spec, migração 051 no CLAUDE.md e e2e do programa | I-51 | docs |
+| 2026-12-08 | `38a703d` | Merge: I-51, programa de arranque e feedback mensal (ARR-01) | I-51 | merge |
+
+O commit deste registo (docs) e o seu merge entram na entrada seguinte, com os hashes.
+
 ## Aplicado
 
 - **8 dez, 15h10, aplicado pelo Claude com os conectores Google:** P-49, 2.ª e 3.ª partes (Planeador, "Ver o dia" e PDF do pré-escolar). Estado do P-49 e linha V-158 no Doc do backlog; atualização por baixo da nota do pré-escolar e caixa V-158 no Testes NexSeed; no Sheet entraram `b11c677`, `9918999`, `ca57613`, `bd56feb`, `a08b2c8`, `5cbcf2f` e `224f035`.

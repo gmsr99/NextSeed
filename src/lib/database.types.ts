@@ -2470,6 +2470,81 @@ export type Database = {
           },
         ]
       }
+      program_enrollments: {
+        Row: {
+          coupon_removed_at: string | null
+          created_at: string
+          entered_at: string
+          family_id: string
+          id: string
+          status: string
+          stripe_subscription_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          coupon_removed_at?: string | null
+          created_at?: string
+          entered_at?: string
+          family_id: string
+          id?: string
+          status?: string
+          stripe_subscription_id?: string | null
+        }
+        Update: {
+          coupon_removed_at?: string | null
+          created_at?: string
+          entered_at?: string
+          family_id?: string
+          id?: string
+          status?: string
+          stripe_subscription_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "program_enrollments_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: true
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      program_feedback: {
+        Row: {
+          answers: NonNullable<Json>
+          family_id: string
+          id: string
+          round: number
+          submitted_at: string
+          submitted_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answers: NonNullable<Json>
+          family_id: string
+          id?: string
+          round: number
+          submitted_at?: string
+          submitted_by?: string | null
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          family_id?: string
+          id?: string
+          round?: number
+          submitted_at?: string
+          submitted_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "program_feedback_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           child_id: string | null
@@ -2922,6 +2997,15 @@ export type Database = {
       has_feature: { Args: { p_feature: string }; Returns: boolean }
       is_team_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_family_id: { Args: Record<PropertyKey, never>; Returns: string }
+      program_answers_valid: {
+        Args: { a: Json; p_round: number }
+        Returns: boolean
+      }
+      program_family_code: { Args: { p_family: string }; Returns: string }
+      program_round_opens_at: {
+        Args: { p_entered: string; p_round: number }
+        Returns: string
+      }
       remove_family_member: { Args: { p_user_id: string }; Returns: undefined }
       set_financinhas_enabled: { Args: { p_on: boolean }; Returns: boolean }
       set_plan_item_titles: { Args: { p_changes: Json }; Returns: number }

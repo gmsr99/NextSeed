@@ -621,6 +621,25 @@ create table if not exists public.pilot_features (
   created_at timestamp with time zone not null
 );
 
+create table if not exists public.program_enrollments (
+  id uuid not null,
+  family_id uuid not null,
+  entered_at timestamp with time zone not null,
+  status text not null,
+  stripe_subscription_id text,
+  coupon_removed_at timestamp with time zone,
+  created_at timestamp with time zone not null
+);
+
+create table if not exists public.program_feedback (
+  id uuid not null,
+  family_id uuid not null,
+  round smallint not null,
+  answers jsonb not null,
+  submitted_at timestamp with time zone not null,
+  submitted_by uuid
+);
+
 create table if not exists public.projects (
   id uuid not null,
   family_id uuid not null,
@@ -1294,6 +1313,73 @@ AS $function$
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.program_answers_valid(p_round integer, a jsonb)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+declare
+  allowed text[] := case when p_round = 3
+    then array['q1', 'q2', 'q3', 'q4', 'q5_continuar', 'q5_porque']
+    else array['q1', 'q2', 'q3', 'q4', 'q5'] end;
+  k text;
+  n integer;
+begin
+  if p_round is null or p_round not between 1 and 3 then return false; end if;
+  if a is null or jsonb_typeof(a) <> 'object' then return false; end if;
+  for k in select jsonb_object_keys(a) loop
+    if not (k = any (allowed)) then return false; end if;
+  end loop;
+  -- 1. Poupou tempo?
+  if coalesce(a->>'q1', '') not in ('nada', 'um_pouco', 'bastante', 'muito') then return false; end if;
+  -- 2. Mais útil: 1 ou 2 opções da lista, sem repetir
+  if coalesce(jsonb_typeof(a->'q2'), '') <> 'array' then return false; end if;
+  n := jsonb_array_length(a->'q2');
+  if n not between 1 and 2 then return false; end if;
+  if exists (
+    select 1 from jsonb_array_elements(a->'q2') e
+    where jsonb_typeof(e) <> 'string'
+       or (e #>> '{}') not in ('plano_semanal', 'rumo_do_ano', 'diario', 'portefolio_relatorios', 'financinhas', 'comunidade_agenda', 'outra')
+  ) then return false; end if;
+  if (select count(distinct e) from jsonb_array_elements_text(a->'q2') e) <> n then return false; end if;
+  -- 3. Recomendação 0 a 10 (inteiro)
+  if coalesce(jsonb_typeof(a->'q3'), '') <> 'number' then return false; end if;
+  if (a->>'q3')::numeric not between 0 and 10 or (a->>'q3')::numeric <> trunc((a->>'q3')::numeric) then return false; end if;
+  -- 4. Uma coisa a mudar: obrigatória, 10 a 1000 caracteres
+  if coalesce(jsonb_typeof(a->'q4'), '') <> 'string' or char_length(btrim(a->>'q4')) not between 10 and 1000 then return false; end if;
+  -- 5.
+  if p_round = 3 then
+    if coalesce(a->>'q5_continuar', '') not in ('sim', 'ainda_nao_sei', 'nao') then return false; end if;
+    if a ? 'q5_porque' and (jsonb_typeof(a->'q5_porque') <> 'string' or char_length(a->>'q5_porque') > 1000) then return false; end if;
+  else
+    if a ? 'q5' and (jsonb_typeof(a->'q5') <> 'string' or char_length(a->>'q5') > 2000) then return false; end if;
+  end if;
+  return true;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.program_family_code(p_family uuid)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  select 'P-' || upper(substr(encode(sha256(convert_to(p_family::text, 'UTF8')), 'hex'), 1, 6));
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.program_round_opens_at(p_entered timestamp with time zone, p_round integer)
+ RETURNS timestamp with time zone
+ LANGUAGE sql
+ STABLE
+ SET search_path TO ''
+AS $function$
+  select p_entered + make_interval(months => p_round) - interval '5 days';
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.remove_family_member(p_user_id uuid)
  RETURNS void
  LANGUAGE plpgsql
@@ -1383,31 +1469,29 @@ end;
 $function$
 ;
 
-alter table public.activities alter column photos set default '{}'::text[];
+alter table public.activities alter column is_public set default false;
+
+alter table public.activities alter column extra_disciplines set default '{}'::text[];
 
 alter table public.activities alter column created_at set default now();
 
 alter table public.activities alter column updated_at set default now();
 
-alter table public.activities alter column extra_disciplines set default '{}'::text[];
-
-alter table public.activities alter column is_public set default false;
-
 alter table public.activities alter column id set default extensions.uuid_generate_v4();
 
-alter table public.ai_usage alter column day set default ((now() AT TIME ZONE 'Europe/Lisbon'::text))::date;
+alter table public.activities alter column photos set default '{}'::text[];
 
 alter table public.ai_usage alter column calls set default 0;
 
-alter table public.analytics_events alter column user_id set default auth.uid();
-
-alter table public.analytics_events alter column props set default '{}'::jsonb;
+alter table public.ai_usage alter column day set default ((now() AT TIME ZONE 'Europe/Lisbon'::text))::date;
 
 alter table public.analytics_events alter column created_at set default now();
 
-alter table public.analytics_events alter column id set default gen_random_uuid();
+alter table public.analytics_events alter column props set default '{}'::jsonb;
 
-alter table public.app_config alter column billing_enabled set default false;
+alter table public.analytics_events alter column user_id set default auth.uid();
+
+alter table public.analytics_events alter column id set default gen_random_uuid();
 
 alter table public.app_config alter column updated_at set default now();
 
@@ -1415,43 +1499,47 @@ alter table public.app_config alter column free_features set default ARRAY[]::te
 
 alter table public.app_config alter column id set default true;
 
+alter table public.app_config alter column billing_enabled set default false;
+
 alter table public.billing_customers alter column created_at set default now();
 
 alter table public.billing_events alter column received_at set default now();
 
 alter table public.billing_events alter column id set default gen_random_uuid();
 
+alter table public.calendar_events alter column id set default gen_random_uuid();
+
 alter table public.calendar_events alter column type set default 'evento'::text;
 
 alter table public.calendar_events alter column created_at set default now();
 
-alter table public.calendar_events alter column id set default gen_random_uuid();
+alter table public.child_content_progress alter column id set default gen_random_uuid();
 
 alter table public.child_content_progress alter column review_count set default 0;
 
-alter table public.child_content_progress alter column created_at set default now();
+alter table public.child_content_progress alter column status set default 'a_aprender'::text;
 
 alter table public.child_content_progress alter column updated_at set default now();
 
-alter table public.child_content_progress alter column status set default 'a_aprender'::text;
-
-alter table public.child_content_progress alter column id set default gen_random_uuid();
+alter table public.child_content_progress alter column created_at set default now();
 
 alter table public.child_manuals alter column start_date set default CURRENT_DATE;
 
 alter table public.child_manuals alter column id set default gen_random_uuid();
 
+alter table public.child_manuals alter column entries set default '[]'::jsonb;
+
 alter table public.child_manuals alter column updated_at set default now();
 
 alter table public.child_manuals alter column created_at set default now();
 
-alter table public.child_manuals alter column entries set default '[]'::jsonb;
-
 alter table public.child_milestones alter column id set default gen_random_uuid();
+
+alter table public.child_milestones alter column category set default 'geral'::text;
 
 alter table public.child_milestones alter column created_at set default now();
 
-alter table public.child_milestones alter column category set default 'geral'::text;
+alter table public.children alter column id set default extensions.uuid_generate_v4();
 
 alter table public.children alter column created_at set default now();
 
@@ -1459,85 +1547,83 @@ alter table public.children alter column updated_at set default now();
 
 alter table public.children alter column interests set default '{}'::text[];
 
-alter table public.children alter column id set default extensions.uuid_generate_v4();
-
-alter table public.community_events alter column recurrence set default 'none'::text;
-
-alter table public.community_events alter column source set default 'manual'::text;
-
-alter table public.community_events alter column status set default 'pendente'::text;
+alter table public.community_events alter column all_day set default false;
 
 alter table public.community_events alter column created_at set default now();
 
-alter table public.community_events alter column submitted_by set default auth.uid();
+alter table public.community_events alter column updated_at set default now();
 
-alter table public.community_events alter column id set default gen_random_uuid();
+alter table public.community_events alter column recurrence set default 'none'::text;
 
 alter table public.community_events alter column kind set default 'evento'::text;
 
-alter table public.community_events alter column all_day set default false;
+alter table public.community_events alter column id set default gen_random_uuid();
 
-alter table public.community_events alter column updated_at set default now();
+alter table public.community_events alter column submitted_by set default auth.uid();
+
+alter table public.community_events alter column status set default 'pendente'::text;
+
+alter table public.community_events alter column source set default 'manual'::text;
 
 alter table public.curriculum_contents alter column created_at set default now();
 
-alter table public.curriculum_contents alter column sort_order set default 0;
-
 alter table public.curriculum_contents alter column id set default gen_random_uuid();
 
-alter table public.curriculum_coverage alter column id set default gen_random_uuid();
+alter table public.curriculum_contents alter column sort_order set default 0;
 
 alter table public.curriculum_coverage alter column source set default 'ai'::text;
 
 alter table public.curriculum_coverage alter column created_at set default now();
 
-alter table public.curriculum_disciplines alter column objectives set default '[]'::jsonb;
+alter table public.curriculum_coverage alter column id set default gen_random_uuid();
 
 alter table public.curriculum_disciplines alter column id set default gen_random_uuid();
 
 alter table public.curriculum_disciplines alter column created_at set default now();
 
+alter table public.curriculum_disciplines alter column objectives set default '[]'::jsonb;
+
 alter table public.extracurricular_activities alter column created_at set default now();
+
+alter table public.extracurricular_activities alter column is_active set default true;
 
 alter table public.extracurricular_activities alter column id set default gen_random_uuid();
 
 alter table public.extracurricular_activities alter column travel_time_minutes set default 0;
 
-alter table public.extracurricular_activities alter column is_active set default true;
-
-alter table public.families alter column created_at set default now();
-
 alter table public.families alter column onboarding_step set default 0;
-
-alter table public.families alter column financinhas_enabled set default false;
 
 alter table public.families alter column id set default extensions.uuid_generate_v4();
 
-alter table public.family_calendars alter column review_weeks set default true;
+alter table public.families alter column financinhas_enabled set default false;
+
+alter table public.families alter column created_at set default now();
 
 alter table public.family_calendars alter column breaks set default '[]'::jsonb;
 
 alter table public.family_calendars alter column updated_at set default now();
 
+alter table public.family_calendars alter column review_weeks set default true;
+
 alter table public.family_event_settings alter column updated_at set default now();
 
 alter table public.family_event_settings alter column preferences set default '{}'::jsonb;
 
-alter table public.family_invites alter column created_at set default now();
+alter table public.family_invites alter column id set default gen_random_uuid();
 
 alter table public.family_invites alter column status set default 'pending'::text;
 
-alter table public.family_invites alter column id set default gen_random_uuid();
-
-alter table public.family_members alter column role set default 'member'::text;
-
-alter table public.family_members alter column joined_at set default now();
+alter table public.family_invites alter column created_at set default now();
 
 alter table public.family_members alter column id set default gen_random_uuid();
 
-alter table public.family_methodologies alter column priority set default 1;
+alter table public.family_members alter column joined_at set default now();
+
+alter table public.family_members alter column role set default 'member'::text;
 
 alter table public.family_methodologies alter column selected_at set default now();
+
+alter table public.family_methodologies alter column priority set default 1;
 
 alter table public.family_notification_prefs alter column updated_at set default now();
 
@@ -1549,21 +1635,21 @@ alter table public.family_traditions alter column catechism_pos set default 0;
 
 alter table public.family_traditions alter column calendar set default 'atual'::text;
 
+alter table public.family_traditions alter column proprio_pt set default true;
+
 alter table public.family_traditions alter column consented_at set default now();
 
 alter table public.family_traditions alter column updated_at set default now();
 
-alter table public.family_traditions alter column proprio_pt set default true;
-
-alter table public.family_usage alter column day set default ((now() AT TIME ZONE 'Europe/Lisbon'::text))::date;
-
 alter table public.family_usage alter column calls set default 0;
 
-alter table public.family_week_routines alter column outing set default true;
+alter table public.family_usage alter column day set default ((now() AT TIME ZONE 'Europe/Lisbon'::text))::date;
 
 alter table public.family_week_routines alter column schedule_mode set default 'blocos'::text;
 
 alter table public.family_week_routines alter column days set default '["full", "full", "full", "full", "full"]'::jsonb;
+
+alter table public.family_week_routines alter column outing set default true;
 
 alter table public.family_week_routines alter column updated_at set default now();
 
@@ -1575,29 +1661,27 @@ alter table public.feedback_answers alter column created_at set default now();
 
 alter table public.feedback_config alter column updated_at set default now();
 
-alter table public.feedback_submissions alter column id set default gen_random_uuid();
+alter table public.feedback_submissions alter column created_at set default now();
 
 alter table public.feedback_submissions alter column user_id set default auth.uid();
 
 alter table public.feedback_submissions alter column status set default 'shown'::text;
 
-alter table public.feedback_submissions alter column created_at set default now();
+alter table public.feedback_submissions alter column id set default gen_random_uuid();
 
-alter table public.feedback_trigger_state alter column shown_count set default 0;
+alter table public.feedback_trigger_state alter column consumed set default false;
+
+alter table public.feedback_trigger_state alter column user_id set default auth.uid();
 
 alter table public.feedback_trigger_state alter column counter set default 0;
 
-alter table public.feedback_trigger_state alter column consumed set default false;
+alter table public.feedback_trigger_state alter column shown_count set default 0;
 
 alter table public.feedback_trigger_state alter column meta set default '{}'::jsonb;
 
 alter table public.feedback_trigger_state alter column updated_at set default now();
 
-alter table public.feedback_trigger_state alter column user_id set default auth.uid();
-
-alter table public.fin_lessons alter column skill_codes set default '{}'::text[];
-
-alter table public.fin_lessons alter column status set default 'por_dar'::text;
+alter table public.fin_lessons alter column theme_numbers set default '{}'::smallint[];
 
 alter table public.fin_lessons alter column updated_at set default now();
 
@@ -1605,63 +1689,65 @@ alter table public.fin_lessons alter column created_at set default now();
 
 alter table public.fin_lessons alter column source set default 'app'::text;
 
+alter table public.fin_lessons alter column status set default 'por_dar'::text;
+
 alter table public.fin_lessons alter column id set default gen_random_uuid();
 
 alter table public.fin_lessons alter column module_week set default 1;
 
-alter table public.fin_lessons alter column theme_numbers set default '{}'::smallint[];
+alter table public.fin_lessons alter column skill_codes set default '{}'::text[];
+
+alter table public.fin_profiles alter column created_at set default now();
 
 alter table public.fin_profiles alter column ritual_weekday set default 6;
 
 alter table public.fin_profiles alter column updated_at set default now();
 
-alter table public.fin_profiles alter column created_at set default now();
-
-alter table public.fin_profiles alter column started_on set default CURRENT_DATE;
-
 alter table public.fin_profiles alter column character_mode set default 'generico'::text;
 
 alter table public.fin_profiles alter column stage set default 'trilho'::text;
 
-alter table public.fin_rituals alter column updated_at set default now();
-
-alter table public.fin_rituals alter column id set default gen_random_uuid();
+alter table public.fin_profiles alter column started_on set default CURRENT_DATE;
 
 alter table public.fin_rituals alter column done set default true;
 
-alter table public.fin_rituals alter column floor_used set default false;
-
-alter table public.fin_rituals alter column floor_restored set default false;
+alter table public.fin_rituals alter column updated_at set default now();
 
 alter table public.fin_rituals alter column created_at set default now();
 
-alter table public.fin_signals alter column origin set default 'aula'::text;
+alter table public.fin_rituals alter column floor_restored set default false;
 
-alter table public.fin_signals alter column id set default gen_random_uuid();
+alter table public.fin_rituals alter column floor_used set default false;
 
-alter table public.fin_signals alter column created_at set default now();
+alter table public.fin_rituals alter column id set default gen_random_uuid();
 
 alter table public.fin_signals alter column status set default 'pendente'::text;
 
-alter table public.fin_skill_events alter column created_at set default now();
+alter table public.fin_signals alter column created_at set default now();
+
+alter table public.fin_signals alter column id set default gen_random_uuid();
+
+alter table public.fin_signals alter column origin set default 'aula'::text;
 
 alter table public.fin_skill_events alter column observed_on set default CURRENT_DATE;
 
 alter table public.fin_skill_events alter column id set default gen_random_uuid();
 
-alter table public.fin_snapshots alter column id set default gen_random_uuid();
-
-alter table public.fin_snapshots alter column taken_on set default CURRENT_DATE;
+alter table public.fin_skill_events alter column created_at set default now();
 
 alter table public.fin_snapshots alter column created_at set default now();
 
+alter table public.fin_snapshots alter column taken_on set default CURRENT_DATE;
+
 alter table public.fin_snapshots alter column answers set default '{}'::jsonb;
+
+alter table public.fin_snapshots alter column id set default gen_random_uuid();
+
+alter table public.forum_config alter column updated_at set default now();
 
 alter table public.forum_config alter column id set default true;
 
 alter table public.forum_config alter column aberto set default false;
-
-alter table public.forum_config alter column updated_at set default now();
 
 alter table public.forum_follows alter column muted set default false;
 
@@ -1669,67 +1755,67 @@ alter table public.forum_follows alter column last_read_at set default now();
 
 alter table public.forum_follows alter column user_id set default auth.uid();
 
-alter table public.forum_posts alter column author_id set default auth.uid();
-
 alter table public.forum_posts alter column created_at set default now();
 
 alter table public.forum_posts alter column id set default gen_random_uuid();
+
+alter table public.forum_posts alter column author_id set default auth.uid();
 
 alter table public.forum_posts alter column hidden set default false;
 
 alter table public.forum_profiles alter column updated_at set default now();
 
-alter table public.forum_profiles alter column created_at set default now();
-
 alter table public.forum_profiles alter column user_id set default auth.uid();
+
+alter table public.forum_profiles alter column created_at set default now();
 
 alter table public.forum_reports alter column reporter_id set default auth.uid();
 
 alter table public.forum_reports alter column id set default gen_random_uuid();
 
-alter table public.forum_reports alter column status set default 'pendente'::text;
-
 alter table public.forum_reports alter column created_at set default now();
 
-alter table public.forum_thanks alter column id set default gen_random_uuid();
-
-alter table public.forum_thanks alter column created_at set default now();
+alter table public.forum_reports alter column status set default 'pendente'::text;
 
 alter table public.forum_thanks alter column user_id set default auth.uid();
 
-alter table public.forum_topics alter column created_at set default now();
+alter table public.forum_thanks alter column created_at set default now();
+
+alter table public.forum_thanks alter column id set default gen_random_uuid();
 
 alter table public.forum_topics alter column author_left set default false;
-
-alter table public.forum_topics alter column id set default gen_random_uuid();
-
-alter table public.forum_topics alter column is_question set default false;
-
-alter table public.forum_topics alter column pinned set default false;
 
 alter table public.forum_topics alter column author_id set default auth.uid();
 
 alter table public.forum_topics alter column hidden set default false;
 
+alter table public.forum_topics alter column pinned set default false;
+
+alter table public.forum_topics alter column is_question set default false;
+
 alter table public.forum_topics alter column reply_count set default 0;
+
+alter table public.forum_topics alter column created_at set default now();
 
 alter table public.forum_topics alter column last_activity_at set default now();
 
-alter table public.literacy_progress alter column status set default 'not_started'::text;
+alter table public.forum_topics alter column id set default gen_random_uuid();
 
-alter table public.literacy_progress alter column updated_at set default now();
+alter table public.literacy_progress alter column status set default 'not_started'::text;
 
 alter table public.literacy_progress alter column id set default gen_random_uuid();
 
-alter table public.methodologies alter column created_at set default now();
+alter table public.literacy_progress alter column updated_at set default now();
 
 alter table public.methodologies alter column keywords set default '{}'::text[];
 
-alter table public.methodologies alter column id set default gen_random_uuid();
-
 alter table public.methodologies alter column sort_order set default 0;
 
+alter table public.methodologies alter column id set default gen_random_uuid();
+
 alter table public.methodologies alter column is_active set default true;
+
+alter table public.methodologies alter column created_at set default now();
 
 alter table public.methodology_activities alter column sort_order set default 0;
 
@@ -1739,29 +1825,29 @@ alter table public.methodology_activities alter column id set default gen_random
 
 alter table public.methodology_activities alter column materials set default '{}'::text[];
 
-alter table public.methodology_principles alter column sort_order set default 0;
-
 alter table public.methodology_principles alter column id set default gen_random_uuid();
 
 alter table public.methodology_principles alter column created_at set default now();
 
-alter table public.mission_completions alter column id set default extensions.uuid_generate_v4();
+alter table public.methodology_principles alter column sort_order set default 0;
 
 alter table public.mission_completions alter column points_earned set default 10;
 
-alter table public.mission_completions alter column completed_at set default now();
+alter table public.mission_completions alter column id set default extensions.uuid_generate_v4();
 
-alter table public.mission_rewards alter column is_active set default true;
+alter table public.mission_completions alter column completed_at set default now();
 
 alter table public.mission_rewards alter column created_at set default now();
 
 alter table public.mission_rewards alter column id set default gen_random_uuid();
 
-alter table public.nexseed_curriculum alter column created_at set default now();
+alter table public.mission_rewards alter column is_active set default true;
+
+alter table public.nexseed_curriculum alter column source set default 'nexseed'::text;
 
 alter table public.nexseed_curriculum alter column id set default gen_random_uuid();
 
-alter table public.nexseed_curriculum alter column source set default 'nexseed'::text;
+alter table public.nexseed_curriculum alter column created_at set default now();
 
 alter table public.nexseed_curriculum alter column is_active set default true;
 
@@ -1769,13 +1855,27 @@ alter table public.para_ti_leituras_lidas alter column lida_em set default now()
 
 alter table public.pilot_features alter column created_at set default now();
 
+alter table public.program_enrollments alter column id set default gen_random_uuid();
+
+alter table public.program_enrollments alter column created_at set default now();
+
+alter table public.program_enrollments alter column status set default 'ativo'::text;
+
+alter table public.program_enrollments alter column entered_at set default now();
+
+alter table public.program_feedback alter column submitted_by set default auth.uid();
+
+alter table public.program_feedback alter column submitted_at set default now();
+
+alter table public.program_feedback alter column id set default gen_random_uuid();
+
 alter table public.projects alter column status set default 'active'::text;
 
-alter table public.projects alter column phases set default '[]'::jsonb;
+alter table public.projects alter column updated_at set default now();
 
 alter table public.projects alter column created_at set default now();
 
-alter table public.projects alter column updated_at set default now();
+alter table public.projects alter column phases set default '[]'::jsonb;
 
 alter table public.projects alter column id set default extensions.uuid_generate_v4();
 
@@ -1785,11 +1885,11 @@ alter table public.reward_redemptions alter column status set default 'pending':
 
 alter table public.reward_redemptions alter column id set default gen_random_uuid();
 
+alter table public.subscriptions alter column cancel_at_period_end set default false;
+
 alter table public.subscriptions alter column id set default gen_random_uuid();
 
 alter table public.subscriptions alter column updated_at set default now();
-
-alter table public.subscriptions alter column cancel_at_period_end set default false;
 
 alter table public.sunday_reminders_sent alter column sent_at set default now();
 
@@ -1803,17 +1903,13 @@ alter table public.user_spaces alter column updated_at set default now();
 
 alter table public.weekly_plan_items alter column materials set default '{}'::text[];
 
-alter table public.weekly_plan_items alter column id set default extensions.uuid_generate_v4();
-
-alter table public.weekly_plan_items alter column created_at set default now();
+alter table public.weekly_plan_items alter column is_friday_world set default false;
 
 alter table public.weekly_plan_items alter column sort_order set default 0;
 
-alter table public.weekly_plan_items alter column is_friday_world set default false;
+alter table public.weekly_plan_items alter column created_at set default now();
 
-alter table public.weekly_plans alter column id set default extensions.uuid_generate_v4();
-
-alter table public.weekly_plans alter column version set default 1;
+alter table public.weekly_plan_items alter column id set default extensions.uuid_generate_v4();
 
 alter table public.weekly_plans alter column child_interests set default '{}'::jsonb;
 
@@ -1823,11 +1919,15 @@ alter table public.weekly_plans alter column updated_at set default now();
 
 alter table public.weekly_plans alter column created_at set default now();
 
-alter table public.world_missions alter column points set default 10;
+alter table public.weekly_plans alter column version set default 1;
+
+alter table public.weekly_plans alter column id set default extensions.uuid_generate_v4();
+
+alter table public.world_missions alter column is_template set default false;
 
 alter table public.world_missions alter column created_at set default now();
 
-alter table public.world_missions alter column is_template set default false;
+alter table public.world_missions alter column points set default 10;
 
 alter table public.world_missions alter column id set default extensions.uuid_generate_v4();
 
@@ -2163,6 +2263,22 @@ alter table public.para_ti_leituras_lidas add constraint para_ti_leituras_lidas_
 
 alter table public.pilot_features add constraint pilot_features_pkey PRIMARY KEY (family_id, feature);
 
+alter table public.program_enrollments add constraint program_enrollments_family_id_key UNIQUE (family_id);
+
+alter table public.program_enrollments add constraint program_enrollments_pkey PRIMARY KEY (id);
+
+alter table public.program_enrollments add constraint program_enrollments_status_check CHECK ((status = ANY (ARRAY['ativo'::text, 'terminado'::text, 'saiu'::text])));
+
+alter table public.program_enrollments add constraint program_enrollments_stripe_subscription_id_check CHECK (((stripe_subscription_id IS NULL) OR (stripe_subscription_id ~ '^sub_[A-Za-z0-9]+$'::text)));
+
+alter table public.program_feedback add constraint program_feedback_answers_check CHECK (program_answers_valid((round)::integer, answers));
+
+alter table public.program_feedback add constraint program_feedback_family_round_key UNIQUE (family_id, round);
+
+alter table public.program_feedback add constraint program_feedback_pkey PRIMARY KEY (id);
+
+alter table public.program_feedback add constraint program_feedback_round_check CHECK (((round >= 1) AND (round <= 3)));
+
 alter table public.projects add constraint projects_pkey PRIMARY KEY (id);
 
 alter table public.reward_redemptions add constraint reward_redemptions_pkey PRIMARY KEY (id);
@@ -2359,9 +2475,9 @@ alter table public.literacy_progress add constraint literacy_progress_child_id_f
 
 alter table public.methodology_activities add constraint methodology_activities_methodology_id_fkey FOREIGN KEY (methodology_id) REFERENCES methodologies(id) ON DELETE CASCADE;
 
-alter table public.methodology_compatibility add constraint methodology_compatibility_methodology_b_id_fkey FOREIGN KEY (methodology_b_id) REFERENCES methodologies(id) ON DELETE CASCADE;
-
 alter table public.methodology_compatibility add constraint methodology_compatibility_methodology_a_id_fkey FOREIGN KEY (methodology_a_id) REFERENCES methodologies(id) ON DELETE CASCADE;
+
+alter table public.methodology_compatibility add constraint methodology_compatibility_methodology_b_id_fkey FOREIGN KEY (methodology_b_id) REFERENCES methodologies(id) ON DELETE CASCADE;
 
 alter table public.methodology_principles add constraint methodology_principles_methodology_id_fkey FOREIGN KEY (methodology_id) REFERENCES methodologies(id) ON DELETE CASCADE;
 
@@ -2376,6 +2492,12 @@ alter table public.para_ti_leituras_lidas add constraint para_ti_leituras_lidas_
 alter table public.para_ti_leituras_lidas add constraint para_ti_leituras_lidas_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 alter table public.pilot_features add constraint pilot_features_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
+
+alter table public.program_enrollments add constraint program_enrollments_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
+
+alter table public.program_feedback add constraint program_feedback_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
+
+alter table public.program_feedback add constraint program_feedback_submitted_by_fkey FOREIGN KEY (submitted_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 
 alter table public.projects add constraint projects_child_id_fkey FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE;
 
@@ -2563,6 +2685,10 @@ CREATE INDEX mission_rewards_family_id_idx ON public.mission_rewards USING btree
 
 CREATE INDEX para_ti_leituras_lidas_family_id_idx ON public.para_ti_leituras_lidas USING btree (family_id);
 
+CREATE INDEX program_enrollments_status_idx ON public.program_enrollments USING btree (status, entered_at DESC);
+
+CREATE INDEX program_feedback_round_idx ON public.program_feedback USING btree (round, submitted_at DESC);
+
 CREATE INDEX projects_child_id_idx ON public.projects USING btree (child_id);
 
 CREATE INDEX projects_family_id_idx ON public.projects USING btree (family_id);
@@ -2720,6 +2846,10 @@ alter table public.nexseed_curriculum enable row level security;
 alter table public.para_ti_leituras_lidas enable row level security;
 
 alter table public.pilot_features enable row level security;
+
+alter table public.program_enrollments enable row level security;
+
+alter table public.program_feedback enable row level security;
 
 alter table public.projects enable row level security;
 
@@ -2947,6 +3077,20 @@ create policy para_ti_lidas_select_own on public.para_ti_leituras_lidas as permi
 
 create policy pilot_features_read_own on public.pilot_features as permissive for SELECT to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
+create policy program_enrollments_read on public.program_enrollments as permissive for SELECT to authenticated using (((family_id = ( SELECT my_family_id() AS my_family_id)) OR ( SELECT is_team_admin() AS is_team_admin)));
+
+create policy program_enrollments_team_delete on public.program_enrollments as permissive for DELETE to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy program_enrollments_team_insert on public.program_enrollments as permissive for INSERT to authenticated with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy program_enrollments_team_update on public.program_enrollments as permissive for UPDATE to authenticated using (( SELECT is_team_admin() AS is_team_admin)) with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy program_feedback_insert_own on public.program_feedback as permissive for INSERT to authenticated with check (((family_id = ( SELECT my_family_id() AS my_family_id)) AND (submitted_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1
+   FROM program_enrollments e
+  WHERE ((e.family_id = program_feedback.family_id) AND (e.status = ANY (ARRAY['ativo'::text, 'terminado'::text])) AND (now() >= program_round_opens_at(e.entered_at, (program_feedback.round)::integer)))))));
+
+create policy program_feedback_read on public.program_feedback as permissive for SELECT to authenticated using (((family_id = ( SELECT my_family_id() AS my_family_id)) OR ( SELECT is_team_admin() AS is_team_admin)));
+
 create policy projects_family on public.projects as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
 create policy family_reward_redemptions on public.reward_redemptions as permissive for ALL to public using ((child_id IN ( SELECT children.id
@@ -3082,6 +3226,10 @@ revoke all on public.nexseed_curriculum from public, anon, authenticated;
 revoke all on public.para_ti_leituras_lidas from public, anon, authenticated;
 
 revoke all on public.pilot_features from public, anon, authenticated;
+
+revoke all on public.program_enrollments from public, anon, authenticated;
+
+revoke all on public.program_feedback from public, anon, authenticated;
 
 revoke all on public.projects from public, anon, authenticated;
 
@@ -3417,6 +3565,14 @@ grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.pilot_features to service_role;
 
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.program_enrollments to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.program_enrollments to service_role;
+
+grant INSERT, SELECT, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.program_feedback to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.program_feedback to service_role;
+
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.projects to anon;
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.projects to authenticated;
@@ -3518,6 +3674,12 @@ revoke all on function has_feature(text) from public, anon, authenticated; grant
 revoke all on function is_team_admin() from public, anon, authenticated; grant execute on function is_team_admin() to authenticated; grant execute on function is_team_admin() to service_role;
 
 revoke all on function my_family_id() from public, anon, authenticated; grant execute on function my_family_id() to service_role; grant execute on function my_family_id() to authenticated;
+
+revoke all on function program_answers_valid(integer,jsonb) from public, anon, authenticated; grant execute on function program_answers_valid(integer,jsonb) to authenticated; grant execute on function program_answers_valid(integer,jsonb) to service_role;
+
+revoke all on function program_family_code(uuid) from public, anon, authenticated; grant execute on function program_family_code(uuid) to authenticated; grant execute on function program_family_code(uuid) to service_role;
+
+revoke all on function program_round_opens_at(timestamp with time zone,integer) from public, anon, authenticated; grant execute on function program_round_opens_at(timestamp with time zone,integer) to authenticated; grant execute on function program_round_opens_at(timestamp with time zone,integer) to service_role;
 
 revoke all on function remove_family_member(uuid) from public, anon, authenticated; grant execute on function remove_family_member(uuid) to service_role; grant execute on function remove_family_member(uuid) to authenticated;
 
