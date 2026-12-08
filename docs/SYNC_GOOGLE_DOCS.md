@@ -21,6 +21,26 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (8 dez, R-18)
+- Secção **✅ FEITO**, parte E6 · Registo, portefólio e relatórios, linha nova (item novo já feito):
+  - `| R-18 | Nova atividade para várias crianças de uma vez: no Diário › Nova Atividade (e pelo botão do portefólio), caixas com o nome de cada criança e "Todas"; guarda um registo por criança, cada um com a sua cópia das fotos | Elton, nota de 7 dez no Testes NexSeed: "Quando adicionamos uma nova atividade pelo portefólio deveria dar para adicionar mais do que uma criança ao mesmo tempo." | M/A | S | Feito a 8 dez: com uma só criança fica como antes; fotos comprimidas uma vez e carregadas para cada criança à parte, por isso apagar uma não mexe na outra; se uma gravação falhar, a app diz quais ficaram e deixa marcadas só as que faltam; "Do plano da semana" marca a criança da atividade e deixa marcar outras. Sem migração. V-156 |`
+- Tabela "Para testar", linha nova a seguir à V-155:
+  - `| V-156 | Portefólio › Nova atividade (família com duas crianças) | Marcar as duas crianças, juntar uma foto e guardar; depois apagar a de uma | As duas ficam com a atividade e a foto; apagar uma não mexe na outra (R-18) |  |`
+
+### Testes NexSeed (8 dez, R-18)
+- Nota do Elton "Quando adicionamos uma nova atividade pelo portfólio deveria dar para adicionar mais do que uma criança ao mesmo tempo": marcar a caixa, mover para **Notas já respondidas** e acrescentar por baixo, na mesma caixa: `Resposta (8 dez): feito. Em Nova Atividade aparecem caixas com o nome de cada criança e "Todas". Ao guardar, cada criança fica com a atividade e as fotos no seu portefólio; apagar a de uma não mexe na da outra. Teste V-156.`
+- Secção **2. Para testar**, caixa nova: V-156 (texto igual ao da tabela "Para testar").
+
+### Sheet de proveniência (8 dez, R-18)
+Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `claude-opus-5-5`), sessão `014yPfzooPmbKuhkn5cNqrpj`. Spec `R-18 (BACKLOG.md, E6)`; no merge, Aprovado por `Elton ("No fim de cada prompt, podes publicar tudo", no chat, 8 dez 02:11)`, Data de aprovação `2026-12-08`.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-08 | `b0cb210` | P-48 no backlog, teste V-155, SYNC e estado (da entrada anterior; Spec P-48) | docs |
+| 2026-12-08 | `88583d7` | Merge: P-48, "Como seguem este livro?" diz quem marca o ritmo (da entrada anterior; Spec P-48) | merge |
+| 2026-12-08 | `d5907f8` | Nova atividade para várias crianças de uma vez (R-18) | feat |
+
+O commit deste registo (docs) e o merge `Merge: R-18` entram na entrada seguinte, com os hashes.
+
 ### NexSeed | Backlog (8 dez, P-48)
 - Secção **✅ FEITO**, parte E3 · Rumo do ano, linha nova (item novo já feito):
   - `| P-48 | "Como seguem este livro?" (Manuais) passa a duas opções claras, lado a lado: "A NexSeed marca o ritmo" e "Vocês marcam o ritmo", cada uma com uma frase; "Na dúvida, escolham a primeira." | Elton, nota de 7 dez no Testes NexSeed (com imagem): "Isto aqui está confuso. Qual é a diferença?" | M/A | S | Feito a 8 dez: rádio com nome e descrição (teclado e leitor de ecrã), uma por baixo da outra no telemóvel; cartão Manuais e manual de ajuda com as mesmas palavras; a lógica e os dados guardados não mudam. V-155 |`
@@ -63,7 +83,11 @@ Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `cla
 
 O commit deste registo (docs) e o merge `Merge: P-47` entram na entrada seguinte, com os hashes.
 
-### NexSeed | Backlog (8 dez, T-24 e T-25)
+## Aplicado
+
+- **8 dez, aplicado a 8 dez pelo Claude com os conectores Google:** todas as entradas de 5 dez e a de 8 dez (T-24 e T-25), incluindo o Sheet de proveniência (entraram `5956c671ae`, `374f2e4c03`, `14d5b46d28`, `d42ca5e542`, `7c1fd03739` e `06780b8b85`). No Doc do backlog, T-24 e T-25 ficaram numa tabela nova **"E8 · Correções rápidas" dentro de ✅ FEITO**. Os commits de documentação e de merge de cada trabalho passam a entrar na entrada seguinte, com os hashes. As entradas de P-47 e P-48 (8 dez, depois) continuam em "Por aplicar".
+
+#### NexSeed | Backlog (8 dez, T-24 e T-25)
 - "Última atualização": `8 de dezembro de 2026`.
 - Secção **✅ FEITO**, parte E8 · Correções rápidas, duas linhas novas (itens novos já feitos):
   - `| T-24 | No Rumo do ano, num manual sem páginas, "Tema onde vão agora" voltava a "Escolher o tema" depois de guardado | Elton, nota de 7 dez no Testes NexSeed (com imagem). Causa: escolher o 1.º tema não guardava nada (só se marcavam como feitos os temas antes dele), por isso ao reabrir a app não sabia onde iam; num índice com páginas só em algumas linhas, a janela procurava uma página em vez do tema | M/A | S | Feito a 8 dez: o tema escolhido fica guardado com o manual (sem migração); o "Já demos" não o apaga enquanto não for dado; mudar só o nome do manual já não apaga as marcas do "Já demos". V-152 |`
@@ -72,12 +96,12 @@ O commit deste registo (docs) e o merge `Merge: P-47` entram na entrada seguinte
   - `| V-152 | Rumo do ano › Manuais (escolher uma criança) | Editar um manual sem páginas (ou adicionar um, sem números de página no índice); em "Onde vão neste manual?" escolher "Já começámos" e o 1.º tema; Guardar; voltar a abrir | O tema continua escolhido e a lista diz "vão em …" com esse tema. O mesmo com um tema do meio (T-24) |  |`
   - `| V-153 | Missões do Mundo | Tocar num filtro (por exemplo "Individual") | O título diz "N missões encontradas" (ou "1 missão encontrada"), sem "missãoões" (T-25) |  |`
 
-### Testes NexSeed (8 dez, T-24 e T-25)
+#### Testes NexSeed (8 dez, T-24 e T-25)
 - Nota do Elton "mesmo depois do tema já estar selecionado no site continua a aparecer assim [Tema onde vão agora · Escolher o tema]…": marcar a caixa, mover para **Notas já respondidas** e acrescentar por baixo, na mesma caixa: `Resposta (8 dez): corrigido. Quando o tema escolhido era o primeiro, a app não o guardava, por isso ao voltar a abrir a janela não sabia onde iam; agora fica guardado com o manual. Teste V-152.`
 - Nota do Elton "corrige este erro ortográfico no site" (missãoões): marcar a caixa, mover para **Notas já respondidas** e acrescentar por baixo, na mesma caixa: `Resposta (8 dez): corrigido. Teste V-153.`
 - Secção **2. Para testar**, caixas novas: V-152 e V-153 (texto igual ao da tabela "Para testar").
 
-### Sheet de proveniência (8 dez, T-24 e T-25)
+#### Sheet de proveniência (8 dez, T-24 e T-25)
 Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `claude-opus-5-5`), sessão `01054ffa-c1a6-4a7a-8042-314765b782d4`. Spec `T-24, T-25 (BACKLOG.md, E8)`; no merge, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-08`.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
@@ -85,23 +109,23 @@ Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `cla
 
 O commit deste registo (docs) e o merge `Merge: T-24 e T-25` entram na entrada seguinte, com os hashes.
 
-### NexSeed | Backlog (5 dez, I-49 e I-50)
+#### NexSeed | Backlog (5 dez, I-49 e I-50)
 - Secção E11 · Financinhas, linhas novas (vão para ✅ FEITO; texto igual ao do `BACKLOG.md`): **I-49** (personagens de marca pelo nome para qualquer família) e **I-50** (slides sem título).
 - Tabela "Para testar", linhas novas: **V-150** e **V-151** (texto igual ao do `BACKLOG.md`).
 
-### Testes NexSeed (5 dez, I-49 e I-50)
+#### Testes NexSeed (5 dez, I-49 e I-50)
 - Na secção da Financinhas, caixas novas: V-150 e V-151 (texto igual ao da tabela "Para testar").
 
-### Sheet de proveniência (5 dez, I-49 e I-50)
+#### Sheet de proveniência (5 dez, I-49 e I-50)
 Spec `I-49, I-50 (BACKLOG.md, E11)`; Aprovado por `Elton (5 dez 2026, no chat: "Vamos fazer dos ajustes ao Financinhas")`, Data de aprovação `2026-12-05`. Commit: o do merge de hoje (`Merge: I-49 e I-50`), tipo feat.
 
-### NexSeed | Backlog (5 dez, I-47 ligação do Fórum)
+#### NexSeed | Backlog (5 dez, I-47 ligação do Fórum)
 - **I-47** (secção E10), coluna Estado: o trecho "Falta: publicar export-family-data, teste no browser (V-136 a V-141), escolher o nome no Fórum e correr a sementeira" passa a `A 5 dez: export-family-data publicada (exporta só o Fórum de quem pede; testada) e teste em nexseed.pt com a conta de demonstração (sem "Comunidade" nem "Fórum" no menu; /forum e /direitos com "Fórum: em breve"; o resto da app sem erros). Falta: teste no browser com uma conta da equipa (V-136 a V-141), escolher o nome no Fórum e correr a sementeira`. O resto da célula fica igual.
 
-### Missões do Gil (5 dez, I-47 ligação do Fórum)
+#### Missões do Gil (5 dez, I-47 ligação do Fórum)
 - Caixa "Ligar o Fórum (I-47)": ponto 2 (publicar `export-family-data`) feito pelo Claude a 5 dez, testado com a conta de demonstração. Ponto 4 (sementeira) por correr: ainda não há perfil da equipa no Fórum. Ponto 3 (V-136 a V-141 com uma conta da equipa) por fazer. Fórum continua fechado.
 
-### Sheet de proveniência (5 dez, correção da fotografia do esquema)
+#### Sheet de proveniência (5 dez, correção da fotografia do esquema)
 Mesmas colunas das outras entradas. Spec `I-46 (048) e I-47 (049)`; no merge, Aprovado por `Elton (5 dez 2026, no chat: "Agora avança com a missão anterior até ao fim")`, Data de aprovação `2026-12-05`.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
@@ -110,22 +134,22 @@ Mesmas colunas das outras entradas. Spec `I-46 (048) e I-47 (049)`; no merge, Ap
 
 O commit e o merge deste registo (ramo `chore/forum-ligacao`, Spec `I-47`, Aprovado por `Elton (5 dez 2026, no chat: terminar a ligação do Fórum, I-47)`) entram na entrada seguinte.
 
-### NexSeed | Backlog (5 dez, I-48, logótipo em todos os sítios)
+#### NexSeed | Backlog (5 dez, I-48, logótipo em todos os sítios)
 - **I-48** (✅ FEITO), coluna Estado, substituir por: `Publicado a 5 dez. No mesmo dia, o logótipo (emblema com a moeda) passa a estar em todos os sítios onde havia o porquinho ao lado de "Financinhas": menu do espaço, título da página, escolha de espaços, cartões e manual. V-149`
 - **V-149** (tabela "Para testar"), coluna "O que deve acontecer", acrescentar no fim: `O mesmo logótipo aparece no menu do espaço ao lado de "Financinhas", no título da página, na escolha de espaços, nos cartões e no manual, sem nenhum porquinho solto.`
 
-### Testes NexSeed (5 dez, I-48, logótipo em todos os sítios)
+#### Testes NexSeed (5 dez, I-48, logótipo em todos os sítios)
 - Na caixa do V-149, acrescentar o mesmo texto.
 
-### NexSeed | Backlog (5 dez, migrações 048 e 049 aplicadas)
+#### NexSeed | Backlog (5 dez, migrações 048 e 049 aplicadas)
 - **I-46**, coluna Estado: substituir `Migração 048 por aplicar (prompt para o Antigravity dado no chat a 5 dez); sem ela, o visto fica só no browser` por `Migração 048 aplicada a 5 dez: o visto fica guardado em todos os dispositivos`.
 - **I-47**, coluna Estado: substituir `⚠️ Invisível para todos até se aplicar a migração 049 (por aplicar: precisa de uma sessão com os tokens da produção); depois, ` por `Migração 049 aplicada a 5 dez (Fórum fechado: aberto = false); `; substituir `Até lá, nexseed.pt/direitos mostra "Fórum: em breve" também à equipa.` por `Até lá, as famílias veem "Fórum: em breve"; a equipa já vê o Fórum.`; em "Falta:", tirar `aplicar a 049, `.
 
-### Missões do Gil (5 dez, migrações 048 e 049 aplicadas)
+#### Missões do Gil (5 dez, migrações 048 e 049 aplicadas)
 - Caixa "Aplicar a migração 048 (Para ti)": marcar como feita, com a nota `Aplicada pelo Claude a 5 dez (ensaio com rollback e depois commit; RLS e 3 políticas confirmadas; snapshot e tipos atualizados)`.
 - Caixa "Ligar o Fórum (I-47)", ponto 1: marcar como feito, com a nota `048 e 049 aplicadas pelo Claude a 5 dez, por ordem (ensaio das duas com rollback; depois commit); 7 tabelas forum_* com RLS, 14 funções, Fórum fechado; snapshot e tipos atualizados`. Os pontos 2 a 5 continuam por fazer.
 
-### Sheet de proveniência (5 dez, migrações 048 e 049)
+#### Sheet de proveniência (5 dez, migrações 048 e 049)
 Mesmas colunas das outras entradas. Spec `I-46 (048) e I-47 (049)`; nos merges, Aprovado por `Elton (5 dez 2026, no chat: aplicar a 048; "consegues fazer a migração 049?")`, e no da correção da fotografia `Elton (5 dez 2026, no chat: "Agora avança com a missão anterior até ao fim")`. Data de aprovação `2026-12-05`.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
@@ -134,27 +158,27 @@ Mesmas colunas das outras entradas. Spec `I-46 (048) e I-47 (049)`; nos merges, 
 
 O commit e o merge da correção da fotografia do esquema (ramo `fix/db-snapshot-ordem`) entram na entrada seguinte.
 
-### NexSeed | Backlog (5 dez, I-48 logótipo da Financinhas)
+#### NexSeed | Backlog (5 dez, I-48 logótipo da Financinhas)
 - Secção E11 · Financinhas, a seguir à última linha I, linha nova (vai para ✅ FEITO; texto igual ao do `BACKLOG.md`): `I-48 | Financinhas: novo logótipo (mealheiro com uma moeda por cima, a traço branco num círculo verde-azulado, no estilo do logótipo NexSeed) em vez da moeda cor de laranja com rebento; e a Financinhas sai da barra lateral da NexSeed ("Aprender"): é um espaço à parte e entra-se pelo interruptor do topo | Elton, 5 dez | M/B | S | Publicado a 5 dez. V-149`
 - Tabela "Para testar", linha nova: `V-149 | Menu da NexSeed e espaço Financinhas | Ver a barra à esquerda da NexSeed; mudar para Financinhas no interruptor do topo | A Financinhas já não aparece em "Aprender"; entra-se só pelo interruptor. No espaço Financinhas, o logótipo é um círculo verde-azulado com um mealheiro e uma moeda por cima, a branco (I-48)`
 
-### Testes NexSeed (5 dez, I-48)
+#### Testes NexSeed (5 dez, I-48)
 - Na secção da Financinhas (ou, se não houver, no fim dos testes), caixa nova: V-149 (texto igual ao da tabela "Para testar").
 
-### Sheet de proveniência (5 dez, I-48)
+#### Sheet de proveniência (5 dez, I-48)
 Spec `I-48 (BACKLOG.md, E11)`; no merge, Aprovado por `Elton (5 dez 2026, no chat: "Aplica estas duas alterações e podes publicar")`, Data de aprovação `2026-12-05`.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
 | 2026-12-05 | `6708633` | Novo logótipo da Financinhas e saída da barra lateral da NexSeed (I-48) | feat |
 
-### NexSeed | Backlog (5 dez, P-46 fase 4)
+#### NexSeed | Backlog (5 dez, P-46 fase 4)
 - **P-46** (secção E3; se já estiver em ✅ FEITO, fica lá), coluna Estado, acrescentar no fim: `Fase 4 publicada a 5 dez: na vista Áreas, o bloco "Cobertura das Aprendizagens Essenciais" (fechado por omissão, só o que já foi tocado, reutiliza o relatório de Crianças; sem chamar a IA); "A família" → Áreas abre a última criança escolhida. V-148`
 - Tabela "Para testar", linha nova (texto igual ao do `BACKLOG.md`): `V-148 | Rumo do ano › Áreas (conta da Andrea) | Ver o bloco "Cobertura das Aprendizagens Essenciais" e tocar em "Ver cobertura"; depois, no Calendário, escolher uma criança, depois "A família", e passar para Áreas e de volta ao Calendário | O bloco aparece fechado, com uma linha do que a criança já tocou; "Ver cobertura" mostra só o que foi tocado; nas Áreas aparece a criança escolhida antes; no Calendário volta "A família" (P-46 fase 4)`
 
-### Testes NexSeed (5 dez, P-46 fase 4)
+#### Testes NexSeed (5 dez, P-46 fase 4)
 - Na secção "Plano Semanal e Rumo do ano", a seguir ao V-129, caixa nova: V-148 (texto igual ao da tabela "Para testar").
 
-### Sheet de proveniência (5 dez, P-46 fase 4)
+#### Sheet de proveniência (5 dez, P-46 fase 4)
 Mesmas colunas das entradas do P-46. Spec `P-46 (docs/specs/P-46_rumo_do_ano_unificado.md)`; no merge, Aprovado por `Elton (5 dez 2026, no chat: P-46 fase 4, cobertura na vista Áreas e seletor da família)`, Data de aprovação `2026-12-05`.
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
@@ -163,8 +187,6 @@ Mesmas colunas das entradas do P-46. Spec `P-46 (docs/specs/P-46_rumo_do_ano_uni
 | 2026-12-05 | `0bb9d42e50` | Merge: P-46 fase 4, cobertura na vista Áreas e seletor da família | merge |
 
 O commit e o merge desta arrumação do SYNC entram na entrada seguinte.
-
-## Aplicado
 
 - **5 dez, 17h30, sincronizado pelo Claude com os conectores Google:** I-45 revisão (correções, V-144 a V-147, T-23); I-46 "Para ti" e "aberto a todas as famílias"; I-47 Fórum; Missões do Gil (migrações 048 e 049); 30 linhas no Sheet de proveniência, de `5180836` a `643dc6e`. As entradas, tal como estavam em "Por aplicar":
 
