@@ -26,6 +26,8 @@ export function useNavV2() {
   return {
     /** Enquanto não se sabe se é da equipa, mostra a antiga (nunca pisca a nova a uma família) */
     enabled: !isLoading && navV2Enabled(isAdmin, pref),
+    /** Já se sabe qual é a navegação (a visita de boas-vindas espera por isto) */
+    ready: !isLoading,
     /** A pessoa pode escolher (só a equipa, enquanto a flag estiver fechada às famílias) */
     canChoose: isAdmin && !NAV_V2_FAMILIAS,
     pref,

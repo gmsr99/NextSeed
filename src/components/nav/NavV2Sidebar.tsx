@@ -20,9 +20,9 @@ export default function NavV2Sidebar() {
   const paraTiActive = pathname === "/para-ti" || pathname.startsWith("/para-ti/");
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gradient-sidebar text-sidebar-foreground md:flex" aria-label="Navegação principal">
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gradient-sidebar text-sidebar-foreground md:flex">
       <div className="p-4 pb-3"><NexSeedLogo collapsed={false} /></div>
-      <nav className="flex-1 space-y-1 px-3">
+      <nav className="flex-1 space-y-1 px-3" aria-label="Navegação principal">
         {MAIN_NAV.map((e) => {
           const Icon = MAIN_ICON[e.id];
           const url = e.id === "comunidade" ? comunidadeUrl(forumOn) : e.url;
