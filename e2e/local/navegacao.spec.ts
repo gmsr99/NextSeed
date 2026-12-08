@@ -18,7 +18,7 @@ for (const vp of [{ nome: "telemóvel", w: 375, h: 812 }, { nome: "computador", 
   test(`${vp.nome}: as cinco tarefas pela navegação nova`, async ({ page }) => {
     await page.setViewportSize({ width: vp.w, height: vp.h });
     await equipa(page);
-    await open(page, "/");
+    await open(page, "/", { tour: true });
     const nav = page.getByRole("navigation", { name: "Navegação principal" }).filter({ visible: true });
     await expect(nav.getByRole("link")).toHaveCount(vp.w < 768 ? 5 : 6); // + Para ti no computador
     // 2. Hoje: a app abre aqui
@@ -72,9 +72,11 @@ test("menu do perfil: configuração e Equipa; endereços antigos e cortados", a
 test("teclado: todas as entradas recebem foco visível e abrem com Enter", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await equipa(page);
-  await open(page, "/");
+  await open(page, "/", { tour: true });
   const semana = page.getByRole("navigation", { name: "Navegação principal" }).filter({ visible: true }).getByRole("link", { name: "Semana" });
-  await semana.focus();
+  // só com o teclado (Tab), como quem não usa rato
+  await page.locator("body").click({ position: { x: 5, y: 400 } });
+  for (let i = 0; i < 25 && !(await semana.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
   await expect(semana).toBeFocused();
   const ring = await semana.evaluate((el) => getComputedStyle(el).boxShadow);
   expect(ring).not.toBe("none");
