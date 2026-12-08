@@ -98,11 +98,16 @@ Deno.serve(async (req) => {
   // dados de outras famílias. Sem a migração respetiva, ficam vazias.
   // I-04 (050): faturação. I-51 (051): programa de arranque. I-52 (052): agenda na Google.
   const { data: myFamily } = await userClient.rpc("my_family_id");
-  const FAMILY_SCOPED = ["billing_customers", "subscriptions", "program_enrollments", "program_feedback"];
+  const FAMILY_SCOPED = ["billing_customers", "subscriptions", "program_enrollments", "program_feedback", "fin_feedback_responses"];
   for (const table of FAMILY_SCOPED) {
     if (!myFamily) { data[table] = []; continue; }
     const { data: rows, error } = await userClient.from(table).select("*").eq("family_id", myFamily);
     data[table] = error ? [] : (rows ?? []);
+  }
+  // I-53 (053): o que já se mostrou a este adulto nos inquéritos da Financinhas
+  {
+    const { data: rows, error } = await userClient.from("fin_feedback_state").select("key, shown_at").eq("user_id", user.id);
+    data.fin_feedback_state = error ? [] : (rows ?? []);
   }
   // Endereços da agenda: só os do próprio adulto, sem o hash do token
   {

@@ -6,7 +6,7 @@ import { initAnalytics } from "@/lib/analytics";
 import FeedbackButton from "@/components/feedback/FeedbackButton";
 import FeedbackDialog from "@/components/feedback/FeedbackDialog";
 import SurveyDialog from "@/components/feedback/SurveyDialog";
-import { INSTRUMENTS, type Instrument } from "@/lib/feedback/instruments";
+import { INSTRUMENTS, type HostedInstrumentId, type Instrument } from "@/lib/feedback/instruments";
 import { pickAppOpenSurvey, shouldShowB1, shouldShowB3, shouldShowB4, type AnswerMap } from "@/lib/feedback/engine";
 import {
   fetchAllTriggerState,
@@ -18,6 +18,8 @@ import {
   clearB2Schedule,
 } from "@/lib/feedback/triggerState";
 import { createSubmission, dismissSubmission, notifyTeam } from "@/lib/feedback/submit";
+import { supabase } from "@/lib/supabase";
+import { weeklyCapReached } from "@/lib/finFeedback";
 
 // ─── FeedbackProvider (FASE 5) ────────────────────────────────────────────────
 // Orquestra analytics + os instrumentos de feedback: gatilhos na abertura da app
@@ -78,14 +80,20 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
 
   // Mostra um survey (se o cap de sessão o permitir e não houver diálogo aberto).
   const showSurvey = useCallback(
-    async (instrumentId: Exclude<Instrument["id"], "ARR">, eventoGatilho: string) => {
+    async (instrumentId: Exclude<Instrument["id"], HostedInstrumentId>, eventoGatilho: string) => {
       if (showingRef.current) return;
       if (activeSurvey || feedbackOpen) return;
       // Nunca sobrepor um survey a uma visita guiada — o gatilho não é
       // consumido e volta a ser avaliado na próxima sessão.
       if (isTourActive()) return;
       if (sessionCapUsed()) return;
+      // I-53: no máximo um inquérito por semana por adulto, contando com os da
+      // Financinhas e o do programa de arranque. Sem a migração 053, não limita.
       showingRef.current = true;
+      try {
+        const { data: last, error } = await supabase.rpc("my_last_survey_at" as never);
+        if (!error && weeklyCapReached(last as string | null, new Date())) { showingRef.current = false; return; }
+      } catch { /* sem rede: segue a regra de sempre */ }
       try {
         const submissionId = await createSubmission({
           instrument: instrumentId,

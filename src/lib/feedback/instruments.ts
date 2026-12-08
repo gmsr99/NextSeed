@@ -38,8 +38,12 @@ export interface SurveyQuestion {
 }
 
 export interface Instrument {
-  /** "ARR": programa de arranque (I-51), grava em program_feedback e não em feedback_answers. */
-  id: Extract<InstrumentId, "A" | "B1" | "B2" | "B3" | "B4" | "B5" | "C"> | "ARR";
+  /**
+   * "ARR": programa de arranque (I-51), grava em program_feedback; "FIN":
+   * inquéritos da Financinhas (I-53), gravam em fin_feedback_responses. Os dois
+   * não usam feedback_answers.
+   */
+  id: Extract<InstrumentId, "A" | "B1" | "B2" | "B3" | "B4" | "B5" | "C"> | HostedInstrumentId;
   /** Título curto mostrado no topo do survey. */
   title: string;
   /**
@@ -55,6 +59,9 @@ export interface Instrument {
   /** Mensagem depois de responder (por omissão, FEEDBACK_CONFIRMATION). */
   doneText?: string;
 }
+
+/** Instrumentos que gravam fora de feedback_answers (quem os mostra grava). */
+export type HostedInstrumentId = "ARR" | "FIN";
 
 export const RGPD_NOTE = "Evita incluir dados pessoais dos teus filhos nas respostas.";
 
@@ -320,7 +327,7 @@ const INSTRUMENT_C: Instrument = {
   ],
 };
 
-export const INSTRUMENTS: Record<Exclude<Instrument["id"], "ARR">, Instrument> = {
+export const INSTRUMENTS: Record<Exclude<Instrument["id"], HostedInstrumentId>, Instrument> = {
   A: INSTRUMENT_A,
   B1: INSTRUMENT_B1,
   B2: INSTRUMENT_B2,

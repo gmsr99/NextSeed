@@ -1,6 +1,8 @@
 // Financinhas: literacia financeira e mentalidade empreendedora (5–12 anos).
 // Ensinar decisões, não finanças. A app é do adulto: a criança não tem conta,
 // ecrã, pontos nem badges; o caderninho fica em papel.
+import FinFeedbackHost, { FIN_LESSON_GIVEN_EVENT } from "@/components/financinhas/FinFeedbackHost";
+import type { FinLessonLite } from "@/lib/finFeedback";
 import { useCallback, useMemo, useState } from "react";
 import FinancinhasLayout from "@/components/spaces/FinancinhasLayout";
 import { Button } from "@/components/ui/button";
@@ -105,7 +107,11 @@ function ChildPanel({ child, age, tier, fin, familyNames }: { child: Child; age:
     { onSuccess: () => toast({ title: "Aula pronta", description: "Revê-a antes de a dares." }), onError: onError("Não foi possível gerar a aula") },
   );
   const markGiven = (id: string, date: string) => fin.markGiven.mutate({ id, date }, {
-    onSuccess: () => toast({ title: "Aula marcada como dada", description: "Nos próximos dias, confirma em \"O que observar\" o que vires acontecer." }),
+    onSuccess: () => {
+      // I-53: a página que hospeda o espaço decide se pergunta (1 em cada 2 aulas)
+      window.dispatchEvent(new CustomEvent(FIN_LESSON_GIVEN_EVENT, { detail: { lessonId: id } }));
+      toast({ title: "Aula marcada como dada", description: "Nos próximos dias, confirma em \"O que observar\" o que vires acontecer." });
+    },
     onError: onError("Não foi possível marcar"),
   });
   const del = (id: string) => fin.deleteLesson.mutate(id, { onError: onError("Não foi possível apagar") });
@@ -309,6 +315,8 @@ export default function Financinhas() {
 
   return (
     <FinancinhasLayout>
+      {/* I-53: inquéritos curtos ao adulto (nunca à criança) */}
+      {fin.data.available && <FinFeedbackHost lessons={fin.data.lessons as FinLessonLite[]} />}
       <div className="space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
