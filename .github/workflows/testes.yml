@@ -61,3 +61,24 @@ jobs:
         env:
           E2E_BROWSER: webkit
           E2E_BASE_URL: https://nexseed.pt
+
+  # Testes com o papel de EQUIPA contra um Supabase LOCAL (Docker), com
+  # utilizadores fictícios criados nesta execução: nunca credenciais reais.
+  # Ver e2e/local/README.md.
+  e2e-equipa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Supabase local (só base de dados, autenticação e API)
+        run: npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Estrutura da produção e dados fictícios
+        run: node scripts/e2e-local/setup.mjs
+      - name: Testes de equipa
+        run: npx playwright test e2e/local
