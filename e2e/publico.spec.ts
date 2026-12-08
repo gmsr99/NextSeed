@@ -25,7 +25,8 @@ for (const vp of [{ name: "computador", width: 1280, height: 800 }, { name: "tel
 
 test("páginas protegidas levam ao login (planos, programa, agenda)", async ({ page }) => {
   for (const path of ["/planos", "/equipa/programa", "/calendar", "/settings"]) {
-    await page.goto(path);
+    // a app redireciona logo para o login; no WebKit isso interrompe o goto (não é erro)
+    await page.goto(path, { waitUntil: "commit" }).catch(() => undefined);
     await expect(page).toHaveURL(/\/login$/, { timeout: 30_000 });
   }
 });
