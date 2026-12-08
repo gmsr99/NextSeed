@@ -21,6 +21,28 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (8 dez, T-24 e T-25)
+- "Última atualização": `8 de dezembro de 2026`.
+- Secção **✅ FEITO**, parte E8 · Correções rápidas, duas linhas novas (itens novos já feitos):
+  - `| T-24 | No Rumo do ano, num manual sem páginas, "Tema onde vão agora" voltava a "Escolher o tema" depois de guardado | Elton, nota de 7 dez no Testes NexSeed (com imagem). Causa: escolher o 1.º tema não guardava nada (só se marcavam como feitos os temas antes dele), por isso ao reabrir a app não sabia onde iam; num índice com páginas só em algumas linhas, a janela procurava uma página em vez do tema | M/A | S | Feito a 8 dez: o tema escolhido fica guardado com o manual (sem migração); o "Já demos" não o apaga enquanto não for dado; mudar só o nome do manual já não apaga as marcas do "Já demos". V-152 |`
+  - `| T-25 | Erro ortográfico nas Missões do Mundo: "4 missãoões encontradas" | Elton, nota de 7 dez no Testes NexSeed (com imagem) | M/A | S | Feito a 8 dez: "N missões encontradas" e "1 missão encontrada". Não havia outros casos iguais na app. V-153 |`
+- Tabela "Para testar", linhas novas a seguir à V-151:
+  - `| V-152 | Rumo do ano › Manuais (escolher uma criança) | Editar um manual sem páginas (ou adicionar um, sem números de página no índice); em "Onde vão neste manual?" escolher "Já começámos" e o 1.º tema; Guardar; voltar a abrir | O tema continua escolhido e a lista diz "vão em …" com esse tema. O mesmo com um tema do meio (T-24) |  |`
+  - `| V-153 | Missões do Mundo | Tocar num filtro (por exemplo "Individual") | O título diz "N missões encontradas" (ou "1 missão encontrada"), sem "missãoões" (T-25) |  |`
+
+### Testes NexSeed (8 dez, T-24 e T-25)
+- Nota do Elton "mesmo depois do tema já estar selecionado no site continua a aparecer assim [Tema onde vão agora · Escolher o tema]…": marcar a caixa, mover para **Notas já respondidas** e acrescentar por baixo, na mesma caixa: `Resposta (8 dez): corrigido. Quando o tema escolhido era o primeiro, a app não o guardava, por isso ao voltar a abrir a janela não sabia onde iam; agora fica guardado com o manual. Teste V-152.`
+- Nota do Elton "corrige este erro ortográfico no site" (missãoões): marcar a caixa, mover para **Notas já respondidas** e acrescentar por baixo, na mesma caixa: `Resposta (8 dez): corrigido. Teste V-153.`
+- Secção **2. Para testar**, caixas novas: V-152 e V-153 (texto igual ao da tabela "Para testar").
+
+### Sheet de proveniência (8 dez, T-24 e T-25)
+Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `claude-opus-5-5`), sessão `01054ffa-c1a6-4a7a-8042-314765b782d4`. Spec `T-24, T-25 (BACKLOG.md, E8)`; no merge, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-08`.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-08 | `5956c671ae` | Tema onde vão fica escolhido nos manuais; plural de "missões" (T-24, T-25) | fix |
+
+O commit deste registo (docs) e o merge `Merge: T-24 e T-25` entram na entrada seguinte, com os hashes.
+
 ### NexSeed | Backlog (5 dez, I-49 e I-50)
 - Secção E11 · Financinhas, linhas novas (vão para ✅ FEITO; texto igual ao do `BACKLOG.md`): **I-49** (personagens de marca pelo nome para qualquer família) e **I-50** (slides sem título).
 - Tabela "Para testar", linhas novas: **V-150** e **V-151** (texto igual ao do `BACKLOG.md`).

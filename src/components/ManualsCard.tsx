@@ -15,7 +15,7 @@ import { GC_DISCIPLINE_LABELS } from "@/lib/gcConstants";
 import {
   MANUAL_DISCIPLINES, topicGroup, applyCurrentPage, applyCurrentTopic, countGroups, currentPageOf, currentTopicOf, formatIndex,
   hasNextLesson, hasUsablePages, indexEntries, isNextLesson, lessonsPerWeek,
-  parseIndex, withNextLesson, type ManualEntry,
+  applyDoneMarks, parseIndex, withNextLesson, type ManualEntry,
 } from "@/lib/manualIndex";
 import { useChildManuals, type ChildManual } from "@/hooks/useChildManuals";
 import { formatWeekShort, isoDay, planningMonday, weeksFor } from "@/lib/annualPlan";
@@ -29,8 +29,11 @@ function progressLabel(all: ManualEntry[]): string {
   if (isNextLesson(all)) return "lição seguinte";
   const prefix = hasNextLesson(all) ? "lição seguinte · " : "";
   const entries = indexEntries(all);
-  const page = currentPageOf(entries);
-  if (page) return `${prefix}vão na página ${page}`;
+  // Página só quando o índice reparte por páginas; senão, o tema (T-24)
+  if (hasUsablePages(entries)) {
+    const page = currentPageOf(entries);
+    return page ? `${prefix}vão na página ${page}` : `${prefix}começa no 1.º tema`;
+  }
   const topic = currentTopicOf(entries);
   if (topic !== null) return `${prefix}vão em "${entries[topic].title}"`;
   return `${prefix}começa no 1.º tema`;
@@ -55,6 +58,9 @@ export default function ManualsCard({ child }: { child: Child }) {
   const [topicIdx, setTopicIdx] = useState<string>("");
   // Como estava guardado, para não mexer na data quando nada mudou
   const [savedMarks, setSavedMarks] = useState<string>("");
+  // O que a janela mostrava ao abrir: se nada disto mudar, as marcas guardadas
+  // (também as do "Já demos", salteadas) ficam como estavam (T-24)
+  const [openedForm, setOpenedForm] = useState<string>("");
   // Nota do Elton (29 nov): marcar, linha a linha, o que já deram. O rumo e o
   // plano semanal deixam de voltar a essas lições e repartem o que falta.
   const [marking, setMarking] = useState<ChildManual | null>(null);
@@ -96,6 +102,7 @@ export default function ManualsCard({ child }: { child: Child }) {
     setPageText("");
     setTopicIdx("");
     setSavedMarks("");
+    setOpenedForm("");
     setProgress("new");
     setOpen(true);
   };
@@ -106,19 +113,30 @@ export default function ManualsCard({ child }: { child: Child }) {
     const index = indexEntries(m.entries);
     setMode(hasNextLesson(m.entries) ? "next" : "index");
     setText(formatIndex(index));
-    const p = currentPageOf(index);
-    const t = currentTopicOf(index);
-    setPageText(p ? String(p) : "");
-    setTopicIdx(!p && t !== null ? String(t) : "");
-    setProgress(p || t !== null ? "started" : "new");
+    // Com páginas que servem para repartir, conta a página; senão, o tema (T-24:
+    // num índice com páginas só em algumas linhas, a página escondia o tema)
+    const byPage = hasUsablePages(index);
+    const p = byPage ? currentPageOf(index) : null;
+    const t = byPage ? null : currentTopicOf(index);
+    const nextMode = hasNextLesson(m.entries) ? "next" : "index";
+    const nextText = formatIndex(index);
+    const nextPage = p ? String(p) : "";
+    const nextTopic = t !== null ? String(t) : "";
+    const nextProgress = p || t !== null ? "started" : "new";
+    setPageText(nextPage);
+    setTopicIdx(nextTopic);
+    setProgress(nextProgress);
     setSavedMarks(JSON.stringify(m.entries));
+    setOpenedForm(JSON.stringify([nextMode, nextText, nextProgress, nextPage, nextTopic]));
     setOpen(true);
   };
 
   const onSave = async () => {
     try {
       const previous = mine.find((m) => m.id === editingId);
-      const next = marked();
+      // Só mudaram o nome ou a disciplina: as marcas ficam exatamente como estavam
+      const formSame = !!previous && openedForm === JSON.stringify([mode, text, progress, pageText, topicIdx]);
+      const next = formSame ? previous!.entries : marked();
       // O que falta reparte-se a partir da semana que estão a preparar (ao fim de
       // semana, a seguinte). Se só mudou o nome, o rumo fica como estava.
       const unchanged = !!previous?.start_date && JSON.stringify(next) === savedMarks;
@@ -160,12 +178,7 @@ export default function ManualsCard({ child }: { child: Child }) {
   const onSaveMarks = async () => {
     if (!marking) return;
     try {
-      const index = indexEntries(marking.entries).map((e, i) => {
-        const rest: ManualEntry = e.page ? { title: e.title, page: e.page } : { title: e.title };
-        // Linha marcada: dada. Desmarcada: volta a contar desde o início do tema.
-        // Uma linha que já tinha página de retoma e continua por dar mantém-na.
-        return doneLines.has(i) ? { ...rest, done: true } : e.from && !e.done ? { ...rest, from: e.from } : rest;
-      });
+      const index = applyDoneMarks(indexEntries(marking.entries), doneLines);
       const entries = hasNextLesson(marking.entries) ? withNextLesson(index) : index;
       const changed = JSON.stringify(entries) !== JSON.stringify(marking.entries);
       await save.mutateAsync({

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseIndex, formatIndex, distributeManual, sliceLabel, hasUsablePages, countGroups, applyCurrentPage, applyCurrentTopic, currentPageOf, currentTopicOf, remainingEntries, NEXT_LESSON_ENTRIES, isNextLesson, hasNextLesson, indexEntries, lessonsPerWeek, withNextLesson, splitStoredEntries, topicGroup } from "../manualIndex";
+import { parseIndex, formatIndex, distributeManual, sliceLabel, hasUsablePages, countGroups, applyCurrentPage, applyCurrentTopic, applyDoneMarks, currentPageOf, currentTopicOf, remainingEntries, NEXT_LESSON_ENTRIES, isNextLesson, hasNextLesson, indexEntries, lessonsPerWeek, withNextLesson, splitStoredEntries, topicGroup } from "../manualIndex";
 import { buildAnnualPlan, weekFocus, weeksFor, planWeekFor, planningMonday, isoDay, type AnnualContent } from "../annualPlan";
 
 describe("parseIndex", () => {
@@ -304,5 +304,60 @@ describe("unidade inteira numa linha (nota de 30 nov)", () => {
     expect(topicGroup("Unidade 1 — Ordem alfabética")).toEqual({ group: "Unidade 1", rest: "Ordem alfabética" });
     expect(topicGroup("Unidade 0: Ditongos")).toEqual({ group: "Unidade 0", rest: "Ditongos" });
     expect(topicGroup("Frações")).toEqual({ group: null, rest: "Frações" });
+  });
+});
+
+describe("tema onde vão fica escolhido (T-24)", () => {
+  const plain = parseIndex("Sílabas\nDitongos\nLeitura em voz alta\nRimas\nFrases");
+  const weeks = weeksFor(new Date("2026-11-23T12:00:00"));
+  const remaining = (entries: ReturnType<typeof parseIndex>) => remainingEntries(entries).map((r) => r.entry.title);
+
+  it("o 1.º tema fica guardado e nada fica feito", () => {
+    const entries = applyCurrentTopic(plain, 0);
+    expect(entries.some((e) => e.done)).toBe(false);
+    expect(currentTopicOf(entries)).toBe(0);
+    expect(remaining(entries)).toEqual(plain.map((e) => e.title));
+  });
+
+  it("um tema do meio: os anteriores feitos e o escolhido guardado", () => {
+    const entries = applyCurrentTopic(plain, 2);
+    expect(entries.slice(0, 2).every((e) => e.done)).toBe(true);
+    expect(entries[2].current).toBe(true);
+    expect(currentTopicOf(entries)).toBe(2);
+  });
+
+  it("voltar a «Ainda não começámos» limpa a escolha", () => {
+    const entries = applyCurrentTopic(applyCurrentTopic(plain, 2), null);
+    expect(entries.some((e) => e.done || e.current)).toBe(false);
+    expect(currentTopicOf(entries)).toBeNull();
+  });
+
+  it("«Já demos» sem marcar o tema escolhido mantém-no; marcá-lo passa ao seguinte por fazer", () => {
+    const chosen = applyCurrentTopic(plain, 0);
+    const salteado = applyDoneMarks(chosen, new Set([2]));
+    expect(currentTopicOf(salteado)).toBe(0);
+    expect(salteado[2].done).toBe(true);
+    const deu = applyDoneMarks(salteado, new Set([0, 2]));
+    expect(deu.some((e) => e.current)).toBe(false);
+    expect(currentTopicOf(deu)).toBe(1);
+  });
+
+  it("«Lição seguinte» com índice guarda a escolha antes da linha marcadora", () => {
+    const entries = withNextLesson(applyCurrentTopic(plain, 0));
+    expect(currentTopicOf(indexEntries(entries))).toBe(0);
+    expect(entries[entries.length - 1].next).toBe(true);
+  });
+
+  it("o rumo do ano ignora a marca e continua no tema escolhido", () => {
+    const entries = applyCurrentTopic(plain, 0);
+    const plan = buildAnnualPlan([], weeks, [{ discipline: "portugues", title: "Manual", entries, start_date: "2026-11-23" }]);
+    const now = (planWeekFor(plan, new Date("2026-11-23T12:00:00"))?.byDiscipline.portugues ?? []).map((c) => c.content).join(" | ");
+    expect(now).toContain("Sílabas");
+    expect(distributeManual(entries, 5).flat().map((s) => s.title)).toEqual(plain.map((e) => e.title));
+  });
+
+  it("um índice guardado numa só linha com vários temas mantém a escolha ao ser partido", () => {
+    const stored = [{ title: "Unidade 0: Ditongos (p. 6) · al, el, il (p. 7)", current: true }, { title: "Rimas" }];
+    expect(currentTopicOf(splitStoredEntries(stored))).toBe(0);
   });
 });

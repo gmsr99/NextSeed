@@ -1,6 +1,6 @@
 # NexSeed: backlog de produto e desenvolvimento
 
-Última atualização: 5 de dezembro de 2026
+Última atualização: 8 de dezembro de 2026
 
 Espelho em Google Docs: [NexSeed | Backlog](https://docs.google.com/document/d/1wXtLr3gHcJ5vKpuQ9a0mkORafchokye2dOJDw0dN_Cw/edit). Este ficheiro e o Doc têm o mesmo conteúdo; ver as regras de sincronização em `CLAUDE.md`.
 
@@ -121,6 +121,8 @@ Elton: segue a ordem, com uma conta de duas crianças do 1.º ao 4.º ano. Na co
 | V-149 | Menu da NexSeed e espaço Financinhas | Ver a barra à esquerda da NexSeed; mudar para Financinhas no interruptor do topo | A Financinhas já não aparece em "Aprender"; entra-se só pelo interruptor. No espaço Financinhas, o logótipo é um círculo verde-azulado com um mealheiro e uma moeda por cima, a branco; o mesmo logótipo aparece no menu do espaço ao lado de "Financinhas", no título da página, na escolha de espaços, nos cartões e no manual, sem nenhum porquinho solto (I-48) |  |
 | V-150 | Financinhas › Ajustar | Ligar "Personagens preferidas pelo nome" e gerar uma aula com o interesse numa personagem conhecida; colar o prompt no NotebookLM | O interruptor aparece para qualquer família, sem falar em fundador. O prompt pede a personagem pelo nome e fiel ao original, sem a frase "Usa só personagens e cenários originais" (I-49) |  |
 | V-151 | Financinhas, aula nova | Gerar uma aula de 5–6 ou 7–8 anos e colar o prompt no NotebookLM | No prompt, cada slide tem "Texto" (um parágrafo corrido) e, às vezes, "Destaque", mas nunca "Título"; a apresentação sai sem títulos nos slides (I-50) |  |
+| V-152 | Rumo do ano › Manuais (escolher uma criança) | Editar um manual sem páginas (ou adicionar um, sem números de página no índice); em "Onde vão neste manual?" escolher "Já começámos" e o 1.º tema; Guardar; voltar a abrir | O tema continua escolhido e a lista diz "vão em …" com esse tema. O mesmo com um tema do meio (T-24) |  |
+| V-153 | Missões do Mundo | Tocar num filtro (por exemplo "Individual") | O título diz "N missões encontradas" (ou "1 missão encontrada"), sem "missãoões" (T-25) |  |
 | V-82 | Plano Semanal › Descarregar PDFs (depois de gerar um plano novo, com interesses) | Abrir "nexseed-mapa-criancas" | Por criança: título "Semana de [interesses]" com "A semana de [nome]" por baixo; "A grande pergunta" ou "O tema da semana"; no 1.º–2.º "O que quero descobrir esta semana", no 3.º–4.º "O meu objetivo da semana"; atividades com títulos simples; em baixo, as tarefas e o canto "Esta semana aprendi… / E construí…" (no pré-escolar, "Desenha…"). Tudo numa página (R-13) |  |
 | V-83 | Início › Hoje | Tocar em "Mostrar à criança" | Abre "A semana de…" no ecrã, uma criança de cada vez (botões com os nomes), dias com caixas grandes, o dia de hoje destacado e "No fim da semana" em baixo. Sem pontos nem percentagens (R-14) |  |
 | V-84 | A semana da criança | Marcar uma caixa e voltar ao Início | A mesma atividade aparece feita no Hoje (é o mesmo "feito"); ao marcar todas as do núcleo de um dia, aparece "Dia feito" |  |
@@ -185,6 +187,8 @@ Erros já encontrados pelas famílias. Pequenos, mas cada um tira confiança.
 |---|---|---|---|---|---|
 | T-08 | Página mal apresentada no telemóvel | F-03 enviou uma captura; falta saber qual é a página | M/A | S | Aguarda Elton (captura) |
 | T-22 | Ao entrar, aparecia "Sem acesso à família"; ao abrir uma página (Financinhas, Planeador), "Algo correu mal: Failed to fetch dynamically imported module". Passava ao recarregar | Elton, 5 dez (chat, com capturas). Causas: a app mostrava o ecrã antes de a família chegar do servidor, e um erro de rede contava como "sem família"; depois de cada publicação, a app aberta pedia ficheiros da versão antiga | A/A | S | Publicado a 5 dez: a app espera pela família (com 3 novas tentativas e ecrã "Tentar outra vez" se a rede falhar); quando há versão nova, recarrega sozinha uma vez. V-131, V-132 |
+| T-24 | No Rumo do ano, num manual sem páginas, "Tema onde vão agora" voltava a "Escolher o tema" depois de guardado | Elton, nota de 7 dez no Testes NexSeed (com imagem). Causa: escolher o 1.º tema não guardava nada (só se marcavam como feitos os temas antes dele), por isso ao reabrir a app não sabia onde iam; num índice com páginas só em algumas linhas, a janela procurava uma página em vez do tema | M/A | S | Feito a 8 dez: o tema escolhido fica guardado com o manual (sem migração); o "Já demos" não o apaga enquanto não for dado; mudar só o nome do manual já não apaga as marcas do "Já demos". V-152 |
+| T-25 | Erro ortográfico nas Missões do Mundo: "4 missãoões encontradas" | Elton, nota de 7 dez no Testes NexSeed (com imagem) | M/A | S | Feito a 8 dez: "N missões encontradas" e "1 missão encontrada". Não havia outros casos iguais na app. V-153 |
 
 ## E2 · Atividades melhores no plano semanal
 

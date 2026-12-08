@@ -12,6 +12,8 @@ export interface ManualEntry {
   done?: boolean;
   /** Tema começado: retoma nesta página */
   from?: number;
+  /** Tema onde vão agora, escolhido pela família (índices sem páginas, T-24) */
+  current?: boolean;
   /** Modo "lição seguinte": o livro marca onde ficaram. É uma linha marcadora, sempre a última */
   next?: boolean;
 }
@@ -151,6 +153,8 @@ export function splitStoredEntries(entries: ManualEntry[]): ManualEntry[] {
     }
     if (e.done) {
       out.push(...subs.map((s) => ({ ...s, done: true })));
+    } else if (e.current) {
+      out.push(...subs.map((s, i) => (i === 0 ? { ...s, current: true } : s)));
     } else if (e.from && hasUsablePages(subs)) {
       const page = e.from - 1;
       out.push(...subs.map((s, i) => {
@@ -193,19 +197,39 @@ export function applyCurrentPage(entries: ManualEntry[], page: number | null): M
 
 /**
  * Índices sem páginas: os temas antes de `topic` (posição na lista) ficam
- * feitos e o rumo continua nesse tema. Sem tema, limpa as marcas.
+ * feitos e o tema escolhido fica marcado como "onde vão" (`current`), para a
+ * escolha não se perder quando é o 1.º tema (T-24). Sem tema, limpa as marcas.
  */
 export function applyCurrentTopic(entries: ManualEntry[], topic: number | null): ManualEntry[] {
   const clean = entries.map(({ title, page: p }) => (p ? { title, page: p } : { title }));
-  if (topic === null || topic < 1 || topic >= clean.length) return clean;
-  return clean.map((e, i) => (i < topic ? { ...e, done: true } : e));
+  if (topic === null || topic < 0 || topic >= clean.length) return clean;
+  return clean.map((e, i) => (i < topic ? { ...e, done: true } : i === topic ? { ...e, current: true } : e));
 }
 
-/** Tema onde vão (posição do primeiro tema por fazer), se houver temas feitos. */
+/**
+ * Tema onde vão: o escolhido pela família, se ainda não foi dado; senão o
+ * primeiro tema por fazer, quando há temas feitos.
+ */
 export function currentTopicOf(entries: ManualEntry[]): number | null {
+  const chosen = entries.findIndex((e) => e.current && !e.done);
+  if (chosen !== -1) return chosen;
   if (!entries.some((e) => e.done)) return null;
   const i = entries.findIndex((e) => !e.done);
   return i === -1 ? null : i;
+}
+
+/**
+ * "Já demos" (nota de 29 nov): as linhas em `doneLines` ficam dadas; as outras
+ * voltam a contar desde o início do tema. Uma linha por dar mantém a página de
+ * retoma e a marca de tema onde vão (T-24).
+ */
+export function applyDoneMarks(index: ManualEntry[], doneLines: Set<number>): ManualEntry[] {
+  return index.map((e, i) => {
+    const rest: ManualEntry = e.page ? { title: e.title, page: e.page } : { title: e.title };
+    if (doneLines.has(i)) return { ...rest, done: true };
+    const kept: ManualEntry = e.from && !e.done ? { ...rest, from: e.from } : rest;
+    return e.current ? { ...kept, current: true } : kept;
+  });
 }
 
 /** Página até onde já foram, lida das marcas guardadas (null se não houver). */

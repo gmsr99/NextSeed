@@ -426,7 +426,7 @@ export default function WorldMissions() {
                 <h2 className="font-heading text-lg font-semibold text-foreground">
                   {filtered.length === missions.length
                     ? "Todas as missões"
-                    : `${filtered.length} missão${filtered.length !== 1 ? "ões" : ""} encontrada${filtered.length !== 1 ? "s" : ""}`}
+                    : filtered.length === 1 ? "1 missão encontrada" : `${filtered.length} missões encontradas`}
                 </h2>
                 {state.completed.length > 0 && (
                   <span className="text-xs text-muted-foreground">
