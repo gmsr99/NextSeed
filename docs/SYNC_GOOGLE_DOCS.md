@@ -21,6 +21,26 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### NexSeed | Backlog (8 dez, P-49)
+- Secção **✅ FEITO**, parte E3 · Rumo do ano, linha nova a seguir à P-48 (item novo já feito):
+  - `| P-49 | Criança do pré-escolar passa a ver as áreas das OCEPE (Formação Pessoal e Social, Expressão e Comunicação, Conhecimento do Mundo) em vez das disciplinas do 1.º ciclo | Elton, nota de 7 dez no Testes NexSeed: "quando se trata de uma criança em idade pré-escolar, não são estas as disciplinas que ela tem" | A/A | S | Feito a 8 dez: Diário › Nova Atividade ("Área Curricular", "Também trabalhou" e "Do plano da semana") com as áreas pela etapa (e sem os blocos fixos do dia, como Almoço, que apareciam a todos); Manuais no pré-escolar mostram uma frase em vez de "Adicionar manual" (o rumo do ano começa no 1.º ano; os já guardados ficam); Rumo do ano › Áreas com texto próprio. Sem migração; registos antigos ficam como estão. Spec: docs/specs/P-49_areas_pre_escolar.md. V-157 |`
+- Tabela "Para testar", linha nova a seguir à V-156:
+  - `| V-157 | Criança do pré-escolar | Abrir os Manuais (Rumo do ano › Calendário), o Diário › Nova Atividade e o Rumo do ano › Áreas | Só aparecem as áreas do pré-escolar (Formação Pessoal e Social, Expressão e Comunicação, Conhecimento do Mundo), ou a frase de que os manuais entram no 1.º ano (P-49) |  |`
+
+### Testes NexSeed (8 dez, P-49)
+- Nota do Elton "está um erro com esta parte no site, quando se trata de uma criança em idade pré-escolar…": marcar a caixa, mover para **Notas já respondidas** e acrescentar por baixo, na mesma caixa: `Resposta (8 dez): corrigido em três sítios. (1) Diário › Nova Atividade: a "Área Curricular" e o "Também trabalhou" mostravam as disciplinas do 1.º ciclo (e até o Almoço e a Pausa); agora, para o pré-escolar, mostram só Formação Pessoal e Social, Expressão e Comunicação e Conhecimento do Mundo. (2) Manuais: no pré-escolar já não aparece "Adicionar manual", porque o rumo do ano começa no 1.º ano; aparece uma frase a explicar. (3) Rumo do ano › Áreas: texto próprio para o pré-escolar. Se a nota era sobre outro ecrã (por exemplo o Planeador, que mostra "Português" e "Matemática" nas atividades do pré-escolar), diz-me qual. Teste V-157.`
+- Secção **2. Para testar**, caixa nova: V-157 (texto igual ao da tabela "Para testar").
+
+### Sheet de proveniência (8 dez, P-49)
+Mesmas colunas das outras entradas. Coautoria IA: `Claude Opus 5.5` (modelo `claude-opus-5-5`), sessão `014yPfzooPmbKuhkn5cNqrpj`. Spec `P-49 (docs/specs/P-49_areas_pre_escolar.md)`; no merge, Aprovado por `Elton ("No fim de cada prompt, podes publicar tudo", no chat, 8 dez 02:11)`, Data de aprovação `2026-12-08`.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-08 | `d5ead40` | R-18 no backlog, teste V-156, SYNC (5 e 8 dez aplicados) e estado (da entrada anterior; Spec R-18) | docs |
+| 2026-12-08 | `990abc0` | Merge: R-18, nova atividade para várias crianças de uma vez (da entrada anterior; Spec R-18) | merge |
+| 2026-12-08 | `56dfe06` | Áreas do pré-escolar na Nova Atividade, nos Manuais e nas Áreas (P-49) | fix |
+
+O commit deste registo (docs) e o merge `Merge: P-49` entram na entrada seguinte, com os hashes.
+
 ### NexSeed | Backlog (8 dez, R-18)
 - Secção **✅ FEITO**, parte E6 · Registo, portefólio e relatórios, linha nova (item novo já feito):
   - `| R-18 | Nova atividade para várias crianças de uma vez: no Diário › Nova Atividade (e pelo botão do portefólio), caixas com o nome de cada criança e "Todas"; guarda um registo por criança, cada um com a sua cópia das fotos | Elton, nota de 7 dez no Testes NexSeed: "Quando adicionamos uma nova atividade pelo portefólio deveria dar para adicionar mais do que uma criança ao mesmo tempo." | M/A | S | Feito a 8 dez: com uma só criança fica como antes; fotos comprimidas uma vez e carregadas para cada criança à parte, por isso apagar uma não mexe na outra; se uma gravação falhar, a app diz quais ficaram e deixa marcadas só as que faltam; "Do plano da semana" marca a criança da atividade e deixa marcar outras. Sem migração. V-156 |`
