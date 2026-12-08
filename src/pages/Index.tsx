@@ -34,6 +34,7 @@ import { useIsTeamAdmin } from '@/hooks/useIsTeamAdmin';
 import { canSeeParaTi, palavraVistaKey } from '@/lib/paraTi';
 import ProgramFeedbackCard from '@/components/programa/ProgramFeedbackCard';
 import ForumNewsCard from '@/components/forum/ForumNewsCard';
+import ConversionCard from '@/components/billing/ConversionCard';
 
 function greeting() {
   const h = new Date().getHours();
@@ -241,6 +242,8 @@ export default function Index() {
         <ProgramFeedbackCard />
         {/* I-47 fase B: novidades do Fórum (só aberto ou equipa), discreto e depois do Hoje */}
         <ForumNewsCard />
+        {/* I-04: lembrete calmo do plano Família (só com a faturação ligada) */}
+        <ConversionCard where="inicio" />
 
         {/* ── A semana · O ano ─────────────────────────────────────────── */}
         <section className="grid grid-cols-2 gap-3">

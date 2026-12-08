@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { useForumAccess } from "@/hooks/useForum";
 import { sectionFor, tabActive } from "@/lib/navV2";
 import { cn } from "@/lib/utils";
+import FamiliaBadge from "@/components/billing/FamiliaBadge";
 
 export default function SectionTabs() {
   const { pathname } = useLocation();
@@ -32,6 +33,7 @@ export default function SectionTabs() {
               )}
             >
               {t.label}
+              {t.feature && <FamiliaBadge feature={t.feature} className="ml-1.5" />}
             </Link>
           );
         })}

@@ -21,6 +21,11 @@ const SettingsPage = () => {
   const spaces = useSpaces();
   const navigate = useNavigate();
   const isOwner = user?.id === family?.user_id;
+  // I-04: o aviso das contas inativas leva aqui, à exportação
+  const exportFocus = new URLSearchParams(window.location.search).get("exportar") === "1";
+  useEffect(() => {
+    if (exportFocus) document.getElementById("privacidade")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [exportFocus]);
 
   const [familyName, setFamilyName] = useState(family?.name ?? "");
   const [nameLoading, setNameLoading] = useState(false);
@@ -296,8 +301,8 @@ const SettingsPage = () => {
         {/* I-04: plano e pagamento (só a equipa enquanto a faturação estiver desligada) */}
         <PlanSettingsCard />
 
-        {/* Privacidade e dados */}
-        <section className="rounded-2xl border bg-card p-6 space-y-4">
+        {/* Privacidade e dados (I-04: ?exportar=1 vem do aviso das contas inativas) */}
+        <section id="privacidade" className={`rounded-2xl border bg-card p-6 space-y-4 ${exportFocus ? "ring-2 ring-primary" : ""}`}>
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-muted-foreground" />
             <h2 className="text-lg font-semibold">Privacidade e dados</h2>

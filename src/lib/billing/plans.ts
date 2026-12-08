@@ -1,8 +1,17 @@
 // I-04 · Matriz de funcionalidades por plano. FONTE ÚNICA no cliente.
 //
-// ⚠️ MATRIZ PROVISÓRIA (noite 1, 8 dez 2026). A final chega na noite 3 e muda
-// só este ficheiro e a lista app_config.free_features no servidor (ver
-// docs/STRIPE_LIGAR.md). O teste billingPlans.test.ts compara as duas listas.
+// MATRIZ FINAL (decisão do Elton, 8 dez 2026; noite 3). Substitui a provisória.
+// Muda só este ficheiro e a lista app_config.free_features no servidor
+// (migração 055); o teste billingPlans.test.ts compara as duas listas.
+//
+// Comunidade (grátis, para sempre): Fórum; Agenda (Perto de nós e Minha
+// família); Para ti; Diário (com até 30 fotos por mês); exportar todos os
+// dados; Financinhas: a 1.ª sessão do Trilho; Rumo do ano em pré-visualização
+// (o ano com o currículo oficial, sem manuais nem marcações).
+// Família (pago): plano semanal; Rumo do ano completo; portefólio; relatórios;
+// Financinhas completa; agenda na Google Calendar; fotos acima de 30 por mês.
+// Semana de experiência (plano_experiencia): 7 dias com o Família completo,
+// sem cartão, para uma semana de plano (I-58).
 //
 // Enquanto app_config.billing_enabled = false, nada disto esconde nada:
 // useEntitlements() deixa tudo aberto.
@@ -13,11 +22,13 @@ export const FEATURES = [
   "plano_semanal",
   "plano_experiencia",
   "rumo_do_ano",
+  "rumo_previsualizacao",
   "diario",
   "diario_fotos",
   "portefolio",
   "relatorios",
   "financinhas",
+  "financinhas_trilho_1",
   "agenda_familia",
   "agenda_comunidade",
   "agenda_sync_google",
@@ -37,6 +48,8 @@ export const FEATURE_PLAN: Record<Feature, PlanId> = {
   diario: "comunidade",
   exportar_dados: "comunidade",
   plano_experiencia: "comunidade",
+  rumo_previsualizacao: "comunidade",
+  financinhas_trilho_1: "comunidade",
   plano_semanal: "familia",
   rumo_do_ano: "familia",
   portefolio: "familia",
@@ -48,30 +61,40 @@ export const FEATURE_PLAN: Record<Feature, PlanId> = {
 
 /** Limites do plano Comunidade (configuráveis aqui). */
 export const COMMUNITY_LIMITS = {
-  /** Planos de experiência no plano Comunidade */
-  plano_experiencia: 1,
-  /** Fotos no Diário por mês, acima das quais passa a ser do Família */
-  diario_fotos_por_mes: 10,
+  /** Fotos carregadas no Diário por mês (contam as que a pessoa carrega, não as
+   *  cópias guardadas para cada criança quando a atividade é de várias) */
+  diario_fotos_por_mes: 30,
+  /** Sessões do Trilho de Iniciação da Financinhas no Comunidade */
+  financinhas_sessoes_trilho: 1,
+} as const;
+
+/** Semana de experiência (I-58): 7 dias de Família completo, sem cartão. */
+export const TRIAL = {
+  dias: 7,
+  /** Teto técnico de gerações do plano na semana de experiência (só contra abuso) */
+  maxGeracoes: 20,
 } as const;
 
 /** Nunca atrás de pagamento, aconteça o que acontecer à matriz (decisão de negócio). */
-export const ALWAYS_FREE: readonly Feature[] = ["forum", "agenda_comunidade", "exportar_dados"];
+export const ALWAYS_FREE: readonly Feature[] = ["forum", "agenda_comunidade", "agenda_familia", "para_ti", "diario", "exportar_dados"];
 
 export const FEATURE_LABEL: Record<Feature, string> = {
   plano_semanal: "Plano semanal",
-  plano_experiencia: "Um plano semanal para experimentar",
-  rumo_do_ano: "Rumo do ano",
-  diario: "Diário",
-  diario_fotos: "Fotos no Diário",
+  plano_experiencia: "Semana de experiência: 7 dias com tudo, sem cartão",
+  rumo_previsualizacao: "Rumo do ano em pré-visualização (currículo oficial)",
+  financinhas_trilho_1: "Financinhas: a 1.ª sessão do Trilho",
+  rumo_do_ano: "Rumo do ano completo (manuais e marcações)",
+  diario: "Diário, com até 30 fotos por mês",
+  diario_fotos: "Fotos no Diário acima de 30 por mês",
   portefolio: "Portefólio",
   relatorios: "Relatórios para a escola",
-  financinhas: "Financinhas",
-  agenda_familia: "Agenda da família",
-  agenda_comunidade: "Agenda da comunidade",
+  financinhas: "Financinhas completa",
+  agenda_familia: "Agenda: Minha família",
+  agenda_comunidade: "Agenda: Perto de nós",
   agenda_sync_google: "Agenda na Google Calendar",
   forum: "Fórum",
   para_ti: "Para ti",
-  exportar_dados: "Exportar os vossos dados",
+  exportar_dados: "Exportar todos os vossos dados",
 };
 
 export const PLAN_LABEL: Record<PlanId, string> = {
