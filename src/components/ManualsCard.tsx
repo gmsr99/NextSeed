@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { GC_DISCIPLINE_LABELS } from "@/lib/gcConstants";
@@ -21,6 +22,20 @@ import { useChildManuals, type ChildManual } from "@/hooks/useChildManuals";
 import { formatWeekShort, isoDay, planningMonday, weeksFor } from "@/lib/annualPlan";
 import { useFamilyCalendar } from "@/hooks/useFamilyCalendar";
 import type { Child } from "@/lib/types";
+
+/** P-48: as duas formas de seguir um livro, em linguagem de família. */
+const MODE_OPTIONS = [
+  {
+    value: "index",
+    title: "A NexSeed marca o ritmo",
+    hint: "Escrevem o índice e a NexSeed reparte os temas (e as páginas) pelas semanas do ano. Cada semana sabem o que fazer.",
+  },
+  {
+    value: "next",
+    title: "Vocês marcam o ritmo",
+    hint: "Fazem a lição seguinte do livro quando der. O plano diz \"lição seguinte\" e prepara o resto à volta. Com o índice (opcional), mostra também as lições previstas para a semana.",
+  },
+] as const;
 
 const EXAMPLE = "Unidade 1 — Números até 100 ... 6\nUnidade 1 — Contar de 2 em 2 ... 10\nUnidade 1 — Maior, menor, igual ... 14\nUnidade 2 — Adição até 100 ... 24\nUnidade 2 — Subtração até 100 ... 30";
 
@@ -225,7 +240,7 @@ export default function ManualsCard({ child }: { child: Child }) {
             <p className="text-sm text-muted-foreground">
               Se trabalham com um manual, um curso ou um PDF que compraram, escrevam ou colem aqui o índice. Nessa
               disciplina, o rumo do ano e o plano semanal passam a segui-lo, tema a tema. O ficheiro fica convosco: a
-              NexSeed só precisa dos títulos e das páginas. Se seguem o livro lição a lição, basta o nome: escolham "Lição seguinte".
+              NexSeed só precisa dos títulos e das páginas. Se são vocês a marcar o ritmo, lição a lição, basta o nome: escolham "Vocês marcam o ritmo".
             </p>
             {mine.length > 0 && (
               <ul className="divide-y divide-border/60 rounded-lg border border-border/60">
@@ -348,20 +363,32 @@ export default function ManualsCard({ child }: { child: Child }) {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="manual-mode">Como seguem este livro?</Label>
-              <Select value={mode} onValueChange={(v) => setMode(v as typeof mode)}>
-                <SelectTrigger id="manual-mode"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="index">Pelo índice: a NexSeed reparte os temas e as páginas pelo ano</SelectItem>
-                  <SelectItem value="next">Lição seguinte: o livro marca onde ficámos</SelectItem>
-                </SelectContent>
-              </Select>
-              {mode === "next" && (
-                <p className="text-xs text-muted-foreground">
-                  Cada semana, o plano diz "lição seguinte" deste livro e prepara o resto à volta. O índice é opcional,
-                  mas ajuda: com ele, a NexSeed dá um ritmo realista para guiar o ano, sem vos prender a um horário.
-                </p>
-              )}
+              {/* P-48 (nota do Elton, 7 dez): a diferença é quem marca o ritmo. Os
+                  valores guardados continuam "index" e "next". */}
+              <p id="manual-mode-label" className="text-sm font-medium leading-none">Como seguem este livro?</p>
+              <RadioGroup
+                value={mode}
+                onValueChange={(v) => setMode(v as typeof mode)}
+                aria-labelledby="manual-mode-label"
+                className="grid gap-2 sm:grid-cols-2"
+              >
+                {MODE_OPTIONS.map((o) => (
+                  <label
+                    key={o.value}
+                    htmlFor={`manual-mode-${o.value}`}
+                    className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 text-sm transition-colors ${
+                      mode === o.value ? "border-primary bg-primary/5" : "border-border/60 hover:bg-muted/40"
+                    }`}
+                  >
+                    <RadioGroupItem id={`manual-mode-${o.value}`} value={o.value} className="mt-0.5" aria-describedby={`manual-mode-${o.value}-hint`} />
+                    <span>
+                      <span className="font-medium text-foreground">{o.title}</span>
+                      <span id={`manual-mode-${o.value}-hint`} className="mt-0.5 block text-xs text-muted-foreground">{o.hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </RadioGroup>
+              <p className="text-xs text-muted-foreground">Na dúvida, escolham a primeira.</p>
             </div>
             {mode === "next" && (
               <p className="text-xs text-muted-foreground" aria-live="polite">
