@@ -4,7 +4,8 @@ import { hasCredentials, login, logout, open, setFamily, setSpace } from "./help
 test.skip(!hasCredentials, "sem credenciais da conta de demonstração");
 test.describe.configure({ mode: "serial" });
 
-const menuFin = (page: Page) => page.getByRole("link", { name: "Financinhas", exact: true });
+// I-48 (5 dez): a Financinhas saiu da barra lateral; entra-se pelo interruptor do topo
+const menuFin = (page: Page) => page.getByRole("group", { name: "Espaço da app" }).getByRole("button", { name: "Financinhas" });
 
 // I-45 fase 1, perfis A e B, com a família de demonstração (fictícia)
 test("A) família sem Financinhas: nem menu, nem manual, nem página", async ({ page }) => {

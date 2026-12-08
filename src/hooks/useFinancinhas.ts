@@ -138,6 +138,8 @@ export function useFinancinhas() {
 
   const deleteLesson = useMutation({
     mutationFn: async (id: string) => {
+      // I-53: conta (sem família) quantas aulas por dar são apagadas; sem a 053 não faz nada
+      await supabase.rpc("fin_note_discard" as never, { p_lesson: id } as never).then(() => undefined, () => undefined);
       const { error } = await supabase.from("fin_lessons").delete().eq("id", id);
       if (error) throw error;
     },

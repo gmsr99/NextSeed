@@ -15,7 +15,8 @@ export default defineConfig({
   timeout: 120_000,
   fullyParallel: false,
   workers: 1,
-  reporter: [["list"]],
+  // No CI, os erros aparecem também como anotações (públicas, sem login no GitHub)
+  reporter: process.env.CI ? [["github"], ["list"]] : [["list"]],
   use: {
     baseURL: base ?? "http://localhost:8137",
     ...(webkit ? { browserName: "webkit" as const } : process.env.CI ? {} : { channel: "chrome" }),
