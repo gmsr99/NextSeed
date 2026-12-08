@@ -56,6 +56,10 @@ export const DISCIPLINE_LABELS: Record<string, string> = {
   practical_life: "Vida Prática",
   lunch:          "Almoço + Tempo Livre",
   meditation:     "Relaxamento",
+  // P-49: áreas do pré-escolar (OCEPE), para o registo de atividades
+  personal_social:          "Formação Pessoal e Social",
+  expression_communication: "Expressão e Comunicação",
+  world_knowledge:          "Conhecimento do Mundo",
 };
 
 export const DISCIPLINE_COLORS: Record<string, string> = {
@@ -74,6 +78,10 @@ export const DISCIPLINE_COLORS: Record<string, string> = {
   practical_life: "#FBCFE8",
   lunch:          "#FEF9C3",
   meditation:     "#DDD6FE",
+  // P-49: áreas do pré-escolar (OCEPE)
+  personal_social:          "#F9A8D4",
+  expression_communication: "#FDBA74",
+  world_knowledge:          "#86EFAC",
 };
 
 export const DAY_LABELS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta"];

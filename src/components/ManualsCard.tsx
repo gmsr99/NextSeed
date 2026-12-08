@@ -1,5 +1,6 @@
 // Manuais de uma criança (I-01): a família escreve o índice e o Rumo do ano
 // passa a seguir o manual nessa disciplina. Só títulos e páginas (INS-05).
+import { manualsApply } from "@/lib/childDisciplines";
 import { useMemo, useState } from "react";
 import { BookMarked, ListChecks, Pencil, Plus, Trash2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -55,6 +56,8 @@ function progressLabel(all: ManualEntry[]): string {
 }
 
 export default function ManualsCard({ child }: { child: Child }) {
+  // P-49: no pré-escolar não há rumo do ano nem manuais com efeito no plano
+  const preschool = !manualsApply(child);
   const { manuals, available, isLoading, save, remove } = useChildManuals();
   const { toast } = useToast();
   const mine = manuals.filter((m) => m.child_id === child.id);
@@ -235,13 +238,25 @@ export default function ManualsCard({ child }: { child: Child }) {
             Aqui vão poder escrever o índice dos manuais que usam, para o rumo do ano seguir o manual. Esta parte ainda
             está a ser ligada; por agora o rumo segue o currículo.
           </p>
+        ) : preschool && mine.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No pré-escolar o plano segue as áreas das Orientações Curriculares (Formação Pessoal e Social, Expressão e
+            Comunicação, Conhecimento do Mundo); os manuais entram a partir do 1.º ano.
+          </p>
         ) : (
           <>
+            {preschool ? (
+              <p className="text-sm text-muted-foreground">
+                No pré-escolar o plano segue as áreas das Orientações Curriculares; os manuais entram a partir do 1.º ano.
+                Os que já tinham guardado ficam aqui, para os poderem editar ou retirar.
+              </p>
+            ) : (
             <p className="text-sm text-muted-foreground">
               Se trabalham com um manual, um curso ou um PDF que compraram, escrevam ou colem aqui o índice. Nessa
               disciplina, o rumo do ano e o plano semanal passam a segui-lo, tema a tema. O ficheiro fica convosco: a
               NexSeed só precisa dos títulos e das páginas. Se são vocês a marcar o ritmo, lição a lição, basta o nome: escolham "Vocês marcam o ritmo".
             </p>
+            )}
             {mine.length > 0 && (
               <ul className="divide-y divide-border/60 rounded-lg border border-border/60">
                 {mine.map((m) => (
@@ -269,9 +284,11 @@ export default function ManualsCard({ child }: { child: Child }) {
                 ))}
               </ul>
             )}
+            {!preschool && (
             <Button variant="outline" size="sm" onClick={openNew}>
               <Plus className="mr-1.5 h-4 w-4" /> {mine.length > 0 ? "Adicionar outro" : "Adicionar manual"}
             </Button>
+            )}
             {mine.length > 0 && (
               <p className="text-xs text-muted-foreground">
                 Podem ter mais do que um na mesma disciplina, por exemplo o manual e o caderno de fichas.
