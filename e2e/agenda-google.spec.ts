@@ -53,7 +53,9 @@ test("criar o endereço, ler o .ics, desligar → 404", async ({ page, request }
   const res = await request.get(url);
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("text/calendar");
-  expect(res.headers()["set-cookie"]).toBeUndefined();
+  // a função não põe cookies; a Cloudflare do Supabase pode pôr o seu (__cf_bm), em todas as funções
+  const cookies = (res.headers()["set-cookie"] ?? "").split("\n").filter(Boolean);
+  expect(cookies.filter((c) => !c.startsWith("__cf_bm="))).toEqual([]);
   const body = await res.text();
   expect(body).toContain("BEGIN:VCALENDAR");
   expect(body).toContain("TZID:Europe/Lisbon");

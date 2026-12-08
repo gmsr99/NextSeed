@@ -161,6 +161,7 @@ export type Database = {
       app_config: {
         Row: {
           billing_enabled: boolean
+          calendar_sync_open: boolean
           free_features: string[]
           id: boolean
           updated_at: string
@@ -168,12 +169,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           billing_enabled?: boolean
+          calendar_sync_open?: boolean
           free_features?: string[]
           id?: boolean
           updated_at?: string
         }
         Update: {
           billing_enabled?: boolean
+          calendar_sync_open?: boolean
           free_features?: string[]
           id?: boolean
           updated_at?: string
@@ -293,6 +296,57 @@ export type Database = {
           },
           {
             foreignKeyName: "calendar_events_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calendar_feeds: {
+        Row: {
+          access_count: number
+          access_window_start: string | null
+          created_at: string
+          family_id: string
+          id: string
+          include_study_days: boolean
+          last_access_at: string | null
+          revoked_at: string | null
+          show_child_names: boolean
+          token_hash: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_count?: number
+          access_window_start?: string | null
+          created_at?: string
+          family_id: string
+          id?: string
+          include_study_days?: boolean
+          last_access_at?: string | null
+          revoked_at?: string | null
+          show_child_names?: boolean
+          token_hash: string
+          user_id?: string
+        }
+        Update: {
+          access_count?: number
+          access_window_start?: string | null
+          created_at?: string
+          family_id?: string
+          id?: string
+          include_study_days?: boolean
+          last_access_at?: string | null
+          revoked_at?: string | null
+          show_child_names?: boolean
+          token_hash?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_feeds_family_id_fkey"
             columns: ["family_id"]
             isOneToOne: false
             referencedRelation: "families"
@@ -2980,6 +3034,16 @@ export type Database = {
       }
       ai_quota_take: { Args: { p_limit?: number }; Returns: Json }
       bump_trigger_counter: { Args: { p_key: string }; Returns: number }
+      calendar_feed_hit: {
+        Args: { p_hash: string }
+        Returns: {
+          family_id: string
+          feed_id: string
+          include_study_days: boolean
+          limited: boolean
+          show_child_names: boolean
+        }[]
+      }
       family_plan: { Args: Record<PropertyKey, never>; Returns: string }
       forum_can_use: { Args: Record<PropertyKey, never>; Returns: boolean }
       forum_has_profile: { Args: Record<PropertyKey, never>; Returns: boolean }

@@ -29,7 +29,7 @@ Em Agenda (separador "Minha família") e em Definições, o cartão **"Ver na Go
 
 ## Critérios de aceitação
 - O `.ics` é lido sem erros por um parser independente (teste com `ical.js`), com fuso, dias inteiros e recorrências certos.
-- Token errado ou revogado → 404 sem corpo útil. Sem `Set-Cookie`.
+- Token errado ou revogado → 404 sem corpo útil. A função não põe cookies (a Cloudflare à frente do Supabase pode acrescentar o seu `__cf_bm`, de proteção contra robôs, em todas as funções; não é nosso nem leva dados).
 - Por omissão, nenhum nome de criança no `.ics` (teste).
 - RLS: cada adulto vê e gere só os seus endereços; não vê o hash de outro; anon nada; ninguém apaga a partir do browser (desligar = `revoked_at`).
 - Exportação inclui os endereços do adulto (sem o hash); apagar a conta apaga-os (cascata).
