@@ -12,6 +12,13 @@ import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import FinancinhasLayout from "@/components/spaces/FinancinhasLayout";
 import SpaceSwitcher from "@/components/spaces/SpaceSwitcher";
 import SpaceNotice from "@/components/spaces/SpaceNotice";
+import NavV2Sidebar from "@/components/nav/NavV2Sidebar";
+import MobileTabBar from "@/components/nav/MobileTabBar";
+import ProfileMenu from "@/components/nav/ProfileMenu";
+import SectionTabs from "@/components/nav/SectionTabs";
+import NexSeedLogo from "@/components/NexSeedLogo";
+import { useNavV2 } from "@/hooks/useNavV2";
+import { setTourNavVersion } from "@/lib/tours";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -22,6 +29,13 @@ const AppLayout = ({ children }: AppLayoutProps) => {
   const helpSlug = helpSlugFor(location.pathname, "nexseed");
   const spaces = useSpaces();
   const { isAdmin: teamAdmin } = useIsTeamAdmin();
+  const nav = useNavV2();
+  setTourNavVersion(nav.enabled ? "v2" : "v1");
+  // A barra de baixo só existe no invólucro da NexSeed (a Financinhas tem o seu)
+  const finShell = !spaces.loading && shellFor(location.pathname, spaces, spaces.lastSpace, { teamAdmin }) === "financinhas";
+  useEffect(() => {
+    document.documentElement.dataset.nav = nav.enabled && !finShell ? "v2" : "v1";
+  }, [nav.enabled, finShell]);
 
   // Lembra que o último espaço foi a NexSeed (para a próxima entrada)
   useEffect(() => {
@@ -32,6 +46,36 @@ const AppLayout = ({ children }: AppLayoutProps) => {
   const shell = shellFor(location.pathname, spaces, spaces.lastSpace, { teamAdmin });
   if (!spaces.loading && shell === "financinhas") {
     return <FinancinhasLayout>{children}</FinancinhasLayout>;
+  }
+
+  // I-55: navegação essencial (flag nav_v2: hoje só a equipa)
+  if (nav.enabled) {
+    return (
+      <ShellContext.Provider value="nexseed">
+        <SpaceNotice />
+        <div className="flex min-h-screen w-full">
+          <NavV2Sidebar />
+          <main className="min-w-0 flex-1 pb-20 md:pb-0">
+            <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-md">
+              <div className="flex h-14 items-center gap-3 px-4 md:px-6">
+                <div className="md:hidden"><NexSeedLogo collapsed /></div>
+                <div className="flex-1" />
+                <SpaceSwitcher />
+                <div data-tour="header-ajuda" className="flex">
+                  <HelpLink slug={helpSlug} />
+                </div>
+                <div className="md:hidden"><ProfileMenu compact withParaTi /></div>
+              </div>
+            </header>
+            <div className="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
+              <SectionTabs />
+              {children}
+            </div>
+          </main>
+          <MobileTabBar />
+        </div>
+      </ShellContext.Provider>
+    );
   }
 
   return (

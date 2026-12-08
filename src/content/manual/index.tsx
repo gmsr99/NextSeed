@@ -30,9 +30,31 @@ export interface ManualSection {
   draft?: boolean;
   /** I-45: espaço a que pertence (sem valor = NexSeed). "comum" aparece a todos. */
   space?: Space | "comum";
+  /** I-55: só aparece com a navegação nova (flag nav_v2) */
+  navV2Only?: boolean;
 }
 
 export const MANUAL_SECTIONS: ManualSection[] = [
+  {
+    slug: "navegacao",
+    title: "Onde está cada coisa",
+    icon: Layers,
+    summary: "A app tem cinco sítios: Hoje, Semana, Ano, Registo e Comunidade.",
+    keywords: ["menu", "navegação", "onde", "barra", "perfil", "separadores"],
+    navV2Only: true,
+    blocks: [
+      { type: "p", text: "Tudo o que usam no dia a dia está em cinco sítios. No telemóvel, ficam na barra de baixo; no computador, na barra da esquerda." },
+      { type: "ul", items: [
+        "**Hoje**: o que cada criança tem hoje. Marquem o que já fizeram e abram \"Ver o dia\" para o detalhe.",
+        "**Semana**: o plano da semana (gerar, ajustar, imprimir, enviar). Lá dentro estão as **Ideias para a semana**: Projetos, Ideias rápidas e Missões do Mundo.",
+        "**Ano**: o Rumo do ano, com o que falta dar e o que já deram.",
+        "**Registo**: o Diário, o Portefólio e os Relatórios, em separadores.",
+        "**Comunidade**: a Agenda do que acontece perto de vós e, quando abrir, o Fórum.",
+      ] },
+      { type: "p", text: "No círculo com as vossas iniciais (no canto) ficam as Crianças, as Metodologias, as Extracurriculares, as Definições e a Ajuda. O **Para ti** está no fim da barra (no telemóvel, nesse mesmo menu)." },
+      { type: "callout", text: "Os endereços antigos continuam a funcionar: um favorito ou um link de um email abre a página certa." },
+    ],
+  },
   {
     slug: "comecar",
     title: "Como começar",

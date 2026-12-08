@@ -195,13 +195,43 @@ export const TOURS: TourDef[] = [
   },
 ];
 
+// ─── I-55 · Visita de boas-vindas da navegação nova (flag nav_v2) ────────────
+// A antiga continua igual enquanto a flag estiver desligada.
+const BOAS_VINDAS_V2: TourDef = {
+  id: "boas-vindas",
+  name: "Visita de boas-vindas",
+  route: "/",
+  autoStart: true,
+  steps: [
+    {
+      title: "Bem-vindos à NexSeed 🌱",
+      body: "Um minuto para conhecerem a app. Tudo o que usam no dia a dia está em cinco sítios. Podem sair quando quiserem e repetir a visita no botão de ajuda.",
+    },
+    { target: "nav2-hoje", desktopOnly: true, title: "Hoje", body: "O que cada criança tem hoje. É aqui que a app abre." },
+    { target: "nav2-semana", desktopOnly: true, title: "Semana", body: "Preparar o plano da semana, ajustá-lo e imprimi-lo. As ideias para a semana (projetos, ideias rápidas, missões) estão lá dentro." },
+    { target: "nav2-ano", desktopOnly: true, title: "Ano", body: "O Rumo do ano: o que falta dar, semana a semana, e o que já deram." },
+    { target: "nav2-registo", desktopOnly: true, title: "Registo", body: "O Diário do que fizeram, o portefólio e os relatórios para a escola, lado a lado." },
+    { target: "nav2-comunidade", desktopOnly: true, title: "Comunidade", body: "A Agenda do que acontece perto de vós e, quando abrir, o Fórum das famílias." },
+    { target: "dashboard-hoje", title: "O vosso dia, num relance", body: "Marquem aqui o que já fizeram. Quando ainda não há plano, aparece o atalho para o gerar." },
+    { target: "nav2-perfil", desktopOnly: true, title: "A vossa conta", body: "Crianças, metodologias, definições e ajuda ficam aqui, fora do caminho." },
+  ],
+  finishCta: { label: "Preparar a semana", route: "/weekly-planner" },
+};
+
+let navVersion: "v1" | "v2" = "v1";
+/** Chamado pelo invólucro da app quando a navegação nova está ligada. */
+export function setTourNavVersion(v: "v1" | "v2") { navVersion = v; }
+
+const forNav = (t: TourDef): TourDef => (navVersion === "v2" && t.id === "boas-vindas" ? BOAS_VINDAS_V2 : t);
+
 export function getTour(id: TourId): TourDef | undefined {
-  return TOURS.find((t) => t.id === id);
+  const t = TOURS.find((x) => x.id === id);
+  return t && forNav(t);
 }
 
 /** Tours que decorrem numa dada rota (o /weekly-planner tem dois). */
 export function getToursForRoute(pathname: string): TourDef[] {
-  return TOURS.filter((t) => t.route === pathname);
+  return TOURS.filter((t) => t.route === pathname).map(forNav);
 }
 
 // ─── Persistência (localStorage, por utilizador) ─────────────────────────────

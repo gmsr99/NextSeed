@@ -15,6 +15,8 @@ import CookieBanner from "@/components/CookieBanner";
 import HelpMenu from "@/components/help/HelpMenu";
 import TourOverlay from "@/components/tour/TourOverlay";
 import { lazyWithReload, isChunkLoadError, reloadForNewVersion } from "@/lib/chunkReload";
+import { AliasRedirect, CutRoute } from "@/components/nav/NavRoutes";
+import { ALIASES } from "@/lib/navV2";
 
 // ─── Lazy imports — cada rota só carrega quando visitada ─────────────────────
 const LoginPage         = lazyWithReload(() => import("./pages/LoginPage"));
@@ -247,7 +249,7 @@ function AppRoutes() {
         <Route path="/projects"       element={<ProtectedRoute><Projects /></ProtectedRoute>} />
         <Route path="/financinhas"    element={<ProtectedRoute><Financinhas /></ProtectedRoute>} />
         <Route path="/financial-literacy" element={<Navigate to="/financinhas" replace />} />
-        <Route path="/digital-literacy"   element={<ProtectedRoute><DigitalLiteracy /></ProtectedRoute>} />
+        <Route path="/digital-literacy"   element={<ProtectedRoute><CutRoute><DigitalLiteracy /></CutRoute></ProtectedRoute>} />
         <Route path="/portfolio"      element={<ProtectedRoute><Portfolio /></ProtectedRoute>} />
         <Route path="/reports"        element={<ProtectedRoute><Reports /></ProtectedRoute>} />
         <Route path="/calendar"       element={<ProtectedRoute><CalendarPage /></ProtectedRoute>} />
@@ -281,6 +283,8 @@ function AppRoutes() {
         <Route path="/equipa/programa" element={<ProtectedRoute><EquipaPrograma /></ProtectedRoute>} />
         {/* I-53: feedback da Financinhas (só a equipa) */}
         <Route path="/equipa/financinhas" element={<ProtectedRoute><EquipaFinancinhas /></ProtectedRoute>} />
+        {/* I-55: atalhos curtos da navegação nova (levam aos endereços de sempre) */}
+        {ALIASES.map((a) => <Route key={a} path={a} element={<ProtectedRoute><AliasRedirect /></ProtectedRoute>} />)}
         <Route path="*"               element={<NotFound />} />
       </Routes>
     </Suspense>

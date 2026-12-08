@@ -4,9 +4,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { track } from "@/lib/analytics";
 import { useSpaces } from "@/contexts/SpacesContext";
 import { useShellForRoute } from "@/hooks/useShellForRoute";
+import { useNavV2 } from "@/hooks/useNavV2";
 import {
-  TOURS,
   getTour,
+  getToursForRoute,
+  setTourNavVersion,
   getSeenTours,
   markTourSeen,
   type TourDef,
@@ -48,6 +50,9 @@ interface ActiveState {
 
 export function TourProvider({ children }: { children: React.ReactNode }) {
   const { user, family } = useAuth();
+  // I-55: a visita de boas-vindas depende da navegação (antiga ou nova)
+  const nav = useNavV2();
+  setTourNavVersion(nav.enabled ? "v2" : "v1");
   const location = useLocation();
   const navigate = useNavigate();
   // I-45: as visitas são da NexSeed; nunca arrancam no invólucro da Financinhas
@@ -124,14 +129,15 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   // estado form/preview), via startTourIfUnseen.
   useEffect(() => {
     if (!user || !family?.onboarding_completed_at) return;
+    if (!nav.ready) return; // sem saber se é a navegação nova, não arranca
     if (activeRef.current || shell === "financinhas" || !nexseedOk) return;
-    const tour = TOURS.find((t) => t.autoStart && t.route === location.pathname);
+    const tour = getToursForRoute(location.pathname).find((t) => t.autoStart);
     if (!tour || getSeenTours(user.id)[tour.id]) return;
     const timer = setTimeout(() => {
       if (!activeRef.current && !finShellRef.current) startTour(tour.id);
     }, AUTO_START_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [location.pathname, user, family, startTour, shell, nexseedOk]);
+  }, [location.pathname, user, family, startTour, shell, nexseedOk, nav.ready, nav.enabled]);
 
   return (
     <TourContext.Provider

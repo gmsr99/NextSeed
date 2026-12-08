@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavV2 } from "@/hooks/useNavV2";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import AppLayout from "@/components/AppLayout";
 import { Input } from "@/components/ui/input";
@@ -88,11 +89,14 @@ export default function Manual() {
 
   // I-45: só as secções dos espaços que o adulto usa
   const spaces = useSpaces();
+  const navV2 = useNavV2().enabled;
   const { nexseed, financinhas } = spaces;
   const { canUse: forumOn } = useForumAccess();
   const MANUAL_SECTIONS = useMemo(
-    () => sectionsFor(ALL_SECTIONS, { nexseed, financinhas }).filter((s) => forumOn || s.slug !== "forum"),
-    [nexseed, financinhas, forumOn],
+    () => sectionsFor(ALL_SECTIONS, { nexseed, financinhas })
+      .filter((s) => forumOn || s.slug !== "forum")
+      .filter((s) => !s.navV2Only || navV2), // I-55: só com a navegação nova
+    [nexseed, financinhas, forumOn, navV2],
   );
   const q = query.trim().toLowerCase();
   const visibleSections = useMemo(

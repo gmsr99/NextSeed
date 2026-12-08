@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import IdeasForWeekLink from "@/components/nav/IdeasForWeekLink";
 import { pdf } from "@react-pdf/renderer";
 import { format, addDays } from "date-fns";
 import { Loader2 } from "lucide-react";
@@ -856,6 +857,9 @@ export default function WeeklyPlanner() {
               : `${planId ? "Plano guardado" : "Plano gerado"} · ${formatWeekRange(weekStart)}`}
           </p>
         </div>
+
+        {/* I-55: ideias para a semana (navegação nova) */}
+        <IdeasForWeekLink />
 
         {step === "form" ? (
           <PlannerForm

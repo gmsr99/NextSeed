@@ -135,7 +135,7 @@ export default function Index() {
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-8">
 
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="space-y-1">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">{greeting()}, família {familyName}! 🌱</h1>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">{greeting()}, {/^fam[ií]lia\b/i.test(familyName) ? familyName : `família ${familyName}`}! 🌱</h1>
           <p className="text-muted-foreground text-lg capitalize">{todayLabel}</p>
         </motion.div>
 
