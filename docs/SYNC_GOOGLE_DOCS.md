@@ -113,6 +113,37 @@ Mesmas colunas e aprovação que as entradas acima.
 
 O commit do relatório e o seu merge entram no SYNC seguinte.
 
+### Noite 2 (9 dez) · pendentes da noite 1 e I-53 Feedback da Financinhas
+
+#### NexSeed | Backlog
+- Cabeçalho: "Última atualização" passa a `9 de dezembro de 2026`.
+- Secção **✅ FEITO**, parte E11, linha nova a seguir à I-50 (item novo já feito):
+  - `| I-53 | Feedback da Financinhas: quatro inquéritos curtos ao adulto (depois da aula, aula por dar, pulso à 4.ª sessão, fim do Trilho ou 8 semanas) e métricas de uso agregadas, para saber se funciona e para que idades | Elton, missão da noite 2 (9 dez) | A/M | M | Feito a 9 dez. Migração 053 aplicada (`fin_feedback_*`, própria da Financinhas); no máximo um inquérito por semana por adulto, contando com os da NexSeed e o do programa; página da equipa `/equipa/financinhas` com uso por escalão, respostas e CSV. Plano de pesquisa e "como ler os resultados" na spec. Spec: docs/specs/I-53.md. V-165, V-166 |`
+- Tabela "Para testar", duas linhas novas a seguir à V-164:
+  - `| V-165 | Financinhas (conta do Elton; com uma aula gerada e por dar há mais de 7 dias, e sem outro inquérito da app nos últimos 7 dias) | Abrir a Financinhas | Aparece "A aula desta semana ficou por dar? O que aconteceu?" com as 6 opções e "Agora não"; respondendo ou dispensando, não volta a perguntar por essa aula. Por baixo da caixa de texto: "Não escrevas nomes nem dados das crianças." (I-53) |  |`
+  - `| V-166 | Menu › Equipa › Feedback da Financinhas (conta do Elton) | Abrir a página; escolher um inquérito e um escalão | "Uso, por escalão" (aulas geradas, dadas, dias até dar, "Vi isto" por aula, apagadas por dar), respostas por inquérito com contagens (percentagens só a partir de 5 respostas) e "Exportar CSV" sem nomes nem emails. Numa conta de família normal, não aparece (I-53) |  |`
+
+#### Testes NexSeed
+- Secção **2. Para testar**, subsecção **Financinhas**: caixas V-165 e V-166 (texto igual ao da tabela "Para testar").
+
+#### Doc 04 (RGPD), para o Elton colar quando rever
+- Entrada nova: `Inquéritos da Financinhas (I-53): respostas do adulto (opinião), com o escalão (5–6, 7–8, 9–12) e o número da sessão, nunca a idade nem o nome da criança; guardadas enquanto a conta existir. Métricas de uso só agregadas (aulas geradas e dadas por escalão; aulas apagadas contadas sem família). Nada vai ao Gemini nem aparece à criança.`
+
+#### Sheet de proveniência
+Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94a-30f0d60bfe6d`. Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-09`.
+| Data | Commit | Descrição | Spec | Tipo |
+|---|---|---|---|---|
+| 2026-12-09 | `698e899` | Relatório da noite 1 (I-04, I-51, I-52) e últimas linhas do registo | I-04, I-51, I-52 | docs |
+| 2026-12-09 | `e207dbf` | Merge: relatório da noite 1 | I-04, I-51, I-52 | merge |
+| 2026-12-09 | `ada7584` | Pendentes da noite 1: só Financinhas, apagar conta com Stripe simulado, WebKit no CI | I-04, I-51, I-52 | chore |
+| 2026-12-09 | `ac3bc7b` | Merge: pendentes da noite 1 | I-04, I-51, I-52 | merge |
+| 2026-12-09 | `99ea71d` | Teste dos espaços com o interruptor do topo; erros do e2e como anotações no CI | I-45, I-48 | chore |
+| 2026-12-09 | `8abe70f` | I-53 feedback da Financinhas (migração 053, inquéritos, página da equipa) | I-53 (docs/specs/I-53.md) | feat |
+| 2026-12-09 | `4410111` | I-53 spec com o plano de pesquisa | I-53 | docs |
+| 2026-12-09 | `70142e2` | Merge: I-53, feedback da Financinhas | I-53 | merge |
+
+O commit deste registo e o seu merge entram na entrada seguinte, com os hashes.
+
 ## Aplicado
 
 - **8 dez, 15h10, aplicado pelo Claude com os conectores Google:** P-49, 2.ª e 3.ª partes (Planeador, "Ver o dia" e PDF do pré-escolar). Estado do P-49 e linha V-158 no Doc do backlog; atualização por baixo da nota do pré-escolar e caixa V-158 no Testes NexSeed; no Sheet entraram `b11c677`, `9918999`, `ca57613`, `bd56feb`, `a08b2c8`, `5cbcf2f` e `224f035`.
