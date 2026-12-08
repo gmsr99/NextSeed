@@ -144,6 +144,37 @@ Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94
 
 O commit deste registo e o seu merge entram na entrada seguinte, com os hashes.
 
+### Noite 2 (9 dez) · I-54 Para ti e I-47 fase B
+
+#### NexSeed | Backlog
+- Secção **✅ FEITO**, parte E10, linha nova a seguir à I-46 (item novo já feito):
+  - `| I-54 | "Para ti" pronto a crescer: conteúdo em ficheiros por percurso, estado rascunho/revisto (as famílias só veem o revisto), modelo de leitura testado, etiquetas fechadas e Caixa de ferramentas, calendário das palavras por semana, 5 percursos novos em rascunho e guia de escrita | Elton, missão da noite 2 (9 dez) | M/M | S | Feito a 9 dez. Sem migração; os vistos "Li esta" continuam válidos. Próximo: escrever o lote 2 (guia em docs/conteudos/para-ti-guia.md) e passar a "revisto" depois da revisão do Elton. Spec: docs/specs/I-54_para_ti_arquitetura.md. V-167, V-168 |`
+- **I-47** (✅ FEITO ou E10, onde estiver), coluna Estado: acrescentar no fim ` Fase B feita a 9 dez (ainda fechado): pesquisa sem acentos, "Já se falou disto?", aviso do nome da criança, novidades no Início e no email de domingo, filtro de região e concelho em Perto de nós; migração 054 aplicada. Spec: docs/specs/I-47_forum_faseB.md. V-169 a V-171. Sementeira pronta a correr (comando no relatório da noite 2)`
+- Tabela "Para testar", cinco linhas novas a seguir à V-166:
+  - `| V-167 | Para ti › Caixa de ferramentas (qualquer conta; também no telemóvel) | Tocar em "Caixa de ferramentas" e escolher "comunicação" e depois "limites" | Aparecem as leituras desse tema, de todos os percursos, com o nome do percurso por baixo; as que já leram têm o visto. Os vistos de antes continuam marcados (I-54) |  |`
+  - `| V-168 | Para ti (conta do Elton, da equipa) | Abrir o Para ti | Além de "Cuidar de ti" e "Os dois papéis", aparecem 5 percursos novos com a etiqueta "Rascunho" (Rotina sem rigidez, O olhar dos outros, Quando a criança não quer, Irmãos de idades diferentes, Tempo para o casal e para ti); ao abrir um, "As leituras deste percurso estão a ser escritas." Numa conta de família, não aparecem (I-54) |  |`
+  - `| V-169 | Fórum (conta do Elton ou da Andrea, da equipa) | Escrever "ferias" (sem acento) na caixa "Procurar no Fórum" | Aparecem as conversas sobre férias, com a palavra marcada no excerto, também quando está só numa resposta (I-47 fase B) |  |`
+  - `| V-170 | Fórum › Abrir conversa (conta do Elton) | Escrever um título parecido com uma conversa que já existe; no texto, escrever o primeiro nome de um dos filhos | Por baixo do título aparece "Já se falou disto?" com até 3 conversas (publicar continua possível); aparece "Escreveste o nome de uma criança. Queres trocar pela idade?" e "Trocar pela idade" troca o nome por "a criança de N anos" (I-47 fase B) |  |`
+  - `| V-171 | Fórum › Perto de nós (conta do Elton) | Escolher uma região e depois um concelho | A lista fica só com as conversas dessa região ou desse concelho; "Limpar" volta a mostrar todas. Ao abrir conversa em Perto de nós, escolher o concelho preenche a região (I-47 fase B) |  |`
+
+#### Testes NexSeed
+- Secção **2. Para testar**, subsecção **Para ti**: caixas V-167 e V-168; subsecção **Fórum (só a equipa)**: caixas V-169, V-170 e V-171 (textos iguais aos da tabela "Para testar").
+
+#### Sheet de proveniência
+Mesmas colunas e aprovação que a entrada acima (Data de aprovação `2026-12-09`).
+| Data | Commit | Descrição | Spec | Tipo |
+|---|---|---|---|---|
+| 2026-12-09 | `bdaa141` | WebKit no CI verde e ações do GitHub na versão 5 | pendente da noite 1 | chore |
+| 2026-12-09 | `f46e331` | I-54 Para ti pronto a crescer | I-54 (docs/specs/I-54_para_ti_arquitetura.md) | feat |
+| 2026-12-09 | `4015a5f` | I-54 spec e guia de escrita do Para ti | I-54 | docs |
+| 2026-12-09 | `812cfe9` | Merge: I-54, Para ti pronto a crescer | I-54 | merge |
+| 2026-12-09 | `1f35312` | Testes de BD em UTF-8 e com acesso às extensões | I-47 fase B | chore |
+| 2026-12-09 | `54c6969` | I-47 fase B, Fórum: encontrar e proteger (migração 054) | I-47 fase B (docs/specs/I-47_forum_faseB.md) | feat |
+| 2026-12-09 | `cc87f80` | I-47 fase B spec e migração 054 no CLAUDE.md | I-47 fase B | docs |
+| 2026-12-09 | `499480a` | Merge: I-47 fase B, Fórum: encontrar e proteger | I-47 fase B | merge |
+
+O commit deste registo, o relatório da noite 2 e os seus merges entram na entrada seguinte.
+
 ## Aplicado
 
 - **8 dez, 15h10, aplicado pelo Claude com os conectores Google:** P-49, 2.ª e 3.ª partes (Planeador, "Ver o dia" e PDF do pré-escolar). Estado do P-49 e linha V-158 no Doc do backlog; atualização por baixo da nota do pré-escolar e caixa V-158 no Testes NexSeed; no Sheet entraram `b11c677`, `9918999`, `ca57613`, `bd56feb`, `a08b2c8`, `5cbcf2f` e `224f035`.
