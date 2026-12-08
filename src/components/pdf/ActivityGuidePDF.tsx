@@ -1,3 +1,4 @@
+import { planLabelForChild } from "@/lib/childDisciplines";
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import { slotText } from "@/lib/essentialPlan";
 import { showsHours } from "@/lib/familyRoutine";
@@ -215,7 +216,7 @@ export default function ActivityGuidePDF({ children, planItems, weekStart, famil
                           style={[S.activityBlock, { borderLeftColor: color, backgroundColor: color + "22" }]}
                         >
                           <Text style={S.activityTitle}>
-                            {DISCIPLINE_LABELS[item.discipline] ?? item.discipline} · {item.title}
+                            {planLabelForChild(item.discipline, child, DISCIPLINE_LABELS)} · {item.title}
                           </Text>
                           <Text style={S.activitySlot}>{slotText(item, child.school_year, showsHours(routine))}</Text>
                           <Text style={S.activityDesc}>{splitPortfolio(item.description).text}</Text>

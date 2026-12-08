@@ -1,6 +1,7 @@
 // Folha da semana (R-07): versão compacta para imprimir. Só o essencial de cada
 // dia (hora, título e como se faz), os materiais e o que guardar para o
 // portefólio. O detalhe fica no Guia de Atividades, para ler no ecrã.
+import { planLabelForChild } from "@/lib/childDisciplines";
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import type { GeneratedPlanItem } from "@/lib/planGenerator";
 import { DISCIPLINE_LABELS, DAY_LABELS, collectMaterials, formatWeekRange } from "@/lib/planGenerator";
@@ -68,7 +69,7 @@ export default function WeekSheetPDF({ children, planItems, weekStart, familyNam
                       return (
                         <Text key={k} style={S.line}>
                           <Text style={S.time}>{hours ? i.time_slot.split("-")[0] : slotText(i, child.school_year, false) ? `(${slotText(i, child.school_year, false)})` : ""} </Text>
-                          <Text style={S.bold}>{DISCIPLINE_LABELS[i.discipline] ?? i.discipline}: </Text>
+                          <Text style={S.bold}>{planLabelForChild(i.discipline, child, DISCIPLINE_LABELS)}: </Text>
                           {i.title}
                           {mode ? ` (${MODE_SHORT[mode]})` : ""}
                           {hint ? " [portefólio]" : ""}
