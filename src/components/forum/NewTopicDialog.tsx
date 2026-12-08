@@ -14,6 +14,11 @@ import { useToast } from "@/hooks/use-toast";
 import { useForumMutations } from "@/hooks/useForum";
 import { FORUM_LIMITS, FORUM_REGIONS, FORUM_SPACES, SPACE_BY_ID, isSpaceId, type ForumRegionId, type ForumSpaceId } from "@/content/forum";
 import { forumErrorMessage, validateTopic } from "@/lib/forum";
+import { DISTRICT_REGION } from "@/content/forum";
+import MunicipalityPicker from "@/components/agenda/MunicipalityPicker";
+import { MUNICIPALITY_BY_CODE } from "@/components/agenda/agendaUi";
+import ChildNameWarning from "@/components/forum/ChildNameWarning";
+import { useForumSimilar } from "@/hooks/useForumSearch";
 
 export interface NewTopicDraft {
   space?: ForumSpaceId;
@@ -39,6 +44,8 @@ export default function NewTopicDialog({
   const [body, setBody] = useState("");
   const [isQuestion, setIsQuestion] = useState(true);
   const [region, setRegion] = useState<ForumRegionId | "">("");
+  const [municipality, setMunicipality] = useState<string | null>(null);
+  const similar = useForumSimilar(open ? title : "");
 
   useEffect(() => {
     if (!open) return;
@@ -47,6 +54,7 @@ export default function NewTopicDialog({
     setBody(draft.body ?? "");
     setIsQuestion(draft.is_question ?? draft.space !== "apresentacoes");
     setRegion("");
+    setMunicipality(null);
   }, [open, draft]);
 
   const check = validateTopic(title, body);
@@ -57,7 +65,7 @@ export default function NewTopicDialog({
       return;
     }
     try {
-      const id = await createTopic.mutateAsync({ space, title, body, is_question: isQuestion, region: region || null });
+      const id = await createTopic.mutateAsync({ space, title, body, is_question: isQuestion, region: region || null, municipality_code: municipality });
       onOpenChange(false);
       navigate(`/forum/conversa/${id}`);
     } catch (e) {
@@ -92,16 +100,45 @@ export default function NewTopicDialog({
                   {FORUM_REGIONS.map((r) => <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}
                 </SelectContent>
               </Select>
+              <Label htmlFor="topic-concelho" className="pt-1">Concelho (opcional)</Label>
+              <MunicipalityPicker
+                id="topic-concelho"
+                value={municipality}
+                className="w-full"
+                onChange={(code) => {
+                  setMunicipality(code);
+                  const d = MUNICIPALITY_BY_CODE.get(code)?.district;
+                  if (d && DISTRICT_REGION[d]) setRegion(DISTRICT_REGION[d]);
+                }}
+              />
             </div>
           )}
           <div className="space-y-1.5">
             <Label htmlFor="topic-title">Título</Label>
             <Input id="topic-title" value={title} maxLength={FORUM_LIMITS.title} onChange={(e) => setTitle(e.target.value)} placeholder={SPACE_BY_ID.get(space)?.example} />
+            {/* "Já se falou disto?": nunca impede publicar */}
+            {(similar.data?.length ?? 0) > 0 && (
+              <div className="rounded-lg border border-border/60 bg-muted/40 p-3 text-sm" data-testid="forum-semelhantes">
+                <p className="font-medium text-foreground">Já se falou disto?</p>
+                <ul className="mt-1 space-y-1">
+                  {similar.data!.map((s) => (
+                    <li key={s.topic_id}>
+                      <a href={`/forum/conversa/${s.topic_id}`} target="_blank" rel="noopener" className="text-primary underline-offset-4 hover:underline">
+                        {SPACE_BY_ID.get(s.space)?.emoji} {s.title}
+                      </a>
+                      <span className="text-xs text-muted-foreground"> · {s.reply_count === 1 ? "1 resposta" : `${s.reply_count} respostas`}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1 text-xs text-muted-foreground">Se não for a mesma coisa, continua: a tua conversa é bem-vinda.</p>
+              </div>
+            )}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="topic-body">Texto</Label>
             <Textarea id="topic-body" value={body} maxLength={FORUM_LIMITS.body} onChange={(e) => setBody(e.target.value)} rows={6} placeholder="Conta um pouco mais. O que já experimentaram? O que gostavam de saber?" />
           </div>
+          <ChildNameWarning texts={[title, body]} onReplace={([t, b]) => { setTitle(t); setBody(b); }} />
           <label className="flex items-center justify-between gap-3 rounded-lg border border-border/60 p-3 text-sm">
             <span>
               <span className="font-semibold text-foreground">É uma pergunta</span>

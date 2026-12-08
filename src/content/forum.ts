@@ -17,7 +17,7 @@ export const FORUM_SPACES: ForumSpace[] = [
   { id: "apresentacoes", emoji: "👋", label: "Apresentações", hint: "Quem somos, de onde somos, como começámos.", example: "Olá! Somos do Oeste, com dois filhos (5 e 8)" },
   { id: "estudo", emoji: "📚", label: "Organizar o estudo", hint: "Plano, manuais, metodologias, materiais e a própria NexSeed.", example: "Como dividem o manual de Matemática pelo ano?" },
   { id: "lei-e-escola", emoji: "⚖️", label: "Lei e escola", hint: "Matrícula, protocolo, professor-tutor, portefólio, provas.", example: "A vossa escola aceita o portefólio em digital?" },
-  { id: "dia-a-dia", emoji: "🌱", label: "Dia a dia", hint: "Rotinas, cansaço, irmãos, amigos, dias que correm mal.", example: "Como fazem quando o mais novo não deixa o mais velho trabalhar?" },
+  { id: "dia-a-dia", emoji: "🌱", label: "Dia a dia", hint: "Rotinas, cansaço, irmãos, socialização, dias que correm mal.", example: "Como fazem quando o mais novo não deixa o mais velho trabalhar?" },
   { id: "perto", emoji: "📍", label: "Perto de nós", hint: "Combinar encontros, boleias e trocas com quem está perto.", example: "Alguém em Leiria para uma saída à mata?" },
 ];
 
@@ -32,13 +32,22 @@ export type ForumRegionId = "norte" | "centro" | "lisboa" | "alentejo" | "algarv
 export const FORUM_REGIONS: { id: ForumRegionId; label: string }[] = [
   { id: "norte", label: "Norte" },
   { id: "centro", label: "Centro" },
-  { id: "lisboa", label: "Área de Lisboa" },
+  { id: "lisboa", label: "Área Metropolitana de Lisboa" },
   { id: "alentejo", label: "Alentejo" },
   { id: "algarve", label: "Algarve" },
   { id: "acores", label: "Açores" },
   { id: "madeira", label: "Madeira" },
 ];
 export const REGION_LABEL = new Map(FORUM_REGIONS.map((r) => [r.id, r.label]));
+
+/** Região de cada distrito (aproximação às NUTS II, por distrito; para filtrar e propor a região). */
+export const DISTRICT_REGION: Record<string, ForumRegionId> = {
+  "Viana do Castelo": "norte", Braga: "norte", Porto: "norte", "Vila Real": "norte", "Bragança": "norte",
+  Aveiro: "centro", Viseu: "centro", Guarda: "centro", Coimbra: "centro", "Castelo Branco": "centro", Leiria: "centro", "Santarém": "centro",
+  Lisboa: "lisboa", "Setúbal": "lisboa",
+  Portalegre: "alentejo", "Évora": "alentejo", Beja: "alentejo",
+  Faro: "algarve", "Açores": "acores", Madeira: "madeira",
+};
 
 /** As cinco regras, mostradas na primeira entrada e sempre à mão. */
 export const FORUM_RULES: { title: string; text: string }[] = [

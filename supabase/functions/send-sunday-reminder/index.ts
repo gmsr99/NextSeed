@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { fetchAll, isServiceCaller } from "./lib.ts";
+import { fetchAll, isServiceCaller, forumLine } from "./lib.ts";
 import { nexseedRecipients, spacesByUser, type MemberForEmail, type SpacesRow } from "../_shared/spaces.ts";
 
 // Lembrete de domingo (DASH fase 5, P-26; migração 033).
@@ -62,7 +62,7 @@ function isPause(monday: string, cal: Calendar): boolean {
   return md >= "12-20" || md <= "01-02" || (md >= "06-29" && md <= "09-07");
 }
 
-const html = () => `
+const html = (forum = "") => `
   <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#1f2937;">
     <h1 style="color:#2D4A2D;font-size:22px;">NexSeed 🌱</h1>
     <p>A semana que vem já tem rumo.</p>
@@ -73,6 +73,7 @@ const html = () => `
         Preparar a semana
       </a>
     </div>
+    ${forum}
     <p style="color:#6B7280;font-size:13px;">Se esta semana for de descanso, não precisam de fazer nada.</p>
     <hr style="border:none;border-top:1px solid #E5E7EB;margin:24px 0;" />
     <p style="color:#9CA3AF;font-size:12px;">
@@ -82,13 +83,13 @@ const html = () => `
   </div>`;
 
 /** Envia e devolve 200, o código do erro, ou 0 se a rede falhou. Espera e repete no limite de envios. */
-async function sendEmail(to: string[]): Promise<number> {
+async function sendEmail(to: string[], body: string): Promise<number> {
   for (let attempt = 0; ; attempt++) {
     try {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { "Authorization": `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: FROM_EMAIL, to, subject: "A semana que vem já tem rumo 🌱", html: html() }),
+        body: JSON.stringify({ from: FROM_EMAIL, to, subject: "A semana que vem já tem rumo 🌱", html: body }),
       });
       await res.body?.cancel();
       if (res.ok) return 200;
@@ -173,7 +174,13 @@ serve(async (req) => {
       if (logErr) { results.push({ family: f.id, result: "já enviado" }); continue; }
     }
 
-    const status = await sendEmail(rcpt.to);
+    // I-47 fase B: novidades do Fórum do responsável (0 com o Fórum fechado, salvo a equipa)
+    let forumN = 0;
+    try {
+      const { data } = await admin.rpc("forum_unread_count_for", { p_user: f.user_id });
+      forumN = typeof data === "number" ? data : 0;
+    } catch { /* sem a migração 054: sem linha */ }
+    const status = await sendEmail(rcpt.to, html(forumLine(forumN, SITE_URL)));
     if (status !== 200) {
       if (!onlyFamily) await admin.from("sunday_reminders_sent").delete().eq("family_id", f.id).eq("week_start", nextMonday);
       results.push({ family: f.id, result: `erro ${status || "de rede"}` });

@@ -13,7 +13,14 @@ import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import { useForumAccess, useForumReports, useForumTeamIds, useForumTopics, useMyFollows, useMyForumProfile } from "@/hooks/useForum";
 import { canSeeDireitos } from "@/lib/direitosAccess";
 import { FORUM_SPACES, LEGAL_NOTE, SPACE_BY_ID, isSpaceId } from "@/content/forum";
-import { filterTopics, hasNews, type ForumFilter } from "@/lib/forum";
+import { filterNear, filterTopics, hasNews, type ForumFilter } from "@/lib/forum";
+import { DISTRICT_REGION, FORUM_REGIONS, type ForumRegionId } from "@/content/forum";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import MunicipalityPicker from "@/components/agenda/MunicipalityPicker";
+import { MUNICIPALITY_BY_CODE } from "@/components/agenda/agendaUi";
+import ForumSearchResults from "@/components/forum/ForumSearchResults";
+import { useDebounced } from "@/hooks/useForumSearch";
 import TopicRow from "@/components/forum/TopicRow";
 import ForumRules from "@/components/forum/ForumRules";
 import ForumProfileDialog from "@/components/forum/ForumProfileDialog";
@@ -40,6 +47,12 @@ export default function Forum() {
   const espaco = params.get("espaco");
   const filter: ForumFilter = isSpaceId(espaco) ? espaco : espaco === "por-responder" ? "por-responder" : "todas";
   const setFilter = (f: ForumFilter) => setParams(f === "todas" ? {} : { espaco: f }, { replace: true });
+  // I-47 fase B: pesquisa (só neste ecrã; nada guardado) e filtro de Perto de nós
+  const [search, setSearch] = useState("");
+  const [searchPage, setSearchPage] = useState(0);
+  const query = useDebounced(search, 350);
+  const [nearRegion, setNearRegion] = useState<ForumRegionId | null>(null);
+  const [nearMunicipality, setNearMunicipality] = useState<string | null>(null);
 
   const { canUse, isLoading: accessLoading } = useForumAccess();
   const { isAdmin } = useIsTeamAdmin();
@@ -56,7 +69,12 @@ export default function Forum() {
   const [guideOpen, setGuideOpen] = useState(params.get("guia") === "1");
 
   const hasProfile = !!profile?.rules_accepted_at;
-  const list = useMemo(() => filterTopics(topics ?? [], filter), [topics, filter]);
+  const list = useMemo(() => {
+    const base = filterTopics(topics ?? [], filter);
+    if (filter !== "perto") return base;
+    const d = nearMunicipality ? MUNICIPALITY_BY_CODE.get(nearMunicipality)?.district : undefined;
+    return filterNear(base, { region: nearRegion, municipality: nearMunicipality, regionOfMunicipality: d ? DISTRICT_REGION[d] ?? null : null });
+  }, [topics, filter, nearRegion, nearMunicipality]);
 
   const openNew = (d: NewTopicDraft) => {
     if (!hasProfile) {
@@ -131,6 +149,18 @@ export default function Forum() {
           </Card>
         )}
 
+        <Input
+          type="search"
+          value={search}
+          onChange={(e) => { setSearch(e.target.value); setSearchPage(0); }}
+          placeholder="Procurar no Fórum (ex.: portefólio, manual, férias)"
+          aria-label="Procurar no Fórum"
+          maxLength={200}
+        />
+
+        {query.trim().length >= 2 ? (
+          <ForumSearchResults query={query} page={searchPage} onPage={setSearchPage} />
+        ) : (<>
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           <Chip active={filter === "todas"} onClick={() => setFilter("todas")}>Todas</Chip>
           {FORUM_SPACES.map((s) => (
@@ -140,6 +170,22 @@ export default function Forum() {
         </div>
 
         {space && <p className="text-sm text-muted-foreground">{space.hint}</p>}
+
+        {filter === "perto" && (
+          <div className="flex flex-col gap-2 sm:flex-row" data-testid="forum-perto-filtro">
+            <Select value={nearRegion ?? "todas"} onValueChange={(v) => { setNearRegion(v === "todas" ? null : (v as ForumRegionId)); setNearMunicipality(null); }}>
+              <SelectTrigger className="sm:w-56" aria-label="Região"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todas">Todas as regiões</SelectItem>
+                {FORUM_REGIONS.map((r) => <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <MunicipalityPicker value={nearMunicipality} onChange={setNearMunicipality} placeholder="Qualquer concelho" className="sm:w-64" />
+            {(nearRegion || nearMunicipality) && (
+              <Button variant="ghost" size="sm" onClick={() => { setNearRegion(null); setNearMunicipality(null); }}>Limpar</Button>
+            )}
+          </div>
+        )}
 
         {filter === "lei-e-escola" && (
           <div className="space-y-3">
@@ -205,6 +251,7 @@ export default function Forum() {
             })}
           </div>
         )}
+        </>)}
       </div>
 
       <ForumProfileDialog open={profileOpen} onOpenChange={setProfileOpen} profile={profile ?? null} />

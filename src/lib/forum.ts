@@ -15,6 +15,7 @@ export interface ForumTopic {
   is_question: boolean;
   solved_post_id: string | null;
   region: ForumRegionId | null;
+  municipality_code?: string | null;
   pinned: boolean;
   hidden: boolean;
   hidden_reason: string | null;
@@ -121,3 +122,29 @@ export function forumErrorMessage(e: unknown): string {
   if (msg.includes("row-level security")) return "Não foi possível guardar. Confirma que aceitaste as regras do Fórum.";
   return "Não foi possível guardar. Tenta outra vez daqui a pouco.";
 }
+
+/**
+ * I-47 fase B · "Perto de nós": filtrar por região e/ou concelho, sem guardar
+ * nada. Com concelho: as conversas desse concelho e as da sua região que não
+ * dizem o concelho. Só região: as conversas dessa região.
+ */
+export function filterNear<T extends Pick<ForumTopic, "region"> & { municipality_code?: string | null }>(
+  topics: T[],
+  opts: { region: ForumRegionId | null; municipality: string | null; regionOfMunicipality?: ForumRegionId | null },
+): T[] {
+  if (opts.municipality) {
+    return topics.filter((t) => t.municipality_code === opts.municipality
+      || (!t.municipality_code && !!opts.regionOfMunicipality && t.region === opts.regionOfMunicipality));
+  }
+  if (opts.region) return topics.filter((t) => t.region === opts.region);
+  return topics;
+}
+
+/** O excerto da pesquisa vem com «…» à volta das palavras encontradas. */
+export function splitSnippet(snippet: string): { text: string; hit: boolean }[] {
+  return snippet.split(/(«[^»]*»)/).filter(Boolean).map((p) => (p.startsWith("«") && p.endsWith("»") ? { text: p.slice(1, -1), hit: true } : { text: p, hit: false }));
+}
+
+/** I-47 fase B · Texto do cartão de novidades no Início. */
+export const forumNewsText = (n: number) =>
+  n === 1 ? "1 conversa com respostas novas no Fórum" : `${n} conversas com respostas novas no Fórum`;

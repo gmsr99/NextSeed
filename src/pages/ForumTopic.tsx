@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import ChildNameWarning from "@/components/forum/ChildNameWarning";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -152,6 +153,7 @@ export default function ForumTopic() {
     <div className="space-y-2">
       {withTitle && <Input value={editTitle} maxLength={FORUM_LIMITS.title} onChange={(e) => setEditTitle(e.target.value)} />}
       <Textarea value={editBody} maxLength={FORUM_LIMITS.body} onChange={(e) => setEditBody(e.target.value)} rows={5} />
+      <ChildNameWarning texts={[editBody]} onReplace={([b]) => setEditBody(b)} />
       <div className="flex gap-2">
         <Button size="sm" onClick={saveEdit}>Guardar</Button>
         <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>Cancelar</Button>
@@ -312,6 +314,7 @@ export default function ForumTopic() {
                   rows={4}
                   placeholder="Escreve a tua resposta. Sem nomes das crianças: a idade chega."
                 />
+                <ChildNameWarning texts={[reply]} onReplace={([r]) => setReply(r)} />
                 <div className="flex justify-end">
                   <Button onClick={sendReply} disabled={m.createPost.isPending || !reply.trim()}>
                     {m.createPost.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Responder
