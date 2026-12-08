@@ -26,4 +26,4 @@ Fora da lista, por confirmar com o Elton: o **Planeador** mostra as atividades d
 O Elton confirmou com uma imagem: era "Ajustar os conteúdos desta semana" (Plano Semanal), que no pré-escolar mostrava Linguagem, Matemática, Expressão Artística e Explorar o Mundo.
 - Os campos do pré-escolar passam a ser as três áreas (`PRESCHOOL_CONTENT_FIELDS`). O prompt diz à IA em que atividades do horário entra cada área.
 - No Planeador, as atividades do pré-escolar mostram a área das OCEPE (`planLabelForChild`), em vez de "Português" ou "Matemática". Só a etiqueta: o plano guardado continua com as chaves do horário, alinhado com o irmão.
-- Ficam com as etiquetas antigas, por agora: o "Ver o dia" do Início e os PDF (guia, folha da semana, mapa da criança).
+- 3.ª parte (8 dez, 15h): o mesmo no "Ver o dia" do Início, no diálogo do dia, no guia de atividades e na folha da semana (pedido do Elton). O mapa da criança já não mostrava área no pré-escolar.
