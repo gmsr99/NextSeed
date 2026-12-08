@@ -57,3 +57,28 @@ export function planDisciplineForChild(planDiscipline: string | null | undefined
 export function manualsApply(child: { school_year?: string | null } | null | undefined): boolean {
   return !isPreschool(child?.school_year);
 }
+
+/**
+ * Etiqueta de uma atividade do plano para esta criança. No pré-escolar o plano
+ * usa as chaves do horário do irmão (português, matemática…); mostra-se a área
+ * das OCEPE. Os blocos fixos do dia (almoço, pausa…) e as outras chaves ficam
+ * com a etiqueta de sempre. Só muda o que se mostra, não o que se guarda.
+ */
+export function planLabelForChild(
+  discipline: string,
+  child: { school_year?: string | null } | null | undefined,
+  labels: Record<string, string>,
+): string {
+  if (isPreschool(child?.school_year) && (PRIMARY_AREAS as readonly string[]).includes(discipline)) {
+    const area = planDisciplineForChild(discipline, child);
+    if (area) return labels[area] ?? area;
+  }
+  return labels[discipline] ?? discipline;
+}
+
+/** "Ajustar os conteúdos desta semana" no Planeador (P-49): campos por etapa. */
+export const PRESCHOOL_CONTENT_FIELDS = [
+  { key: "personal_social", label: "Formação Pessoal e Social", placeholder: "Ex: vestir-se sozinho, esperar a vez, arrumar..." },
+  { key: "expression_communication", label: "Expressão e Comunicação", placeholder: "Ex: rimas, sons das letras M e P, contar até 10, pintar com esponjas..." },
+  { key: "world_knowledge", label: "Conhecimento do Mundo", placeholder: "Ex: animais da quinta, estações do ano..." },
+] as const;

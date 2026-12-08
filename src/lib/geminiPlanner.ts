@@ -265,6 +265,10 @@ Não escrevas o modo no título nem na descrição: a app acrescenta-o.\n`
   const WEEKLY_CONTENT_DISC_LABELS: Record<string, string> = {
     language: "Português", math: "Matemática", world: "Estudo do Meio",
     english: "Inglês", expression: "Expressão Artística", project: "Projeto",
+    // P-49: pré-escolar (OCEPE). O horário usa as chaves do irmão; diz-se onde entra cada área.
+    personal_social: "Formação Pessoal e Social (pré-escolar: ao longo da semana, nas rotinas e nas atividades)",
+    expression_communication: "Expressão e Comunicação (pré-escolar: nas atividades de linguagem, matemática e expressão)",
+    world_knowledge: "Conhecimento do Mundo (pré-escolar: nas atividades de explorar o mundo)",
   };
   const weeklyContentLines = children.map((c) => {
     const content = weeklyContent[c.id];
