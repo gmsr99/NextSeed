@@ -21,7 +21,23 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
-Nada por aplicar.
+### NexSeed | Backlog (8 dez, P-49 2.ª parte)
+- **P-49** (✅ FEITO › E3), coluna Estado: substituir `Rumo do ano › Áreas com texto próprio. Sem migração;` por `Rumo do ano › Áreas com texto próprio. 8 dez, 2.ª parte (a nota era sobre o Planeador, confirmado pelo Elton com imagem): "Ajustar os conteúdos desta semana" do pré-escolar passa às três áreas (em vez de Linguagem, Matemática, Expressão Artística e Explorar o Mundo) e as atividades do pré-escolar no Planeador mostram a área das OCEPE (só a etiqueta; os dados não mudam). Sem migração;` e, no fim, `V-157` por `V-157, V-158`.
+- Tabela "Para testar", linha nova a seguir à V-157:
+  - `| V-158 | Plano Semanal, criança do pré-escolar | Abrir "Ajustar os conteúdos desta semana"; gerar o plano e ver as atividades | Os campos são Formação Pessoal e Social, Expressão e Comunicação e Conhecimento do Mundo; no plano, as atividades do pré-escolar dizem "Expressão e Comunicação" ou "Conhecimento do Mundo" em vez de "Português" ou "Matemática" (P-49) |  |`
+
+### Testes NexSeed (8 dez, P-49 2.ª parte)
+- Nota "está um erro com esta parte no site, quando se trata de uma criança em idade pré-escolar…" (em Notas já respondidas): acrescentar por baixo da resposta, na mesma caixa: `Atualização (8 dez, tarde): era o Planeador, obrigado pela imagem. Em "Ajustar os conteúdos desta semana", o pré-escolar passa a ter Formação Pessoal e Social, Expressão e Comunicação e Conhecimento do Mundo; e no plano as atividades dela dizem a área (por exemplo "Expressão e Comunicação") em vez de "Português" ou "Matemática". Teste V-158.`
+- Secção **2. Para testar › Plano Semanal e Rumo do ano**, caixa nova a seguir à V-157: V-158 (texto igual ao da tabela "Para testar").
+
+### Sheet de proveniência (8 dez, P-49 2.ª parte)
+Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `014yPfzooPmbKuhkn5cNqrpj`. Spec `P-49 (docs/specs/P-49_areas_pre_escolar.md)`; no merge, Aprovado por `Elton ("No fim de cada prompt, podes publicar tudo", no chat, 8 dez 02:11; ecrã confirmado a 8 dez 14:52)`, Data de aprovação `2026-12-08`.
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-08 | `b11c677` | Merge: SYNC de 8 dez aplicado nos Google Docs (Spec R-18, P-49) | merge |
+| 2026-12-08 | `9918999` | Planeador do pré-escolar com as áreas das OCEPE (P-49) | fix |
+
+O commit deste registo (docs) e o merge entram na entrada seguinte, com os hashes.
 
 ## Aplicado
 

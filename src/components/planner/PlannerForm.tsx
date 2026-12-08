@@ -1,3 +1,4 @@
+import { PRESCHOOL_CONTENT_FIELDS, isPreschool } from "@/lib/childDisciplines";
 import { useState } from "react";
 import FamilyRoutineCard from "@/components/FamilyRoutineCard";
 import LiturgyWeekCard from "@/components/LiturgyWeekCard";
@@ -21,12 +22,8 @@ import type { ChildWeekFocus } from "@/hooks/useAnnualPlan";
 import { guidingQuestions } from "@/lib/childWeek";
 
 // Disciplines shown per school year type
-const PRESCHOOL_DISCIPLINES = [
-  { key: "language", label: "Linguagem", placeholder: "Ex: sons das letras M e P, rimas..." },
-  { key: "math", label: "Matemática", placeholder: "Ex: contagem até 10, formas geométricas..." },
-  { key: "expression", label: "Expressão Artística", placeholder: "Ex: pintura com esponjas, modelagem..." },
-  { key: "world", label: "Explorar o Mundo", placeholder: "Ex: animais da quinta, estações do ano..." },
-];
+// P-49: no pré-escolar, as três áreas das OCEPE (não as disciplinas do 1.º ciclo)
+const PRESCHOOL_DISCIPLINES = PRESCHOOL_CONTENT_FIELDS.map((f) => ({ ...f }));
 const PRIMARY_DISCIPLINES = [
   { key: "language", label: "Português", placeholder: "Ex: sílabas AR, ER, IR; letra J e G..." },
   { key: "math", label: "Matemática", placeholder: "Ex: adição com transporte até 20..." },
@@ -36,7 +33,7 @@ const PRIMARY_DISCIPLINES = [
 ];
 
 function getDisciplines(schoolYear: string) {
-  return schoolYear.toLowerCase().startsWith("pré") ? PRESCHOOL_DISCIPLINES : PRIMARY_DISCIPLINES;
+  return isPreschool(schoolYear) ? PRESCHOOL_DISCIPLINES : PRIMARY_DISCIPLINES;
 }
 
 interface PlannerFormProps {

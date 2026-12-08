@@ -1,3 +1,4 @@
+import { planLabelForChild } from "@/lib/childDisciplines";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { slotText } from "@/lib/essentialPlan";
 import { Badge } from "@/components/ui/badge";
@@ -170,7 +171,7 @@ function ChildView({ child, planItems, onRegenerateItem, regeneratingKey, hours 
                           className="text-xs"
                           style={{ backgroundColor: color + "44" }}
                         >
-                          {DISCIPLINE_LABELS[item.discipline] ?? item.discipline}
+                          {planLabelForChild(item.discipline, child, DISCIPLINE_LABELS)}
                         </Badge>
                         {/* Leitura fica de fora: os 4 episódios são uma história contínua */}
                         {onRegenerateItem && item.discipline !== "reading" && (
@@ -262,6 +263,7 @@ function FamilyView({ children, planItems, hours = false }: { children: Child[];
                     {items.map((item, idx) => {
                       const col = childColorMap.get(item.child_id) ?? CHILD_COLORS[0];
                       const childName = childNameMap.get(item.child_id) ?? "";
+                      const itemChild = children.find((c) => c.id === item.child_id);
                       return (
                         <div
                           key={idx}
@@ -276,7 +278,7 @@ function FamilyView({ children, planItems, hours = false }: { children: Child[];
                               {childName}
                             </span>
                             <span className="text-xs" style={{ color: col.text + "99" }}>
-                              {DISCIPLINE_LABELS[item.discipline] ?? item.discipline}
+                              {planLabelForChild(item.discipline, itemChild, DISCIPLINE_LABELS)}
                             </span>
                           </div>
                           <p className="text-sm font-medium text-foreground">{item.title}</p>

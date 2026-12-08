@@ -21,3 +21,9 @@ Fora da lista, por confirmar com o Elton: o **Planeador** mostra as atividades d
 - **Manuais no pré-escolar:** em vez do botão "Adicionar manual", uma frase: "No pré-escolar o plano segue as áreas das Orientações Curriculares…; os manuais entram a partir do 1.º ano." Porquê: o rumo do ano não existe para o pré-escolar e a BD dos manuais só aceita as disciplinas do 1.º ciclo, por isso um manual guardado não teria efeito no plano. Os manuais já guardados continuam visíveis, para editar ou retirar.
 - Áreas: texto próprio para o pré-escolar.
 - Sem migração. Registos antigos com disciplinas do 1.º ciclo continuam a aparecer; só deixam de ser oferecidas.
+
+## 2.ª parte (8 dez, 14h50): o ecrã da nota era o Planeador
+O Elton confirmou com uma imagem: era "Ajustar os conteúdos desta semana" (Plano Semanal), que no pré-escolar mostrava Linguagem, Matemática, Expressão Artística e Explorar o Mundo.
+- Os campos do pré-escolar passam a ser as três áreas (`PRESCHOOL_CONTENT_FIELDS`). O prompt diz à IA em que atividades do horário entra cada área.
+- No Planeador, as atividades do pré-escolar mostram a área das OCEPE (`planLabelForChild`), em vez de "Português" ou "Matemática". Só a etiqueta: o plano guardado continua com as chaves do horário, alinhado com o irmão.
+- Ficam com as etiquetas antigas, por agora: o "Ver o dia" do Início e os PDF (guia, folha da semana, mapa da criança).
