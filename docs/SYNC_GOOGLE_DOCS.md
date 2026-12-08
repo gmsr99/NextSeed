@@ -100,6 +100,19 @@ Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94
 
 O commit deste registo (com a correção do teste do cookie) e o seu merge entram na entrada seguinte, com os hashes.
 
+### Noite 1 (8 dez) · Relatório e últimas linhas do registo
+
+Relatório completo: `docs/RELATORIO_NOITE1_2026-12-09.md` (resumo para o Elton, bloqueios e testes V-159 a V-164 prontos a colar).
+
+#### Sheet de proveniência
+Mesmas colunas e aprovação que as entradas acima.
+| Data | Commit | Descrição | Spec | Tipo |
+|---|---|---|---|---|
+| 2026-12-08 | `8b95085` | I-52 no backlog (V-163, V-164), SYNC (jurista, doc 04, Política), estado e esquema; teste do cookie | I-52 | docs |
+| 2026-12-08 | `85b4c2f` | Merge: I-52 no backlog, SYNC, estado e esquema da produção | I-52 | merge |
+
+O commit do relatório e o seu merge entram no SYNC seguinte.
+
 ## Aplicado
 
 - **8 dez, 15h10, aplicado pelo Claude com os conectores Google:** P-49, 2.ª e 3.ª partes (Planeador, "Ver o dia" e PDF do pré-escolar). Estado do P-49 e linha V-158 no Doc do backlog; atualização por baixo da nota do pré-escolar e caixa V-158 no Testes NexSeed; no Sheet entraram `b11c677`, `9918999`, `ca57613`, `bd56feb`, `a08b2c8`, `5cbcf2f` e `224f035`.
