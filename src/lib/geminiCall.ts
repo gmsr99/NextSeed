@@ -6,7 +6,7 @@
 // que se passa em linguagem simples.
 import { supabase } from "@/lib/supabase";
 
-export type GeminiFailure = "quota" | "daily" | "busy" | "session" | "other";
+export type GeminiFailure = "quota" | "daily" | "busy" | "session" | "other" | "trial_limit" | "familia";
 
 export class GeminiError extends Error {
   readonly kind: GeminiFailure;
@@ -26,6 +26,9 @@ export const GEMINI_MESSAGES: Record<GeminiFailure, string> = {
   busy: "O assistente da NexSeed está com muita procura neste momento. Tentem outra vez daqui a pouco; o plano que já têm não se perde.",
   session: "A sessão expirou. Recarreguem a página e tentem outra vez.",
   other: "O assistente da NexSeed não respondeu como devia. Tentem outra vez.",
+  // I-58: semana de experiência (só com a faturação ligada)
+  trial_limit: "Já geraram este plano muitas vezes nesta semana de experiência. Podem continuar a ajustá-lo à mão, atividade a atividade; o plano que têm não se perde.",
+  familia: "O plano de outra semana faz parte do plano Família. O plano da vossa semana de experiência continua aqui, para ver e exportar.",
 };
 
 interface Classified {
@@ -43,7 +46,9 @@ export function classifyFailure(status: number | undefined, body: unknown, fallb
   const delay = Number(b.retryAfter ?? text.match(/retry in ([\d.]+)\s*s/i)?.[1] ?? text.match(/"retryDelay":\s*"(\d+)s"/)?.[1] ?? NaN);
   const retryAfter = Number.isFinite(delay) && delay > 0 ? delay : undefined;
   let kind: GeminiFailure = "other";
-  if (b.code === "daily_limit") kind = "daily";
+  if (b.code === "trial_limit") kind = "trial_limit";
+  else if (b.code === "familia") kind = "familia";
+  else if (b.code === "daily_limit") kind = "daily";
   else if (b.code === "quota" || status === 429 || gemini === 429 || /RESOURCE_EXHAUSTED|quota/i.test(text)) kind = "quota";
   else if (b.code === "busy" || status === 503 || gemini === 503 || gemini === 500 || /UNAVAILABLE|overloaded|Falha ao contactar/i.test(text)) kind = "busy";
   else if (status === 401) kind = "session";
@@ -52,7 +57,7 @@ export function classifyFailure(status: number | undefined, body: unknown, fallb
 
 /** Quanto esperar antes da tentativa seguinte (null = não voltar a tentar). */
 export function retryDelayMs(c: Classified, attempt: number): number | null {
-  if (c.kind === "session" || c.kind === "daily") return null;
+  if (c.kind === "session" || c.kind === "daily" || c.kind === "trial_limit" || c.kind === "familia") return null;
   if (c.kind === "other") return attempt === 0 ? 1000 : null;
   // Limite por minuto ou serviço ocupado: espera curta, duas vezes no máximo.
   // Se o Gemini pede mais de 30 s, é quase sempre o limite do dia: não vale a pena esperar.
@@ -83,7 +88,11 @@ async function readFailure(error: unknown): Promise<Classified> {
  * Pede ao Gemini (via edge function) e devolve o texto da resposta.
  * Lança GeminiError com uma mensagem pronta a mostrar à família.
  */
-export async function callGemini(body: { prompt: string; responseSchema?: unknown; temperature?: number }): Promise<string> {
+export async function callGemini(body: {
+  prompt: string; responseSchema?: unknown; temperature?: number;
+  /** I-58: "plano" conta como uma geração do plano (semana de experiência); week_start = segunda-feira */
+  purpose?: "plano"; week_start?: string;
+}): Promise<string> {
   let last: Classified = { kind: "other", detail: "" };
   for (let attempt = 0; attempt < 3; attempt++) {
     const { data, error } = await supabase.functions.invoke("generate-weekly-plan", { body });

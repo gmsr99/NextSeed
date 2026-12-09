@@ -1,4 +1,7 @@
 import { useState } from "react";
+import OnboardingV2 from "@/components/onboarding/OnboardingV2";
+import { onboardingV2Enabled } from "@/lib/onboardingV2";
+import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useChildren } from "@/hooks/useChildren";
@@ -39,7 +42,9 @@ const PRIORITY_HINTS = ["Principal", "Secundária", "Complementar"];
 
 export default function Onboarding() {
   const navigate = useNavigate();
-  const { family, updateFamilyName, updateOnboarding } = useAuth();
+  const { family, user, updateFamilyName, updateOnboarding } = useAuth();
+  const team = useIsTeamAdmin();
+  const useV2 = onboardingV2Enabled(team.isAdmin, user?.email);
   const { children, createChild } = useChildren();
   const { data: methodologies = [] } = useAllMethodologies();
   const setFamilyMethodologies = useSetFamilyMethodologies();
@@ -168,6 +173,21 @@ export default function Onboarding() {
   };
 
   const progress = (step / (STEPS.length - 1)) * 100;
+
+  // I-58: caminho curto até ao 1.º plano (flag onboarding_v2: equipa e contas de teste)
+  if (useV2 && !completeNexseed && !family?.onboarding_completed_at) {
+    return (
+      <div className="min-h-screen bg-background">
+        <header className="border-b">
+          <div className="mx-auto flex w-full max-w-lg items-center gap-3 px-4 py-4">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl gradient-warmth"><Sprout className="h-5 w-5 text-white" /></div>
+            <p className="font-bold">NexSeed</p>
+          </div>
+        </header>
+        <main><OnboardingV2 /></main>
+      </div>
+    );
+  }
 
   if (choosing) {
     return (

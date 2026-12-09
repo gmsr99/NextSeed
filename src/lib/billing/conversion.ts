@@ -101,3 +101,9 @@ export const CONVERSION_TEXT: Record<ConversionTrigger, { title: string; body: s
     body: "Com o plano Família, o relatório para a escola sai do que já registaram. Sem pressa: os registos ficam convosco.",
   },
 };
+
+/** I-58 · Linha discreta do Início durante a experiência. */
+export const trialLineText = (day: number) => {
+  const left = TRIAL.dias - day + 1;
+  return left <= 1 ? "Semana de experiência: hoje é o último dia" : `Semana de experiência: faltam ${left} dias`;
+};

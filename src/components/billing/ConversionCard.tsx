@@ -7,6 +7,7 @@ import { Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEntitlements } from "@/hooks/useEntitlements";
 import { useFamilyCalendar } from "@/hooks/useFamilyCalendar";
+import { useTrial } from "@/hooks/useTrial";
 import { weeksFor } from "@/lib/annualPlan";
 import { CONVERSION_TEXT, conversionFor, dismissKey, type ConversionWhere } from "@/lib/billing/conversion";
 
@@ -15,13 +16,17 @@ const readDismissed = (): Set<string> => {
   try { return new Set(JSON.parse(localStorage.getItem(KEY) ?? "[]")); } catch { return new Set(); }
 };
 
-export default function ConversionCard({ where, requestedWeek = null, trialWeek = null, trialStart = null }: {
+export default function ConversionCard({ where, requestedWeek = null, trialWeek: trialWeekProp, trialStart: trialStartProp }: {
   where: ConversionWhere;
   requestedWeek?: string | null;
   trialWeek?: string | null;
   trialStart?: Date | null;
 }) {
   const ent = useEntitlements();
+  // I-58: a semana de experiência vem da família (pode vir por props nos testes)
+  const trial = useTrial();
+  const trialStart = trialStartProp !== undefined ? trialStartProp : trial.trialStart;
+  const trialWeek = trialWeekProp !== undefined ? trialWeekProp : trial.trialWeek;
   const { calendar } = useFamilyCalendar();
   const [dismissed, setDismissed] = useState(readDismissed);
   const now = useMemo(() => new Date(), []);

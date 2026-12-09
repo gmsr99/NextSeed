@@ -56,6 +56,7 @@ const Planos            = lazyWithReload(() => import("./pages/Planos"));
 const EquipaPrograma    = lazyWithReload(() => import("./pages/EquipaPrograma"));
 const EquipaFinancinhas = lazyWithReload(() => import("./pages/EquipaFinancinhas"));
 const EquipaRetencao   = lazyWithReload(() => import("./pages/EquipaRetencao"));
+const EquipaFunil      = lazyWithReload(() => import("./pages/EquipaFunil"));
 const TermsAndConditions = lazyWithReload(() => import("./pages/TermsAndConditions"));
 const NotFound          = lazyWithReload(() => import("./pages/NotFound"));
 
@@ -286,6 +287,8 @@ function AppRoutes() {
         <Route path="/equipa/financinhas" element={<ProtectedRoute><EquipaFinancinhas /></ProtectedRoute>} />
         {/* I-04: retenção das contas grátis em ensaio (só a equipa) */}
         <Route path="/equipa/retencao" element={<ProtectedRoute><EquipaRetencao /></ProtectedRoute>} />
+        {/* I-58: funil até ao 1.º plano (só a equipa) */}
+        <Route path="/equipa/funil" element={<ProtectedRoute><EquipaFunil /></ProtectedRoute>} />
         {/* I-55: atalhos curtos da navegação nova (levam aos endereços de sempre) */}
         {ALIASES.map((a) => <Route key={a} path={a} element={<ProtectedRoute><AliasRedirect /></ProtectedRoute>} />)}
         <Route path="*"               element={<NotFound />} />

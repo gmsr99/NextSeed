@@ -50,8 +50,11 @@ test("Fórum fase B: pesquisa sem acentos e 'Já se falou disto?', com a RLS rea
   await open(page, "/forum");
   await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("ferias");
   await expect(page.getByTestId("forum-resultado")).toHaveCount(1);
+  // limpar primeiro: enquanto a nova pesquisa chega, o ecrã mostra a anterior
+  await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("");
+  await expect(page.getByTestId("forum-resultado")).toHaveCount(0);
   await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("setembro");
-  await expect(page.getByTestId("forum-resultado")).toContainText("numa resposta");
+  await expect(page.getByTestId("forum-resultado")).toContainText("numa resposta", { timeout: 20_000 });
   await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("");
   await page.getByRole("button", { name: "Abrir conversa" }).click();
   await page.getByRole("dialog").getByLabel("Título").fill("Férias de verão com crianças pequenas");
@@ -66,6 +69,8 @@ test("Páginas da equipa abrem para a equipa (moderação, programa, Financinhas
     ["/equipa/financinhas", "Feedback da Financinhas"],
     ["/admin/feedback", "Feedback da equipa"],
     ["/agenda/triagem", /Triagem da Agenda/],
+    ["/equipa/retencao", "Contas inativas"],
+    ["/equipa/funil", "Funil até ao primeiro plano"],
   ] as const) {
     await open(page, path);
     await expect(page.getByRole("heading", { name: heading }).first()).toBeVisible();

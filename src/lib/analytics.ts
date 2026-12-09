@@ -9,6 +9,8 @@ export type AnalyticsEvent =
   | "session_start"
   | "signup"
   | "onboarding_completed"
+  | "onboarding_children"
+  | "first_plan_invite"
   | "plan_generated"
   | "plan_edited"
   | "plan_viewed"

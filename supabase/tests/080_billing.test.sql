@@ -23,6 +23,8 @@ insert into public.family_members (family_id, user_id, email, role)
   select id, '00000000-0000-4000-8000-0000000000c8', 'c8@exemplo.invalid', 'member' from public.families where user_id = '00000000-0000-4000-8000-0000000000a8';
 delete from public.families where user_id = '00000000-0000-4000-8000-0000000000c8';
 insert into public.team_admins (user_id) values ('00000000-0000-4000-8000-0000000000e8');
+-- contas com mais de 7 dias (fora da semana de experiência da 056)
+update public.families set created_at = now() - interval '30 days' where user_id in ('00000000-0000-4000-8000-0000000000a8', '00000000-0000-4000-8000-0000000000b8');
 -- a linha de configuração é dado (não vem na fotografia do esquema)
 insert into public.app_config (id, billing_enabled, free_features)
 values (true, false, array['forum', 'agenda_comunidade', 'agenda_familia', 'para_ti', 'diario', 'exportar_dados', 'plano_experiencia'])
