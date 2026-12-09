@@ -7,7 +7,7 @@ type AuthLikeError = { code?: string; status?: number; message?: string } | null
 
 const POR_CODIGO: Record<string, string> = {
   over_email_send_rate_limit:
-    "Estamos a receber muitos pedidos neste momento. Tenta outra vez daqui a uns minutos — os teus dados não se perderam.",
+    "Estamos a receber vários pedidos neste momento. Tenta outra vez daqui a uns minutos, por favor.",
   over_request_rate_limit:
     "Foram feitas muitas tentativas seguidas. Espera um minuto e tenta outra vez.",
   user_already_exists:

@@ -9,7 +9,7 @@ describe("authErrorMessage (T-27)", () => {
   it("limite de emails, pelo código e pela mensagem", () => {
     const porCodigo = authErrorMessage({ code: "over_email_send_rate_limit", status: 429, message: "email rate limit exceeded" });
     const porMensagem = authErrorMessage({ message: "email rate limit exceeded" });
-    expect(porCodigo).toMatch(/muitos pedidos/);
+    expect(porCodigo).toMatch(/vários pedidos/);
     expect(porMensagem).toBe(porCodigo);
     expect(porCodigo).not.toMatch(/rate limit/i);
   });
