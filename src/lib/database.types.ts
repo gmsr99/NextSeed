@@ -164,6 +164,7 @@ export type Database = {
           calendar_sync_open: boolean
           free_features: string[]
           id: boolean
+          retention_enabled: boolean
           updated_at: string
         }
         ComputedFields: never
@@ -172,6 +173,7 @@ export type Database = {
           calendar_sync_open?: boolean
           free_features?: string[]
           id?: boolean
+          retention_enabled?: boolean
           updated_at?: string
         }
         Update: {
@@ -179,6 +181,7 @@ export type Database = {
           calendar_sync_open?: boolean
           free_features?: string[]
           id?: boolean
+          retention_enabled?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -1154,6 +1157,39 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "family_traditions_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: true
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_trials: {
+        Row: {
+          family_id: string
+          generations: number
+          started_at: string
+          trial_week: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          family_id: string
+          generations?: number
+          started_at: string
+          trial_week?: string | null
+          updated_at?: string
+        }
+        Update: {
+          family_id?: string
+          generations?: number
+          started_at?: string
+          trial_week?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_trials_family_id_fkey"
             columns: ["family_id"]
             isOneToOne: true
             referencedRelation: "families"
@@ -3199,6 +3235,7 @@ export type Database = {
       forum_unaccent: { Args: { t: string }; Returns: string }
       forum_unread_count: { Args: Record<PropertyKey, never>; Returns: number }
       forum_unread_count_for: { Args: { p_user: string }; Returns: number }
+      funnel_metrics: { Args: { p_days?: number }; Returns: Json }
       has_feature: { Args: { p_feature: string }; Returns: boolean }
       is_team_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_family_id: { Args: Record<PropertyKey, never>; Returns: string }
@@ -3213,8 +3250,25 @@ export type Database = {
         Returns: string
       }
       remove_family_member: { Args: { p_user_id: string }; Returns: undefined }
+      retention_candidates: {
+        Args: { p_months?: number }
+        Returns: {
+          aviso_em: string
+          codigo: string
+          fotos: number
+          fotos_apagadas_em: string
+          meses_sem_atividade: number
+          ultima_atividade: string
+        }[]
+      }
       set_financinhas_enabled: { Args: { p_on: boolean }; Returns: boolean }
       set_plan_item_titles: { Args: { p_changes: Json }; Returns: number }
+      trial_days: { Args: Record<PropertyKey, never>; Returns: number }
+      trial_max_generations: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      trial_take: { Args: { p_week: string }; Returns: Json }
       usage_take: { Args: { p_kind: string; p_limit: number }; Returns: Json }
     }
     Enums: {
