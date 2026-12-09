@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { track } from "@/lib/analytics";
 import type { Family } from "@/lib/types";
 import { clearPlanDrafts } from "@/lib/planDraft";
+import { authErrorMessage } from "@/lib/authErrors";
 
 interface AuthContextValue {
   session: Session | null;
@@ -134,7 +135,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error?.message ?? null };
+    return { error: authErrorMessage(error) };
   };
 
   const signUp = async (email: string, password: string, familyName: string, consentedAt: string) => {
@@ -146,7 +147,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // confirmação de email está ligada e signUp() não devolve sessão.
       options: { data: { consented_at: consentedAt, terms_version: "1.0", family_name: familyName } },
     });
-    if (error) return { error: error.message };
+    if (error) return { error: authErrorMessage(error) };
     if (data.user) {
       track("signup", {});
       // O email de boas-vindas sai no arranque, depois de escolherem o que

@@ -3,6 +3,10 @@
 
 O que falta fazer está em `BACKLOG.md`. Este ficheiro descreve o que **existe**.
 
+## Erros de entrada em português (T-27, 9 dez)
+- `src/lib/authErrors.ts` traduz os erros do Supabase Auth em Entrar e Criar conta (limite de emails, conta existente, password errada, email por confirmar, password fraca, sem rede). Sem migração.
+- ⚠️ Os emails de confirmação de conta ainda saem pelo serviço de testes do Supabase (~2 por hora para o projeto todo). Falta ligar o SMTP do Resend (B-13, Gil).
+
 ## Navegação essencial (I-55, 10 dez; só a equipa)
 - Flag `nav_v2`: `NAV_V2_FAMILIAS = false` em `src/lib/navV2.ts`; a equipa vê a nova e pode voltar à antiga em Definições. Cinco entradas (Hoje, Semana, Ano, Registo, Comunidade) e Para ti; barra inferior no telemóvel; menu do perfil; separadores em Registo, Ideias para a semana e Comunidade; atalhos `/semana`, `/ano`, `/registo`, `/comunidade`, `/hoje`; `/digital-literacy` leva às Ideias para a semana (só com a flag). Visita de boas-vindas e secção do manual próprias, só com a flag. Nada apagado.
 - Para todos: a saudação do Início já não repete "família"; os botões flutuantes sobem acima da barra quando ela existe.
