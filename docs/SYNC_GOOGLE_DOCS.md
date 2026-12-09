@@ -228,6 +228,26 @@ Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94
 
 O commit deste registo e o seu merge entram no SYNC seguinte.
 
+### 9 dez (noite) · Erro "email rate limit exceeded" ao criar conta (B-13, T-27)
+
+#### NexSeed | Backlog
+- Secção **E1**, linha nova a seguir à B-12:
+  - `| B-13 | Emails de conta (confirmação de registo) por um serviço próprio: SMTP do Resend no Supabase e limite de envios subido | Elton, 9 dez (captura de uma família: "email rate limit exceeded" ao criar conta). O Supabase usa o serviço de email de testes, que só envia cerca de 2 emails por hora para o projeto todo: com mais de uma família a registar-se na mesma hora, as seguintes ficam de fora. Tem de estar resolvido antes do lançamento de janeiro. O Resend já é subcontratante (B-07), por isso não entra um novo | A/A | S | Aguarda o Gil (o Claude não tem o token do Supabase nas sessões na nuvem e o Elton não tem acesso ao painel). Passos no Missões do Gil (9 dez). Depois: subir "Rate limits › emails por hora" para 30 e confirmar que o email de confirmação chega em português. ⚠️ O plano grátis do Resend tem cerca de 100 emails por dia para tudo (planos, lembretes, convites, confirmações): vigiar quando as inscrições crescerem. V-181 |`
+- Secção **✅ FEITO**, parte E8, linha nova:
+  - `| T-27 | Os erros de entrar e criar conta apareciam em inglês técnico (ex.: "email rate limit exceeded", "Invalid login credentials") | Elton, 9 dez (captura de uma família) | M/A | S | Feito a 9 dez: frases em português, calmas e com o que fazer a seguir (limite de pedidos, conta já existente, password errada, email por confirmar, password fraca, sem rede); caso desconhecido, frase genérica e o detalhe fica na consola. `src/lib/authErrors.ts`. Sem migração. V-180 |`
+- Tabela "Para testar", linhas novas a seguir à V-179:
+  - `| V-180 | Criar conta / Entrar (nexseed.pt, sem sessão) | Entrar com um email certo e uma password errada | Aparece "O email ou a password não estão certos. Confirma e tenta outra vez.", em português (T-27) |  |`
+  - `| V-181 | Criar conta (depois de o Gil ligar o SMTP do Resend, B-13) | Criar uma conta de teste nova com um email teu (ex.: elton+teste1@…) e, logo a seguir, outra (elton+teste2@…) | Chegam os dois emails de confirmação, em português, de geral@nexseed.pt; nenhum erro de limite |  |`
+
+#### Testes NexSeed
+- Secção **2. Para testar**, caixas novas V-180 e V-181 (textos iguais aos da tabela).
+
+#### Missões do Gil (9 dez, B-13: emails de conta pelo Resend)
+- Caixa nova: `B-13 · Ligar o SMTP do Resend ao Supabase (uns 15 minutos). Uma família não conseguiu criar conta a 9 dez: o serviço de email de testes do Supabase só envia ~2 emails por hora. (1) No Resend: API Keys › Create, nome "supabase-auth", permissão "Sending access", domínio nexseed.pt. (2) No Supabase (projeto lqznbdfgyeikeepxgeoo): Authentication › Emails › SMTP Settings › Enable custom SMTP: host smtp.resend.com, porta 465, utilizador resend, password = a chave do passo 1, remetente geral@nexseed.pt, nome NexSeed. (3) Authentication › Rate Limits: emails por hora = 30. (4) Confirmar que o modelo "Confirm signup" está em português. (5) Dizer ao Elton para fazer o V-181. Alternativa: numa sessão no teu Mac, pedir ao Claude que o faça pela API de gestão (PATCH /v1/projects/{ref}/config/auth), com a chave do Resend.`
+
+#### Sheet de proveniência
+Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `session_014yPfzqc2iC6zCjVB9ySSoy`. Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-09`. Os hashes entram no SYNC seguinte (commit `fix: T-27` e o seu merge, ramo `fix/T-27-erros-entrada`).
+
 ## Aplicado
 
 - **8 dez, 15h10, aplicado pelo Claude com os conectores Google:** P-49, 2.ª e 3.ª partes (Planeador, "Ver o dia" e PDF do pré-escolar). Estado do P-49 e linha V-158 no Doc do backlog; atualização por baixo da nota do pré-escolar e caixa V-158 no Testes NexSeed; no Sheet entraram `b11c677`, `9918999`, `ca57613`, `bd56feb`, `a08b2c8`, `5cbcf2f` e `224f035`.
