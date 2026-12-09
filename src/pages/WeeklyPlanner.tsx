@@ -1,4 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import FirstPlanInvites from "@/components/onboarding/FirstPlanInvites";
+import { useSearchParams } from "react-router-dom";
+import { GeminiError } from "@/lib/geminiCall";
 import ConversionCard from "@/components/billing/ConversionCard";
 import IdeasForWeekLink from "@/components/nav/IdeasForWeekLink";
 import { pdf } from "@react-pdf/renderer";
@@ -325,6 +328,21 @@ export default function WeeklyPlanner() {
     setWeekStart((d) => new Date(d));
   };
 
+  // I-58: vindo do arranque curto (?primeiro=1), o 1.º plano gera-se logo,
+  // sem mais perguntas (uma vez; o parâmetro sai do endereço)
+  const firstPlanStarted = useRef(false);
+  const [firstPlanParams, setFirstPlanParams] = useSearchParams();
+  const firstPlan = firstPlanParams.get("primeiro") === "1";
+  useEffect(() => {
+    if (!firstPlan || firstPlanStarted.current) return;
+    if (childrenLoading || loadingExisting || generating || step !== "form" || children.length === 0) return;
+    firstPlanStarted.current = true;
+    setFirstPlanParams({}, { replace: true });
+    void handleGeneratePlan();
+    // handleGeneratePlan muda a cada render; só interessa o momento em que tudo carregou
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firstPlan, childrenLoading, loadingExisting, generating, step, children.length]);
+
   const goToPrevWeek = () => setWeekStart((d) => addDays(d, -7));
   const goToNextWeek = () => setWeekStart((d) => addDays(d, 7));
 
@@ -514,7 +532,7 @@ export default function WeeklyPlanner() {
       }
 
       setGeneratingStep("A gerar atividades com IA... (pode demorar até um minuto)");
-      const items = await generateWithGemini(children, childInterests, fridayActivity, weeklyReadingTheme, nexseedByYear, gcProgressByChild, gcAllByChild, weeklyContent, familyMethodologies, weekRoutine);
+      const items = await generateWithGemini(children, childInterests, fridayActivity, weeklyReadingTheme, nexseedByYear, gcProgressByChild, gcAllByChild, weeklyContent, familyMethodologies, weekRoutine, format(weekStart, "yyyy-MM-dd"));
 
       setGeneratingStep("A montar o horário...");
       setWeekTheme(getLastWeekTheme());
@@ -529,6 +547,13 @@ export default function WeeklyPlanner() {
       notifyEvent("plan_generated");
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
+      // I-58: limite da semana de experiência ou outra semana sem o Família:
+      // não se gera com templates; mostra-se a mensagem calma e o plano que já há fica
+      if (e instanceof GeminiError && (e.kind === "trial_limit" || e.kind === "familia")) {
+        setError(msg);
+        setStep("form");
+        return;
+      }
       console.warn("AI falhou:", msg);
       setGeneratingStep("A usar templates locais...");
       const items = generateWeeklyPlan(children, childInterests, fridayActivity, weeklyReadingTheme, weekRoutine);
@@ -863,6 +888,8 @@ export default function WeeklyPlanner() {
         <IdeasForWeekLink />
         {/* I-04: o plano de outra semana (fora da semana de experiência) faz parte do Família */}
         <ConversionCard where="planeador" requestedWeek={format(weekStart, "yyyy-MM-dd")} />
+        {/* I-58: convites curtos depois do 1.º plano (arranque curto) */}
+        {step === "preview" && <FirstPlanInvites onAdjust={() => setStep("form")} />}
 
         {step === "form" ? (
           <PlannerForm

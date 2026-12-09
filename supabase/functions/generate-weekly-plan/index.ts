@@ -57,14 +57,19 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método não permitido" }, 405);
 
-  let body: { prompt?: unknown; responseSchema?: unknown; temperature?: unknown };
+  let body: { prompt?: unknown; responseSchema?: unknown; temperature?: unknown; purpose?: unknown; week_start?: unknown };
   try {
     body = await req.json();
   } catch {
     return json({ error: "Corpo inválido (JSON esperado)" }, 400);
   }
 
-  const { prompt, responseSchema, temperature } = body;
+  const { prompt, responseSchema, temperature, purpose, week_start } = body;
+  // I-58: uma geração do plano (para a semana de experiência). Valida-se aqui.
+  const isPlan = purpose === "plano";
+  if (isPlan && (typeof week_start !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(week_start))) {
+    return json({ error: "Pedido inválido.", code: "other" }, 400);
+  }
 
   if (typeof prompt !== "string" || prompt.trim().length < 20) {
     return json({ error: "Campo 'prompt' em falta ou demasiado curto" }, 400);
@@ -100,6 +105,24 @@ Deno.serve(async (req) => {
       error: "Chegaram ao limite de pedidos ao assistente por hoje. Amanhã volta a estar disponível.",
       code: "daily_limit",
     }, 429);
+  }
+
+  // I-58: semana de experiência. Conta cada geração do plano; só trava com a
+  // faturação ligada (outra semana sem o Família, ou o teto de gerações).
+  // Sem a migração 056, segue como antes.
+  if (isPlan) {
+    const { data: trial, error: trialErr } = await userClient.rpc("trial_take", { p_week: week_start });
+    if (!trialErr && trial && trial.ok === false) {
+      if (trial.reason === "limite") {
+        return json({ error: "Já geraram este plano muitas vezes nesta semana de experiência. Podem continuar a ajustá-lo à mão, atividade a atividade.", code: "trial_limit" }, 429);
+      }
+      if (trial.reason === "familia") {
+        return json({ error: "O plano de outra semana faz parte do plano Família.", code: "familia" }, 402);
+      }
+      if (trial.reason === "semana") return json({ error: "Pedido inválido.", code: "other" }, 400);
+    } else if (trialErr && trialErr.code !== "PGRST202" && trialErr.code !== "42883") {
+      console.error("experiência:", trialErr.code);
+    }
   }
 
   const generationConfig: Record<string, unknown> = {

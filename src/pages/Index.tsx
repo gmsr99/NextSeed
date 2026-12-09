@@ -35,6 +35,7 @@ import { canSeeParaTi, palavraVistaKey } from '@/lib/paraTi';
 import ProgramFeedbackCard from '@/components/programa/ProgramFeedbackCard';
 import ForumNewsCard from '@/components/forum/ForumNewsCard';
 import ConversionCard from '@/components/billing/ConversionCard';
+import TrialLine from '@/components/billing/TrialLine';
 
 function greeting() {
   const h = new Date().getHours();
@@ -244,6 +245,7 @@ export default function Index() {
         <ForumNewsCard />
         {/* I-04: lembrete calmo do plano Família (só com a faturação ligada) */}
         <ConversionCard where="inicio" />
+        <TrialLine />
 
         {/* ── A semana · O ano ─────────────────────────────────────────── */}
         <section className="grid grid-cols-2 gap-3">

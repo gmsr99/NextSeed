@@ -127,4 +127,5 @@ export const TEAM_MENU: ProfileLink[] = [
   { label: "Triagem da Agenda", url: "/agenda/triagem" },
   { label: "Moderação do Fórum", url: "/forum/moderacao" },
   { label: "Contas inativas (ensaio)", url: "/equipa/retencao" },
+  { label: "Funil até ao 1.º plano", url: "/equipa/funil" },
 ];

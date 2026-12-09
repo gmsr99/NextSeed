@@ -512,6 +512,8 @@ export async function generateWithGemini(
   familyMethodologies: FamilyMethodology[] = [],
   /** P-18: a semana da família; null = semana de sempre */
   routine: WeekRoutine | null = null,
+  /** I-58: segunda-feira da semana, para o servidor contar a geração do plano */
+  weekStart: string | null = null,
 ): Promise<GeneratedPlanItem[]> {
   // O modelo recebe pseudónimos em vez de nomes (P-03). Os ids mantêm-se,
   // por isso o encaixe das respostas (por posição) não muda.
@@ -526,7 +528,9 @@ export async function generateWithGemini(
   let lastError = "erro desconhecido";
 
   for (let attempt = 0; attempt < 2; attempt++) {
-    const raw: string = (await callGemini({ prompt, responseSchema: PLAN_RESPONSE_SCHEMA })) || "[]";
+    // Só a 1.ª tentativa conta como geração do plano (a 2.ª é por resposta mal formada)
+    const meta = attempt === 0 && weekStart ? { purpose: "plano" as const, week_start: weekStart } : {};
+    const raw: string = (await callGemini({ prompt, responseSchema: PLAN_RESPONSE_SCHEMA, ...meta })) || "[]";
     try {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) { aiContent = parsed; break; }

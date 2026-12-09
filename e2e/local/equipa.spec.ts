@@ -66,6 +66,8 @@ test("Páginas da equipa abrem para a equipa (moderação, programa, Financinhas
     ["/equipa/financinhas", "Feedback da Financinhas"],
     ["/admin/feedback", "Feedback da equipa"],
     ["/agenda/triagem", /Triagem da Agenda/],
+    ["/equipa/retencao", "Contas inativas"],
+    ["/equipa/funil", "Funil até ao primeiro plano"],
   ] as const) {
     await open(page, path);
     await expect(page.getByRole("heading", { name: heading }).first()).toBeVisible();
