@@ -175,6 +175,59 @@ Mesmas colunas e aprovação que a entrada acima (Data de aprovação `2026-12-0
 
 O commit deste registo, o relatório da noite 2 e os seus merges entram na entrada seguinte.
 
+### Noite 3 (10 dez) · I-55, I-04 matriz final, I-58
+
+Relatório: `docs/RELATORIO_NOITE3_2026-12-11.md`.
+
+#### NexSeed | Backlog
+- Cabeçalho: "Última atualização" passa a `10 de dezembro de 2026`.
+- Tabela "Perguntas à espera de resposta", linha nova a seguir à Q-22:
+  - `| Q-23 | Retenção das contas grátis (decisão do Elton, 8 dez): uma conta no Comunidade sem atividade há 9 meses recebe um aviso com o botão para exportar tudo e, 30 dias depois, apagam-se as fotos. Para o jurista: o prazo é adequado? Qual a base legal (minimização, art. 5.º RGPD)? Apagam-se só as fotos ou a conta inteira? Chega o aviso por email ou é preciso consentimento? | I-04: está construído só em ensaio (lista na página da equipa, sem enviar nem apagar). Sem resposta, não se liga |  |`
+- **I-04**, coluna Estado: acrescentar no fim ` Noite 3 (10 dez): matriz final (decisão do Elton, 8 dez) em src/lib/billing/plans.ts e no servidor (migração 055); etiqueta "Família" e pontos de conversão desligados com a faturação; retenção das contas grátis em ensaio (/equipa/retencao, sem emails nem apagar; Q-23). V-176, V-177`
+- Secção **✅ FEITO**, parte E10, duas linhas novas a seguir à I-54:
+  - `| I-55 | Navegação essencial (UX-01): cinco entradas (Hoje, Semana, Ano, Registo, Comunidade) e Para ti; barra inferior no telemóvel; menu do perfil (Crianças, Metodologias, Extracurriculares, Definições, Ajuda, Equipa); Registo, Ideias para a semana e Comunidade com separadores | Elton, missão da noite 3 (10 dez) | A/A | L | Feito a 10 dez, **só a equipa vê** (flag `nav_v2`, `NAV_V2_FAMILIAS = false`). Investigação com uso real, toques por tarefa, avaliação heurística e capturas antes/depois na spec. Nada apagado; endereços antigos e atalhos curtos funcionam. Abrir a todos: o Elton diz "abre a nav_v2". Spec: docs/specs/I-55_navegacao_essencial.md. V-172 a V-175 |`
+  - `| I-58 | Semana de experiência e caminho curto até ao 1.º plano: arranque com 3 ecrãs (crianças, semana, interesses) e o plano gerado logo; convites para afinar; 7 dias de Família completo com teto de 20 gerações (só com a faturação ligada); funil para a equipa | Elton, missão da noite 3 (10 dez) | A/A | L | Feito a 10 dez. Caminho curto atrás de `onboarding_v2` (equipa e contas de teste) até o Elton testar (semana de 14 dez); migração 056; teto verificado no servidor. Medição: mediana de cerca de 1 dia da conta ao 1.º plano; com o caminho curto, menos de 1 minuto no teste. Spec: docs/specs/I-58.md. V-178, V-179 |`
+- Tabela "Para testar", linhas novas a seguir à V-171:
+  - `| V-172 | Navegação nova, no telemóvel (conta do Elton, da equipa) | Abrir a app | Em baixo, uma barra com Hoje, Semana, Ano, Registo e Comunidade; em cima, o círculo com as iniciais abre Crianças, Metodologias, Extracurriculares, Definições, Ajuda, Para ti e a Equipa. Os botões "Conta-nos" e de ajuda ficam acima da barra (I-55) |  |`
+  - `| V-173 | Navegação nova, Registo e Semana (conta do Elton) | Tocar em Registo e passar por Diário, Portefólio e Relatórios; tocar em Semana e em "Ideias para a semana" | Os três aparecem como separadores no mesmo sítio; Projetos, Ideias rápidas e Missões do Mundo estão em "Ideias para a semana" e a barra continua em Semana (I-55) |  |`
+  - `| V-174 | Endereços antigos (conta do Elton) | Abrir um favorito ou link antigo (ex.: nexseed.pt/portfolio) e os novos nexseed.pt/semana, /registo, /comunidade | Abrem a página certa, sem erro (I-55) |  |`
+  - `| V-175 | Definições › Navegação nova (só a equipa) | Desligar e voltar a ligar | Desligada, a app fica como as famílias a veem hoje; ligada, volta a nova (I-55) |  |`
+  - `| V-176 | nexseed.pt/planos (conta do Elton) | Ver as listas | Comunidade: Fórum, Agenda (Perto de nós e Minha família), Para ti, Diário com até 30 fotos por mês, exportar, 1.ª sessão da Financinhas, pré-visualização do Rumo e a semana de experiência; Família: o resto. Não aparece nenhuma etiqueta "Família" nem lembrete (a faturação está desligada) (I-04) |  |`
+  - `| V-177 | Menu › Equipa › Contas inativas (conta do Elton) | Abrir | Aviso "Modo de ensaio: nenhum email é enviado e nada é apagado"; a lista (pode estar vazia) só com códigos P-XXXXXX; o texto do aviso por email, com a ligação para exportar (I-04) |  |`
+  - `| V-178 | Arranque curto (pede-me no chat uma conta de teste nova) | Entrar com a conta de teste e seguir o arranque | 3 ecrãs: crianças (nome e ano), a semana (dias e tempo), interesses (opcional); "Ver o primeiro plano" leva ao Planeador, que gera o plano sozinho; aparecem os convites para afinar (I-58) |  |`
+  - `| V-179 | Menu › Equipa › Funil até ao 1.º plano (conta do Elton) | Abrir e mudar entre 30, 90 e 365 dias | Barras de conta criada até plano Família, a mediana da conta ao 1.º plano e quantas em 10 minutos ou menos; só números (I-58) |  |`
+
+#### Testes NexSeed
+- Secção **2. Para testar**, subsecção nova **Navegação nova e primeiro plano (conta do Elton, equipa)**: caixas V-172 a V-179 (textos iguais aos da tabela).
+
+#### Doc 04 (RGPD) e jurista (para o Elton colar quando rever)
+- Doc 04, entrada nova: `Retenção das contas grátis (I-04, decisão de 8 dez, em ensaio): uma conta no Comunidade sem atividade há 9 meses (entrar, registar no Diário ou gerar um plano) recebe um aviso por email com a ligação para exportar tudo; 30 dias depois apagam-se as fotos do Diário. Hoje só existe a lista para a equipa, sem envios nem apagamentos (retention_enabled = false), à espera do jurista (Q-23).`
+- Doc 04, entrada nova: `Semana de experiência (I-58): guarda-se a semana do plano de experiência e o número de gerações do plano (da família), para o teto contra abuso e para o funil da equipa (só agregados). A data de nascimento pode ser aproximada a partir do ano de escolaridade (minimização).`
+- Lista do jurista (Q-04): juntar a Q-23.
+
+#### Sheet de proveniência
+Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94a-30f0d60bfe6d`. Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-10`.
+| Data | Commit | Descrição | Spec | Tipo |
+|---|---|---|---|---|
+| 2026-12-10 | `1bf96cb` | Merge: fotografia do esquema completa (CI do db:test verde) | I-47 fase B | merge |
+| 2026-12-10 | `e5ec07e` | Merge: teste ponta a ponta do inquérito "depois da aula" | I-53 | merge |
+| 2026-12-10 | `6a2899b` | Testes com o papel de equipa contra um Supabase local | I-47, I-51, I-53 | ci |
+| 2026-12-10 | `e412d79` | Merge: testes de equipa no Supabase local | I-47, I-51, I-53 | merge |
+| 2026-12-10 | `34df58b` | I-55 navegação essencial atrás da flag nav_v2 | I-55 (docs/specs/I-55_navegacao_essencial.md) | feat |
+| 2026-12-10 | `b62c2b4` | I-55 investigação, proposta e capturas | I-55 | docs |
+| 2026-12-10 | `2ff84f1` | I-55 visita espera pela navegação; barra lateral acessível | I-55 | fix |
+| 2026-12-10 | `168c22f` | Merge: I-55 | I-55 | merge |
+| 2026-12-10 | `a98489b` | I-04 matriz final, conversão e retenção em ensaio | I-04 (docs/specs/I-04_stripe.md) | feat |
+| 2026-12-10 | `e12383b` | I-04 matriz final na spec | I-04 | docs |
+| 2026-12-10 | `e58d84e` | Teste do FeatureGate sem variáveis VITE_ | I-04 | fix |
+| 2026-12-10 | `19a2097` | Merge: I-04 matriz final | I-04 | merge |
+| 2026-12-10 | `74a316c` | I-58 semana de experiência e caminho curto | I-58 (docs/specs/I-58.md) | feat |
+| 2026-12-10 | `0cec4dc` | I-58 medição e spec | I-58 | docs |
+| 2026-12-10 | `c98d568` | Pesquisa do Fórum no CI à espera da nova pesquisa | I-47 fase B | test |
+| 2026-12-10 | `f763025` | Merge: I-58 | I-58 | merge |
+
+O commit deste registo e o seu merge entram no SYNC seguinte.
+
 ## Aplicado
 
 - **8 dez, 15h10, aplicado pelo Claude com os conectores Google:** P-49, 2.ª e 3.ª partes (Planeador, "Ver o dia" e PDF do pré-escolar). Estado do P-49 e linha V-158 no Doc do backlog; atualização por baixo da nota do pré-escolar e caixa V-158 no Testes NexSeed; no Sheet entraram `b11c677`, `9918999`, `ca57613`, `bd56feb`, `a08b2c8`, `5cbcf2f` e `224f035`.
