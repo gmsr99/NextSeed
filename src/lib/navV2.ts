@@ -7,6 +7,7 @@
 // sempre continuam a ser os canónicos (estão em emails, favoritos, PDFs e na
 // app instalada); a navegação nova agrupa-os e acrescenta atalhos curtos em
 // português (/semana, /ano, /registo, /comunidade) que levam a eles.
+import type { Feature } from "@/lib/billing/plans";
 
 export const NAV_V2_FAMILIAS = false;
 /** localStorage: a equipa pode voltar à navegação antiga para comparar. */
@@ -27,16 +28,18 @@ export interface MainEntry {
   match: string[];
   /** Ajuda curta (InfoTip / título acessível) */
   hint: string;
+  /** Funcionalidade do plano Família (etiqueta "Família" com a faturação ligada) */
+  feature?: Feature;
 }
 
 export const MAIN_NAV: MainEntry[] = [
   { id: "hoje", label: "Hoje", url: "/", match: ["/"], hint: "O que cada criança tem hoje e como vai a semana." },
   { id: "semana", label: "Semana", url: "/weekly-planner",
     match: ["/weekly-planner", "/projects", "/creative-engine", "/world-missions", "/semana-da-crianca", "/semana"],
-    hint: "Preparar o plano da semana e as ideias para ela." },
+    hint: "Preparar o plano da semana e as ideias para ela.", feature: "plano_semanal" },
   { id: "ano", label: "Ano", url: "/roteiro-anual",
     match: ["/roteiro-anual", "/learning-areas", "/curriculum", "/ano"],
-    hint: "O Rumo do ano: o que falta dar, semana a semana." },
+    hint: "O Rumo do ano: o que falta dar, semana a semana.", feature: "rumo_do_ano" },
   { id: "registo", label: "Registo", url: "/activities",
     match: ["/activities", "/portfolio", "/reports", "/registo"],
     hint: "O Diário do que fizeram, o portefólio e os relatórios para a escola." },
@@ -58,7 +61,7 @@ export function activeMain(pathname: string): MainId | null {
 /** Comunidade abre no Fórum quando a pessoa o pode usar; senão, na Agenda. */
 export const comunidadeUrl = (forumOn: boolean) => (forumOn ? "/forum" : "/calendar");
 
-export interface SectionTab { label: string; url: string }
+export interface SectionTab { label: string; url: string; feature?: Feature }
 export interface Section { id: string; title: string; tabs: SectionTab[]; back?: SectionTab }
 
 /** Separadores de cada grupo (as páginas continuam as mesmas, agora lado a lado). */
@@ -66,8 +69,8 @@ export function sectionFor(pathname: string, opts: { forumOn: boolean }): Sectio
   if (["/activities", "/portfolio", "/reports"].some((b) => under(pathname, b))) {
     return { id: "registo", title: "Registo", tabs: [
       { label: "Diário", url: "/activities" },
-      { label: "Portefólio", url: "/portfolio" },
-      { label: "Relatórios", url: "/reports" },
+      { label: "Portefólio", url: "/portfolio", feature: "portefolio" },
+      { label: "Relatórios", url: "/reports", feature: "relatorios" },
     ] };
   }
   if (["/projects", "/creative-engine", "/world-missions"].some((b) => under(pathname, b))) {
@@ -123,4 +126,5 @@ export const TEAM_MENU: ProfileLink[] = [
   { label: "Feedback da Financinhas", url: "/equipa/financinhas" },
   { label: "Triagem da Agenda", url: "/agenda/triagem" },
   { label: "Moderação do Fórum", url: "/forum/moderacao" },
+  { label: "Contas inativas (ensaio)", url: "/equipa/retencao" },
 ];

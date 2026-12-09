@@ -13,14 +13,13 @@ import { useChildren } from "@/hooks/useChildren";
 import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import { canSeeBilling, useEntitlements } from "@/hooks/useEntitlements";
 import {
-  COMMUNITY_LIMITS, FEATURE_LABEL, TIER_LABEL, familiaExtras, featuresOf, tierFor, type Feature, type Interval,
+  FEATURE_LABEL, TIER_LABEL, familiaExtras, featuresOf, tierFor, type Feature, type Interval,
 } from "@/lib/billing/plans";
 import { fetchPrices, formatPrice, openCheckout, priceFor } from "@/lib/billing/api";
 import { cn } from "@/lib/utils";
 
-const COMMUNITY_NOTE: Partial<Record<Feature, string>> = {
-  plano_experiencia: `${COMMUNITY_LIMITS.plano_experiencia} plano, para conhecerem`,
-};
+// Notas por baixo de uma linha (vazias: os nomes da matriz já dizem tudo)
+const COMMUNITY_NOTE: Partial<Record<Feature, string>> = {};
 
 export default function Planos() {
   const { user, family } = useAuth();

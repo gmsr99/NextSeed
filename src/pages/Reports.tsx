@@ -1,4 +1,5 @@
 import { activityAreas } from "@/lib/activityAreas";
+import ConversionCard from "@/components/billing/ConversionCard";
 import { useState, useMemo } from "react";
 import { supabase } from "@/lib/supabase";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -249,6 +250,8 @@ export default function Reports() {
   return (
     <AppLayout>
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="max-w-5xl mx-auto space-y-6">
+        {/* I-04: lembrete do plano Família (só com a faturação ligada; nunca esconde o que já registaram) */}
+        <ConversionCard where="relatorios" />
 
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end gap-4">

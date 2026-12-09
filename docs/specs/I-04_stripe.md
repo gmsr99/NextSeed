@@ -57,3 +57,32 @@ L (código), mas o dia de ligar é S (30 minutos, sem código).
 
 ## Fora do âmbito
 Mudar de escalão a meio (o Customer Portal fica sem troca de plano na v1; ao juntar uma criança, a equipa ajusta), IVA por país, faturação certificada (Q-22), preços no site público.
+
+---
+
+## Matriz final (noite 3, 10 dez 2026; decisão do Elton, 8 dez)
+
+Substitui a matriz provisória. Muda `src/lib/billing/plans.ts` e a lista `app_config.free_features` (migração 055; o teste `billingPlans.test.ts` compara as duas).
+
+| Comunidade (grátis, para sempre) | Família (pago) |
+|---|---|
+| Fórum; Agenda (Perto de nós e Minha família); Para ti | Plano semanal |
+| Diário, com até **30 fotos por mês** (contam as que a pessoa carrega, não as cópias guardadas para cada criança numa atividade de várias) | Fotos acima de 30 por mês |
+| Exportar todos os dados | Portefólio completo; relatórios |
+| Financinhas: a **1.ª sessão do Trilho** | Financinhas completa |
+| Rumo do ano em **pré-visualização** (o ano com o currículo oficial, sem manuais nem marcações) | Rumo do ano completo |
+| | Agenda na Google Calendar |
+
+- **Semana de experiência** (`plano_experiencia`): nos primeiros 7 dias depois de criar a conta, o Família completo, sem cartão, com o plano de **uma** semana, que se pode gerar, ajustar e regenerar (teto técnico de 20 gerações, só contra abuso). Os manuais são opcionais. Ao fim dos 7 dias, Comunidade: o plano dessa semana fica visível e exportável; outra semana pede o Família. Construção: I-58.
+- **Quem cancela o Família** volta ao Comunidade, vê e exporta tudo o que registou; não gera planos nem relatórios novos.
+- **Afterschooling:** mesmo plano e mesmo preço.
+
+### Etiqueta e pontos de conversão (desligados com `billing_enabled = false`)
+- Etiqueta discreta "Família" na navegação nova junto de Semana, Ano, Portefólio e Relatórios, só a quem não tem a funcionalidade. Nunca na Comunidade, no Fórum nem na Agenda.
+- Lembretes calmos (`ConversionCard`, regras em `src/lib/billing/conversion.ts`): no 6.º dia da semana de experiência (Início); ao pedir o plano de outra semana (Planeador); ao abrir Portefólio ou Relatórios; nas 3 semanas antes do fim de cada período escolar (Início). Sempre com "Agora não" (dispensado até à semana ou ao período seguinte); nunca escondem o que a família registou; sem urgência falsa nem vermelho.
+
+### Retenção das contas grátis (em ENSAIO; a validar pelo jurista, Q-23)
+Decisão do Elton (8 dez): uma conta no Comunidade sem atividade há **9 meses** recebe um aviso por email, com um botão para exportar tudo; **30 dias depois apagam-se as fotos**.
+- **Atividade** = entrar na app (último início de sessão de qualquer adulto da família, ou uma sessão aberta registada) **ou** registar no Diário **ou** gerar um plano. Com a faturação desligada contam todas as famílias; ligada, só as do Comunidade.
+- Esta noite: só a **deteção** (`retention_candidates`, só a equipa, sem nomes nem emails), o **texto do aviso** e a **exportação a partir dele** (`/settings?exportar=1`). Página `/equipa/retencao`. Flag `app_config.retention_enabled = false`: **nenhum email é enviado e nada é apagado**.
+- Antes de ligar: resposta do jurista (prazo, base legal, se se apagam só as fotos ou a conta), nota no doc 04 e na Política de Privacidade, envio de emails e a tarefa que apaga (com backup e OK explícito).

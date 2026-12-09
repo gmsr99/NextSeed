@@ -1,4 +1,5 @@
 import { activityAreas } from "@/lib/activityAreas";
+import ConversionCard from "@/components/billing/ConversionCard";
 import InfoTip from "@/components/InfoTip";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { parseISO, format } from "date-fns";
@@ -385,6 +386,8 @@ export default function Portfolio() {
   return (
     <AppLayout>
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="max-w-3xl mx-auto space-y-6">
+        {/* I-04: lembrete do plano Família (só com a faturação ligada; nunca esconde o que já registaram) */}
+        <ConversionCard where="portefolio" />
 
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end gap-4">

@@ -10,6 +10,7 @@ import { useForumAccess, useForumUnreadCount } from "@/hooks/useForum";
 import { MAIN_NAV, activeMain, comunidadeUrl } from "@/lib/navV2";
 import { canSeeParaTi } from "@/lib/paraTi";
 import { cn } from "@/lib/utils";
+import FamiliaBadge from "@/components/billing/FamiliaBadge";
 
 export default function NavV2Sidebar() {
   const { pathname } = useLocation();
@@ -41,6 +42,7 @@ export default function NavV2Sidebar() {
             >
               <Icon className="h-5 w-5 shrink-0" />
               <span className="flex-1">{e.label}</span>
+              {e.feature && <FamiliaBadge feature={e.feature} className="border-sidebar-foreground/30 text-sidebar-foreground/70" />}
               {e.id === "comunidade" && unread > 0 && (
                 <span className="rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground" aria-label={`${unread} conversas com novidades`}>{unread}</span>
               )}

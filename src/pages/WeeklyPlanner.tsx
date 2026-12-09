@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import ConversionCard from "@/components/billing/ConversionCard";
 import IdeasForWeekLink from "@/components/nav/IdeasForWeekLink";
 import { pdf } from "@react-pdf/renderer";
 import { format, addDays } from "date-fns";
@@ -860,6 +861,8 @@ export default function WeeklyPlanner() {
 
         {/* I-55: ideias para a semana (navegação nova) */}
         <IdeasForWeekLink />
+        {/* I-04: o plano de outra semana (fora da semana de experiência) faz parte do Família */}
+        <ConversionCard where="planeador" requestedWeek={format(weekStart, "yyyy-MM-dd")} />
 
         {step === "form" ? (
           <PlannerForm
