@@ -35,7 +35,7 @@ Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, Data de aprovação `2026-12-11
 | Data | Commit | Descrição | Spec | Tipo | Aprovado por |
 |---|---|---|---|---|---|
 | 2026-12-11 | `33d1bb9e65` | Spec do CRM da equipa; linha I-56 no backlog (outra sessão) | I-56 (docs/specs/I-56_crm.md) | docs | `Elton (modo autónomo, decisão de 3 dez 2026)` |
-| 2026-12-11 | `ARRUMACAO` | Arrumação do backlog: BACKLOG.md por missões, TESTES.md, RESOLVIDO.md; regras no CLAUDE.md e no SYNC; "De onde vem o trabalho" | Arrumação (decisão do Elton, 11 dez) | docs | `Elton (11 dez 2026, no chat: "ARRUMAÇÃO DO BACKLOG")` |
+| 2026-12-11 | `c56504bcc7` | Arrumação do backlog: BACKLOG.md por missões, TESTES.md, RESOLVIDO.md; regras no CLAUDE.md e no SYNC; "De onde vem o trabalho" | Arrumação (decisão do Elton, 11 dez) | docs | `Elton (11 dez 2026, no chat: "ARRUMAÇÃO DO BACKLOG")` |
 
 O commit que preenche esta linha, o merge do ramo `docs/I-56-spec` dentro do ramo da arrumação e o merge final ("Merge: arrumação do backlog") encontram-se no `git log` do `main` pela mensagem e entram no registo seguinte.
 
