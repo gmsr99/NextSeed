@@ -9,6 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { stripOptional } from "@/lib/essentialPlan";
 import { planDescriptionText } from "@/lib/activityAreas";
+import { firstPlanWithItems } from "@/lib/planItems";
 
 const DAYS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta"];
 
@@ -27,13 +28,14 @@ async function loadWeek(): Promise<{ monday: Date; items: Row[] } | null> {
   const thisMonday = startOfWeek(new Date(), { weekStartsOn: 1 });
   // Esta semana; ao fim de semana sem plano novo, ainda a anterior
   for (const monday of [thisMonday, subWeeks(thisMonday, 1)]) {
-    const { data: plan } = await supabase
+    // T-31: a versão mais recente com atividades
+    const { data: plans } = await supabase
       .from("weekly_plans")
-      .select("id")
+      .select("id, weekly_plan_items(count)")
       .eq("week_start", format(monday, "yyyy-MM-dd"))
       .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .limit(10);
+    const plan = firstPlanWithItems(plans);
     if (!plan) continue;
     const { data } = await supabase
       .from("weekly_plan_items")

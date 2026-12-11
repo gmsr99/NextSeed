@@ -19,6 +19,7 @@ import { useChildren } from "@/hooks/useChildren";
 import { useTodayDashboard, type TodayPlanItem } from "@/hooks/useTodayDashboard";
 import { DAY_LABELS, DISCIPLINE_COLORS, getWeekDates } from "@/lib/planGenerator";
 import { isOptional } from "@/lib/essentialPlan";
+import { firstPlanWithItems } from "@/lib/planItems";
 import {
   childStage, weekHeadline, themeLine, openingPrompt, closingPrompts, childItemText,
 } from "@/lib/childWeek";
@@ -87,14 +88,14 @@ export default function ChildWeek() {
     enabled: !!family?.id && hasPlan,
     staleTime: 60_000,
     queryFn: async () => {
+      // T-31: a versão mais recente com atividades
       const { data } = await supabase
         .from("weekly_plans")
-        .select("child_interests, reading_theme")
+        .select("child_interests, reading_theme, weekly_plan_items(count)")
         .eq("week_start", format(weekStart, "yyyy-MM-dd"))
         .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      return data;
+        .limit(10);
+      return firstPlanWithItems(data);
     },
   });
 
