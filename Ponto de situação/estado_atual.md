@@ -3,6 +3,16 @@
 
 O que falta fazer está em `BACKLOG.md`. Este ficheiro descreve o que **existe**.
 
+## Noite 5 (11 dez)
+- **IA do plano (T-30):** o modelo de recurso `gemini-2.5-flash-lite` deixou de existir (404), por isso, com o Flash ocupado, o plano saía com as atividades-base. `generate-weekly-plan` publicada a 11 dez com uma lista de recurso (`supabase/functions/_shared/geminiChain.ts`): nova tentativa do Flash após 1,5 s; `gemini-flash-lite-latest`, `gemini-2.5-flash-lite`, `gemini-flash-latest` (404 ou 400 passa ao seguinte); 503 à app se tudo falhar. A resposta diz o `model`; `purpose: "diagnostico"` diz que modelos respondem.
+- **Guardar o plano (T-31):** "Plano guardado" só depois de as atividades estarem gravadas; a app lê a versão mais recente **com atividades** (`src/lib/planItems.ts`, `weekly_plan_items(count)`) no Planeador, Início, Diário, fecho da semana e semana da criança. 2 versões vazias na produção, ambas da família de demonstração (ficam, sem efeito).
+- **Financinhas a partir do Diário (I-23):** depois de guardar no Diário, propõe os sinais "o que observar" por confirmar que o texto descreve (`src/lib/financinhas/noteSignals.ts`, só regras); o adulto confirma ou recusa um a um. Sem migração.
+- **Marcos (R-05):** categorias para qualquer idade; os marcos entram no PDF do portefólio. Sem migração (`child_milestones`, 012).
+- **CI (T-28, T-29):** `scripts/e2e-local/start.sh` (arranque robusto do Supabase local); visitas guiadas dadas como vistas nos testes locais (`skipTours`); "Ver o dia" com relógio fixo. 5 em 5.
+- **P-05:** medição do thinking na cobertura (docs/specs/P-05_thinking.md); função temporária `medir-p05` publicada e apagada no mesmo dia. Produção da cobertura sem mudanças (Q-25).
+- **Conta de demonstração:** plano de 7 dez gerado de novo com o código novo (43 atividades, todas na disciplina certa).
+- **Lançamento:** lista única em `docs/LANCAMENTO_JANEIRO.md`. Nenhuma flag mudou.
+
 ## Noite 4 (11 dez)
 - **Plano semanal (T-26):** o pedido à IA leva um id por bloco (`[B12]`) e a chave da disciplina; a resposta junta-se pelo id (`src/lib/planJoin.ts`), nunca pela posição. O que falta ou vem com a disciplina de outro bloco pede-se outra vez, só esses blocos; se ainda faltar, o bloco fica com o nome da disciplina. Registo só com contagens (`console.warn("[T-26]")` e o evento `plan_join_repaired`). `generate-weekly-plan` não mudou (passa o esquema ao Gemini). Planos guardados não foram alterados.
 - **Planeador (I-55, para todos):** um só botão principal (Guardar plano / Guardar alterações / Enviar por email), PDFs ao lado, "Mais" (Folha para imprimir; o email quando falta guardar); "Ajustar e gerar de novo" discreto; estado vazio sem crianças (sem visita guiada), nota da semana de balanço e do pré-escolar; erros e avisos no topo em qualquer passo; quando a IA falha, aviso calmo em âmbar. Capturas em `docs/ux/planeador/`.

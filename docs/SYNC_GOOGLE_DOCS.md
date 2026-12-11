@@ -21,7 +21,84 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
-Só as entradas do doc 04 (RGPD) e da Política de Privacidade, para o Elton colar quando rever com o jurista (Q-04). O agente não abre o Drive.
+Noite 5 (abaixo) e, no fim, as entradas do doc 04 (RGPD) e da Política de Privacidade, para o Elton colar quando rever com o jurista (Q-04). O agente não abre o Drive.
+
+### Noite 5 (11 dez) · preparar o sábado, T-30, T-31, CI estável (T-28, T-29), I-23, P-05, R-05, lançamento
+
+#### NexSeed | Backlog
+- Topo: "Última atualização: 11 de dezembro de 2026" (fica).
+- Tabela "Perguntas à espera de resposta":
+  - **Q-13** (marcos no relatório): **tirar** a linha (tratada: o R-05 foi feito na noite 5, a pedido do Elton na missão).
+  - linha nova a seguir à Q-23:
+  - `| Q-25 | Análise de cobertura (P-05): (A) tirar o "thinking" do Gemini e dar-lhe novas tentativas quando o Gemini está ocupado, como no plano (recomendado); (B) manter o thinking e só acrescentar as novas tentativas; (C) deixar como está | Medido na noite 5 (docs/specs/P-05_thinking.md): o thinking não mudou nada nas ligações ao currículo e gastou 0 tokens; 10 em 22 pedidos deram "Gemini ocupado" e a cobertura não tenta outra vez. Cerca de 1 h |  |`
+- Tabela "Para testar", três linhas novas a seguir à V-189:
+  - `| V-190 | Diário › Nova Atividade (conta do Elton, com a Financinhas e um sinal "o que observar" por confirmar, por exemplo depois de importar o histórico) | Escrever o que viste e que corresponde ao sinal (ex.: "disse sozinho que a vontade já tinha passado") e guardar | Aparece "Isto parece um sinal da Financinhas" com a competência, o "se confirmares" e as palavras que coincidiram; "Não é isto" deixa o sinal por confirmar; "Vi isto" confirma-o (aparece em O que observar como confirmado) (I-23) |  |`
+  - `| V-191 | Diário › Nova Atividade (conta do Elton) | Registar uma atividade sem nada a ver com a Financinhas (ex.: contas de somar) | Guarda como sempre, sem nenhuma janela da Financinhas (I-23) |  |`
+  - `| V-192 | Portefólio › Marcos (conta do Elton) | Novo Marco: ver as categorias; registar um marco de uma criança do 1.º ciclo (ex.: "Apresentou o projeto aos avós", Projeto ou apresentação); depois Exportar PDF do portefólio dessa criança | Há Aprendizagem, Projeto ou apresentação e Acontecimento (além das antigas); o PDF do portefólio tem a secção Marcos com o marco; o relatório do trimestre também (R-05) |  |`
+- **B-05** (E1), coluna Estado: acrescentar no fim ` 11 dez (noite 5): o Gil precisa de 3 coisas no Mac dele: o `pg_dump` 17 (`brew install postgresql@17`), o `gpg` (`brew install gnupg`) e o ficheiro `.env.backup` na raiz do repositório (fora do git) com a password da base de dados (na ligação `SUPABASE_DB_URL`) e a frase de cifra (`BACKUP_PASSPHRASE`). `./scripts/backup-semanal.sh --verificar` diz o que falta. Bloqueia o lançamento (docs/LANCAMENTO_JANEIRO.md).`
+- **T-13** (✅ FEITO), coluna Estado: acrescentar no fim ` Nome do ficheiro: `NexSeed_selo-2026-11_2026-12-03.bundle`.`
+- **I-13** (E10), coluna Estado: trocar `Vai passar a guia dentro do espaço Lei e escola do Fórum (I-47)` por `Passou a guia dentro do espaço Lei e escola do Fórum (I-47; confirmado no código a 11 dez: `/direitos` leva a `/forum?espaco=lei-e-escola&guia=1`). Até o Fórum abrir, as famílias veem "Fórum: em breve"; a equipa vê o guia`.
+- **T-28** e **T-29** (Qualidade técnica), linha inteira de cada uma, e **mover as duas para ✅ FEITO**:
+  - `| T-28 | O job de testes `e2e-equipa` do CI falha de vez em quando (merges f763025 e 23080ba6d8) | Claude, 10 e 11 dez | B/M | S | Por investigar. A 10 dez foi a pesquisa "setembro" do Fórum (anotação do Playwright); a 11 dez não houve anotação de teste, por isso falhou num passo de preparação (Supabase local ou dados); os 3 merges seguintes passaram. Ler os registos do CI precisa de login no GitHub (Gil, ou `gh` com sessão no Mac) **Feito a 11 dez (noite 5).** A 11 dez falhou o `supabase start` (passo 6, sem mensagem). Agora `scripts/e2e-local/start.sh`: até 3 tentativas, espera pela API, sementeira repetida do zero uma vez, registos como artefacto quando falha. Nas 3 rondas de 5 execuções a preparação passou 15 em 15; as falhas que apareceram eram de testes (visita guiada por cima, pesquisa do Fórum) e foram corrigidas (`skipTours`, pesquisa repetida). 3.ª ronda: **5 em 5**. Merge `52d3a13` |`
+  - `| T-29 | O teste "Ver o dia" (`e2e/semana-e-dia.spec.ts`) depende do conteúdo do plano de demonstração do próprio dia (procura uma frase sobre o g e o j) | Claude, 11 dez (noite 4): à sexta 11 dez falhou porque o plano de 7 dez da conta de demonstração está deslocado (T-26) | B/B | S | Por fazer: o teste deve preparar o seu próprio plano, ou procurar só a estrutura (Objetivo, Para explicar, Materiais) **Feito a 11 dez (noite 5).** O teste fixa o relógio do browser numa semana com plano guardado (segunda 7 e sexta 11 dez) e verifica só a estrutura (Objetivo, Para explicar, Materiais); ao domingo (6 dez) confirma que não há "Ver o dia". Datas no passado de propósito (com o relógio à frente do servidor, a sessão expira). 3 em 3 contra nexseed.pt. Merge `52d3a13` |`
+- Linhas novas, **diretamente em ✅ FEITO** (Qualidade técnica):
+  - `| T-30 | O recurso do Gemini deixou de funcionar: com o Flash ocupado, o 1.º plano saía com as atividades-base | Claude, 11 dez (noite 5): e2e primeiro-plano contra nexseed.pt; o `gemini-2.5-flash-lite` responde 404 | A/A | S | **Feito a 11 dez.** Lista de recurso (`gemini-flash-lite-latest`, `gemini-2.5-flash-lite`, `gemini-flash-latest`; um modelo que não existe passa ao seguinte), nova tentativa do Flash após 1,5 s, e 503 "ocupado" à app se tudo falhar. Função `generate-weekly-plan` publicada a partir do `main`; diagnóstico confirmou: flash 200, flash-lite-latest 200, 2.5-flash-lite 404. Spec: docs/specs/T-30.md. Merge `3e28f4a` |`
+  - `| T-31 | "Plano guardado" aparecia antes de as atividades estarem gravadas; uma gravação interrompida deixava uma versão vazia que escondia o plano | Claude, 11 dez (noite 5), ao gerar de novo o plano de demonstração | A/A | S | **Feito a 11 dez.** O estado "guardado" só muda depois de as atividades estarem gravadas; a app abre a versão mais recente **com atividades** (Planeador, Início, Diário, fecho da semana, semana da criança). Na produção havia 2 versões vazias, ambas da família de demonstração (nenhuma família real). Sem migração. Spec: docs/specs/T-31.md. Merge `c4be8cf` |`
+- **I-23** (E11), linha inteira, e **mover para ✅ FEITO** (E11):
+  - `| I-23 | Confirmar sinais a partir de um registo do Diário | FIN_11 B6 | B/B | M | **Feito a 11 dez (noite 5).** Depois de guardar no Diário, se a família usa a Financinhas e há sinais por confirmar dessa criança, a app propõe-os ("Isto parece um sinal da Financinhas"); o adulto decide um a um ("Vi isto" confirma; "Não é isto" deixa por confirmar). Só regras, sem IA; sem migração. Spec: docs/specs/I-23.md. Merge `fa41b5f`. V-190, V-191 |`
+- **R-05** (E6), linha inteira, e **mover para ✅ FEITO** (E6):
+  - `| R-05 | Registar marcos e acontecimentos importantes (todas as idades) que entram no relatório | F-02, F-05. BD; rever doc 04 (dados de desenvolvimento de menores) | M/M | M | **Versão mínima feita a 11 dez (noite 5)**, sem migração (os marcos existem desde a 012): categorias para qualquer idade (Aprendizagem, Projeto ou apresentação, Acontecimento), texto do separador Marcos, e os marcos no PDF do portefólio (já estavam no relatório do trimestre). Doc 04: entrada em "Por aplicar" no SYNC. Spec: docs/specs/R-05.md. V-192 |`
+- **P-05** (E2), linha inteira (fica em E2, à espera da Q-25):
+  - `| P-05 | Decidir se a análise de cobertura mantém o "thinking" do Gemini | Docs (A-04) | B/M | S | Medido a 11 dez (noite 5), sem mudar a produção: 0 tokens de raciocínio mesmo com o thinking ligado, as mesmas ligações ao currículo, cerca de 2,5 s e 0,003 $ por análise; 10 em 22 pedidos deram "Gemini ocupado" (a cobertura não tenta outra vez). Spec: docs/specs/P-05_thinking.md. À espera da Q-25 |`
+
+#### Testes NexSeed
+- Secção **2. Para testar**, subsecção nova **Noite 5 (11 dez)**: caixas V-190, V-191 e V-192 (textos iguais aos da tabela).
+- Caixa **V-168**: nota por baixo, `Desatualizado desde a noite 4: os percursos novos já têm 5 leituras cada (lote 2). Vale o V-185.`
+- Roteiro do sábado: `docs/ROTEIRO_SABADO_2026-12-12.md` (não precisa de ir para o Doc).
+
+#### Missões do Gil
+- Caixa **T-28** (em "Urgente"): marcar como **feita**, com a nota `Resolvido pelo Claude a 11 dez (noite 5) sem precisar dos registos: o passo que falhou foi o "supabase start"; agora há novas tentativas, espera pela API e registos como artefacto quando falha. 5 em 5 execuções seguidas.`
+- Caixa **B-05 · Primeiro backup**: acrescentar `Precisas de: pg_dump 17 (brew install postgresql@17), gpg (brew install gnupg) e o .env.backup na raiz do repositório com SUPABASE_DB_URL (com a password da base de dados), BACKUP_PASSPHRASE e a pasta de destino. ./scripts/backup-semanal.sh --verificar diz o que falta. Bloqueia o lançamento de janeiro (docs/LANCAMENTO_JANEIRO.md).`
+
+#### Registo (já feito no Doc pelo Claude a 11 dez, só para constar)
+- No Doc do Backlog, o **T-07** passou para ✅ FEITO (E8), com "Publicado a 13 nov".
+- O **V-88** que só existia no Doc (teste à Política de Privacidade com a tradição da família) foi apagado: o parágrafo não foi publicado e o número já estava arquivado.
+
+#### Sheet de proveniência
+Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94a-30f0d60bfe6d`. Aprovado por `Elton (11 dez 2026, no chat: "noite 5")`, Data de aprovação `2026-12-11` (exceto os dois primeiros: Aprovado por `Elton (11 dez 2026, no chat: "Move o resto para Aplicado com esta nota")`).
+| Data | Commit | Descrição | Spec | Tipo |
+|---|---|---|---|---|
+| 2026-12-11 | `2acd1a0e56` | SYNC: noites 1 a 4 e T-27/B-13 passam a "Aplicado" | SYNC | docs |
+| 2026-12-11 | `bbf6289b23` | Merge: SYNC aplicado | SYNC | merge |
+| 2026-12-11 | `f0c2fa5243` | CI: preparação do e2e-equipa robusta; "Ver o dia" com relógio fixo | T-28, T-29 | fix |
+| 2026-12-11 | `7c275bf558` | Teste da navegação fecha a visita guiada das Missões | T-28 | test |
+| 2026-12-11 | `53d497e089` | "Ver o dia": domingo no passado | T-29 | test |
+| 2026-12-11 | `7bd0e55b22` | Visitas guiadas dadas como vistas nos testes locais; pesquisa do Fórum repete | T-28 | test |
+| 2026-12-11 | `2830eca4fd` | CI: tira a matriz de 5 execuções | T-28 | ci |
+| 2026-12-11 | `52d3a13b8e` | Merge: T-28 e T-29 | T-28, T-29 | merge |
+| 2026-12-11 | `f007d319ea` | Financinhas: propor sinais a partir do Diário | I-23 (docs/specs/I-23.md) | feat |
+| 2026-12-11 | `2ad12dee96` | Atualizar o ramo do I-23 com o main | I-23 | merge |
+| 2026-12-11 | `fa41b5f323` | Merge: I-23 | I-23 | merge |
+| 2026-12-11 | `e5ed8f5831` | IA: recurso do Gemini com lista de modelos; e2e primeiro plano | T-30 (docs/specs/T-30.md) | fix |
+| 2026-12-11 | `95361ebfab` | Atualizar o ramo do T-30 com o main | T-30 | merge |
+| 2026-12-11 | `3e28f4a982` | Merge: T-30 (função generate-weekly-plan publicada) | T-30 | merge |
+| 2026-12-11 | `7bf8833414` | Função temporária de medição do thinking | P-05 | chore |
+| 2026-12-11 | `cc2e3d1251` | Merge: função de medição (publicada e apagada no mesmo dia) | P-05 | merge |
+| 2026-12-11 | `1846d8cbf7` | Medição do thinking na cobertura; função removida | P-05 (docs/specs/P-05_thinking.md) | docs |
+| 2026-12-11 | `5ccbe6bece` | Atualizar o ramo do P-05 com o main | P-05 | merge |
+| 2026-12-11 | `7b4fa26836` | Merge: P-05 | P-05 | merge |
+| 2026-12-11 | `15e9472316` | Plano: "guardado" só depois das atividades; versões vazias não escondem o plano | T-31 (docs/specs/T-31.md) | fix |
+| 2026-12-11 | `c4be8cfc67` | Merge: T-31 | T-31 | merge |
+| 2026-12-11 | `f772a15c29` | Portefólio: marcos de qualquer idade e no PDF | R-05 (docs/specs/R-05.md) | feat |
+| 2026-12-11 | `7fc9bc71a9` | Atualizar o ramo do R-05 com o main | R-05 | merge |
+| 2026-12-11 | `91eee7a125` | Spec do R-05 | R-05 | docs |
+| 2026-12-11 | `6105de8d8f` | Merge: R-05 | R-05 | merge |
+
+O commit deste registo (docs da noite 5: backlog, estado, SYNC, roteiro, lançamento, relatório) e o seu merge entram no SYNC seguinte.
+
+#### Doc 04 (RGPD), para o Elton colar quando rever · Noite 5 (11 dez)
+- Entrada nova (ou completar a de dados de crianças): `Marcos e acontecimentos (R-05): o adulto pode registar marcos de cada criança (data, título, categoria, descrição opcional), em qualquer idade; aparecem no relatório do trimestre e no PDF do portefólio que a família entrega à escola. Já existiam desde a migração 012 (child_milestones, só a família vê); na noite 5 só mudaram as categorias e a saída no PDF. Não vão para a IA. Apagam-se com a conta.`
+- Entrada nova: `Sinais da Financinhas a partir do Diário (I-23): o texto de um registo do Diário é comparado, no browser, com os sinais "o que observar" por confirmar da mesma criança, só por palavras (sem IA, sem enviar nada para fora). Nada é confirmado sem o adulto.`
 
 #### Doc 04 (RGPD) e Política de Privacidade (para o Elton colar quando rever; não abrir Drive) · Noite 1 (8 dez)
 - Doc 04, lista de tratamentos, entrada nova: `Agenda na Google Calendar (I-52). Tratamento iniciado pelo adulto: quando cria o endereço, a agenda da família (títulos, datas e horas dos eventos, pausas, extracurriculares, eventos da comunidade a que se juntaram e, se escolher, os dias de estudo) passa a ser lida pelo serviço de calendário que ele escolher (Google, Apple, Microsoft), por escolha dele e para a conta dele. Por omissão, sem nomes das crianças (só iniciais) e sem as notas dos eventos. O adulto desliga quando quiser; o endereço deixa de funcionar de imediato, mas o que o serviço já copiou fica na conta dele até o calendário atualizar ou ele o apagar. Base: execução do serviço pedido pelo adulto. A NexSeed guarda só o hash do endereço e a data do último acesso.`
