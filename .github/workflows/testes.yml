@@ -68,6 +68,10 @@ jobs:
   e2e-equipa:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        vez: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -86,7 +90,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-equipa-registos-${{ github.run_attempt }}
+          name: e2e-equipa-registos-${{ github.run_attempt }}-${{ strategy.job-index }}
           path: |
             e2e-logs/
             test-results/
