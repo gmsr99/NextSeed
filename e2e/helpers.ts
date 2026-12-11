@@ -23,6 +23,16 @@ export async function login(page: Page) {
   await page.waitForLoadState("networkidle");
 }
 
+/** Fecha a visita guiada se ela aparecer nos próximos segundos (páginas
+ *  abertas por um link, em vez de por `open`). T-28. */
+export async function closeTourIfShown(page: Page, timeout = 8_000) {
+  const tour = page.getByRole("dialog", { name: /^Visita/ });
+  if (await tour.waitFor({ timeout }).then(() => true, () => false)) {
+    await tour.getByRole("button", { name: "Sair" }).click().catch(() => undefined);
+    await expect(tour).toBeHidden();
+  }
+}
+
 /** Abre uma página da app depois de entrar. Se a página tiver visita guiada,
  *  espera que apareça e fecha-a antes de mexer em listas e janelas. */
 export async function open(page: Page, path: string, opts: { tour?: boolean } = {}) {
