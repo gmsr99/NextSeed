@@ -129,4 +129,5 @@ export const TEAM_MENU: ProfileLink[] = [
   { label: "Contas inativas (ensaio)", url: "/equipa/retencao" },
   { label: "Funil até ao 1.º plano", url: "/equipa/funil" },
   { label: "Códigos de origem", url: "/equipa/codigos" },
+  { label: "CRM (parceiros)", url: "/equipa/crm" },
 ];

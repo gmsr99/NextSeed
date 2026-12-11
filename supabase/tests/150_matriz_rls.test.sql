@@ -53,7 +53,11 @@ insert into catalogo (t, classe, equipa_le, membro_ve) values
   ('community_events','agenda',true,false),
   -- só a equipa
   ('billing_events','equipa',true,false), ('fin_lesson_discards','equipa',true,false), ('team_admins','equipa',true,false),
-  ('referral_codes','equipa',true,false);
+  ('referral_codes','equipa',true,false),
+  -- CRM da equipa (I-56, 058): a equipa lê e escreve (testado em 190_crm); aqui só se garante que ninguém mais entra
+  ('crm_lists','equipa',true,false), ('crm_organizations','equipa',true,false), ('crm_people','equipa',true,false),
+  ('crm_opportunities','equipa',true,false), ('crm_activities','equipa',true,false), ('crm_tasks','equipa',true,false),
+  ('crm_digest_runs','equipa',true,false);
 
 -- Tabelas de migrações ainda não aplicadas nesta base saem do catálogo
 delete from catalogo where to_regclass('public.' || t) is null;
@@ -244,7 +248,7 @@ begin
       end;
 
       -- UPDATE e DELETE das linhas de A: só A (e M, na família) podem mexer; os outros afetam 0 linhas
-      if papel in ('anon','B','E') then
+      if papel in ('anon','B') or (papel = 'E' and s.t not like 'crm\_%') then
         begin
           perform pg_temp.como(papel);
           execute format('update public.%I set %I = %I where (%I)::text = %L', s.t, s.pk, s.pk, s.pk, s.id);
@@ -292,7 +296,10 @@ begin
           when others then
             execute 'reset role';
             -- outro erro (chave duplicada, restrição) quer dizer que a RLS deixou passar
-            insert into resultado values (s.t, papel, 'insert', papel = 'E' and s.t in ('program_enrollments','referral_codes'), 'passou a RLS: ' || sqlstate);
+            -- chave duplicada, chave estrangeira, CHECK ou NOT NULL só acontecem depois da RLS deixar passar
+            insert into resultado values (s.t, papel, 'insert',
+              (papel = 'E' and s.t in ('program_enrollments','referral_codes')) or sqlstate not in ('23505','23503','23514','23502'),
+              'passou a RLS: ' || sqlstate);
         end;
       end if;
     end loop;

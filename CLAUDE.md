@@ -62,6 +62,7 @@ npm run e2e       # testes ponta a ponta (ver e2e/README.md)
 
 ## Convenções do código (respeitar)
 - **Isolamento por família:** todas as tabelas filtram por `family_id` e a RLS valida com `my_family_id()`. Nunca filtrar por `user_id`.
+  - **Exceção consciente: o CRM da equipa (`crm_*`, migração 058)** não tem dados de famílias: só a equipa (`is_team_admin()`) lê e escreve, o histórico (`crm_activities`) é imutável (só `crm_delete_person` limpa uma pessoa) e não entra no export nem no apagamento de contas.
   - **Exceção consciente: o Fórum (`forum_*`, migração 049)** é a única parte da app entre famílias. Aí a RLS filtra pelo autor (`auth.uid()`) e a leitura depende de `forum_can_use()` (equipa sempre; famílias quando `forum_config.aberto`).
 - **Currículo:** a única fonte é a base de dados (`useCurriculum`). Não voltar a criar JSONs de currículo no código.
 - **Fotos:** bucket `activity-photos` é privado. Guarda-se o *path* na BD e lê-se com signed URLs (`src/lib/photoStorage.ts`). As fotos são comprimidas no cliente antes do upload (`src/lib/imageCompression.ts`).
