@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { hasCredentials, login, open } from "./helpers";
+import { chooseChildWithManuals, hasCredentials, login, open } from "./helpers";
 
 test.skip(!hasCredentials, "sem credenciais da conta de demonstração");
 
@@ -11,8 +11,7 @@ const SHOTS = process.env.E2E_SHOTS;
 test("as duas formas de seguir um livro: quem marca o ritmo; guardar e reabrir (P-48)", async ({ page }) => {
   await login(page);
   await open(page, "/roteiro-anual/calendario", { tour: true });
-  await page.getByRole("combobox", { name: "Criança" }).click();
-  await page.getByRole("option").filter({ hasNotText: "A família" }).first().click();
+  await chooseChildWithManuals(page);
   const remove = page.getByRole("button", { name: `Retirar ${MANUAL}` });
   for (let left = await remove.count(); left > 0; left--) {
     await remove.first().click();

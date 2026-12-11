@@ -61,3 +61,18 @@ export async function setSpace(page: Page, id: "nexseed" | "financinhas", on: bo
     page.url().includes("/onboarding") || (await box.getAttribute("aria-checked").catch(() => null)) === String(on),
     { timeout: 15_000 }).toBe(true);
 }
+
+/** Uma criança do 1.º ciclo (desde o P-49, o pré-escolar não tem manuais). */
+export async function chooseChildWithManuals(page: Page) {
+  const sel = page.getByRole("combobox", { name: "Criança" });
+  await sel.click();
+  const names = (await page.getByRole("option").allInnerTexts()).map((t) => t.trim()).filter((t) => t !== "A família");
+  await page.keyboard.press("Escape");
+  for (const name of names) {
+    await sel.click();
+    await page.getByRole("option", { name, exact: true }).click();
+    const add = page.getByRole("button", { name: /Adicionar (manual|outro)/ });
+    if (await add.isVisible({ timeout: 4000 }).catch(() => false)) return;
+  }
+  throw new Error("Nenhuma criança da conta de demonstração tem manuais (precisa de uma do 1.º ciclo).");
+}
