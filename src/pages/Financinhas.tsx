@@ -372,6 +372,8 @@ export default function Financinhas() {
               open={importOpen} onOpenChange={setImportOpen}
               kids={eligible.map((x) => ({ id: x.child.id, name: x.child.name }))}
               existing={fin.data.lessons as FinLesson[]}
+              existingSignals={fin.data.signals}
+              withPhoto={new Set(fin.data.events.filter((e) => e.origin === "fotografia").map((e) => e.child_id))}
               importer={fin.importHistory}
               onDone={(msg) => toast({ title: "Histórico importado", description: msg })}
             />
