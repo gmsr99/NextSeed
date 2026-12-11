@@ -39,7 +39,8 @@ import { loadDraft, removeDraft, saveDraft, type PlanDraft } from "@/lib/planDra
 import { joinWeeklyContent, manualWeekLines, splitWeeklyContent, type ManualWeek } from "@/lib/manualWeek";
 import { isOptional, OPTIONAL_PREFIX } from "@/lib/essentialPlan";
 import { outingsFromPlan, routineForPlan, showsHours, withWeekOutings, type OutingPart } from "@/lib/familyRoutine";
-import { getLastWeekTheme, generateWithGemini, regenerateActivity } from "@/lib/geminiPlanner";
+import { getLastJoinReport, getLastWeekTheme, generateWithGemini, regenerateActivity } from "@/lib/geminiPlanner";
+import { joinHasIssues } from "@/lib/planJoin";
 import { YEAR_MAP } from "@/lib/gcConstants";
 import { fallbackPeriods, contextPeriods, inPeriods } from "@/lib/curriculumWindow";
 import { buildAnnualPlan, planWeekFor, weekFocus, weeksFor, type AnnualContent } from "@/lib/annualPlan";
@@ -535,6 +536,9 @@ export default function WeeklyPlanner() {
       const items = await generateWithGemini(children, childInterests, fridayActivity, weeklyReadingTheme, nexseedByYear, gcProgressByChild, gcAllByChild, weeklyContent, familyMethodologies, weekRoutine, format(weekStart, "yyyy-MM-dd"));
 
       setGeneratingStep("A montar o horário...");
+      // T-26: se a resposta da IA teve de ser corrigida ao juntar ao horário, fica registado (só contagens)
+      const join = getLastJoinReport();
+      if (join && joinHasIssues(join)) track("plan_join_repaired", { ...join });
       setWeekTheme(getLastWeekTheme());
       setPlanItems(items);
       setManualWeek(manualWeekByChild);

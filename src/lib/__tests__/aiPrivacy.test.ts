@@ -42,9 +42,9 @@ describe("pedido ao Gemini sem nomes", () => {
     invoke.mockImplementation(async (...args: unknown[]) => {
       const opts = args[1] as { body: { prompt: string } } | undefined;
       if (!opts) return { data: null, error: { message: "sem pedido" } };
-      const n = (opts.body.prompt.match(/^\d+\. /gm) ?? []).length;
-      const items = Array.from({ length: n }, () => ({
-        title: "Vulcões com a Criança A", description: "A criança mede lava.", materials: ["papel"],
+      const ids = [...opts.body.prompt.matchAll(/^\d+\. \[(B\d+)\]/gm)].map((m) => m[1]);
+      const items = ids.map((slot) => ({
+        slot, title: "Vulcões com a Criança A", description: "A criança mede lava.", materials: ["papel"],
       }));
       return { data: { text: JSON.stringify(items) }, error: null };
     });

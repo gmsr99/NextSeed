@@ -12,6 +12,8 @@ export type AnalyticsEvent =
   | "onboarding_children"
   | "first_plan_invite"
   | "plan_generated"
+  /** T-26: a resposta da IA veio com blocos a mais, em falta ou trocados e foi corrigida (só contagens) */
+  | "plan_join_repaired"
   | "plan_edited"
   | "plan_viewed"
   | "plan_emailed"
