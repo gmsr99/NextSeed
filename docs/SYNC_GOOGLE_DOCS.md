@@ -21,7 +21,41 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
-Noite 5 (abaixo) e, no fim, as entradas do doc 04 (RGPD) e da Política de Privacidade, para o Elton colar quando rever com o jurista (Q-04). O agente não abre o Drive.
+Só o registo seguinte (Sheet) e as entradas do doc 04 (RGPD) e da Política de Privacidade, para o Elton colar quando rever com o jurista (Q-04). O agente não abre o Drive.
+
+### Registo seguinte (11 dez) · acerto fora de ramo e passagem da noite 5 para "Aplicado"
+
+#### Sheet de proveniência
+Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94a-30f0d60bfe6d`, Data de aprovação `2026-12-11`.
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-11 | `6944db546d` | SYNC e backlog com o acerto do T-28. **Exceção à regra:** commit feito diretamente no `main`, fora de um ramo e sem merge | T-28 | docs | `Elton (11 dez 2026, no chat: "noite 5")`; exceção registada a pedido do Elton (11 dez, no chat: "a registar como exceção") |
+| 2026-12-11 | `8bb36eab2b` | SYNC: noite 5 passa a "Aplicado"; registo do 6944db5 como exceção | SYNC | docs | `Elton (11 dez 2026, no chat: "Passo 0 extra")` |
+| 2026-12-11 | (o merge que traz esta entrada para o `main`: `Merge: SYNC, noite 5 aplicada`) | Merge: SYNC, noite 5 aplicada | SYNC | merge | `Elton (11 dez 2026, no chat: "Passo 0 extra")` |
+
+Um commit não pode conter o próprio hash: o commit que preencheu esta linha ("docs(sync): hash da passagem da noite 5") e o merge ("Merge: SYNC, noite 5 aplicada") encontram-se no `git log` do `main` pela mensagem e entram no SYNC seguinte.
+
+
+#### Doc 04 (RGPD), para o Elton colar quando rever · Noite 5 (11 dez)
+- Entrada nova (ou completar a de dados de crianças): `Marcos e acontecimentos (R-05): o adulto pode registar marcos de cada criança (data, título, categoria, descrição opcional), em qualquer idade; aparecem no relatório do trimestre e no PDF do portefólio que a família entrega à escola. Já existiam desde a migração 012 (child_milestones, só a família vê); na noite 5 só mudaram as categorias e a saída no PDF. Não vão para a IA. Apagam-se com a conta.`
+- Entrada nova: `Sinais da Financinhas a partir do Diário (I-23): o texto de um registo do Diário é comparado, no browser, com os sinais "o que observar" por confirmar da mesma criança, só por palavras (sem IA, sem enviar nada para fora). Nada é confirmado sem o adulto.`
+
+#### Doc 04 (RGPD) e Política de Privacidade (para o Elton colar quando rever; não abrir Drive) · Noite 1 (8 dez)
+- Doc 04, lista de tratamentos, entrada nova: `Agenda na Google Calendar (I-52). Tratamento iniciado pelo adulto: quando cria o endereço, a agenda da família (títulos, datas e horas dos eventos, pausas, extracurriculares, eventos da comunidade a que se juntaram e, se escolher, os dias de estudo) passa a ser lida pelo serviço de calendário que ele escolher (Google, Apple, Microsoft), por escolha dele e para a conta dele. Por omissão, sem nomes das crianças (só iniciais) e sem as notas dos eventos. O adulto desliga quando quiser; o endereço deixa de funcionar de imediato, mas o que o serviço já copiou fica na conta dele até o calendário atualizar ou ele o apagar. Base: execução do serviço pedido pelo adulto. A NexSeed guarda só o hash do endereço e a data do último acesso.`
+- Doc 04, entradas novas (I-04 e I-51): `Pagamentos (I-04): Stripe como subcontratante (DPA por aceitar antes de ligar); vai o email do responsável e um identificador da família, nunca dados de crianças; guarda-se o estado da subscrição e o escalão (número de crianças, não quem são).` e `Programa de arranque (I-51): respostas mensais do adulto sobre a app (opinião), guardadas enquanto a conta existir; a equipa vê-as por um código da família, sem nome nem email.`
+- Política de Privacidade, linha nova: `Se ligares a agenda a um calendário externo (por exemplo, a Google Calendar), os títulos, as datas e as horas da agenda da família passam a ser lidos por esse serviço, na tua conta e por tua escolha. Por omissão, sem os nomes das crianças. Podes desligar a qualquer momento em Agenda ou em Definições.`
+
+#### Doc 04 (RGPD), para o Elton colar quando rever · Noite 2 (9 dez)
+- Entrada nova: `Inquéritos da Financinhas (I-53): respostas do adulto (opinião), com o escalão (5–6, 7–8, 9–12) e o número da sessão, nunca a idade nem o nome da criança; guardadas enquanto a conta existir. Métricas de uso só agregadas (aulas geradas e dadas por escalão; aulas apagadas contadas sem família). Nada vai ao Gemini nem aparece à criança.`
+
+#### Doc 04 (RGPD) e jurista (para o Elton colar quando rever) · Noite 3 (10 dez)
+- Doc 04, entrada nova: `Retenção das contas grátis (I-04, decisão de 8 dez, em ensaio): uma conta no Comunidade sem atividade há 9 meses (entrar, registar no Diário ou gerar um plano) recebe um aviso por email com a ligação para exportar tudo; 30 dias depois apagam-se as fotos do Diário. Hoje só existe a lista para a equipa, sem envios nem apagamentos (retention_enabled = false), à espera do jurista (Q-23).`
+- Doc 04, entrada nova: `Semana de experiência (I-58): guarda-se a semana do plano de experiência e o número de gerações do plano (da família), para o teto contra abuso e para o funil da equipa (só agregados). A data de nascimento pode ser aproximada a partir do ano de escolaridade (minimização).`
+- Lista do jurista (Q-04): juntar a Q-23.
+
+## Aplicado
+
+- **11 dez, aplicado pelo Claude com os conectores Google (Backlog, Testes NexSeed, Missões do Gil e 31 linhas no Sheet, de 2acd1a0 a e3836cd):** a entrada "Noite 5" abaixo. Ficam em "Por aplicar" as entradas do doc 04 e da Política (incluindo a da noite 5).
 
 ### Noite 5 (11 dez) · preparar o sábado, T-30, T-31, CI estável (T-28, T-29), I-23, P-05, R-05, lançamento
 
@@ -101,26 +135,6 @@ Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94
 | 2026-12-11 | `337e6101f9` | Tira a matriz de 5 execuções (5 em 5) | T-28 | ci |
 | 2026-12-11 | `e3836cd4e2` | Merge: T-28 pesquisa do Fórum | T-28 | merge |
 
-O commit deste acerto ao registo e o seu merge entram no SYNC seguinte.
-
-#### Doc 04 (RGPD), para o Elton colar quando rever · Noite 5 (11 dez)
-- Entrada nova (ou completar a de dados de crianças): `Marcos e acontecimentos (R-05): o adulto pode registar marcos de cada criança (data, título, categoria, descrição opcional), em qualquer idade; aparecem no relatório do trimestre e no PDF do portefólio que a família entrega à escola. Já existiam desde a migração 012 (child_milestones, só a família vê); na noite 5 só mudaram as categorias e a saída no PDF. Não vão para a IA. Apagam-se com a conta.`
-- Entrada nova: `Sinais da Financinhas a partir do Diário (I-23): o texto de um registo do Diário é comparado, no browser, com os sinais "o que observar" por confirmar da mesma criança, só por palavras (sem IA, sem enviar nada para fora). Nada é confirmado sem o adulto.`
-
-#### Doc 04 (RGPD) e Política de Privacidade (para o Elton colar quando rever; não abrir Drive) · Noite 1 (8 dez)
-- Doc 04, lista de tratamentos, entrada nova: `Agenda na Google Calendar (I-52). Tratamento iniciado pelo adulto: quando cria o endereço, a agenda da família (títulos, datas e horas dos eventos, pausas, extracurriculares, eventos da comunidade a que se juntaram e, se escolher, os dias de estudo) passa a ser lida pelo serviço de calendário que ele escolher (Google, Apple, Microsoft), por escolha dele e para a conta dele. Por omissão, sem nomes das crianças (só iniciais) e sem as notas dos eventos. O adulto desliga quando quiser; o endereço deixa de funcionar de imediato, mas o que o serviço já copiou fica na conta dele até o calendário atualizar ou ele o apagar. Base: execução do serviço pedido pelo adulto. A NexSeed guarda só o hash do endereço e a data do último acesso.`
-- Doc 04, entradas novas (I-04 e I-51): `Pagamentos (I-04): Stripe como subcontratante (DPA por aceitar antes de ligar); vai o email do responsável e um identificador da família, nunca dados de crianças; guarda-se o estado da subscrição e o escalão (número de crianças, não quem são).` e `Programa de arranque (I-51): respostas mensais do adulto sobre a app (opinião), guardadas enquanto a conta existir; a equipa vê-as por um código da família, sem nome nem email.`
-- Política de Privacidade, linha nova: `Se ligares a agenda a um calendário externo (por exemplo, a Google Calendar), os títulos, as datas e as horas da agenda da família passam a ser lidos por esse serviço, na tua conta e por tua escolha. Por omissão, sem os nomes das crianças. Podes desligar a qualquer momento em Agenda ou em Definições.`
-
-#### Doc 04 (RGPD), para o Elton colar quando rever · Noite 2 (9 dez)
-- Entrada nova: `Inquéritos da Financinhas (I-53): respostas do adulto (opinião), com o escalão (5–6, 7–8, 9–12) e o número da sessão, nunca a idade nem o nome da criança; guardadas enquanto a conta existir. Métricas de uso só agregadas (aulas geradas e dadas por escalão; aulas apagadas contadas sem família). Nada vai ao Gemini nem aparece à criança.`
-
-#### Doc 04 (RGPD) e jurista (para o Elton colar quando rever) · Noite 3 (10 dez)
-- Doc 04, entrada nova: `Retenção das contas grátis (I-04, decisão de 8 dez, em ensaio): uma conta no Comunidade sem atividade há 9 meses (entrar, registar no Diário ou gerar um plano) recebe um aviso por email com a ligação para exportar tudo; 30 dias depois apagam-se as fotos do Diário. Hoje só existe a lista para a equipa, sem envios nem apagamentos (retention_enabled = false), à espera do jurista (Q-23).`
-- Doc 04, entrada nova: `Semana de experiência (I-58): guarda-se a semana do plano de experiência e o número de gerações do plano (da família), para o teto contra abuso e para o funil da equipa (só agregados). A data de nascimento pode ser aproximada a partir do ano de escolaridade (minimização).`
-- Lista do jurista (Q-04): juntar a Q-23.
-
-## Aplicado
 
 - **11 dez, aplicado pelo Claude com os conectores Google:** tudo o que estava em "Por aplicar" das noites 1 a 4 e do T-27/B-13. Backlog (com a parte E10 criada em ✅ FEITO), Testes NexSeed (V-159 a V-189), Missões do Gil (B-13 e T-28 em "Urgente"; sementeira feita) e Sheet (74 linhas, de `afededb` a `726b29f`). Ficaram em "Por aplicar" só as entradas do doc 04 e da Política de Privacidade (para o Elton, com o jurista).
 
