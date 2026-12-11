@@ -62,6 +62,8 @@ test("Fórum fase B: pesquisa sem acentos e 'Já se falou disto?', com a RLS rea
   await expect(page).toHaveURL(/\/forum\/conversa\//);
   await page.locator("#forum-reply").fill("Voltamos sempre em outubro, depois das vindimas.");
   await page.getByRole("button", { name: "Responder" }).click();
+  await expect(page.locator("#forum-reply")).toHaveValue("", { timeout: 15_000 });
+  await expect(page.getByText("Voltamos sempre em outubro, depois das vindimas.")).toBeVisible({ timeout: 15_000 });
   await page.reload();
   await expect(page.getByText("Voltamos sempre em outubro, depois das vindimas.")).toBeVisible({ timeout: 15_000 });
   await open(page, "/forum");
