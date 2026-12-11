@@ -36,7 +36,7 @@ export default function CrmLayout({ title, children }: { title: string; children
       </div>
       <button
         onClick={() => setQuick(true)}
-        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-primary-foreground shadow-lg"
+        className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-primary-foreground shadow-lg"
         aria-label="Registar contacto"
       >
         <Plus className="h-5 w-5" aria-hidden /> Registar
