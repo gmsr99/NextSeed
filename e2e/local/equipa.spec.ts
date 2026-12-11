@@ -54,11 +54,22 @@ test("Fórum fase B: pesquisa sem acentos e 'Já se falou disto?', com a RLS rea
   // limpar primeiro: enquanto a nova pesquisa chega, o ecrã mostra a anterior
   await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("");
   await expect(page.getByTestId("forum-resultado")).toHaveCount(0);
-  // T-28: às vezes a 1.ª pesquisa chega antes de a resposta do teste anterior
-  // estar indexada; repete a pesquisa em vez de esperar pela mesma
+  // T-28: o teste já não depende da resposta do teste anterior (falhava de
+  // vez em quando no CI). Responde aqui com uma palavra só desta resposta,
+  // confirma depois de recarregar que ficou gravada e só então pesquisa.
+  await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("ferias");
+  await page.getByTestId("forum-resultado").first().click();
+  await expect(page).toHaveURL(/\/forum\/conversa\//);
+  await page.locator("#forum-reply").fill("Voltamos sempre em outubro, depois das vindimas.");
+  await page.getByRole("button", { name: "Responder" }).click();
+  await expect(page.locator("#forum-reply")).toHaveValue("", { timeout: 15_000 });
+  await expect(page.getByText("Voltamos sempre em outubro, depois das vindimas.")).toBeVisible({ timeout: 15_000 });
+  await page.reload();
+  await expect(page.getByText("Voltamos sempre em outubro, depois das vindimas.")).toBeVisible({ timeout: 15_000 });
+  await open(page, "/forum");
   await expect(async () => {
     await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("");
-    await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("setembro");
+    await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("vindimas");
     await expect(page.getByTestId("forum-resultado")).toContainText("numa resposta", { timeout: 5_000 });
   }).toPass({ timeout: 40_000 });
   await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("");
