@@ -47,6 +47,11 @@ const Forum             = lazyWithReload(() => import("./pages/Forum"));
 const ForumTopic        = lazyWithReload(() => import("./pages/ForumTopic"));
 const ForumModeracao    = lazyWithReload(() => import("./pages/ForumModeracao"));
 const EquipaCodigos     = lazyWithReload(() => import("./pages/EquipaCodigos"));
+const CrmHoje           = lazyWithReload(() => import("./pages/equipa/crm/CrmHoje"));
+const CrmQuadro         = lazyWithReload(() => import("./pages/equipa/crm/CrmQuadro"));
+const CrmLista          = lazyWithReload(() => import("./pages/equipa/crm/CrmLista"));
+const CrmOrg            = lazyWithReload(() => import("./pages/equipa/crm/CrmOrg"));
+const CrmDefinicoes     = lazyWithReload(() => import("./pages/equipa/crm/CrmDefinicoes"));
 const RumoDoAno         = lazyWithReload(() => import("./pages/RumoDoAno"));
 const RumoIndex         = lazyWithReload(() => import("./pages/RumoDoAno").then((m) => ({ default: m.RumoIndex })));
 const LegacyAreasRedirect = lazyWithReload(() => import("./pages/RumoDoAno").then((m) => ({ default: m.LegacyAreasRedirect })));
@@ -296,6 +301,12 @@ function AppRoutes() {
         <Route path="/equipa/funil" element={<ProtectedRoute><EquipaFunil /></ProtectedRoute>} />
         {/* I-57: códigos de origem por canal (só a equipa) */}
         <Route path="/equipa/codigos" element={<ProtectedRoute><EquipaCodigos /></ProtectedRoute>} />
+        {/* I-56: CRM da equipa */}
+        <Route path="/equipa/crm" element={<ProtectedRoute><CrmHoje /></ProtectedRoute>} />
+        <Route path="/equipa/crm/quadro" element={<ProtectedRoute><CrmQuadro /></ProtectedRoute>} />
+        <Route path="/equipa/crm/lista" element={<ProtectedRoute><CrmLista /></ProtectedRoute>} />
+        <Route path="/equipa/crm/org/:id" element={<ProtectedRoute><CrmOrg /></ProtectedRoute>} />
+        <Route path="/equipa/crm/definicoes" element={<ProtectedRoute><CrmDefinicoes /></ProtectedRoute>} />
         {/* I-55: atalhos curtos da navegação nova (levam aos endereços de sempre) */}
         {ALIASES.map((a) => <Route key={a} path={a} element={<ProtectedRoute><AliasRedirect /></ProtectedRoute>} />)}
         <Route path="*"               element={<NotFound />} />

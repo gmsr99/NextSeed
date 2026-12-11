@@ -101,6 +101,7 @@ const adminItems: NavItem[] = [
   { title: "Contas inativas", url: "/equipa/retencao", icon: MessageSquareText, badge: "Admin" },
   { title: "Funil", url: "/equipa/funil", icon: MessageSquareText, badge: "Admin" },
   { title: "Códigos de origem", url: "/equipa/codigos", icon: MessageSquareText, badge: "Admin" },
+  { title: "CRM", url: "/equipa/crm", icon: MessageSquareText, badge: "Admin" },
 ];
 
 // ─── Grupos com label ─────────────────────────────────────────────────────────

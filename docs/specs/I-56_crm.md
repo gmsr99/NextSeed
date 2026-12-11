@@ -237,7 +237,7 @@ O CRM só precisa de duas coisas do I-57. Se o I-57 lhes der outros nomes, adapt
 - **Dependência:** sem o I-57 não há "Ativa" nem famílias por parceiro. Não se implementa antes.
 - **Tempo da equipa (D-023):** o CRM só funciona se for mais rápido do que o Sheet. Por isso o registo rápido e a página Hoje são o núcleo; o resto pode ficar para uma 2.ª passagem se o esforço apertar.
 
-## Decisões tomadas nesta spec (para o Elton confirmar ou mudar)
+## Decisões (confirmadas pelo Elton a 11 dez 2026, no chat, todas as 6)
 1. Migração 058; a 057 fica para o I-57.
 2. "Marca financeira" é um campo próprio (sim/não), não um tipo novo de organização.
 3. Pessoa sem organização ganha uma organização do tipo `pessoa` (as oportunidades ficam sempre numa organização).
@@ -253,3 +253,14 @@ L. Ordem dentro do trabalho: BD e testes → Hoje e registo rápido → ficha e 
 - V-194: registar um contacto no telemóvel com "Sem resposta" e ver a tarefa a 5 dias úteis.
 - V-195: tentar passar uma oportunidade a Ativa sem código e ver a app a pedir um.
 - V-196: receber o boletim de segunda em modo de teste, só na caixa dele.
+
+## Implementação (noite 6, 11 dez 2026)
+Dois ajustes pedidos pelo Elton (prompt da noite 6):
+1. O tipo **`marca`** entra na lista de tipos de organização (há marcas no Sheet de parceiros).
+2. A importação aceita o Sheet tal como é exportado em CSV, com as colunas `Nome | Segmento | Tipo | País | Canal principal | Ligação pública | Público | Alcance aproximado | Produto | Encaixe (1-3) | Prioridade | Estado | Notas | Fonte` (`src/lib/crm/importSheet.ts`): os rótulos em português passam a chaves; "—" e vazio contam como vazio; Segmento e Fonte vão para as notas; "Estado = Não contactar" passa a `nao_contactar` com `marca_financeira = true`; Público é texto livre (vai para as notas e o array fica vazio se não bater com as chaves); o ensaio mostra, em cada linha, o que mudou de forma.
+
+Diferenças em relação ao texto acima:
+- O teste de BD chama-se `supabase/tests/190_crm.test.sql` (o 150 ficou para a matriz de RLS do T-32).
+- O código de origem de uma parceria cria-se no Quadro (mensagem "Uma parceria ativa precisa de um código de origem" com o botão "Criar código"); fica ligado à organização (`referral_codes.crm_org_id`) e não pode passar para outra.
+- Passar a "Não avançar" faz-se pelo registo rápido ("Sem interesse" com o motivo); no Quadro a app explica isso.
+- O agendamento do boletim (`crm-boletim-segunda`, 07:00 e 08:00 UTC de segunda) corre à parte, como o 033; o SQL está no fim da migração 058.
