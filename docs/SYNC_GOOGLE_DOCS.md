@@ -30,10 +30,10 @@ Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94
 | Data | Commit | Descrição | Spec | Tipo | Aprovado por |
 |---|---|---|---|---|---|
 | 2026-12-11 | `6944db546d` | SYNC e backlog com o acerto do T-28. **Exceção à regra:** commit feito diretamente no `main`, fora de um ramo e sem merge | T-28 | docs | `Elton (11 dez 2026, no chat: "noite 5")`; exceção registada a pedido do Elton (11 dez, no chat: "a registar como exceção") |
-| 2026-12-11 | `PASSAGEM` | SYNC: noite 5 passa a "Aplicado"; registo do 6944db5 como exceção | SYNC | docs | `Elton (11 dez 2026, no chat: "Passo 0 extra")` |
+| 2026-12-11 | `8bb36eab2b` | SYNC: noite 5 passa a "Aplicado"; registo do 6944db5 como exceção | SYNC | docs | `Elton (11 dez 2026, no chat: "Passo 0 extra")` |
 | 2026-12-11 | (o merge que traz esta entrada para o `main`: `Merge: SYNC, noite 5 aplicada`) | Merge: SYNC, noite 5 aplicada | SYNC | merge | `Elton (11 dez 2026, no chat: "Passo 0 extra")` |
 
-O hash do merge não cabe no próprio commit que o descreve: procura-o no `git log` do `main` pela mensagem "Merge: SYNC, noite 5 aplicada" (fica também no SYNC seguinte).
+Um commit não pode conter o próprio hash: o commit que preencheu esta linha ("docs(sync): hash da passagem da noite 5") e o merge ("Merge: SYNC, noite 5 aplicada") encontram-se no `git log` do `main` pela mensagem e entram no SYNC seguinte.
 
 
 #### Doc 04 (RGPD), para o Elton colar quando rever · Noite 5 (11 dez)
