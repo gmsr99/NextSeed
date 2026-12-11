@@ -24,6 +24,8 @@ jobs:
       - run: npm run typecheck
       - run: npx eslint .
       - run: npm test
+      # T-33: cobertura mínima na lógica crítica (falha abaixo dos limites)
+      - run: npm run test:coverage
       - run: npm run build
       # Migrações novas e testes de RLS num Postgres 17 local, com a estrutura
       # da produção (sem dados): scripts/db-test/
