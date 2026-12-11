@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,9 @@ import NexSeedLogo from "@/components/NexSeedLogo";
 export default function LoginPage() {
   const { signIn, signUp } = useAuth();
   const navigate = useNavigate();
+  // I-57: quem chega por /r/CODIGO vem para criar conta
+  const [params] = useSearchParams();
+  const registerFirst = params.has("registo");
 
   const [loginForm, setLoginForm] = useState({ email: "", password: "" });
   const [registerForm, setRegisterForm] = useState({ email: "", password: "", familyName: "" });
@@ -56,7 +59,7 @@ export default function LoginPage() {
           <p className="text-sm text-muted-foreground">A tua plataforma de homeschooling</p>
         </div>
 
-        <Tabs defaultValue="login">
+        <Tabs defaultValue={registerFirst ? "register" : "login"}>
           <TabsList className="w-full">
             <TabsTrigger value="login" className="flex-1">Entrar</TabsTrigger>
             <TabsTrigger value="register" className="flex-1">Criar conta</TabsTrigger>

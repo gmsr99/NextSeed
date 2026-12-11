@@ -100,6 +100,7 @@ const adminItems: NavItem[] = [
   { title: "Feedback da Financinhas", url: "/equipa/financinhas", icon: MessageSquareText, badge: "Admin" },
   { title: "Contas inativas", url: "/equipa/retencao", icon: MessageSquareText, badge: "Admin" },
   { title: "Funil", url: "/equipa/funil", icon: MessageSquareText, badge: "Admin" },
+  { title: "Códigos de origem", url: "/equipa/codigos", icon: MessageSquareText, badge: "Admin" },
 ];
 
 // ─── Grupos com label ─────────────────────────────────────────────────────────

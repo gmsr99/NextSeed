@@ -46,6 +46,7 @@ const Direitos          = lazyWithReload(() => import("./pages/Direitos"));
 const Forum             = lazyWithReload(() => import("./pages/Forum"));
 const ForumTopic        = lazyWithReload(() => import("./pages/ForumTopic"));
 const ForumModeracao    = lazyWithReload(() => import("./pages/ForumModeracao"));
+const EquipaCodigos     = lazyWithReload(() => import("./pages/EquipaCodigos"));
 const RumoDoAno         = lazyWithReload(() => import("./pages/RumoDoAno"));
 const RumoIndex         = lazyWithReload(() => import("./pages/RumoDoAno").then((m) => ({ default: m.RumoIndex })));
 const LegacyAreasRedirect = lazyWithReload(() => import("./pages/RumoDoAno").then((m) => ({ default: m.LegacyAreasRedirect })));
@@ -293,6 +294,8 @@ function AppRoutes() {
         <Route path="/equipa/retencao" element={<ProtectedRoute><EquipaRetencao /></ProtectedRoute>} />
         {/* I-58: funil até ao 1.º plano (só a equipa) */}
         <Route path="/equipa/funil" element={<ProtectedRoute><EquipaFunil /></ProtectedRoute>} />
+        {/* I-57: códigos de origem por canal (só a equipa) */}
+        <Route path="/equipa/codigos" element={<ProtectedRoute><EquipaCodigos /></ProtectedRoute>} />
         {/* I-55: atalhos curtos da navegação nova (levam aos endereços de sempre) */}
         {ALIASES.map((a) => <Route key={a} path={a} element={<ProtectedRoute><AliasRedirect /></ProtectedRoute>} />)}
         <Route path="*"               element={<NotFound />} />

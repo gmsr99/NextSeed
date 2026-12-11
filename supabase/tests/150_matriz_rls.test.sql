@@ -52,7 +52,11 @@ insert into catalogo (t, classe, equipa_le, membro_ve) values
   -- a linha semeada fica "pendente": só quem a propôs e a equipa a veem
   ('community_events','agenda',true,false),
   -- só a equipa
-  ('billing_events','equipa',true,false), ('fin_lesson_discards','equipa',true,false), ('team_admins','equipa',true,false);
+  ('billing_events','equipa',true,false), ('fin_lesson_discards','equipa',true,false), ('team_admins','equipa',true,false),
+  ('referral_codes','equipa',true,false);
+
+-- Tabelas de migrações ainda não aplicadas nesta base saem do catálogo
+delete from catalogo where to_regclass('public.' || t) is null;
 
 -- 1. Todas as tabelas estão no catálogo e têm RLS ligada
 select pg_temp.check(not exists (
@@ -247,7 +251,7 @@ begin
           get diagnostics n = row_count;
           execute 'reset role';
           -- a equipa pode gerir as inscrições do programa e moderar o fórum e a agenda (por desenho)
-          ok := n = 0 or (papel = 'E' and s.t in ('program_enrollments','community_events','feedback_config'));
+          ok := n = 0 or (papel = 'E' and s.t in ('program_enrollments','community_events','feedback_config','referral_codes'));
           insert into resultado values (s.t, papel, 'update', ok, format('alterou %s', n));
         exception when insufficient_privilege then
           execute 'reset role';
@@ -258,7 +262,7 @@ begin
           execute format('delete from public.%I where (%I)::text = %L', s.t, s.pk, s.id);
           get diagnostics n = row_count;
           execute 'reset role';
-          ok := n = 0 or (papel = 'E' and s.t in ('program_enrollments','community_events'));
+          ok := n = 0 or (papel = 'E' and s.t in ('program_enrollments','community_events','referral_codes'));
           insert into resultado values (s.t, papel, 'delete', ok, format('apagou %s', n));
           if n > 0 then raise exception 'desfazer'; end if;
         exception
@@ -275,7 +279,7 @@ begin
           execute format('insert into public.%I (%s) select %s from copia_%s', s.t, cl, cl, md5(s.t));
           get diagnostics n = row_count;
           execute 'reset role';
-          ok := n = 0 or (papel = 'E' and s.t in ('program_enrollments'));
+          ok := n = 0 or (papel = 'E' and s.t in ('program_enrollments','referral_codes'));
           insert into resultado values (s.t, papel, 'insert', ok, format('inseriu %s', n));
           if n > 0 then raise exception 'desfazer'; end if;
         exception
@@ -288,7 +292,7 @@ begin
           when others then
             execute 'reset role';
             -- outro erro (chave duplicada, restrição) quer dizer que a RLS deixou passar
-            insert into resultado values (s.t, papel, 'insert', papel = 'E' and s.t = 'program_enrollments', 'passou a RLS: ' || sqlstate);
+            insert into resultado values (s.t, papel, 'insert', papel = 'E' and s.t in ('program_enrollments','referral_codes'), 'passou a RLS: ' || sqlstate);
         end;
       end if;
     end loop;
