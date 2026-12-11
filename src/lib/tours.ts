@@ -134,7 +134,7 @@ export const TOURS: TourDef[] = [
       {
         target: "plano-acoes",
         title: "Guardar, imprimir, enviar",
-        body: "Guardem o plano, descarreguem os PDFs (horário + guia de atividades) ou recebam tudo por email, pronto a imprimir.",
+        body: "O botão em destaque é o próximo passo: guardar o plano ou enviá-lo por email. Os PDF (horário e guia de atividades) ficam ao lado; a folha para imprimir está em «Mais».",
       },
     ],
   },
