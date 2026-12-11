@@ -119,6 +119,22 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 202
 | 2026-12-11 | (ver `git log`: "docs(sync): I-57") | SYNC do I-57 | I-57 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
 | 2026-12-11 | (ver `git log`: "Merge: I-57 códigos de origem") | Merge do I-57 | I-57 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
 
+### Noite 6 · M3 · I-56 CRM da equipa
+
+Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 2026, no chat, "noite 6"`. Data de aprovação `2026-12-11`.
+
+- **Backlog (Doc), Missões desta semana, linha I-56, coluna Estado:** `Feito a 11 dez (noite 6), ver Resolvido: migração 058, /equipa/crm (Hoje, Quadro, Lista, ficha, Definições com importação do Sheet), registo rápido, boletim de segunda (modo de teste). Com os dois ajustes do Elton (tipo "marca"; importação do CSV do Sheet tal como está). As 6 decisões da spec continuam para confirmar. Testes: V-193 a V-196`
+- **Resolvido (Doc), "E10 · Comunidade, conteúdos e negócio", linha nova I-56:** o texto da linha I-56 do `RESOLVIDO.md`.
+- **Testes NexSeed (Doc), linhas novas V-193 a V-196:** o texto das linhas do `TESTES.md`.
+- **Doc 04 (RGPD):** a entrada "Contactos de parceiros (I-56)" já está em "Por aplicar" (arrumação de 11 dez); acrescentar no fim: `Marcas e bancos com produtos financeiros para crianças entram em "Não contactar" por omissão, com a nota "sem decisão do Elton".`
+
+#### Sheet de proveniência
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-11 | `dc643949e6` | I-56: CRM da equipa (migração 058, páginas /equipa/crm, importação do Sheet, boletim de segunda) | I-56 (docs/specs/I-56_crm.md) | feat | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-11 | (ver `git log`: "docs(sync): I-56") | SYNC do I-56 | I-56 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-11 | (ver `git log`: "Merge: I-56 CRM da equipa") | Merge do I-56 | I-56 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
+
 ## Aplicado
 
 - **11 dez, aplicado pelo Claude com os conectores Google (Backlog, Testes NexSeed, Missões do Gil e 31 linhas no Sheet, de 2acd1a0 a e3836cd):** a entrada "Noite 5" abaixo. Ficam em "Por aplicar" as entradas do doc 04 e da Política (incluindo a da noite 5).
