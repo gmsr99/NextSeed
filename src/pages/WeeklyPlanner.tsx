@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import { planItemCount } from "@/lib/planItems";
 import FirstPlanInvites from "@/components/onboarding/FirstPlanInvites";
 import { Link, useSearchParams } from "react-router-dom";
 import { GeminiError } from "@/lib/geminiCall";
@@ -201,12 +202,14 @@ export default function WeeklyPlanner() {
 
     const loadExisting = async () => {
       try {
-        const { data: plans } = await supabase
+        const { data: allPlans } = await supabase
           .from("weekly_plans")
-          .select("id, version, generated_at, child_interests, friday_activity, notes, reading_theme, status, weekly_content")
+          .select("id, version, generated_at, child_interests, friday_activity, notes, reading_theme, status, weekly_content, weekly_plan_items(count)")
           .eq("family_id", family.id)
           .eq("week_start", format(weekStart, "yyyy-MM-dd"))
           .order("version", { ascending: false });
+        // T-31: uma versão sem atividades (gravação interrompida) não esconde as outras
+        const plans = (allPlans ?? []).filter((p) => planItemCount(p) > 0);
 
         if (!plans?.length) {
           const defaultInterests: Record<string, string[]> = {};
@@ -689,6 +692,13 @@ export default function WeeklyPlanner() {
       }
     }
 
+    await supabase.from("weekly_plan_items").delete().eq("plan_id", savedPlanId);
+    const itemsToInsert = planItems.map((item) => ({ ...item, plan_id: savedPlanId }));
+    const { error: itemsErr } = await supabase.from("weekly_plan_items").insert(itemsToInsert);
+    if (itemsErr) throw itemsErr;
+
+    // T-31: só depois de as atividades estarem gravadas é que o plano passa a
+    // "guardado" (antes, fechar a app nesse segundo deixava uma versão vazia)
     setPlanId(savedPlanId);
     setPlanVersion(savedVersion);
     setIsNewGeneration(false);
@@ -696,11 +706,6 @@ export default function WeeklyPlanner() {
     removeDraft(family.id, weekKey);
     baselineRef.current = JSON.stringify({ ...draftState, planId: savedPlanId, isNewGeneration: false });
     setRestoredDraft(false);
-
-    await supabase.from("weekly_plan_items").delete().eq("plan_id", savedPlanId);
-    const itemsToInsert = planItems.map((item) => ({ ...item, plan_id: savedPlanId }));
-    const { error: itemsErr } = await supabase.from("weekly_plan_items").insert(itemsToInsert);
-    if (itemsErr) throw itemsErr;
 
     await Promise.all(
       Object.entries(childInterests).map(([childId, interests]) =>

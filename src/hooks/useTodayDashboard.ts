@@ -1,6 +1,7 @@
 // src/hooks/useTodayDashboard.ts
 import { lightWeekChanges } from '@/lib/essentialPlan';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { firstPlanWithItems } from '@/lib/planItems';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { splitWeeklyContent, type ManualWeek } from '@/lib/manualWeek';
@@ -35,14 +36,16 @@ export function useTodayDashboard() {
     enabled: !!family?.id,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data: plan } = await supabase
+      // T-31: a versão mais recente COM atividades (uma gravação interrompida
+      // pode ter deixado uma versão vazia por cima)
+      const { data: plans } = await supabase
         .from('weekly_plans')
-        .select('id, week_start, status, sent_at, weekly_content')
+        .select('id, week_start, status, sent_at, weekly_content, weekly_plan_items(count)')
         .gte('week_start', format(weekStart, 'yyyy-MM-dd'))
         .lte('week_start', format(weekEnd, 'yyyy-MM-dd'))
         .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+        .limit(10);
+      const plan = firstPlanWithItems(plans);
 
       if (!plan) return { plan: null, todayItems: [] as TodayPlanItem[], allItems: [] as TodayPlanItem[], manualWeek: {} as ManualWeek };
 

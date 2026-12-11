@@ -29,6 +29,7 @@ import { useReviewCounts } from "@/hooks/useReviewCounts";
 import { isOptional } from "@/lib/essentialPlan";
 import { useAuth } from "@/contexts/AuthContext";
 import { asJson, type Child } from "@/lib/types";
+import { firstPlanWithItems } from "@/lib/planItems";
 
 interface Props {
   open: boolean;
@@ -87,9 +88,11 @@ export default function WeekCloseDialog({ open, onClose, familyChildren, date, t
     queryKey: ["week-close-items", family?.id, isoDay(monday)],
     enabled: open && !!family,
     queryFn: async () => {
-      const { data: plan } = await supabase
-        .from("weekly_plans").select("id").eq("week_start", isoDay(monday))
-        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      // T-31: a versão mais recente com atividades
+      const { data: plans } = await supabase
+        .from("weekly_plans").select("id, weekly_plan_items(count)").eq("week_start", isoDay(monday))
+        .order("created_at", { ascending: false }).limit(10);
+      const plan = firstPlanWithItems(plans);
       if (!plan) return [];
       const { data } = await supabase.from("weekly_plan_items").select("child_id, discipline, title, completed_at").eq("plan_id", plan.id);
       return data ?? [];
