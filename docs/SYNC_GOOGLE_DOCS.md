@@ -72,6 +72,19 @@ Um commit não pode conter o próprio hash: o commit que preencheu esta linha ("
 - Doc 04, entrada nova: `Semana de experiência (I-58): guarda-se a semana do plano de experiência e o número de gerações do plano (da família), para o teto contra abuso e para o funil da equipa (só agregados). A data de nascimento pode ser aproximada a partir do ano de escolaridade (minimização).`
 - Lista do jurista (Q-04): juntar a Q-23.
 
+### Noite 6 (11–12 dez) · Passo 0
+
+Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Coautoria IA: `Claude Opus 5.5`. Aprovado por: `Elton, 11 dez 2026, no chat, "noite 6"`. Data de aprovação `2026-12-11`.
+
+- **Backlog (Doc):** nada a aplicar. As linhas T-32, I-57 e T-33 já estão no Doc; no `BACKLOG.md` trocaram a nota "Por copiar do Doc" (texto igual ao do Doc).
+- **IDs livres confirmados no arranque:** V-197, Q-26, T-34, I-60, P-51, R-19, B-14.
+- **CI do `main`:** verde. **Produção:** igual ao `main` (`f0914d4b5d`).
+
+#### Sheet de proveniência
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-11 | (ver `git log`: "docs: noite 6, passo 0") | T-32, I-57, T-33 copiadas do Doc para o BACKLOG.md; PROGRESSO_NOITE6 | Noite 6, passo 0 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
+
 ## Aplicado
 
 - **11 dez, aplicado pelo Claude com os conectores Google (Backlog, Testes NexSeed, Missões do Gil e 31 linhas no Sheet, de 2acd1a0 a e3836cd):** a entrada "Noite 5" abaixo. Ficam em "Por aplicar" as entradas do doc 04 e da Política (incluindo a da noite 5).

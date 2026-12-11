@@ -45,8 +45,10 @@ Elton: responde na coluna Resposta, quando puderes. Não tem de ser tudo de uma 
 | ID | Item | Origem e porquê | Imp./Urg. | Esforço | Estado |
 |---|---|---|---|---|---|
 | I-56 | CRM da equipa (B2C): organizações que chegam às famílias, pessoas, oportunidades por fases com critérios, histórico só de leitura, uma regra por resultado que cria a tarefa seguinte (dias úteis, feriados de PT), página Hoje, registo rápido no telemóvel, quadro, ficha com famílias trazidas pelo código de origem (só agregados), boletim de segunda, importação do Sheet "Afiliados e parceiros" em ensaio. As famílias da app não entram | Elton, 11 dez (M3). Sem comissões (A-06). Depende do I-57 (códigos de origem). RGPD: contactos de terceiros, entrada no doc 04 | M/M | L | **Spec escrita a 11 dez** (docs/specs/I-56_crm.md), com 6 decisões para confirmar no fim. Implementação só depois do I-57 (ainda não começado). Migração prevista: 058. Testes previstos: V-193 a V-196 |
+| T-32 | Segurança: auditoria de dados, utilizadores e credenciais; verificação em dois passos para a equipa; cabeçalhos de segurança; procura de segredos no CI | Doc Prompts Antigravity (noite 6 da semana). Tem de estar feito antes de entrarem famílias novas em janeiro | A/A | L | Prompt pronto (noite 6, 11 dez) |
+| I-57 | Códigos de origem por canal: ligação com ?origem= e /r/CÓDIGO, e quantas famílias entram e ativam por código | Doc Prompts Antigravity (noite 4 da semana). Medir o lançamento de janeiro por canal | A/A | M | Prompt pronto (noite 6, 11 dez) |
+| T-33 | Testes em situações diferentes: browsers, ecrãs, tipos de família, datas e falhas, com CI rápido em cada PR e completo todas as noites | Doc Prompts Antigravity (noite 6 da semana) | A/M | L | Prompt pronto (noite 6, 11 dez) |
 
-- **Por copiar do Doc:** T-32, I-57, T-33: estas linhas existem só no Doc do Backlog (arrumado pelo Claude a 11 dez) e ainda não no repositório. Entram aqui, com o texto do Doc, na primeira sessão que as tiver.
 - **Notas do Elton no Testes NexSeed:** com os IDs que a noite 6 criar.
 - **Fecho da semana:** atualizar o TESTES.md, o RESOLVIDO.md e o SYNC com o que a semana fechou.
 
