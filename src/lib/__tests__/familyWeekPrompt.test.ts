@@ -7,10 +7,11 @@ vi.mock("../supabase", () => ({
       invoke: async (_name: string, { body }: { body: { prompt: string } }) => {
         lastPrompt = body.prompt;
         const n = Number(body.prompt.match(/Gera (\d+) atividades/)![1]);
-        const lines = body.prompt.split("\n").filter((l) => /^\d+\. /.test(l)).slice(0, n);
+        const lines = body.prompt.split("\n").filter((l) => /^\d+\. \[B\d+\]/.test(l)).slice(0, n);
         return {
           data: {
             text: JSON.stringify(lines.map((l, i) => ({
+              slot: l.match(/\[(B\d+)\]/)![1],
               title: `Atividade ${i}`,
               description: l.includes("Ep.")
                 ? JSON.stringify({ episode_text: `História ${i}.`, comprehension_question: `Pergunta ${i}?`, discussion_prompt: "E tu?" })
@@ -37,8 +38,8 @@ describe("plano semanal em família (P-10, P-23)", () => {
   it("com duas crianças: modos no pedido, etiquetas e títulos comuns no resultado", async () => {
     const items = await generateWithGemini([child("a", "Ana", "2º ano"), child("b", "Rui", "4º ano")], { a: ["vulcões"] }, "");
     expect(lastPrompt).toContain("## SEMANA EM FAMÍLIA");
-    expect(lastPrompt).toMatch(/Português \| MODO: (COM O ADULTO|SOZINHO)/);
-    expect(lastPrompt).toMatch(/Estudo do Meio \| MODO: EM CONJUNTO/);
+    expect(lastPrompt).toMatch(/Português \(language\) \| MODO: (COM O ADULTO|SOZINHO)/);
+    expect(lastPrompt).toMatch(/Estudo do Meio \(world\) \| MODO: EM CONJUNTO/);
     expect(lastPrompt).toContain("UMA só história para a família");
     expect(lastPrompt).not.toContain("Ana");
 
@@ -61,7 +62,7 @@ describe("plano semanal em família (P-10, P-23)", () => {
     const items = await generateWithGemini([child("a", "Ana", "2º ano"), child("b", "Rui", "4º ano")], {}, "");
     expect(lastPrompt).toContain("**PORTEFÓLIO**");
     // P-06, P-07, P-08: formatos atribuídos, como explicar, episódios curtos
-    expect(lastPrompt).toMatch(/Português \| MODO: (COM O ADULTO|SOZINHO) \| FORMATO: /);
+    expect(lastPrompt).toMatch(/Português \(language\) \| MODO: (COM O ADULTO|SOZINHO) \| FORMATO: /);
     expect(lastPrompt).toContain("Nas atividades SOZINHO(A), o \"Para explicar\"");
     expect(lastPrompt).toContain("no máximo 120 palavras");
     for (const c of ["a", "b"]) {

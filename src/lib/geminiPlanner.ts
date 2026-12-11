@@ -11,6 +11,7 @@ import { preschoolGuidance } from "./methodologyRoles";
 import { applyPortfolioHints, splitPortfolio, withPortfolio, DEFAULT_HINTS } from "./portfolioHints";
 import { applyWeekRoutine, renumberEpisodes, type WeekRoutine } from "./familyRoutine";
 import { dropReadingDay, isOptionalSlot, markOptional, targetMinutes } from "./essentialPlan";
+import { fillMissing, joinBySlot, joinHasIssues, slotId, type AiActivity, type JoinReport } from "./planJoin";
 
 const MODE_LABEL: Record<BlockMode, string> = {
   juntos: "EM CONJUNTO",
@@ -249,7 +250,8 @@ function buildPrompt(
     // P-27: duração pela idade; a tarde é opcional
     const optional = isOptionalSlot(item, essentialRoutine);
     const minutes = item.is_friday_world || item.episode ? "" : optional ? " | SE HOUVER TEMPO" : ` | ~${targetMinutes(item.school_year)} min`;
-    return `${idx + 1}. ${item.child_name} | ${day} | ${item.time_slot} | ${item.discipline_label}${ep}${mode}${format}${minutes}`;
+    // T-26: cada bloco leva um id e a chave da disciplina; a resposta junta-se por eles
+    return `${idx + 1}. [${slotId(idx)}] ${item.child_name} | ${day} | ${item.time_slot} | ${item.discipline_label} (${item.discipline})${ep}${mode}${format}${minutes}`;
   }).join("\n");
 
   const familyWeekSection = hasModes
@@ -378,8 +380,8 @@ ${skeletonSection}
 18. **TEMA DA SEMANA** (campo \`theme\`): no PRIMEIRO objeto, escreve o fio condutor que escolheste, em 8 palavras no máximo (ex.: "Como é que as plantas bebem?"). Nos restantes, \`theme\` fica "".
 
 ## RESPOSTA
-Devolve APENAS um JSON array com exatamente ${skeleton.length} objetos, na mesma ordem:
-[{"title":"...","description":"...","materials":["...","..."],"portfolio":"","theme":""}]`;
+Devolve APENAS um JSON array com exatamente ${skeleton.length} objetos, um por atividade da lista, pela mesma ordem. Cada objeto leva em "slot" o id entre parênteses retos dessa atividade (ex.: "B1") e em "discipline" a chave entre parênteses dessa atividade (ex.: "math"). Não acrescentes objetos só com o tema: o tema vai no campo "theme" do primeiro.
+[{"slot":"B1","discipline":"language","title":"...","description":"...","materials":["...","..."],"portfolio":"","theme":""}]`;
 }
 
 // ─── Chamada ao Gemini (via edge function autenticada) ──────────────────────────
@@ -392,13 +394,16 @@ const PLAN_RESPONSE_SCHEMA = {
   items: {
     type: "OBJECT",
     properties: {
+      slot: { type: "STRING" },
+      discipline: { type: "STRING" },
       title: { type: "STRING" },
       description: { type: "STRING" },
       materials: { type: "ARRAY", items: { type: "STRING" } },
       portfolio: { type: "STRING" },
       theme: { type: "STRING" },
     },
-    required: ["title", "description", "materials"],
+    required: ["slot", "discipline", "title", "description", "materials"],
+    propertyOrdering: ["slot", "discipline", "title", "description", "materials", "portfolio", "theme"],
   },
 };
 
@@ -515,8 +520,7 @@ export async function generateWithGemini(
   /** I-58: segunda-feira da semana, para o servidor contar a geração do plano */
   weekStart: string | null = null,
 ): Promise<GeneratedPlanItem[]> {
-  // O modelo recebe pseudónimos em vez de nomes (P-03). Os ids mantêm-se,
-  // por isso o encaixe das respostas (por posição) não muda.
+  // O modelo recebe pseudónimos em vez de nomes (P-03). Os ids mantêm-se.
   const aiChildren = withAiLabels(children);
   const realNames = children.map((c) => c.name);
   const skeleton = buildSkeleton(aiChildren, routine);
@@ -524,7 +528,7 @@ export async function generateWithGemini(
   const prompt = buildPrompt(aiChildren, skeleton, childInterests, fridayActivity, weeklyReadingTheme, nexseedByYear, gcProgressByChild, gcAllByChild, weeklyContent, familyMethodologies);
 
   // Até 2 tentativas para respostas mal formadas; os limites do Gemini tratam-se em callGemini.
-  let aiContent: { title: string; description: string; materials: string[]; portfolio?: string; theme?: string }[] | null = null;
+  let aiContent: AiActivity[] | null = null;
   let lastError = "erro desconhecido";
 
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -544,21 +548,58 @@ export async function generateWithGemini(
     throw new Error(`Falha ao gerar o plano: ${lastError}`);
   }
 
+  // T-26: junta pelo id do bloco (nunca pela posição); o que falta ou veio
+  // trocado pede-se outra vez, só esses blocos
+  const first = joinBySlot(skeleton, aiContent);
+  const report = first.report;
+  let joined = first.joined;
+  let pedidasDeNovo = 0;
+  if (report.em_falta > 0) {
+    const missing = joined.map((j, i) => (j ? null : slotId(i))).filter((id): id is string => !!id);
+    pedidasDeNovo = missing.length;
+    try {
+      const raw = (await callGemini({
+        prompt: `${prompt}\n\n## SÓ ESTAS ATIVIDADES\nDevolve APENAS as atividades com estes ids (${missing.length}), cada uma com o seu "slot" e a sua "discipline": ${missing.join(", ")}.`,
+        responseSchema: PLAN_RESPONSE_SCHEMA,
+      })) || "[]";
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) joined = fillMissing(skeleton, joined, parsed).joined;
+    } catch {
+      // sem a 2.ª resposta, esses blocos ficam com o nome da disciplina (como antes)
+    }
+  }
+  lastJoinReport = { ...report, pedidas_de_novo: pedidasDeNovo, em_falta_no_fim: joined.filter((j) => !j).length };
+  if (joinHasIssues(report)) {
+    // Só contagens: nada de nomes, títulos ou textos
+    console.warn("[T-26] resposta da IA corrigida ao juntar ao horário", lastJoinReport);
+  }
+
+  const text = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));
   // R-10: 3 a 4 sugestões de portefólio por criança (as da IA, completadas pela app)
   // Tema da semana escolhido pela IA (fica acessível a quem chamou, sem mudar o tipo devolvido)
-  lastWeekTheme = restoreNames(String(aiContent.find((c) => c?.theme?.trim())?.theme ?? ""), realNames).trim().slice(0, 90);
-  const hints = skeleton.map((_, idx) => restoreNames(String(aiContent![idx]?.portfolio ?? ""), realNames));
-  return markOptional(applyPortfolioHints(applyFamilyWeek(unifyFamilyOuting(skeleton.map((s, idx) => ({
-    child_id: s.child_id,
-    day_of_week: s.day_of_week,
-    time_slot: s.time_slot,
-    discipline: s.discipline,
-    title: restoreNames(aiContent[idx]?.title ?? s.discipline_label, realNames),
-    description: restoreNames(aiContent[idx]?.description ?? "", realNames),
-    materials: (aiContent[idx]?.materials ?? []).map((m) => restoreNames(String(m), realNames)),
-    is_friday_world: s.is_friday_world,
-    sort_order: s.sort_order,
-  })))), hints), routine);
+  lastWeekTheme = restoreNames(text(aiContent.find((c) => text(c?.theme).trim())?.theme), realNames).trim().slice(0, 90);
+  const hints = joined.map((a) => restoreNames(text(a?.portfolio), realNames));
+  return markOptional(applyPortfolioHints(applyFamilyWeek(unifyFamilyOuting(skeleton.map((s, idx) => {
+    const a = joined[idx];
+    return {
+      child_id: s.child_id,
+      day_of_week: s.day_of_week,
+      time_slot: s.time_slot,
+      discipline: s.discipline,
+      title: restoreNames(text(a?.title).trim() || s.discipline_label, realNames),
+      description: restoreNames(text(a?.description), realNames),
+      materials: (Array.isArray(a?.materials) ? a!.materials as unknown[] : []).map((m) => restoreNames(String(m), realNames)),
+      is_friday_world: s.is_friday_world,
+      sort_order: s.sort_order,
+    };
+  }))), hints), routine);
+}
+
+export type PlanJoinReport = JoinReport & { pedidas_de_novo: number; em_falta_no_fim: number };
+let lastJoinReport: PlanJoinReport | null = null;
+/** T-26: como correu a junção da última geração (só contagens). */
+export function getLastJoinReport(): PlanJoinReport | null {
+  return lastJoinReport;
 }
 
 /**
