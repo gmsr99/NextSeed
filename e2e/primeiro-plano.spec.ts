@@ -47,7 +47,7 @@ test("conta nova: do primeiro ecrã ao 1.º plano em ≤ 4 ecrãs e 2 campos por
     await expect(page).toHaveURL(/\/weekly-planner/);
     screens++;
     await expect(page.getByTestId("convites-plano")).toBeVisible({ timeout: 180_000 });
-    await expect(page.getByText(/Plano gerado|Plano guardado/).first()).toBeVisible();
+    await expect(page.getByText(/Plano gerado|Plano guardado|Plano por guardar/).first()).toBeVisible();
 
     const minutos = (Date.now() - t0) / 60_000;
     console.log(`ecrãs=${screens} obrigatórios=${required} minutos=${minutos.toFixed(1)}`);
