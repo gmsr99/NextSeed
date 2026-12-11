@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { hasCredentials, login, open } from "./helpers";
+import { chooseChildWithManuals, hasCredentials, login, open } from "./helpers";
 
 test.skip(!hasCredentials, "sem credenciais da conta de demonstração");
 
@@ -10,10 +10,7 @@ const MANUAL = "Manual sem páginas (e2e)";
 test("manual sem páginas: o 1.º tema escolhido continua escolhido ao reabrir (T-24)", async ({ page }) => {
   await login(page);
   await open(page, "/roteiro-anual/calendario", { tour: true });
-  const sel = page.getByRole("combobox", { name: "Criança" });
-  await sel.click();
-  const first = page.getByRole("option").filter({ hasNotText: "A família" }).first();
-  await first.click();
+  await chooseChildWithManuals(page);
 
   // restos de uma volta anterior que falhou a meio
   const remove = page.getByRole("button", { name: `Retirar ${MANUAL}` });
