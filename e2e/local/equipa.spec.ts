@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { autoDismissOverlays, open } from "../helpers";
+import { autoDismissOverlays, skipTours, open } from "../helpers";
 
 // Testes com o papel de EQUIPA verdadeiro, contra o Supabase LOCAL do CI
 // (scripts/e2e-local/setup.mjs): utilizador de equipa e família fictícios,
@@ -8,6 +8,7 @@ test.skip(process.env.E2E_LOCAL !== "1", "só no CI, com o Supabase local");
 test.describe.configure({ mode: "serial" });
 
 async function entrar(page: Page, email: string, password: string) {
+  await skipTours(page);
   await autoDismissOverlays(page);
   await page.goto("/login");
   await page.locator("#login-email").fill(email);
@@ -53,8 +54,13 @@ test("Fórum fase B: pesquisa sem acentos e 'Já se falou disto?', com a RLS rea
   // limpar primeiro: enquanto a nova pesquisa chega, o ecrã mostra a anterior
   await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("");
   await expect(page.getByTestId("forum-resultado")).toHaveCount(0);
-  await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("setembro");
-  await expect(page.getByTestId("forum-resultado")).toContainText("numa resposta", { timeout: 20_000 });
+  // T-28: às vezes a 1.ª pesquisa chega antes de a resposta do teste anterior
+  // estar indexada; repete a pesquisa em vez de esperar pela mesma
+  await expect(async () => {
+    await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("");
+    await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("setembro");
+    await expect(page.getByTestId("forum-resultado")).toContainText("numa resposta", { timeout: 5_000 });
+  }).toPass({ timeout: 40_000 });
   await page.getByRole("searchbox", { name: "Procurar no Fórum" }).fill("");
   await page.getByRole("button", { name: "Abrir conversa" }).click();
   await page.getByRole("dialog").getByLabel("Título").fill("Férias de verão com crianças pequenas");
