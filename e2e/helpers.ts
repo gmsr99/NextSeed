@@ -23,6 +23,21 @@ export async function login(page: Page) {
   await page.waitForLoadState("networkidle");
 }
 
+/** T-28: dá todas as visitas guiadas como vistas antes de a app arrancar, para
+ *  não abrirem por cima dos testes (no CI, o "Sair" às vezes nunca chegava a
+ *  ser clicado e o teste esgotava os 120 s). Só para testes que não testam as
+ *  visitas. As chaves são as de src/lib/tours.ts. */
+export async function skipTours(page: Page) {
+  await page.addInitScript(() => {
+    const ids = ["boas-vindas", "planeador", "plano-gerado", "diario", "rumo"];
+    const all = JSON.stringify(Object.fromEntries(ids.map((id) => [id, "2026-01-01T00:00:00.000Z"])));
+    const original = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key: string) {
+      return key.startsWith("nexseed_tours_seen:") ? all : original.call(this, key);
+    };
+  });
+}
+
 /** Fecha a visita guiada se ela aparecer nos próximos segundos (páginas
  *  abertas por um link, em vez de por `open`). T-28. */
 export async function closeTourIfShown(page: Page, timeout = 8_000) {

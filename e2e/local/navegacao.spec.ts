@@ -1,10 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
-import { autoDismissOverlays, closeTourIfShown, open } from "../helpers";
+import { autoDismissOverlays, skipTours, closeTourIfShown, open } from "../helpers";
 
 // I-55 · Navegação nova com o papel de equipa verdadeiro (Supabase local do CI).
 test.skip(process.env.E2E_LOCAL !== "1", "só no CI, com o Supabase local");
 
 async function equipa(page: Page) {
+  await skipTours(page);
   await autoDismissOverlays(page);
   await page.goto("/login");
   await page.locator("#login-email").fill(process.env.E2E_EMAIL!);
