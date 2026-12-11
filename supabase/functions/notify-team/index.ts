@@ -1,5 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { withCors } from "../_shared/cors.ts";
+import { createRateLimiter } from "../_shared/rateLimit.ts";
+
+// T-32: limite de pedidos por pessoa (em memória de cada instância)
+const limiter = createRateLimiter(10, 60_000);
 
 // Notifica a equipa (email via Resend) sobre eventos de feedback urgentes:
 //   - Instrumento A: alerta de fricção (falhou o 1.º plano na 1.ª semana)
@@ -42,7 +47,7 @@ function renderValue(value: unknown): string {
   return esc(JSON.stringify(value));
 }
 
-serve(async (req) => {
+serve(withCors(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -63,6 +68,9 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
     }
 
+    if (!limiter.take(user.id)) {
+      return new Response(JSON.stringify({ error: "Muitos pedidos seguidos." }), { status: 429, headers: corsHeaders });
+    }
     const body = await req.json().catch(() => ({}));
     const submissionId = typeof body?.submissionId === "string" ? body.submissionId : null;
     if (!submissionId) {
@@ -103,7 +111,7 @@ serve(async (req) => {
     if (shot?.screenshot_path) {
       const { data: signed } = await admin.storage
         .from("feedback-screenshots")
-        .createSignedUrl(shot.screenshot_path, 604800); // 7 dias
+        .createSignedUrl(shot.screenshot_path, 86400); // T-32: 24 h (era 7 dias)
       screenshotUrl = signed?.signedUrl ?? null;
     }
 
@@ -162,9 +170,10 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ error: (e as Error).message }), {
+    console.error("notify-team: erro");
+    return new Response(JSON.stringify({ error: "Não foi possível avisar a equipa agora." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}));

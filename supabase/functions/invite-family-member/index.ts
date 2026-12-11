@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { withCors } from "../_shared/cors.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
 const FROM_EMAIL = Deno.env.get("FROM_EMAIL") ?? "geral@nexseed.pt";
@@ -13,7 +14,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-serve(async (req) => {
+serve(withCors(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -110,7 +111,7 @@ serve(async (req) => {
     });
 
     if (linkErr || !linkData?.properties?.action_link) {
-      console.error("generateLink:", linkErr?.status, linkErr?.message);
+      console.error("generateLink:", linkErr?.status ?? "sem link");
       // Conta que já existe: o convite por link não serve; a pessoa entra e aceita na app
       const exists = /already|registered|exists/i.test(linkErr?.message ?? "");
       return new Response(
@@ -157,7 +158,7 @@ serve(async (req) => {
     });
 
     if (!res.ok) {
-      console.error("Resend", res.status, (await res.text()).slice(0, 300));
+      console.error("Resend", res.status);
       return new Response(JSON.stringify({ error: "O email do convite não saiu. Tentem outra vez daqui a pouco." }), { status: 502, headers: corsHeaders });
     }
 
@@ -167,10 +168,10 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    console.error("invite-family-member:", String((e as Error)?.message ?? e));
+    console.error("invite-family-member: erro");
     return new Response(JSON.stringify({ error: "Não foi possível enviar o convite. Tentem outra vez daqui a pouco." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}));

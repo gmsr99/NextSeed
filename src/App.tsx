@@ -15,6 +15,8 @@ import CookieBanner from "@/components/CookieBanner";
 import HelpMenu from "@/components/help/HelpMenu";
 import TourOverlay from "@/components/tour/TourOverlay";
 import { lazyWithReload, isChunkLoadError, reloadForNewVersion } from "@/lib/chunkReload";
+import TeamMfaGate from "@/components/security/TeamMfaGate";
+import { isMfaRoute } from "@/lib/mfa";
 import { AliasRedirect, CutRoute } from "@/components/nav/NavRoutes";
 import { ALIASES } from "@/lib/navV2";
 
@@ -216,6 +218,8 @@ function SpaceGuard({ children }: { children: React.ReactNode }) {
   if (!entered && location.pathname === "/" && entrySpace(spaces, spaces.lastSpace) === "financinhas") {
     return <Navigate to="/financinhas" replace />;
   }
+  // T-32: segundo passo da equipa (só quando app_config.team_mfa_required)
+  if (isMfaRoute(location.pathname)) return <TeamMfaGate>{children}</TeamMfaGate>;
   return <>{children}</>;
 }
 

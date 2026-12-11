@@ -52,3 +52,6 @@ playwright-report/
 # Stripe: valores dos preços (I-04). Só o exemplo, com zeros, vai para o git
 stripe.config.local.json
 e2e-logs/
+
+# Detalhe dos achados de segurança (T-32): nunca no repositório público
+docs/privado/

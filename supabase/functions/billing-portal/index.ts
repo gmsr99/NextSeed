@@ -3,13 +3,14 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17";
 import { callerFromJwt, corsHeaders, json, mayUseBilling, MSG, siteUrl, stripeKey } from "../_shared/billingAccess.ts";
 import { createRateLimiter } from "../_shared/rateLimit.ts";
+import { withCors } from "../_shared/cors.ts";
 
 // I-04 · Devolve a URL do Customer Portal do Stripe da família (mudar cartão,
 // ver recibos, cancelar). verify_jwt=true; só o responsável da conta.
 
 const limiter = createRateLimiter(10, 60_000);
 
-Deno.serve(async (req) => {
+Deno.serve(withCors(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: MSG.generic }, 405);
 
@@ -42,4 +43,4 @@ Deno.serve(async (req) => {
     console.error("billing-portal:", (e as { type?: string })?.type ?? "erro");
     return json({ error: MSG.generic }, 502);
   }
-});
+}));

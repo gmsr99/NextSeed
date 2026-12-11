@@ -29,6 +29,32 @@ jobs:
       # da produção (sem dados): scripts/db-test/
       - run: npm run db:test -- $(ls supabase/migrations/*.sql | awk -F/ '$NF >= "043"')
 
+  # T-32: segredos em todo o histórico (gitleaks) e dependências com alertas
+  # altos ou críticos (npm audit, com exceções com prazo em
+  # scripts/audit-allowlist.json). Qualquer um dos dois faz falhar o build.
+  seguranca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: gitleaks (todo o histórico)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -sSL -o gl.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gl.tgz" | sha256sum -c -
+          tar xzf gl.tgz gitleaks && rm gl.tgz
+          ./gitleaks git --log-opts="--all" --redact --no-banner .
+      - name: npm audit (alto ou crítico)
+        run: node scripts/audit-gate.mjs
+
   # Motor do Safari (WebKit), em Linux: no Mac da equipa o WebKit do Playwright
   # não clica (8 dez). Testa o site publicado (nexseed.pt). Sem segredos corre
   # só o público; com os segredos E2E_EMAIL e E2E_PASSWORD (conta de

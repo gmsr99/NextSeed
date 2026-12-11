@@ -74,7 +74,27 @@ function currentScreen(): string {
   }
 }
 
-function send(event: AnalyticsEvent, props: Record<string, unknown>) {
+const EMAIL_RE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+const MAX_STRING = 60;
+
+/**
+ * T-32: os eventos só levam valores curtos e sem dados pessoais. Fica de fora
+ * qualquer texto com um email ou mais comprido do que 60 caracteres (texto
+ * livre), e tudo o que não é número, booleano ou texto curto (objetos, listas).
+ */
+export function sanitizeProps(props: Record<string, unknown>): Record<string, string | number | boolean | null> {
+  const out: Record<string, string | number | boolean | null> = {};
+  for (const [k, v] of Object.entries(props ?? {})) {
+    if (!/^[a-z0-9_]{1,40}$/i.test(k)) continue;
+    if (v === null || typeof v === "boolean") out[k] = v;
+    else if (typeof v === "number") { if (Number.isFinite(v)) out[k] = v; }
+    else if (typeof v === "string") { if (v.length <= MAX_STRING && !EMAIL_RE.test(v)) out[k] = v; }
+  }
+  return out;
+}
+
+function send(event: AnalyticsEvent, rawProps: Record<string, unknown>) {
+  const props = sanitizeProps(rawProps);
   if (!context) {
     buffer.push({ event, props });
     return;
