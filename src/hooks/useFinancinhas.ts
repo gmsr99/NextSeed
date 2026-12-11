@@ -148,7 +148,7 @@ export function useFinancinhas() {
 
   /** Confirmar sobe o nível (nunca o faz descer); descartar só fecha o sinal. */
   const resolveSignal = useMutation({
-    mutationFn: async ({ signal, confirm, date, note }: { signal: FinSignal; confirm: boolean; date: string; note?: string }) => {
+    mutationFn: async ({ signal, confirm, date, note, via }: { signal: FinSignal; confirm: boolean; date: string; note?: string; via?: "nota" }) => {
       const { error } = await supabase.from("fin_signals")
         .update({ status: confirm ? "confirmado" : "descartado", resolved_on: date })
         .eq("id", signal.id);
@@ -162,7 +162,7 @@ export function useFinancinhas() {
         });
         if (eErr) throw eErr;
       }
-      track("financinhas_signal_resolved", { confirmed: confirm, origin: signal.origin });
+      track("financinhas_signal_resolved", { confirmed: confirm, origin: signal.origin, ...(via ? { via } : {}) });
     },
     onSuccess: invalidate,
   });

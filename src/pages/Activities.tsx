@@ -24,11 +24,23 @@ import { withObservations } from "@/lib/activityAreas";
 import { saveSummary } from "@/lib/activityMulti";
 import { disciplinesForChildren, planDisciplineForChild } from "@/lib/childDisciplines";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useSpaces } from "@/contexts/SpacesContext";
+import { useFinancinhas } from "@/hooks/useFinancinhas";
+import { currentLevels } from "@/lib/financinhas/levels";
+import { proposeSignalsForNote } from "@/lib/financinhas/noteSignals";
+import NoteSignalsDialog, { type NoteSignalGroup } from "@/components/financinhas/NoteSignalsDialog";
+import { track } from "@/lib/analytics";
 
 
 const Activities = () => {
   const { children } = useChildren();
   const { createActivities } = useActivities();
+  // I-23: ponte para a Financinhas (só quando a família a usa)
+  const { financinhas: finOn } = useSpaces();
+  const { data: finData, resolveSignal } = useFinancinhas();
+  const [signalGroups, setSignalGroups] = useState<NoteSignalGroup[]>([]);
+  const [signalDate, setSignalDate] = useState("");
+  const [signalNote, setSignalNote] = useState("");
 
   // R-18: uma ou várias crianças (com uma só criança, escolhe-se como antes)
   const [childIds, setChildIds] = useState<string[]>([]);
@@ -133,6 +145,22 @@ const Activities = () => {
         return;
       }
       const extrasMissing = results.some((r) => r.extrasSaved === false);
+      // I-23: o registo parece descrever um sinal "o que observar"? Só propõe.
+      if (finOn && finData.available && finData.signals.some((x) => x.status === "pendente")) {
+        const note = [title, description, observations].join("\n");
+        const groups = childIds.flatMap((cid) => {
+          const proposals = proposeSignalsForNote(note, cid, finData.signals);
+          if (!proposals.length) return [];
+          const levels = currentLevels(finData.events.filter((e) => e.child_id === cid));
+          return [{ childName: nameOf(cid), levels, proposals }];
+        });
+        if (groups.length) {
+          setSignalDate(format(date, "yyyy-MM-dd"));
+          setSignalNote(`Do Diário: ${title.trim()}`);
+          setSignalGroups(groups);
+          track("financinhas_note_signals_proposed", { count: groups.reduce((n, g) => n + g.proposals.length, 0) });
+        }
+      }
       setSaved(true);
       toast(extrasMissing
         ? { title: summary.title, description: "As outras áreas ficam disponíveis depois de uma atualização da base de dados; guardámos a principal." }
@@ -359,6 +387,17 @@ const Activities = () => {
           </CardContent>
         </Card>
       </motion.div>
+      {signalGroups.length > 0 && (
+        <NoteSignalsDialog
+          open
+          onOpenChange={(o) => { if (!o) setSignalGroups([]); }}
+          groups={signalGroups}
+          busy={resolveSignal.isPending}
+          onConfirm={async (signal) => {
+            await resolveSignal.mutateAsync({ signal, confirm: true, date: signalDate, note: signalNote, via: "nota" });
+          }}
+        />
+      )}
     </AppLayout>
   );
 };

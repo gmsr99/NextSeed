@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { FALLBACK_MODELS, GEMINI_MODEL, failureStatus, runGeminiChain } from "../_shared/geminiChain.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 // Proxy autenticado para a API Gemini.
@@ -9,11 +10,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // Suporta `responseSchema` (structured output do Gemini) e `temperature` opcionais
 // no corpo, para o chamador garantir o formato exato da resposta.
 
-const GEMINI_MODEL = "gemini-2.5-flash";
-// P-37 (30 nov): quando o Flash recusa por limite (429) ou está ocupado (503),
-// tenta o Flash-Lite, que tem quota própria. Melhor uma atividade um pouco mais
-// simples do que a família ficar sem conseguir regenerar.
-const FALLBACK_MODEL = "gemini-2.5-flash-lite";
+// Modelo e recurso (P-37, T-30): supabase/functions/_shared/geminiChain.ts
 const MAX_PROMPT_CHARS = 80_000;
 // T-18 (3 dez): pedidos à IA por família e por dia (plano, regenerações e
 // Financinhas). Protege a quota do Gemini de todas as famílias.
@@ -137,33 +134,39 @@ Deno.serve(async (req) => {
     generationConfig.responseSchema = responseSchema;
   }
 
-  try {
-    const busy = (r: Response) => r.status === 429 || r.status === 503;
-    // Ordem: Flash (chave 1, chave 2), depois Flash-Lite (chave 1, chave 2)
-    const tries: [string, string][] = [[key1, GEMINI_MODEL]];
-    if (key2) tries.push([key2, GEMINI_MODEL]);
-    tries.push([key1, FALLBACK_MODEL]);
-    if (key2) tries.push([key2, FALLBACK_MODEL]);
-    let res = await callGemini(key1, prompt, generationConfig);
-    for (const [key, model] of tries.slice(1)) {
-      if (!busy(res)) break;
-      await res.body?.cancel();
-      res = await callGemini(key, prompt, generationConfig, model);
+  // T-30: diagnóstico pequeno (só com login e dentro da quota diária): que
+  // modelos respondem agora com a chave 1. Não usa o texto do pedido.
+  if (purpose === "diagnostico") {
+    const out: Record<string, number> = {};
+    for (const m of [GEMINI_MODEL, ...FALLBACK_MODELS]) {
+      const r = await callGemini(key1, 'Responde só com o JSON {"ok": true}', { responseMimeType: "application/json" }, m);
+      out[m] = r.status;
+      await r.body?.cancel();
     }
+    return json({ modelos: out }, 200);
+  }
+
+  try {
+    const { res, model: used, tried } = await runGeminiChain({
+      key1, key2, config: generationConfig,
+      call: (key, model, config) => callGemini(key, prompt, config, model),
+      log: (m) => console.warn(m),
+    });
     if (!res.ok) {
       const raw = await res.text();
       // O Gemini diz quanto esperar ("retryDelay": "37s") quando o limite é por minuto
       const retry = Number(raw.match(/"retryDelay":\s*"(\d+(?:\.\d+)?)s"/)?.[1] ?? NaN);
-      const code = res.status === 429 ? "quota" : res.status === 503 || res.status >= 500 ? "busy" : "other";
+      const st = failureStatus(res.status, tried);
+      const code = st === 429 ? "quota" : st === 503 || st >= 500 ? "busy" : "other";
       const status = code === "quota" ? 429 : code === "busy" ? 503 : 502;
-      console.error("Gemini", res.status, raw.slice(0, 300));
+      console.error("Gemini", res.status, tried.join(" "), raw.slice(0, 300));
       return json({
         error: `Gemini ${res.status}`, code,
         ...(Number.isFinite(retry) ? { retryAfter: retry } : {}),
       }, status);
     }
     const data = await res.json();
-    return json({ text: extractText(data) }, 200);
+    return json({ text: extractText(data), model: used }, 200);
   } catch (e) {
     console.error("Falha ao contactar o Gemini:", String((e as Error)?.message ?? e));
     return json({ error: "Não foi possível contactar o assistente. Tentem outra vez daqui a pouco.", code: "busy" }, 503);
