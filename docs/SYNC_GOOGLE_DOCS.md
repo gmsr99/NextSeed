@@ -85,6 +85,24 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Coautoria IA: `Claude Opus 5.5`.
 |---|---|---|---|---|---|
 | 2026-12-11 | (ver `git log`: "docs: noite 6, passo 0") | T-32, I-57, T-33 copiadas do Doc para o BACKLOG.md; PROGRESSO_NOITE6 | Noite 6, passo 0 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
 
+### Noite 6 · M1 · T-32 Segurança
+
+Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 2026, no chat, "noite 6"`. Data de aprovação `2026-12-11`.
+
+- **Backlog (Doc), Missões desta semana, linha T-32, coluna Estado:** `Feito a 11 dez (noite 6), ver Resolvido e docs/SEGURANCA.md: 0 críticos, 3 altos e 5 médios corrigidos (migração 059). Falta: Elton e Andrea ligarem os dois passos (Definições) e pedirem para ligar a regra da equipa; CSP passa a obrigatória depois de verificada; recomendações do Auth para o Gil. Teste: V-201`
+- **Backlog (Doc), missão "Qualidade técnica e telemóvel", linha nova:** `| T-34 | Versões maiores de dependências com alertas: react-router 7, vite 6+, vitest 4+ | T-32 (11 dez): npm audit ficou com 4 alertas que só se resolvem com versões maiores, aceites até 31 jan 2027; depois o CI volta a falhar | M/M | M | Por fazer (antes de 31 jan 2027) |`
+- **Resolvido (Doc), "Qualidade técnica (sem impacto visível)", linha nova T-32:** o texto da linha T-32 do `RESOLVIDO.md`.
+- **Testes NexSeed (Doc), linha nova V-201:** o texto da linha V-201 do `TESTES.md` (verificação em dois passos em Definições).
+- **Missões do Gil (Doc), entrada nova "T-32 · Segurança (11 dez)":** `1) Token da Vercel: o da Keychain dá 403; criar um novo (para confirmar deploys e listar os nomes das variáveis). 2) Auth: decidir as recomendações de docs/SEGURANCA.md (palavra-passe com 8+, HIBP, reautenticação, CAPTCHA antes de janeiro, sessões da equipa). 3) HSTS includeSubDomains: confirmar que todos os subdomínios de nexseed.pt têm HTTPS. 4) Confirmar os segredos E2E_EMAIL e E2E_PASSWORD no GitHub (CI noturno). Motivo: o agente não muda definições do Auth, da Vercel nem do GitHub.`
+- **Doc 04 (RGPD), para o Elton colar quando rever:** `Segurança (T-32, 11 dez): RLS testada automaticamente em todas as tabelas; a exportação cobre todas as tabelas com dados da família (um teste falha se faltar alguma) e filtra sempre pela família de quem pede; apagar a conta apaga em cascata tudo o que é da família, ficando anónimos só os eventos de uso, os tópicos do Fórum, as denúncias e os eventos públicos da Agenda; as fotos sobem sem a localização (EXIF); verificação em dois passos disponível e obrigatória para a equipa quando ligada. Plano de resposta a violações (CNPD em 72 h) em docs/SEGURANCA.md.`
+
+#### Sheet de proveniência
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-11 | `509af35560` | T-32: auditoria e reforço de segurança (RLS, edge functions, fotos, dois passos, cabeçalhos, CI) | T-32 (docs/SEGURANCA.md) | feat | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-11 | (ver `git log`: "docs: T-32 no backlog, resolvido, testes e SYNC") | Documentos do T-32 | T-32 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-11 | (ver `git log`: "Merge: T-32 segurança") | Merge do T-32 | T-32 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
+
 ## Aplicado
 
 - **11 dez, aplicado pelo Claude com os conectores Google (Backlog, Testes NexSeed, Missões do Gil e 31 linhas no Sheet, de 2acd1a0 a e3836cd):** a entrada "Noite 5" abaixo. Ficam em "Por aplicar" as entradas do doc 04 e da Política (incluindo a da noite 5).

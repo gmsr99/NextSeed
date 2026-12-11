@@ -3,6 +3,9 @@
 
 O que falta fazer está em `BACKLOG.md`. Este ficheiro descreve o que **existe**.
 
+## Noite 6 (11–12 dez)
+- **Segurança (T-32):** auditoria em `docs/SEGURANCA.md` (detalhe em `docs/privado/`, fora do git). Testes de BD novos: `150_matriz_rls` (todas as tabelas × 5 papéis × 4 operações), `160_apagamento_cascata`, `170_dois_passos`. Edge functions com CORS só para nexseed.pt e pré-visualizações (`_shared/cors.ts`), limites de pedidos e erros genéricos; export com lista partilhada (`_shared/exportTables.ts`). Fotos sem EXIF em todos os caminhos. Migração **059** (`app_config.team_mfa_required`, desligada; `is_team_admin()` com aal2; limites do bucket das fotos). Verificação em dois passos em Definições. Cabeçalhos de segurança no `vercel.json` (CSP em Report-Only). CI: job `seguranca` (gitleaks + `scripts/audit-gate.mjs`).
+
 ## Noite 5 (11 dez)
 - **IA do plano (T-30):** o modelo de recurso `gemini-2.5-flash-lite` deixou de existir (404), por isso, com o Flash ocupado, o plano saía com as atividades-base. `generate-weekly-plan` publicada a 11 dez com uma lista de recurso (`supabase/functions/_shared/geminiChain.ts`): nova tentativa do Flash após 1,5 s; `gemini-flash-lite-latest`, `gemini-2.5-flash-lite`, `gemini-flash-latest` (404 ou 400 passa ao seguinte); 503 à app se tudo falhar. A resposta diz o `model`; `purpose: "diagnostico"` diz que modelos respondem.
 - **Guardar o plano (T-31):** "Plano guardado" só depois de as atividades estarem gravadas; a app lê a versão mais recente **com atividades** (`src/lib/planItems.ts`, `weekly_plan_items(count)`) no Planeador, Início, Diário, fecho da semana e semana da criança. 2 versões vazias na produção, ambas da família de demonstração (ficam, sem efeito).
