@@ -1,6 +1,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { deleteAccount, GENERIC_ERROR_MESSAGE, StripeCancelError, STRIPE_ERROR_MESSAGE } from "../_shared/accountDeletion.ts";
+import { withCors } from "../_shared/cors.ts";
+import { createRateLimiter } from "../_shared/rateLimit.ts";
+
+// T-32: limite de pedidos por pessoa (em memória de cada instância)
+const limiter = createRateLimiter(3, 60_000);
 
 // Eliminação de conta RGPD-completa (FASE 4.5).
 // - Dono da família: apaga ficheiros do Storage (fotos de atividades da família
@@ -57,7 +62,7 @@ async function deleteUserOrThrow(admin: Admin, uid: string) {
   if (error) throw new Error(error.message ?? String(error));
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCors(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método não permitido" }, 405);
 
@@ -70,6 +75,8 @@ Deno.serve(async (req) => {
   });
   const { data: { user }, error: userErr } = await userClient.auth.getUser();
   if (userErr || !user) return json({ error: "Sessão inválida" }, 401);
+
+  if (!limiter.take(user.id)) return json({ error: "Muitos pedidos seguidos. Tentem daqui a um minuto." }, 429);
 
   // Cliente service role — operações administrativas
   const admin: Admin = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -101,7 +108,7 @@ Deno.serve(async (req) => {
       console.error("delete-family-account: stripe");
       return json({ error: STRIPE_ERROR_MESSAGE }, 502);
     }
-    console.error("delete-family-account:", (e as Error)?.message ?? e);
+    console.error("delete-family-account: erro");
     return json({ error: GENERIC_ERROR_MESSAGE }, 500);
   }
-});
+}));

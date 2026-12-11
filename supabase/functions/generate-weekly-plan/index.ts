@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { FALLBACK_MODELS, GEMINI_MODEL, failureStatus, runGeminiChain } from "../_shared/geminiChain.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { withCors } from "../_shared/cors.ts";
 
 // Proxy autenticado para a API Gemini.
 // O cliente (src/lib/geminiPlanner.ts e CreativeEngine.tsx) constrói o prompt e
@@ -50,7 +51,7 @@ function extractText(data: unknown): string {
   return responsePart?.text ?? "[]";
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCors(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método não permitido" }, 405);
 
@@ -171,4 +172,4 @@ Deno.serve(async (req) => {
     console.error("Falha ao contactar o Gemini:", String((e as Error)?.message ?? e));
     return json({ error: "Não foi possível contactar o assistente. Tentem outra vez daqui a pouco.", code: "busy" }, 503);
   }
-});
+}));

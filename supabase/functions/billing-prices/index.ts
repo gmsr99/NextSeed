@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17";
 import { corsHeaders, json, MSG, stripeKey } from "../_shared/billingAccess.ts";
 import { ALL_LOOKUP_KEYS, parseLookupKey } from "../_shared/billing.ts";
+import { withCors } from "../_shared/cors.ts";
 
 // I-04 · Preços ativos do plano Família, lidos do Stripe (os valores não estão
 // no repositório). verify_jwt=true; cache curta em memória (5 min).
@@ -18,7 +19,7 @@ interface PriceOut {
 const TTL_MS = 5 * 60_000;
 let cache: { at: number; prices: PriceOut[] } | null = null;
 
-Deno.serve(async (req) => {
+Deno.serve(withCors(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST" && req.method !== "GET") return json({ error: MSG.generic }, 405);
 
@@ -48,4 +49,4 @@ Deno.serve(async (req) => {
     console.error("billing-prices:", (e as { type?: string })?.type ?? "erro");
     return json({ configured: true, prices: [], error: MSG.generic }, 200);
   }
-});
+}));

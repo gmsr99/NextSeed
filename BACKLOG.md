@@ -1,6 +1,6 @@
 # NexSeed: backlog de produto e desenvolvimento
 
-Última atualização: 11 de dezembro de 2026
+Última atualização: 11 de dezembro de 2026 (noite 6)
 
 Espelho em Google Docs: [NexSeed | Backlog](https://docs.google.com/document/d/1wXtLr3gHcJ5vKpuQ9a0mkORafchokye2dOJDw0dN_Cw/edit). Este ficheiro e o Doc têm o mesmo conteúdo; ver as regras de sincronização em `CLAUDE.md`.
 
@@ -45,7 +45,7 @@ Elton: responde na coluna Resposta, quando puderes. Não tem de ser tudo de uma 
 | ID | Item | Origem e porquê | Imp./Urg. | Esforço | Estado |
 |---|---|---|---|---|---|
 | I-56 | CRM da equipa (B2C): organizações que chegam às famílias, pessoas, oportunidades por fases com critérios, histórico só de leitura, uma regra por resultado que cria a tarefa seguinte (dias úteis, feriados de PT), página Hoje, registo rápido no telemóvel, quadro, ficha com famílias trazidas pelo código de origem (só agregados), boletim de segunda, importação do Sheet "Afiliados e parceiros" em ensaio. As famílias da app não entram | Elton, 11 dez (M3). Sem comissões (A-06). Depende do I-57 (códigos de origem). RGPD: contactos de terceiros, entrada no doc 04 | M/M | L | **Spec escrita a 11 dez** (docs/specs/I-56_crm.md), com 6 decisões para confirmar no fim. Implementação só depois do I-57 (ainda não começado). Migração prevista: 058. Testes previstos: V-193 a V-196 |
-| T-32 | Segurança: auditoria de dados, utilizadores e credenciais; verificação em dois passos para a equipa; cabeçalhos de segurança; procura de segredos no CI | Doc Prompts Antigravity (noite 6 da semana). Tem de estar feito antes de entrarem famílias novas em janeiro | A/A | L | Prompt pronto (noite 6, 11 dez) |
+| T-32 | Segurança: auditoria de dados, utilizadores e credenciais; verificação em dois passos para a equipa; cabeçalhos de segurança; procura de segredos no CI | Doc Prompts Antigravity (noite 6 da semana). Tem de estar feito antes de entrarem famílias novas em janeiro | A/A | L | **Feito a 11 dez (noite 6)**, ver RESOLVIDO e `docs/SEGURANCA.md`: 0 críticos, 3 altos e 5 médios corrigidos (migração 059). Falta: Elton e Andrea ligarem os dois passos (Definições) e pedirem para ligar a regra da equipa; CSP passa a obrigatória depois de verificada; recomendações do Auth para o Gil. Teste: V-201 |
 | I-57 | Códigos de origem por canal: ligação com ?origem= e /r/CÓDIGO, e quantas famílias entram e ativam por código | Doc Prompts Antigravity (noite 4 da semana). Medir o lançamento de janeiro por canal | A/A | M | Prompt pronto (noite 6, 11 dez) |
 | T-33 | Testes em situações diferentes: browsers, ecrãs, tipos de família, datas e falhas, com CI rápido em cada PR e completo todas as noites | Doc Prompts Antigravity (noite 6 da semana) | A/M | L | Prompt pronto (noite 6, 11 dez) |
 
@@ -136,6 +136,7 @@ Elton: responde na coluna Resposta, quando puderes. Não tem de ser tudo de uma 
 | T-01 | Auditoria em telemóvel real: câmara, botões, PWA | Auditoria (FASE 3.5) | M/M | S | Aguarda Elton |
 | T-13 | Selo mensal de novembro: tag anotada `selo-2026-11` no `main` e `git bundle` completo no Drive (pasta Proveniência do código) | CLAUDE.md (proveniência). Pedido do Elton, 29 nov: "não percas de vista" | A/A | S | Feito a 3 dez: tag `selo-2026-11` no commit `51350ea` (último de novembro no `main`), no GitHub. Bundle completo verificado em `Desktop/Projetos/NexSeed App/Proveniencia/`: falta copiá-lo para a pasta Proveniência do Drive (só de leitura). Nome do ficheiro: `NexSeed_selo-2026-11_2026-12-03.bundle`. |
 | T-05 | Confirmar que as migrações locais correspondem à produção | Auditoria | M/B | S | Em pausa (depende de B-04) |
+| T-34 | Versões maiores de dependências com alertas: react-router 7, vite 6+, vitest 4+ | T-32 (11 dez): `npm audit` ficou com 4 alertas que só se resolvem com versões maiores, aceites até 31 jan 2027 em `scripts/audit-allowlist.json`; depois o CI volta a falhar | M/M | M | Por fazer (antes de 31 jan 2027) |
 
 ## Ideias sem data
 

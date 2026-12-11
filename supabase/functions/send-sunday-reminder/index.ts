@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { fetchAll, isServiceCaller, forumLine } from "./lib.ts";
 import { nexseedRecipients, spacesByUser, type MemberForEmail, type SpacesRow } from "../_shared/spaces.ts";
+import { withCors } from "../_shared/cors.ts";
 
 // Lembrete de domingo (DASH fase 5, P-26; migração 033).
 // Chamado pelo pg_cron ao domingo às 19h e 20h UTC. Só envia quando em Lisboa
@@ -101,7 +102,7 @@ async function sendEmail(to: string[], body: string): Promise<number> {
   }
 }
 
-serve(async (req) => {
+serve(withCors(async (req) => {
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!(await isServiceCaller(token, SERVICE_KEY, Deno.env.get("SUPABASE_URL")!))) return json({ error: "Unauthorized" }, 401);
 
@@ -191,4 +192,4 @@ serve(async (req) => {
   // Motivos no registo da função (só ids de família e contagens, nunca emails)
   console.log("lembrete de domingo", nextMonday, JSON.stringify(results));
   return json({ ok: true, week_start: nextMonday, results });
-});
+}));

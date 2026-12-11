@@ -10,6 +10,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { escapeHtml, KIND_LABEL, parseRequest } from "./lib.ts";
 import { receivesNexseed, spacesByUser, type SpacesRow } from "../_shared/spaces.ts";
+import { withCors } from "../_shared/cors.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
 const FROM_EMAIL = Deno.env.get("FROM_EMAIL") ?? "geral@nexseed.pt";
@@ -24,7 +25,7 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-serve(async (req) => {
+serve(withCors(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método não permitido" }, 405);
 
@@ -99,13 +100,13 @@ serve(async (req) => {
       }),
     });
     if (!res.ok) {
-      console.error("Resend", res.status, (await res.text()).slice(0, 300));
+      console.error("Resend", res.status);
       return json({ error: "O email não saiu. Tentem outra vez daqui a pouco; os PDF estão em Descarregar PDFs." }, 502);
     }
     await res.body?.cancel();
     return json({ ok: true, attachments: parsed.attachments.length });
   } catch (e) {
-    console.error("Resend:", String((e as Error)?.message ?? e));
+    console.error("Resend: erro de rede");
     return json({ error: "O email não saiu. Tentem outra vez daqui a pouco." }, 502);
   }
-});
+}));

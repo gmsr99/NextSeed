@@ -25,6 +25,61 @@ export function fitWithin(
   return { width: Math.round(width * scale), height: Math.round(height * scale) };
 }
 
+const isJpeg = (b: Uint8Array) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8;
+
+/**
+ * Tira os metadados de um JPEG (T-32): segmentos APP1 (EXIF, com a
+ * localização GPS, e XMP), APP2–APP15 exceto o perfil de cor ICC (APP2) e os
+ * comentários (COM). Mantém a imagem intacta. Se os bytes não forem um JPEG
+ * bem formado, devolve-os como estão.
+ */
+export function stripJpegMetadata(bytes: Uint8Array): Uint8Array {
+  if (!isJpeg(bytes)) return bytes;
+  const out: number[] = [0xff, 0xd8];
+  let i = 2;
+  while (i + 4 <= bytes.length) {
+    if (bytes[i] !== 0xff) return bytes; // mal formado
+    const marker = bytes[i + 1];
+    // SOS: daqui para a frente são os dados da imagem; copiar o resto
+    if (marker === 0xda) {
+      for (let k = i; k < bytes.length; k++) out.push(bytes[k]);
+      return Uint8Array.from(out);
+    }
+    const len = (bytes[i + 2] << 8) | bytes[i + 3];
+    if (len < 2 || i + 2 + len > bytes.length) return bytes;
+    const isApp = marker >= 0xe1 && marker <= 0xef;
+    const isIcc = marker === 0xe2 && String.fromCharCode(...bytes.slice(i + 4, i + 15)) === "ICC_PROFILE";
+    const drop = (isApp && !isIcc) || marker === 0xfe;
+    if (!drop) for (let k = i; k < i + 2 + len; k++) out.push(bytes[k]);
+    i += 2 + len;
+  }
+  return bytes;
+}
+
+/** Bytes de um ficheiro (FileReader quando não há Blob.arrayBuffer, em browsers antigos). */
+export function readBytes(blob: Blob): Promise<Uint8Array> {
+  if (typeof blob.arrayBuffer === "function") return blob.arrayBuffer().then((b) => new Uint8Array(b));
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(new Uint8Array(r.result as ArrayBuffer));
+    r.onerror = () => reject(r.error);
+    r.readAsArrayBuffer(blob);
+  });
+}
+
+/** Devolve o ficheiro sem metadados, se for JPEG; os outros seguem como estão. */
+async function withoutMetadata(file: File): Promise<File> {
+  try {
+    const bytes = await readBytes(file);
+    if (!isJpeg(bytes)) return file;
+    const clean = stripJpegMetadata(bytes);
+    if (clean === bytes) return file;
+    return new File([clean], file.name, { type: file.type || "image/jpeg", lastModified: file.lastModified });
+  } catch {
+    return file;
+  }
+}
+
 /** Nome do ficheiro com extensão .jpg (o resultado é sempre JPEG). */
 export function toJpegName(name: string): string {
   const base = name.replace(/\.[^./\\]+$/, "");
@@ -43,7 +98,7 @@ function canvasToBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob 
  */
 export async function compressImage(file: File): Promise<File> {
   if (file.type.toLowerCase() === "image/gif") return file;
-  if (typeof createImageBitmap !== "function" || typeof document === "undefined") return file;
+  if (typeof createImageBitmap !== "function" || typeof document === "undefined") return withoutMetadata(file);
 
   let bitmap: ImageBitmap | null = null;
   try {
@@ -54,7 +109,7 @@ export async function compressImage(file: File): Promise<File> {
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return file;
+    if (!ctx) return withoutMetadata(file);
     // Fundo branco: PNGs com transparência ficariam pretos em JPEG.
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, width, height);
@@ -68,11 +123,13 @@ export async function compressImage(file: File): Promise<File> {
       if (blob.size <= TARGET_BYTES) break;
     }
 
-    // Se por algum motivo a versão "comprimida" não for mais pequena, fica o original.
-    if (!best || best.size >= file.size) return file;
+    // A versão re-codificada já não tem EXIF. Se não ficou mais pequena, fica o
+    // original, mas sem os metadados (T-32: nunca sobe a localização GPS).
+    if (!best) return withoutMetadata(file);
+    if (best.size >= file.size) return withoutMetadata(file);
     return new File([best], toJpegName(file.name), { type: "image/jpeg", lastModified: Date.now() });
   } catch {
-    return file;
+    return withoutMetadata(file);
   } finally {
     bitmap?.close();
   }

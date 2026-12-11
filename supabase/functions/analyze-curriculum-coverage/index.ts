@@ -1,5 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { withCors } from "../_shared/cors.ts";
+import { createRateLimiter } from "../_shared/rateLimit.ts";
+import { validateCoverageItems } from "../_shared/coverageInput.ts";
+
+// T-32: rajadas por pessoa (em memória) e quota diária de IA por família (BD)
+const limiter = createRateLimiter(6, 60_000);
+const DAILY_LIMIT = Number(Deno.env.get("AI_DAILY_LIMIT") ?? 300);
 
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY")!;
 const GEMINI_MODEL = "gemini-2.5-flash";
@@ -102,7 +109,7 @@ Responde APENAS com JSON válido, sem markdown, neste formato exato:
 
 // ─── Handler ──────────────────────────────────────────────────────────────────
 
-serve(async (req) => {
+serve(withCors(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const json = (body: unknown, status = 200) =>
@@ -124,12 +131,21 @@ serve(async (req) => {
     const { data: { user }, error: userErr } = await userClient.auth.getUser();
     if (userErr || !user) return json({ error: "Sessão inválida" }, 401);
 
+    if (!limiter.take(user.id)) return json({ error: "Muitos pedidos seguidos. Tentem daqui a um minuto." }, 429);
+
     const { data: family_id, error: famErr } = await userClient.rpc("my_family_id");
     if (famErr || !family_id) return json({ error: "Família não encontrada" }, 403);
 
     // O corpo pode ainda trazer family_id (versões antigas da app): é ignorado.
-    const { items: requested } = await req.json() as { items: PortfolioItem[] };
-    if (!requested?.length) return json({ error: "items é obrigatório" }, 400);
+    let body: unknown;
+    try { body = await req.json(); } catch { return json({ error: "Pedido inválido" }, 400); }
+    const requested = validateCoverageItems((body as { items?: unknown })?.items) as PortfolioItem[] | null;
+    if (!requested) return json({ error: "Pedido inválido" }, 400);
+
+    // Conta na mesma quota diária de IA do plano (044)
+    const { data: quota, error: quotaErr } = await userClient.rpc("ai_quota_take", { p_limit: DAILY_LIMIT });
+    if (quotaErr && quotaErr.code !== "PGRST202" && quotaErr.code !== "42883") return json({ error: "Tentem outra vez daqui a pouco." }, 503);
+    if (quota && (quota as { ok?: boolean }).ok === false) return json({ error: "Chegaram ao limite de pedidos à IA de hoje." }, 429);
 
     // Só itens que pertencem a esta família (visíveis com o JWT de quem chama)
     const askedActivities = requested.filter((i) => i.type === "activity").map((i) => i.id);
@@ -209,10 +225,11 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return new Response(JSON.stringify({ error: msg }), {
+    // Erro genérico para fora; no registo só o código, sem dados
+    console.error("analyze-curriculum-coverage:", (err as { code?: string })?.code ?? "erro");
+    return new Response(JSON.stringify({ error: "Não foi possível analisar agora. Tentem outra vez daqui a pouco." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}));

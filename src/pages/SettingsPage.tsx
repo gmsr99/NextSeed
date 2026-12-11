@@ -8,6 +8,7 @@ import EventPreferencesCard from "@/components/agenda/EventPreferencesCard";
 import PlanSettingsCard from "@/components/billing/PlanSettingsCard";
 import CalendarSyncCard from "@/components/agenda/CalendarSyncCard";
 import NavChoiceCard from "@/components/nav/NavChoiceCard";
+import TwoFactorCard from "@/components/security/TwoFactorCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSpaces } from "@/contexts/SpacesContext";
 import { supabase } from "@/lib/supabase";
@@ -300,6 +301,9 @@ const SettingsPage = () => {
 
         {/* I-04: plano e pagamento (só a equipa enquanto a faturação estiver desligada) */}
         <PlanSettingsCard />
+
+        {/* T-32: verificação em dois passos */}
+        <TwoFactorCard />
 
         {/* Privacidade e dados (I-04: ?exportar=1 vem do aviso das contas inativas) */}
         <section id="privacidade" className={`rounded-2xl border bg-card p-6 space-y-4 ${exportFocus ? "ring-2 ring-primary" : ""}`}>

@@ -1,6 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { welcomeEmail, welcomeKind } from "../_shared/welcome.ts";
+import { withCors } from "../_shared/cors.ts";
+import { createRateLimiter } from "../_shared/rateLimit.ts";
+
+// T-32: limite de pedidos por pessoa (em memória de cada instância)
+const limiter = createRateLimiter(3, 60_000);
 
 // Email de boas-vindas. I-45: sai depois de o adulto escolher o que usa
 // (arranque), com o texto da NexSeed, da Financinhas ou das duas. O
@@ -21,7 +26,7 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-serve(async (req) => {
+serve(withCors(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -38,6 +43,7 @@ serve(async (req) => {
     const { data: { user }, error: userErr } = await supabaseUser.auth.getUser();
     if (userErr || !user?.email) return json({ error: "Unauthorized" }, 401);
 
+    if (!limiter.take(user.id)) return json({ error: "Muitos pedidos seguidos." }, 429);
     const meta = user.user_metadata ?? {};
     if (meta.welcome_sent_at) return json({ ok: true, skipped: "já enviado" });
     if (user.created_at && user.created_at < SENT_AT_SIGNUP_BEFORE) return json({ ok: true, skipped: "enviado no registo" });
@@ -65,6 +71,7 @@ serve(async (req) => {
 
     return json({ ok: true, kind });
   } catch (e) {
-    return json({ error: (e as Error).message }, 500);
+    console.error("send-welcome-email: erro");
+    return json({ error: "Não foi possível enviar agora." }, 500);
   }
-});
+}));

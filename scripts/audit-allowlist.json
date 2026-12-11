@@ -1,0 +1,9 @@
+{
+  "_leia": "T-32: alertas altos/críticos aceites até haver tempo para a versão maior (T-34). Cada um tem motivo e prazo; depois do prazo o CI volta a falhar.",
+  "allow": [
+    { "id": "GHSA-x8j4-g9rr-8j87", "package": "react-router", "until": "2027-01-31", "reason": "ReDoS em matchPath com as rotas da própria app; afeta só o browser de quem abre o endereço. Correção só no react-router 7 (T-34)." },
+    { "id": "GHSA-5gmw-xhrv-c9v3", "package": "tinypool", "until": "2027-01-31", "reason": "Só nos testes (vitest), nunca chega ao browser nem ao servidor. Correção só no vitest 4+ (T-34)." },
+    { "id": "GHSA-85c8-ppgw-ccpr", "package": "tinypool", "until": "2027-01-31", "reason": "Só nos testes (vitest). Correção só no vitest 4+ (T-34)." },
+    { "id": "GHSA-587h-7wmj-h5pm", "package": "vite", "until": "2027-01-31", "reason": "Servidor de desenvolvimento local; o site publicado é estático. Correção só no vite 6+ (T-34)." }
+  ]
+}
