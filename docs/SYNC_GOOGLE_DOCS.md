@@ -21,6 +21,26 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+Só as entradas do doc 04 (RGPD) e da Política de Privacidade, para o Elton colar quando rever com o jurista (Q-04). O agente não abre o Drive.
+
+#### Doc 04 (RGPD) e Política de Privacidade (para o Elton colar quando rever; não abrir Drive) · Noite 1 (8 dez)
+- Doc 04, lista de tratamentos, entrada nova: `Agenda na Google Calendar (I-52). Tratamento iniciado pelo adulto: quando cria o endereço, a agenda da família (títulos, datas e horas dos eventos, pausas, extracurriculares, eventos da comunidade a que se juntaram e, se escolher, os dias de estudo) passa a ser lida pelo serviço de calendário que ele escolher (Google, Apple, Microsoft), por escolha dele e para a conta dele. Por omissão, sem nomes das crianças (só iniciais) e sem as notas dos eventos. O adulto desliga quando quiser; o endereço deixa de funcionar de imediato, mas o que o serviço já copiou fica na conta dele até o calendário atualizar ou ele o apagar. Base: execução do serviço pedido pelo adulto. A NexSeed guarda só o hash do endereço e a data do último acesso.`
+- Doc 04, entradas novas (I-04 e I-51): `Pagamentos (I-04): Stripe como subcontratante (DPA por aceitar antes de ligar); vai o email do responsável e um identificador da família, nunca dados de crianças; guarda-se o estado da subscrição e o escalão (número de crianças, não quem são).` e `Programa de arranque (I-51): respostas mensais do adulto sobre a app (opinião), guardadas enquanto a conta existir; a equipa vê-as por um código da família, sem nome nem email.`
+- Política de Privacidade, linha nova: `Se ligares a agenda a um calendário externo (por exemplo, a Google Calendar), os títulos, as datas e as horas da agenda da família passam a ser lidos por esse serviço, na tua conta e por tua escolha. Por omissão, sem os nomes das crianças. Podes desligar a qualquer momento em Agenda ou em Definições.`
+
+#### Doc 04 (RGPD), para o Elton colar quando rever · Noite 2 (9 dez)
+- Entrada nova: `Inquéritos da Financinhas (I-53): respostas do adulto (opinião), com o escalão (5–6, 7–8, 9–12) e o número da sessão, nunca a idade nem o nome da criança; guardadas enquanto a conta existir. Métricas de uso só agregadas (aulas geradas e dadas por escalão; aulas apagadas contadas sem família). Nada vai ao Gemini nem aparece à criança.`
+
+#### Doc 04 (RGPD) e jurista (para o Elton colar quando rever) · Noite 3 (10 dez)
+- Doc 04, entrada nova: `Retenção das contas grátis (I-04, decisão de 8 dez, em ensaio): uma conta no Comunidade sem atividade há 9 meses (entrar, registar no Diário ou gerar um plano) recebe um aviso por email com a ligação para exportar tudo; 30 dias depois apagam-se as fotos do Diário. Hoje só existe a lista para a equipa, sem envios nem apagamentos (retention_enabled = false), à espera do jurista (Q-23).`
+- Doc 04, entrada nova: `Semana de experiência (I-58): guarda-se a semana do plano de experiência e o número de gerações do plano (da família), para o teto contra abuso e para o funil da equipa (só agregados). A data de nascimento pode ser aproximada a partir do ano de escolaridade (minimização).`
+- Lista do jurista (Q-04): juntar a Q-23.
+
+## Aplicado
+
+- **11 dez, aplicado pelo Claude com os conectores Google:** tudo o que estava em "Por aplicar" das noites 1 a 4 e do T-27/B-13. Backlog (com a parte E10 criada em ✅ FEITO), Testes NexSeed (V-159 a V-189), Missões do Gil (B-13 e T-28 em "Urgente"; sementeira feita) e Sheet (74 linhas, de `afededb` a `726b29f`). Ficaram em "Por aplicar" só as entradas do doc 04 e da Política de Privacidade (para o Elton, com o jurista).
+
+
 ### Noite 4 (11 dez) · T-26, Planeador, Para ti lote 2, importação da Financinhas, T-23, sementeira do Fórum
 
 #### NexSeed | Backlog
@@ -143,11 +163,6 @@ O commit deste registo (docs) e o seu merge entram na entrada seguinte, com os h
   - `| V-164 | Agenda › Ver na Google Calendar (conta do Elton) | Tocar em "Desligar"; no dia seguinte, ver a Google Calendar | O cartão volta a "Criar endereço"; a Google deixa de receber novidades (o calendário fica parado ou mostra erro). Ligar "Mostrar os nomes das crianças" pede confirmação e explica que os nomes ficam também na conta Google (I-52) |  |`
 - Tabela "Perguntas à espera de resposta", **Q-04** (quem faz a revisão jurídica), coluna "Para quê": acrescentar no fim ` Juntar à lista do jurista (I-52): "A agenda na Google Calendar é um tratamento novo iniciado pelo adulto: os títulos, datas e horas da agenda da família passam para a Google (ou Apple, Microsoft) por escolha dele, para a conta dele; por omissão sem nomes das crianças (só iniciais) e sem notas. Chega a nota no doc 04 e a linha na Política de Privacidade, ou é preciso consentimento explícito à parte? E se o adulto ligar os nomes das crianças?"`
 
-#### Doc 04 (RGPD) e Política de Privacidade (para o Elton colar quando rever; não abrir Drive)
-- Doc 04, lista de tratamentos, entrada nova: `Agenda na Google Calendar (I-52). Tratamento iniciado pelo adulto: quando cria o endereço, a agenda da família (títulos, datas e horas dos eventos, pausas, extracurriculares, eventos da comunidade a que se juntaram e, se escolher, os dias de estudo) passa a ser lida pelo serviço de calendário que ele escolher (Google, Apple, Microsoft), por escolha dele e para a conta dele. Por omissão, sem nomes das crianças (só iniciais) e sem as notas dos eventos. O adulto desliga quando quiser; o endereço deixa de funcionar de imediato, mas o que o serviço já copiou fica na conta dele até o calendário atualizar ou ele o apagar. Base: execução do serviço pedido pelo adulto. A NexSeed guarda só o hash do endereço e a data do último acesso.`
-- Doc 04, entradas novas (I-04 e I-51): `Pagamentos (I-04): Stripe como subcontratante (DPA por aceitar antes de ligar); vai o email do responsável e um identificador da família, nunca dados de crianças; guarda-se o estado da subscrição e o escalão (número de crianças, não quem são).` e `Programa de arranque (I-51): respostas mensais do adulto sobre a app (opinião), guardadas enquanto a conta existir; a equipa vê-as por um código da família, sem nome nem email.`
-- Política de Privacidade, linha nova: `Se ligares a agenda a um calendário externo (por exemplo, a Google Calendar), os títulos, as datas e as horas da agenda da família passam a ser lidos por esse serviço, na tua conta e por tua escolha. Por omissão, sem os nomes das crianças. Podes desligar a qualquer momento em Agenda ou em Definições.`
-
 #### Testes NexSeed (I-52)
 - Secção **2. Para testar**, subsecção nova **Agenda na Google Calendar (só a equipa)**: caixas V-163 e V-164 (texto igual ao da tabela "Para testar").
 
@@ -188,9 +203,6 @@ O commit do relatório e o seu merge entram no SYNC seguinte.
 
 #### Testes NexSeed
 - Secção **2. Para testar**, subsecção **Financinhas**: caixas V-165 e V-166 (texto igual ao da tabela "Para testar").
-
-#### Doc 04 (RGPD), para o Elton colar quando rever
-- Entrada nova: `Inquéritos da Financinhas (I-53): respostas do adulto (opinião), com o escalão (5–6, 7–8, 9–12) e o número da sessão, nunca a idade nem o nome da criança; guardadas enquanto a conta existir. Métricas de uso só agregadas (aulas geradas e dadas por escalão; aulas apagadas contadas sem família). Nada vai ao Gemini nem aparece à criança.`
 
 #### Sheet de proveniência
 Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94a-30f0d60bfe6d`. Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-09`.
@@ -263,11 +275,6 @@ Relatório: `docs/RELATORIO_NOITE3_2026-12-11.md`.
 #### Testes NexSeed
 - Secção **2. Para testar**, subsecção nova **Navegação nova e primeiro plano (conta do Elton, equipa)**: caixas V-172 a V-179 (textos iguais aos da tabela).
 
-#### Doc 04 (RGPD) e jurista (para o Elton colar quando rever)
-- Doc 04, entrada nova: `Retenção das contas grátis (I-04, decisão de 8 dez, em ensaio): uma conta no Comunidade sem atividade há 9 meses (entrar, registar no Diário ou gerar um plano) recebe um aviso por email com a ligação para exportar tudo; 30 dias depois apagam-se as fotos do Diário. Hoje só existe a lista para a equipa, sem envios nem apagamentos (retention_enabled = false), à espera do jurista (Q-23).`
-- Doc 04, entrada nova: `Semana de experiência (I-58): guarda-se a semana do plano de experiência e o número de gerações do plano (da família), para o teto contra abuso e para o funil da equipa (só agregados). A data de nascimento pode ser aproximada a partir do ano de escolaridade (minimização).`
-- Lista do jurista (Q-04): juntar a Q-23.
-
 #### Sheet de proveniência
 Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94a-30f0d60bfe6d`. Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-10`.
 | Data | Commit | Descrição | Spec | Tipo |
@@ -311,7 +318,6 @@ O commit deste registo e o seu merge entram no SYNC seguinte.
 #### Sheet de proveniência
 Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `session_014yPfzqc2iC6zCjVB9ySSoy`. Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, Data de aprovação `2026-12-09`. Os hashes entram no SYNC seguinte (commit `fix: T-27` e o seu merge, ramo `fix/T-27-erros-entrada`).
 
-## Aplicado
 
 - **8 dez, 15h10, aplicado pelo Claude com os conectores Google:** P-49, 2.ª e 3.ª partes (Planeador, "Ver o dia" e PDF do pré-escolar). Estado do P-49 e linha V-158 no Doc do backlog; atualização por baixo da nota do pré-escolar e caixa V-158 no Testes NexSeed; no Sheet entraram `b11c677`, `9918999`, `ca57613`, `bd56feb`, `a08b2c8`, `5cbcf2f` e `224f035`.
 
