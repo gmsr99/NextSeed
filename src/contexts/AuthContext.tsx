@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { clearOrigin, readOrigin } from "@/lib/origin";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { track } from "@/lib/analytics";
@@ -139,16 +140,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signUp = async (email: string, password: string, familyName: string, consentedAt: string) => {
+    const origem = readOrigin();
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       // family_name vai nos metadados: a família é criada no servidor por um
       // trigger (migração 019), não pelo cliente — funciona mesmo quando a
       // confirmação de email está ligada e signUp() não devolve sessão.
-      options: { data: { consented_at: consentedAt, terms_version: "1.0", family_name: familyName } },
+      // I-57: o código de origem, se houver; a BD só o grava se for válido
+      options: { data: { consented_at: consentedAt, terms_version: "1.0", family_name: familyName, ...(origem ? { origem } : {}) } },
     });
     if (error) return { error: authErrorMessage(error) };
     if (data.user) {
+      clearOrigin();
       track("signup", {});
       // O email de boas-vindas sai no arranque, depois de escolherem o que
       // usam (I-45), para falar da NexSeed, da Financinhas ou das duas

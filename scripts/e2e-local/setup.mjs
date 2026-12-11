@@ -10,7 +10,7 @@
 // 4. Escreve .env.local (URL e chave anon locais) e, no CI, as variáveis
 //    E2E_* no $GITHUB_ENV.
 import { execSync } from "node:child_process";
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import pg from "pg";
 
@@ -28,6 +28,10 @@ if (!/127\.0\.0\.1|localhost/.test(API + DB)) throw new Error("isto só corre co
 const db = new pg.Client({ connectionString: DB });
 await db.connect();
 await db.query(readFileSync("scripts/db-test/prod_schema.sql", "utf8"));
+// Migrações da semana ainda fora da fotografia da produção (idempotentes): 057 em diante
+for (const f of readdirSync("supabase/migrations").filter((f) => /^0(5[7-9]|[6-9]\d)_.*\.sql$/.test(f)).sort()) {
+  await db.query(readFileSync(`supabase/migrations/${f}`, "utf8"));
+}
 
 const pass = () => randomBytes(18).toString("base64url");
 const users = {

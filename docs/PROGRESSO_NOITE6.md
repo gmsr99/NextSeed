@@ -11,3 +11,4 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Se os créditos acabarem, o chat
 |---|---|---|
 | Passo 0 | feito | IDs confirmados; T-32, I-57, T-33 no backlog; CI verde; produção = main |
 | M1 · T-32 | código feito no ramo feat/T-32-seguranca | falta: CI, merge, aplicar 059, publicar as 12 edge functions, ver cabeçalhos e CSP em nexseed.pt |
+| M2 · I-57 | código e docs feitos no ramo feat/I-57-codigos-origem (em cima do T-32) | falta: CI, merge, aplicar 057, e2e local no CI |

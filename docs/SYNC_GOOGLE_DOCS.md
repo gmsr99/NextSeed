@@ -103,6 +103,22 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 202
 | 2026-12-11 | (ver `git log`: "docs: T-32 no backlog, resolvido, testes e SYNC") | Documentos do T-32 | T-32 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
 | 2026-12-11 | (ver `git log`: "Merge: T-32 segurança") | Merge do T-32 | T-32 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
 
+### Noite 6 · M2 · I-57 Códigos de origem
+
+Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 2026, no chat, "noite 6"`. Data de aprovação `2026-12-11`.
+
+- **Backlog (Doc), Missões desta semana, linha I-57, coluna Estado:** `Feito a 11 dez (noite 6), ver Resolvido; spec docs/specs/I-57_codigos_origem.md; migração 057. Página da equipa: Códigos de origem. Teste: V-202`
+- **Resolvido (Doc), "E10 · Comunidade, conteúdos e negócio", linha nova I-57:** o texto da linha I-57 do `RESOLVIDO.md`.
+- **Testes NexSeed (Doc), linha nova V-202:** o texto da linha V-202 do `TESTES.md`.
+- **Doc 04 (RGPD), entrada nova, para o Elton colar quando rever:** `Código de origem (I-57): guarda-se só o código do canal por onde a família chegou (por exemplo, INSTA-JAN), uma vez, no registo; não se guarda quem enviou a ligação nem o percurso no site. No browser, o código fica só no separador aberto (sessionStorage), sem cookies, até criar a conta. A equipa vê apenas quantas famílias entraram e ativaram por código. Apaga-se com a conta.`
+
+#### Sheet de proveniência
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-11 | `8a36cf81d3` | I-57: códigos de origem por canal (migração 057, página da equipa, captura no browser) | I-57 (docs/specs/I-57_codigos_origem.md) | feat | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-11 | (ver `git log`: "docs(sync): I-57") | SYNC do I-57 | I-57 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-11 | (ver `git log`: "Merge: I-57 códigos de origem") | Merge do I-57 | I-57 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
+
 ## Aplicado
 
 - **11 dez, aplicado pelo Claude com os conectores Google (Backlog, Testes NexSeed, Missões do Gil e 31 linhas no Sheet, de 2acd1a0 a e3836cd):** a entrada "Noite 5" abaixo. Ficam em "Por aplicar" as entradas do doc 04 e da Política (incluindo a da noite 5).
