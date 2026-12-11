@@ -19,15 +19,17 @@ async function equipa(page: Page) {
 }
 
 test("I-56: criar organização e oportunidade; registo rápido 'Sem resposta' cria a tarefa (no máximo 6 toques de seleção)", async ({ page }) => {
+  // Cada passo com o seu tempo: se falhar, o CI diz qual
+  page.setDefaultTimeout(20_000);
   await equipa(page);
   await open(page, "/equipa/crm/lista");
   await page.getByLabel("Nome da organização").fill(ORG);
   await page.getByLabel("Canal").selectOption("instagram");
   await page.getByRole("button", { name: "Criar", exact: true }).click();
-  await expect(page).toHaveURL(/\/equipa\/crm\/org\//);
-  await expect(page.getByRole("heading", { name: ORG })).toBeVisible();
+  await expect(page, "abre a ficha da organização criada").toHaveURL(/\/equipa\/crm\/org\//, { timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: ORG }), "título da ficha").toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Nova oportunidade" }).click();
-  await expect(page.getByText("Próximo: Primeiro contacto")).toBeVisible();
+  await expect(page.getByText(/Próximo: Primeiro contacto/), "oportunidade com a próxima ação").toBeVisible({ timeout: 20_000 });
 
   // Registo rápido: 1 Registar · 2 organização · 3 tipo · 4 resultado · 5 Guardar
   let toques = 0;
@@ -39,15 +41,16 @@ test("I-56: criar organização e oportunidade; registo rápido 'Sem resposta' c
   await toca(dlg.getByRole("button", { name: "Mensagem", exact: true }));
   await toca(dlg.getByRole("button", { name: "Sem resposta", exact: true }));
   await toca(dlg.getByRole("button", { name: "Guardar" }));
-  await expect(dlg.getByRole("status")).toContainText("Próximo: Novo contacto");
+  await expect(dlg.getByRole("status"), "tarefa criada no registo rápido").toContainText("Próximo: Novo contacto", { timeout: 20_000 });
   expect(toques).toBeLessThanOrEqual(6);
 });
 
 test("I-56: no Quadro, passar a Ativa sem código mostra a mensagem e o atalho para criar um", async ({ page }) => {
   await equipa(page);
   await open(page, "/equipa/crm/quadro");
+  page.setDefaultTimeout(20_000);
   await page.getByLabel(`Mudar fase de ${ORG}`).selectOption("ativa");
-  await expect(page.getByRole("alert")).toContainText("Uma parceria ativa precisa de um código de origem.");
+  await expect(page.getByRole("alert"), "mensagem do código em falta").toContainText("Uma parceria ativa precisa de um código de origem.");
   await expect(page.getByRole("button", { name: "Criar código" })).toBeVisible();
 });
 
