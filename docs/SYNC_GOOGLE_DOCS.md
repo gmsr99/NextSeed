@@ -4,24 +4,43 @@ Desde 3 dez 2026 (modo autónomo), o agente não abre os Google Docs, os Sheets 
 
 Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto exato. Edições pontuais: nunca recriar o documento, para não perder comentários nem o link.
 
-**Arrumação do Doc do Backlog (desde 3 dez):** as linhas são as mesmas do `BACKLOG.md`, mas o Doc tem uma secção **✅ FEITO**, no fim, com os itens feitos (estado "Feito" ou "Publicado"). No repositório esses itens continuam na sua secção E. Por isso, cada entrada para o Doc do Backlog:
-- localiza a linha pelo **ID** (procurar o ID no Doc), nunca por "a seguir à linha X";
-- diz se a linha fica na sua secção E ou se vai para **✅ FEITO**:
-  - item que passa a feito: mudar o Estado e **mover a linha para ✅ FEITO**;
-  - item novo já feito: acrescentar diretamente em **✅ FEITO**;
-  - item novo por fazer ou bloqueado: acrescentar na secção E indicada;
-- linhas da tabela "Para testar" (V-NN) e perguntas (Q-NN): como antes, nas suas tabelas no topo.
+**Regras desde a arrumação de 11 dez 2026** (as entradas antigas mais abaixo usam as regras anteriores, com ✅ FEITO e secções E):
+- Os Docs são três, cada um espelho de um ficheiro: **NexSeed | Backlog** ↔ `BACKLOG.md` (perguntas, Missões desta semana, Próximas missões com um H3 por missão, Ideias sem data); **Testes NexSeed** ↔ `TESTES.md`; **NexSeed | Resolvido** ↔ `RESOLVIDO.md`. Mais o **Sheet de proveniência**, que não muda.
+- A sincronização faz-se **por ID e por missão**: cada entrada localiza a linha pelo ID e diz em que missão entra (ou fica), ou que passa para o Resolvido.
+- Um item novo entra numa missão, ou em "Ideias sem data" se não tiver decisão.
+- Feito e confirmado: sai do Backlog para o Resolvido. Teste confirmado: sai do Testes NexSeed para o Resolvido.
+- "Missões desta semana" muda todas as semanas, a partir do Doc Prompts Antigravity dessa semana.
 
 | Documento | Link |
 |---|---|
 | NexSeed \| Backlog (espelho do `BACKLOG.md`) | https://docs.google.com/document/d/1wXtLr3gHcJ5vKpuQ9a0mkORafchokye2dOJDw0dN_Cw/edit |
-| Testes NexSeed | https://docs.google.com/document/d/104uet4031oozWlBr10oaEdndpFG8S8FZ0vjePL5kA4M/edit |
+| Testes NexSeed (espelho do `TESTES.md`) | https://docs.google.com/document/d/104uet4031oozWlBr10oaEdndpFG8S8FZ0vjePL5kA4M/edit |
+| NexSeed \| Resolvido (espelho do `RESOLVIDO.md`) | (na pasta 2. Produto da Drive) |
 | Missões do Gil | https://docs.google.com/document/d/1o1G8ZTF2-7OUiysYe74OAwc4dTfd37IyjiC9hyFHDq8/edit |
 | NexSeed \| Registo de proveniência do código (Sheet) | https://docs.google.com/spreadsheets/d/1_DU-AgUHTfi-TxfmJF6mk5M7b-8H9IfYaZV-kmHN0pM/edit |
 
 ## Por aplicar
 
-Só o registo seguinte (Sheet) e as entradas do doc 04 (RGPD) e da Política de Privacidade, para o Elton colar quando rever com o jurista (Q-04). O agente não abre o Drive.
+A arrumação de 11 dez, o registo seguinte (Sheet) e as entradas do doc 04 (RGPD) e da Política de Privacidade, para o Elton colar quando rever com o jurista (Q-04). O agente não abre o Drive.
+
+### Arrumação de 11 dez (BACKLOG.md, TESTES.md, RESOLVIDO.md)
+
+Arrumação de 11 dez: os Docs já estão arrumados pelo Claude; nada a aplicar além das linhas de proveniência.
+
+- Inclui o I-56 (spec do CRM, outra sessão, ramo `docs/I-56-spec`), que fica em "Missões desta semana"; a linha já está no Doc.
+- Por copiar do Doc para o `BACKLOG.md`: T-32, I-57 e T-33 (só existem no Doc).
+
+#### Sheet de proveniência
+Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, Data de aprovação `2026-12-11`.
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-11 | `33d1bb9e65` | Spec do CRM da equipa; linha I-56 no backlog (outra sessão) | I-56 (docs/specs/I-56_crm.md) | docs | `Elton (modo autónomo, decisão de 3 dez 2026)` |
+| 2026-12-11 | `c56504bcc7` | Arrumação do backlog: BACKLOG.md por missões, TESTES.md, RESOLVIDO.md; regras no CLAUDE.md e no SYNC; "De onde vem o trabalho" | Arrumação (decisão do Elton, 11 dez) | docs | `Elton (11 dez 2026, no chat: "ARRUMAÇÃO DO BACKLOG")` |
+
+O commit que preenche esta linha, o merge do ramo `docs/I-56-spec` dentro do ramo da arrumação e o merge final ("Merge: arrumação do backlog") encontram-se no `git log` do `main` pela mensagem e entram no registo seguinte.
+
+#### Doc 04 (RGPD), para o Elton colar quando rever · I-56 (11 dez)
+- Entrada nova: `Contactos de parceiros (I-56, CRM da equipa): nome, papel e contacto profissional público de pessoas de organizações que chegam às famílias (comunidades, grupos, criadoras de conteúdo, associações, media). Base legal: interesse legítimo B2B; pessoas sem organização (mães da co-criação) só com consentimento registado e data. Só contactos públicos e profissionais, nada copiado de grupos privados. "Não contactar" é definitivo e tira a pessoa de tudo; "Apagar pessoa" é apagamento real, um a um. Retenção: revisão anual das pessoas sem contacto há 24 meses, decidida pela equipa (nada se apaga sozinho). Só a equipa (team_admins) tem acesso. Não entra na exportação de dados das famílias. Se a conta de um membro da equipa for apagada, os dados ficam (são da NexSeed). Bancos e marcas com produtos financeiros para crianças ficam em "Não contactar" por omissão.`
 
 ### Registo seguinte (11 dez) · acerto fora de ramo e passagem da noite 5 para "Aplicado"
 
