@@ -237,7 +237,7 @@ O CRM só precisa de duas coisas do I-57. Se o I-57 lhes der outros nomes, adapt
 - **Dependência:** sem o I-57 não há "Ativa" nem famílias por parceiro. Não se implementa antes.
 - **Tempo da equipa (D-023):** o CRM só funciona se for mais rápido do que o Sheet. Por isso o registo rápido e a página Hoje são o núcleo; o resto pode ficar para uma 2.ª passagem se o esforço apertar.
 
-## Decisões tomadas nesta spec (para o Elton confirmar ou mudar)
+## Decisões (confirmadas pelo Elton a 11 dez 2026, no chat, todas as 6)
 1. Migração 058; a 057 fica para o I-57.
 2. "Marca financeira" é um campo próprio (sim/não), não um tipo novo de organização.
 3. Pessoa sem organização ganha uma organização do tipo `pessoa` (as oportunidades ficam sempre numa organização).
