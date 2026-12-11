@@ -1,6 +1,6 @@
-// "Para ti" · percurso em RASCUNHO (I-54): só o esqueleto (título e descrição).
-// As leituras chegam no próximo lote (guia: docs/conteudos/para-ti-guia.md).
-// Enquanto estiver em rascunho, só a equipa o vê.
+// "Para ti" · percurso em RASCUNHO (I-54, lote 2, noite 4): leituras por rever
+// pelo Elton (docs/conteudos/para-ti-lote2-para-rever.md). Enquanto estiver em
+// rascunho, só a equipa o vê. Guia: docs/conteudos/para-ti-guia.md
 import type { Percurso } from "../types";
 
 export const oOlharDosOutros: Percurso = {
@@ -8,5 +8,91 @@ export const oOlharDosOutros: Percurso = {
   estado: "rascunho",
   titulo: "O olhar dos outros",
   tensao: "Quando os avós, os vizinhos ou a escola perguntam, e a pergunta pesa mais do que devia.",
-  leituras: [],
+  leituras: [
+    {
+      id: "uma-resposta-curta",
+      estado: "rascunho",
+      titulo: "Uma resposta curta, preparada",
+      etiquetas: ["comunicação", "limites"],
+      ideia: "A pergunta \"E a socialização?\" aparece no café, na fila do supermercado, no almoço de domingo. Ter uma resposta curta já pensada poupa-te de explicar a tua vida inteira a quem só estava a fazer conversa.",
+      porque: "Sem resposta preparada, é fácil sentir que tens de justificar tudo, e a conversa fica pesada para os dois lados. Uma frase calma e curta mostra que pensaste no assunto e deixa a porta aberta a quem quiser saber mais.",
+      ferramenta: [
+        "Escreve uma resposta de uma ou duas frases para as perguntas que mais ouves.",
+        "Termina com algo concreto: \"Esta semana foram ao parque com outras famílias.\"",
+        "Se a pessoa quiser mesmo saber mais, convida-a para outro momento.",
+      ],
+      experimenta: "Escreve hoje a tua resposta curta à pergunta que mais te custa ouvir.",
+      seNao: { texto: "Se a resposta saiu atrapalhada ou longa demais, não faz mal. Não estás num exame. Da próxima vez já tens a frase escrita." },
+      frase: "Não deves a ninguém uma defesa; podes oferecer uma conversa.",
+      inspiracao: "Brené Brown, Daring Greatly.",
+    },
+    {
+      id: "a-preocupacao-por-tras",
+      estado: "rascunho",
+      titulo: "A preocupação por trás da pergunta",
+      etiquetas: ["comunicação", "emoções"],
+      ideia: "Quando um avô pergunta \"Mas ele vai conseguir entrar na faculdade?\", muitas vezes não está a criticar: está preocupado com o neto. Ouvir a preocupação por trás da pergunta muda a resposta.",
+      porque: "Se ouvimos crítica, defendemo-nos. Se ouvimos cuidado, podemos responder ao cuidado: \"Também pensamos nisso. Queres ver o que ele fez este mês?\" A conversa passa de um confronto para um interesse comum.",
+      ferramenta: [
+        "Antes de responder, pergunta-te: o que é que esta pessoa teme?",
+        "Responde primeiro a isso: \"Percebo que te preocupes com…\"",
+        "Mostra uma coisa concreta: um trabalho, uma foto, uma história.",
+      ],
+      experimenta: "Na próxima pergunta difícil de alguém da família, começa a resposta por \"Percebo que te preocupes com…\".",
+      seNao: { texto: "Há perguntas que chegam mesmo como crítica, e dói. Não tens de ser compreensivo sempre. Podes dizer apenas: \"Agora não me apetece falar disto.\"" },
+      frase: "Muitas perguntas difíceis são cuidado mal dito.",
+      inspiracao: "Marshall B. Rosenberg, Comunicação Não Violenta.",
+    },
+    {
+      id: "trazer-os-avos-para-dentro",
+      estado: "rascunho",
+      titulo: "Trazer os avós para dentro",
+      etiquetas: ["comunidade", "comunicação"],
+      ideia: "Quem está de fora vê pouco do que acontece em casa, e o que não se vê é fácil de imaginar mal. Convidar avós, tios ou amigos para uma parte da semana transforma desconfiança em participação.",
+      porque: "Quando o avô ensina a plantar favas ou a tia conta como era a escola dela, deixam de ser plateia e passam a fazer parte. As crianças ganham mais adultos de referência. E tu ganhas aliados.",
+      ferramenta: [
+        "Pensa no que cada pessoa sabe fazer bem (cozinhar, consertar, contar histórias).",
+        "Convida para uma coisa concreta e curta, com dia marcado.",
+        "Depois, deixa a criança mostrar o que fez ou aprendeu.",
+      ],
+      experimenta: "Convida uma pessoa da família para ensinar uma coisa às crianças este mês.",
+      seNao: { texto: "Nem toda a gente aceita, e nem todas as relações estão prontas para isso. Começar por uma chamada em que a criança conta o que aprendeu também conta." },
+      frase: "Quem participa preocupa-se menos.",
+      inspiracao: "John Holt, Teach Your Own.",
+    },
+    {
+      id: "nao-tens-de-provar-nada",
+      estado: "rascunho",
+      titulo: "Não tens de provar nada",
+      etiquetas: ["emoções", "limites"],
+      ideia: "Quando sentimos que estamos a ser avaliados, é fácil começar a fazer as coisas para mostrar: mais fichas, mais fotografias, mais resultados. O teu caminho não precisa de plateia para valer.",
+      porque: "Educar para provar aos outros cansa e muda o centro: deixa de ser a criança e passa a ser a imagem. Quando voltas às tuas razões, o peso da opinião alheia diminui. E as crianças sentem a diferença.",
+      ferramenta: [
+        "Repara quando estás a fazer algo \"para mostrar\".",
+        "Pergunta-te: faria isto se ninguém fosse ver?",
+        "Se a resposta for não, podes deixar cair.",
+      ],
+      experimenta: "Esta semana, faz uma atividade de que gostam muito e não a fotografes nem a registes.",
+      seNao: { texto: "Se deste por ti a comparar ou a querer mostrar, é humano. Reparar já é voltar ao que importa." },
+      frase: "O que fazem juntos vale mesmo quando ninguém vê.",
+      inspiracao: "Brené Brown, The Gifts of Imperfection.",
+    },
+    {
+      id: "as-vossas-razoes",
+      estado: "rascunho",
+      titulo: "Escrever as vossas razões",
+      etiquetas: ["emoções", "comunicação"],
+      ideia: "Escolheram este caminho por razões. Com o cansaço e as perguntas dos outros, essas razões podem ficar esquecidas. Tê-las escritas ajuda nos dias em que tudo parece duvidoso.",
+      porque: "As dúvidas chegam sobretudo nos dias maus, quando é mais difícil pensar com clareza. Ler o que escreveram num dia tranquilo lembra-vos do que é importante para a vossa família. E ajuda a responder aos outros sem perder o chão.",
+      ferramenta: [
+        "Escrevam, em poucas linhas, porque escolheram educar em casa.",
+        "Acrescentem uma coisa que já viram mudar nas crianças.",
+        "Guardem a folha onde a possam reler.",
+      ],
+      experimenta: "Escreve esta semana as tuas três razões, numa folha ou no telemóvel.",
+      seNao: { texto: "Se ao escrever apareceram mais dúvidas do que razões, também é informação útil. Podem conversar sobre isso com calma, sem decidir nada já." },
+      frase: "As razões escritas num dia calmo seguram os dias de dúvida.",
+      inspiracao: "John Holt, How Children Learn.",
+    },
+  ],
 };

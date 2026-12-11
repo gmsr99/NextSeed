@@ -8,7 +8,8 @@ describe("Para ti · conteúdo", () => {
   it("ids de leituras únicos e todas as palavras ligam a leituras que existem", () => {
     const ids = PERCURSOS.flatMap((p) => p.leituras.map((l) => l.id));
     expect(new Set(ids).size).toBe(ids.length);
-    for (const w of PALAVRAS) if (w.leitura) expect(findLeitura(w.leitura)).toBeDefined();
+    // uma palavra revista só liga a leituras revistas; uma em rascunho, a qualquer uma (só a equipa a vê)
+    for (const w of PALAVRAS) if (w.leitura) expect(findLeitura(w.leitura, w.estado === "rascunho"), `${w.id} → ${w.leitura}`).toBeDefined();
   });
 
   it("o mesmo tipo de palavra nunca aparece em duas semanas seguidas (também na volta)", () => {
@@ -42,11 +43,12 @@ describe("Para ti · palavra da semana", () => {
     expect(palavraDaSemana(new Date(2026, 11, 14))).not.toBe(seg);
   });
 
-  it("a primeira semana do ano letivo começa na primeira palavra e dá a volta", () => {
-    expect(palavraDaSemana(new Date(2026, 8, 7)).id).toBe(PALAVRAS[0].id);
-    expect(palavraDaSemana(new Date(2026, 8, 7 + 7 * PALAVRAS.length)).id).toBe(PALAVRAS[0].id);
+  it("a primeira semana do ano letivo começa na primeira palavra e dá a volta (só as revistas rodam)", () => {
+    const revistas = PALAVRAS.filter((w) => w.estado === "revisto");
+    expect(palavraDaSemana(new Date(2026, 8, 7)).id).toBe(revistas[0].id);
+    expect(palavraDaSemana(new Date(2026, 8, 7 + 7 * revistas.length)).id).toBe(revistas[0].id);
     // antes da âncora também funciona (sem índices negativos)
-    expect(palavraDaSemana(new Date(2026, 7, 31)).id).toBe(PALAVRAS[PALAVRAS.length - 1].id);
+    expect(palavraDaSemana(new Date(2026, 7, 31)).id).toBe(revistas[revistas.length - 1].id);
   });
 
   it("a chave da semana é a segunda-feira", () => {

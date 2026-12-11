@@ -1,6 +1,6 @@
-// "Para ti" · percurso em RASCUNHO (I-54): só o esqueleto (título e descrição).
-// As leituras chegam no próximo lote (guia: docs/conteudos/para-ti-guia.md).
-// Enquanto estiver em rascunho, só a equipa o vê.
+// "Para ti" · percurso em RASCUNHO (I-54, lote 2, noite 4): leituras por rever
+// pelo Elton (docs/conteudos/para-ti-lote2-para-rever.md). Enquanto estiver em
+// rascunho, só a equipa o vê. Guia: docs/conteudos/para-ti-guia.md
 import type { Percurso } from "../types";
 
 export const rotinaSemRigidez: Percurso = {
@@ -8,5 +8,91 @@ export const rotinaSemRigidez: Percurso = {
   estado: "rascunho",
   titulo: "Rotina sem rigidez",
   tensao: "Ter um ritmo que segura o dia sem que o dia tenha de caber no horário.",
-  leituras: [],
+  leituras: [
+    {
+      id: "ritmo-nao-horario",
+      estado: "rascunho",
+      titulo: "Ritmo, não horário",
+      etiquetas: ["tempo"],
+      ideia: "Um horário diz a que horas acontece cada coisa. Um ritmo diz por que ordem as coisas acontecem: primeiro o pequeno-almoço, depois o estudo, depois a rua. A ordem aguenta atrasos; as horas não.",
+      porque: "Quando o dia depende do relógio, um atraso de vinte minutos parece um dia perdido. Quando depende da ordem, o dia continua a ter forma, só começa mais tarde. As crianças sentem-se seguras quando sabem o que vem a seguir, não quando sabem que horas são.",
+      ferramenta: [
+        "Escreve o dia em quatro ou cinco blocos, por ordem, sem horas.",
+        "Combina com as crianças o que marca a passagem de um bloco para o outro.",
+        "Quando o dia atrasa, salta um bloco inteiro em vez de encolher todos.",
+      ],
+      experimenta: "Durante uma semana, deixa de olhar para o relógio no estudo e segue só a ordem dos blocos.",
+      seNao: { texto: "Houve dias em que nem a ordem aguentou. Isso não quer dizer que o ritmo falhou: amanhã a sequência está lá, à espera, igual." },
+      frase: "A ordem segura o dia; o relógio só o aperta.",
+      inspiracao: "Kim John Payne e Lisa M. Ross, Simplicity Parenting.",
+    },
+    {
+      id: "colar-a-um-habito",
+      estado: "rascunho",
+      titulo: "Colar o estudo a um hábito",
+      etiquetas: ["tempo", "autonomia"],
+      ideia: "Começar é muitas vezes a parte mais difícil. Uma forma de facilitar é ligar o estudo a uma coisa que já acontece todos os dias: depois de levantar a mesa do pequeno-almoço, abrimos os cadernos.",
+      porque: "Um hábito que já existe funciona como sinal. Ninguém tem de decidir quando começar nem de convencer ninguém, porque a deixa já está no dia. Com o tempo, a criança começa sozinha.",
+      ferramenta: [
+        "Escolhe um momento que acontece mesmo todos os dias.",
+        "Diz a regra em voz alta: \"Depois de… fazemos…\".",
+        "Mantém a primeira tarefa curta e sempre igual, para arrancar sem pensar.",
+      ],
+      experimenta: "Escolhe um gesto diário e cola-lhe o início do estudo durante cinco dias seguidos.",
+      seNao: { texto: "Se o gesto ficou esquecido no meio da confusão, não é preciso começar do zero. Amanhã o pequeno-almoço volta a acontecer, e a deixa também." },
+      frase: "Quando o começo tem lugar marcado, deixa de ser uma negociação.",
+      inspiracao: "James Clear, Hábitos Atómicos.",
+    },
+    {
+      id: "o-plano-b-do-dia",
+      estado: "rascunho",
+      titulo: "O plano B do dia",
+      etiquetas: ["tempo", "emoções"],
+      ideia: "Há dias em que nada arranca: uma noite mal dormida, uma visita, uma criança doente. Ter um plano B já pensado, a versão mínima do dia, evita escolher entre fazer tudo ou não fazer nada.",
+      porque: "No dia difícil não há cabeça para decidir o que cortar. Se a versão mínima já estiver escrita, basta segui-la. E o dia, mesmo pequeno, conta.",
+      ferramenta: [
+        "Escreve três coisas que fazem um dia mínimo (por exemplo: ler juntos, uma conta, ir à rua).",
+        "Guarda a lista num sítio à vista.",
+        "No dia difícil, diz só: \"Hoje é dia B\", e segue a lista.",
+      ],
+      experimenta: "Escreve hoje o teu dia B, antes de precisares dele.",
+      seNao: { texto: "Se até o dia B ficou por fazer, tudo bem. Um dia sem estudo não apaga as semanas de trabalho que vêm de trás." },
+      frase: "Um dia pequeno também é um dia.",
+      inspiracao: "Julie Bogart, The Brave Learner.",
+    },
+    {
+      id: "menos-coisas-mais-tempo",
+      estado: "rascunho",
+      titulo: "Menos coisas, mais tempo",
+      etiquetas: ["tempo", "limites"],
+      ideia: "Muitas semanas ficam pesadas não pelo que se estuda, mas por tudo o que se junta à volta: atividades, saídas, compromissos. Escolher menos é uma forma de proteger o que importa.",
+      porque: "Cada compromisso novo parece pequeno, mas cada um traz preparação, deslocações e cansaço. Quando há espaço vazio na semana, há margem para o imprevisto e para brincar. E é nesse espaço que muita aprendizagem acontece.",
+      ferramenta: [
+        "Escreve tudo o que a semana tem, além do estudo.",
+        "Pergunta, para cada coisa: \"Se isto não existisse, voltava a escolhê-lo?\"",
+        "Tira uma coisa, ou adia-a para o próximo período.",
+      ],
+      experimenta: "Deixa uma tarde desta semana sem nada marcado e repara no que acontece.",
+      seNao: { texto: "Às vezes não dá para cortar nada agora. Só reparar no que pesa já ajuda a escolher melhor na próxima vez." },
+      frase: "Uma semana com espaço aguenta melhor os dias maus.",
+      inspiracao: "Greg McKeown, Essencialismo.",
+    },
+    {
+      id: "rever-o-ritmo",
+      estado: "rascunho",
+      titulo: "Rever o ritmo de vez em quando",
+      etiquetas: ["tempo", "comunicação"],
+      ideia: "Um ritmo que resultou em outubro pode já não servir em fevereiro: as crianças crescem, a luz muda, a família muda. Rever o ritmo é parte do ritmo.",
+      porque: "Quando uma rotina deixa de servir, começa a parecer uma luta diária e é fácil pensar que o problema é de alguém. Muitas vezes o problema é só a rotina, que ficou velha. Revê-la em conjunto dá às crianças uma parte da decisão.",
+      ferramenta: [
+        "Uma vez por período, pergunta: \"O que está a correr bem no nosso dia? O que custa?\"",
+        "Muda uma só coisa de cada vez.",
+        "Experimenta duas semanas antes de decidir se fica.",
+      ],
+      experimenta: "Esta semana, pergunta às crianças qual é a parte do dia de que mais gostam e a que mais custa.",
+      seNao: { texto: "Se a conversa não correu como esperavas, guarda o que ouviste. Às vezes a resposta chega dias depois, a meio de outra coisa." },
+      frase: "Um bom ritmo também muda com quem o vive.",
+      inspiracao: "Kim John Payne e Lisa M. Ross, Simplicity Parenting.",
+    },
+  ],
 };
