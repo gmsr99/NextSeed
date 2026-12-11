@@ -44,6 +44,15 @@ const S = StyleSheet.create({
 
   // ── Month divider ──────────────────────────────────────────────────────────
   monthDivider:   { marginTop: 16, marginBottom: 8 },
+  // R-05: marcos
+  msSection:      { marginTop: 20, paddingTop: 10, borderTopWidth: 1, borderColor: ORANGE },
+  msTitle:        { fontSize: 11, fontWeight: "bold", color: BARK, marginBottom: 8 },
+  msRow:          { flexDirection: "row", gap: 8, marginBottom: 6 },
+  msDate:         { fontSize: 8, color: GREY, width: 70 },
+  msBody:         { flex: 1 },
+  msHead:         { fontSize: 9, fontWeight: "bold", color: BARK },
+  msCat:          { fontSize: 7, color: ORANGE, marginBottom: 1 },
+  msDesc:         { fontSize: 8.5, color: EARTH, lineHeight: 1.4 },
   monthLabel:     { fontSize: 11, fontWeight: "bold", color: EARTH,
                     borderBottomWidth: 1, borderColor: BORDER, paddingBottom: 4 },
 
@@ -101,14 +110,18 @@ function disciplineColor(disc: string | null | undefined): string {
 
 // ─── PDF Component ────────────────────────────────────────────────────────────
 
+interface PdfMilestone { id: string; date: string; category: string; title: string; description: string | null; child_id: string }
+
 interface Props {
   entries: PortfolioEntry[];
   children: Child[];
   childId: string; // "all" | child uuid
   familyName: string;
+  /** R-05: marcos já filtrados e ordenados (milestonesForPdf) */
+  milestones?: PdfMilestone[];
 }
 
-export default function PortfolioPDF({ entries, children: kids, childId, familyName }: Props) {
+export default function PortfolioPDF({ entries, children: kids, childId, familyName, milestones = [] }: Props) {
   const child = kids.find((c) => c.id === childId);
   const childName = child ? child.name : "Todos";
   const schoolYear = child ? child.school_year : null;
@@ -216,6 +229,25 @@ export default function PortfolioPDF({ entries, children: kids, childId, familyN
             })}
           </View>
         ))}
+
+        {/* R-05: marcos (qualquer idade), por data */}
+        {milestones.length > 0 && (
+          <View style={S.msSection}>
+            <Text style={S.msTitle}>Marcos</Text>
+            {milestones.map((m) => (
+              <View key={m.id} style={S.msRow} wrap={false}>
+                <Text style={S.msDate}>{formatDate(m.date)}</Text>
+                <View style={S.msBody}>
+                  <Text style={S.msCat}>
+                    {m.category}{childId === "all" ? ` · ${kids.find((c) => c.id === m.child_id)?.name ?? ""}` : ""}
+                  </Text>
+                  <Text style={S.msHead}>{m.title}</Text>
+                  {m.description ? <Text style={S.msDesc}>{m.description}</Text> : null}
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
 
         {/* Footer */}
         <View style={S.pageFooter} fixed>

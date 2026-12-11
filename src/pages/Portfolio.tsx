@@ -40,7 +40,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useChildMilestones, MILESTONE_CATEGORIES } from "@/hooks/useChildMilestones";
+import { useChildMilestones, MILESTONE_CATEGORIES, milestonesForPdf } from "@/hooks/useChildMilestones";
 import { cn } from "@/lib/utils";
 import { useChildren } from "@/hooks/useChildren";
 import { usePortfolio, type PortfolioEntry } from "@/hooks/usePortfolio";
@@ -341,6 +341,7 @@ export default function Portfolio() {
           children={children}
           childId={selectedChildId}
           familyName={children[0] ? "Família NexSeed" : "NexSeed"}
+          milestones={milestonesForPdf(milestones, selectedChildId)}
         />
       ).toBlob();
       const a = document.createElement("a");
@@ -742,7 +743,7 @@ export default function Portfolio() {
           <TabsContent value="marcos" className="mt-0 space-y-4">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
-                Regista momentos importantes do desenvolvimento de cada criança.
+                Momentos importantes do percurso de cada criança, em qualquer idade: uma conquista, um projeto apresentado, um acontecimento. Entram no relatório do trimestre e no PDF do portefólio.
               </p>
               <Button
                 size="sm"

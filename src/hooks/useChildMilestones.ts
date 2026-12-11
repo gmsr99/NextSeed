@@ -22,13 +22,31 @@ export interface CreateMilestoneInput {
   category?: string;
 }
 
+// R-05 (noite 5): marcos de qualquer idade. As quatro primeiras são do
+// desenvolvimento dos mais pequenos; as três seguintes servem a qualquer idade
+// (uma conquista na aprendizagem, um projeto apresentado, um acontecimento).
+// A categoria é texto livre na base de dados: as chaves antigas continuam.
 export const MILESTONE_CATEGORIES: { key: string; label: string; emoji: string }[] = [
+  { key: "aprendizagem", label: "Aprendizagem", emoji: "📚" },
+  { key: "projeto", label: "Projeto ou apresentação", emoji: "🎤" },
+  { key: "acontecimento", label: "Acontecimento", emoji: "🎉" },
   { key: "motor", label: "Motor", emoji: "🏃" },
   { key: "linguagem", label: "Linguagem", emoji: "💬" },
   { key: "social", label: "Social", emoji: "🤝" },
   { key: "cognitivo", label: "Cognitivo", emoji: "🧠" },
   { key: "geral", label: "Geral", emoji: "⭐" },
 ];
+
+/** R-05: marcos para o PDF do portefólio (da criança, ou de todas), por data, com a categoria por extenso. */
+export function milestonesForPdf(list: Milestone[], childId: string): { id: string; date: string; category: string; title: string; description: string | null; child_id: string }[] {
+  return list
+    .filter((m) => childId === "all" || m.child_id === childId)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((m) => ({
+      id: m.id, date: m.date, child_id: m.child_id, title: m.title, description: m.description,
+      category: MILESTONE_CATEGORIES.find((c) => c.key === m.category)?.label ?? m.category,
+    }));
+}
 
 export function useChildMilestones(childId?: string) {
   const { family } = useAuth();
