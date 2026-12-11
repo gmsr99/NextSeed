@@ -119,15 +119,25 @@ export function PlannerForm({
             <p className="text-sm text-muted-foreground">{routineSummary(routine)}</p>
           </div>
           <div className="flex items-center gap-1 shrink-0">
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onPrevWeek} title="Semana anterior">
+            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onPrevWeek} title="Semana anterior" aria-label="Semana anterior">
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onNextWeek} title="Próxima semana">
+            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onNextWeek} title="Próxima semana" aria-label="Próxima semana">
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
         </CardContent>
       </Card>
+
+      {/* M2: semana de balanço no Rumo do ano (sem conteúdos novos) */}
+      {Object.values(weekFocusByChild ?? {}).some((f) => f?.week?.isReview) && (
+        <div className="rounded-lg border border-border/60 bg-muted/40 p-4 text-sm text-muted-foreground" role="note">
+          <p className="font-medium text-foreground">Semana de balanço no Rumo do ano</p>
+          <p className="mt-1">
+            Não traz conteúdos novos. Podem gerar um plano leve a partir dos interesses, ou usar a semana para rever e escolher o que entra no portefólio.
+          </p>
+        </div>
+      )}
 
       {/* Children interests + weekly content */}
       {children.map((child, childIdx) => {
@@ -141,6 +151,11 @@ export function PlannerForm({
             <CardHeader className="pb-3">
               <CardTitle className="font-heading text-lg">{child.name}</CardTitle>
               <CardDescription>{child.school_year} · {child.curriculum}</CardDescription>
+              {isPreschool(child.school_year) && (
+                <p className="text-xs text-muted-foreground">
+                  No pré-escolar não há programa a cumprir: o plano segue o tema da semana pelas três áreas das Orientações Curriculares, a brincar e a mexer.
+                </p>
+              )}
             </CardHeader>
             <CardContent className="space-y-4">
               {/* As âncoras do walkthrough só apontam para a primeira criança */}
@@ -330,10 +345,10 @@ export function PlannerForm({
       {/* Tema Semanal de Leitura */}
       <Card className="border-border/60" data-tour="planner-leitura">
         <CardHeader className="pb-3">
-          <CardTitle className="font-heading text-lg">Leitura e Portefólio — Tema da semana</CardTitle>
+          <CardTitle className="font-heading text-lg">Leitura e portefólio: tema da semana</CardTitle>
           <CardDescription>
-            A mini-série de 4 episódios (Seg a Qui) será gerada a partir deste tema.
-            Se deixares em branco, usa o interesse principal da criança.
+            Uma pequena história em episódios, para ler em voz alta ao longo da semana (um episódio por dia de leitura).
+            Se ficar em branco, o plano escolhe um fio condutor a partir dos conteúdos da semana.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -342,9 +357,6 @@ export function PlannerForm({
             onChange={(e) => onWeeklyReadingThemeChange(e.target.value)}
             placeholder="Ex: O Sistema Solar, Os Dinossauros, A Floresta Amazónica..."
           />
-          <p className="text-xs text-muted-foreground mt-2">
-            4 episódios sequenciais: Ep.1 O Começo · Ep.2 O Desafio · Ep.3 A Descoberta · Ep.4 O Final
-          </p>
         </CardContent>
       </Card>
 
@@ -374,12 +386,12 @@ export function PlannerForm({
         {generating ? (
           <><Loader2 className="h-5 w-5 animate-spin" /> {generatingStep || "A preparar..."}</>
         ) : (
-          <><Sparkles className="h-5 w-5" /> Gerar Plano com IA</>
+          <><Sparkles className="h-5 w-5" aria-hidden /> Gerar o plano da semana</>
         )}
       </Button>
 
       {generating && generatingStep && (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground animate-pulse justify-center">
+        <div role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-muted-foreground animate-pulse justify-center">
           <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: "0ms" }} />
           <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: "150ms" }} />
           <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: "300ms" }} />

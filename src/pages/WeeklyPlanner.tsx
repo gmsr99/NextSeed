@@ -1,12 +1,12 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import FirstPlanInvites from "@/components/onboarding/FirstPlanInvites";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { GeminiError } from "@/lib/geminiCall";
 import ConversionCard from "@/components/billing/ConversionCard";
 import IdeasForWeekLink from "@/components/nav/IdeasForWeekLink";
 import { pdf } from "@react-pdf/renderer";
 import { format, addDays } from "date-fns";
-import { Loader2 } from "lucide-react";
+import { Loader2, Users } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import WeekCloseDialog from "@/components/WeekCloseDialog";
 import {
@@ -151,6 +151,8 @@ export default function WeeklyPlanner() {
   const [sent, setSent] = useState(false);
   const [showProgressDialog, setShowProgressDialog] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** M2: aviso calmo (não é um erro): plano feito sem a IA */
+  const [notice, setNotice] = useState<string | null>(null);
   const [loadingExisting, setLoadingExisting] = useState(true);
   const loadedWeekRef = useRef<string | null>(null);
   const baselineRef = useRef<string | null>(null);
@@ -168,7 +170,7 @@ export default function WeeklyPlanner() {
   // por isso arrancam aqui e não no auto-start por rota do TourProvider.
   useEffect(() => {
     if (loadingExisting || childrenLoading || generating) return;
-    if (step === "form" && children.length === 0) return;
+    if (children.length === 0) return; // M2: sem crianças mostra-se o estado vazio, sem visita
     const timer = setTimeout(
       () => startTourIfUnseen(step === "form" ? "planeador" : "plano-gerado"),
       600,
@@ -190,6 +192,7 @@ export default function WeeklyPlanner() {
     setPlanHistory([]);
     setSent(false);
     setError(null);
+    setNotice(null);
     setStep("form");
     setWeeklyReadingTheme("");
     setWeeklyContent({});
@@ -322,6 +325,10 @@ export default function WeeklyPlanner() {
     else saveDraft(family.id, weekKeyNow, draftState);
   }, [family, loadingExisting, generating, weekKeyNow, draftState]);
 
+  // M2: há alterações por guardar? (o mesmo critério do rascunho neste dispositivo)
+  const draftSnapshot = useMemo(() => JSON.stringify(draftState), [draftState]);
+  const unsaved = !planId || isNewGeneration || (baselineRef.current !== null && draftSnapshot !== baselineRef.current);
+
   const discardDraft = () => {
     if (family) removeDraft(family.id, weekKeyNow);
     setRestoredDraft(false);
@@ -353,6 +360,7 @@ export default function WeeklyPlanner() {
     const manualWeekByChild: ManualWeek = {};
     setGenerating(true);
     setError(null);
+    setNotice(null);
     setPlanId(null);
     setIsNewGeneration(true);
     setRestoredDraft(false);
@@ -564,7 +572,7 @@ export default function WeeklyPlanner() {
       setPlanItems(items);
       setManualWeek(manualWeekByChild);
       setStep("preview");
-      setError(`IA indisponível (${msg}) — plano gerado com templates.`);
+      setNotice("A IA não respondeu desta vez. Preparámos o plano com as atividades-base da NexSeed. Podem usá-lo assim ou gerar de novo daqui a pouco.");
       track("plan_generated", {
         source: "fallback",
         days_since_registration: registeredAt ? daysSince(registeredAt) : null,
@@ -882,9 +890,13 @@ export default function WeeklyPlanner() {
         <div>
           <h1 className="text-3xl font-heading font-bold text-foreground">Planeador Semanal</h1>
           <p className="text-muted-foreground mt-1">
-            {step === "form"
-              ? (planId ? "Ajusta os interesses e regenera o plano." : "Preenche os interesses e recebe o plano completo por email.")
-              : `${planId ? "Plano guardado" : "Plano gerado"} · ${formatWeekRange(weekStart)}`}
+            {children.length === 0
+              ? "O plano da semana, feito para cada criança."
+              : step === "form"
+              ? (planId
+                ? "Esta semana já tem plano. Ajustem o que quiserem e gerem uma versão nova; a anterior fica guardada."
+                : "Ainda não há plano para esta semana. Escolham os interesses e gerem-no: demora cerca de um minuto.")
+              : `${unsaved ? "Plano por guardar" : "Plano guardado"} · ${formatWeekRange(weekStart)}`}
           </p>
         </div>
 
@@ -895,7 +907,30 @@ export default function WeeklyPlanner() {
         {/* I-58: convites curtos depois do 1.º plano (arranque curto) */}
         {step === "preview" && <FirstPlanInvites onAdjust={() => setStep("form")} />}
 
-        {step === "form" ? (
+        {error && (
+          <div role="alert" className="rounded-lg bg-destructive/10 border border-destructive/30 p-3 text-sm text-destructive">
+            {error}
+          </div>
+        )}
+        {notice && (
+          <div role="status" className="rounded-lg border border-amber-300/60 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+            {notice}
+          </div>
+        )}
+
+        {children.length === 0 ? (
+          // M2: sem crianças não há plano; diz-se porquê e o que fazer
+          <div className="rounded-xl border border-dashed border-border bg-card p-6 text-center space-y-3">
+            <Users className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden />
+            <h2 className="font-heading text-lg font-semibold text-foreground">Ainda não há crianças</h2>
+            <p className="mx-auto max-w-md text-sm text-muted-foreground">
+              O plano da semana faz-se a partir de cada criança: o ano, os interesses e o ritmo. Acrescentem a primeira e voltem aqui.
+            </p>
+            <Button asChild>
+              <Link to="/children">Acrescentar uma criança</Link>
+            </Button>
+          </div>
+        ) : step === "form" ? (
           <PlannerForm
             children={children}
             childInterests={childInterests}
@@ -934,6 +969,7 @@ export default function WeeklyPlanner() {
             <PlanActions
               financinhas={finOn}
               planId={planId}
+              unsaved={unsaved}
               saving={saving}
               sending={sending}
               sent={sent}
@@ -944,11 +980,6 @@ export default function WeeklyPlanner() {
               onSendEmail={handleSendEmail}
             />
 
-            {error && (
-              <div className="rounded-lg bg-destructive/10 border border-destructive/30 p-3 text-sm text-destructive">
-                {error}
-              </div>
-            )}
 
             {(isNewGeneration || restoredDraft) && (
               <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-sm">
