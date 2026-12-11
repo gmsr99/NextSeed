@@ -23,6 +23,18 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 Só o registo seguinte (Sheet) e as entradas do doc 04 (RGPD) e da Política de Privacidade, para o Elton colar quando rever com o jurista (Q-04). O agente não abre o Drive.
 
+### 11 dez · I-56 CRM da equipa: spec
+
+#### Backlog (Doc)
+- Secção **E10 · Comunidade, conteúdos e negócio** (fica em E10, não em ✅ FEITO): acrescentar antes da linha I-58:
+  - `| I-56 | CRM da equipa (B2C): organizações que chegam às famílias, pessoas, oportunidades por fases com critérios, histórico só de leitura, uma regra por resultado que cria a tarefa seguinte (dias úteis, feriados de PT), página Hoje, registo rápido no telemóvel, quadro, ficha com famílias trazidas pelo código de origem (só agregados), boletim de segunda, importação do Sheet "Afiliados e parceiros" em ensaio. As famílias da app não entram | Elton, 11 dez (M3). Sem comissões (A-06). Depende do I-57 (códigos de origem). RGPD: contactos de terceiros, entrada no doc 04 | M/M | L | **Spec escrita a 11 dez** (docs/specs/I-56_crm.md), com 6 decisões para confirmar no fim. Implementação só depois do I-57 (ainda não começado). Migração prevista: 058. Testes previstos: V-193 a V-196 |`
+
+#### Doc 04 (RGPD), para o Elton colar quando rever
+- Entrada nova: `Contactos de parceiros (I-56, CRM da equipa): nome, papel e contacto profissional público de pessoas de organizações que chegam às famílias (comunidades, grupos, criadoras de conteúdo, associações, media). Base legal: interesse legítimo B2B; pessoas sem organização (mães da co-criação) só com consentimento registado e data. Só contactos públicos e profissionais, nada copiado de grupos privados. "Não contactar" é definitivo e tira a pessoa de tudo; "Apagar pessoa" é apagamento real, um a um. Retenção: revisão anual das pessoas sem contacto há 24 meses, decidida pela equipa (nada se apaga sozinho). Só a equipa (team_admins) tem acesso. Não entra na exportação de dados das famílias. Se a conta de um membro da equipa for apagada, os dados ficam (são da NexSeed). Bancos e marcas com produtos financeiros para crianças ficam em "Não contactar" por omissão.`
+
+#### Sheet de proveniência
+Entra no registo seguinte, com os hashes, depois do merge.
+
 ### Registo seguinte (11 dez) · acerto fora de ramo e passagem da noite 5 para "Aplicado"
 
 #### Sheet de proveniência
