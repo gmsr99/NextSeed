@@ -1,6 +1,6 @@
-// "Para ti" · percurso em RASCUNHO (I-54): só o esqueleto (título e descrição).
-// As leituras chegam no próximo lote (guia: docs/conteudos/para-ti-guia.md).
-// Enquanto estiver em rascunho, só a equipa o vê.
+// "Para ti" · percurso em RASCUNHO (I-54, lote 2, noite 4): leituras por rever
+// pelo Elton (docs/conteudos/para-ti-lote2-para-rever.md). Enquanto estiver em
+// rascunho, só a equipa o vê. Guia: docs/conteudos/para-ti-guia.md
 import type { Percurso } from "../types";
 
 export const quandoACriancaNaoQuer: Percurso = {
@@ -8,5 +8,91 @@ export const quandoACriancaNaoQuer: Percurso = {
   estado: "rascunho",
   titulo: "Quando a criança não quer",
   tensao: "O que fazer quando o «não quero» chega, sem entrar numa luta que ninguém ganha.",
-  leituras: [],
+  leituras: [
+    {
+      id: "faz-bem-quem-consegue",
+      estado: "rascunho",
+      titulo: "Faz bem quem consegue",
+      etiquetas: ["conflitos", "emoções"],
+      ideia: "Ross Greene propõe uma ideia simples: as crianças fazem bem quando conseguem. Quando uma criança diz \"não quero\", muitas vezes está a dizer \"não consigo\", \"não percebo\" ou \"estou cansada\".",
+      porque: "Se o \"não quero\" for teimosia, a resposta é insistir. Se for dificuldade, a resposta é ajudar. Mudar a pergunta de \"porque é que não quer?\" para \"o que é que está difícil?\" tira o adulto e a criança do braço de ferro.",
+      ferramenta: [
+        "Quando ouvires \"não quero\", pergunta com calma: \"O que é que está difícil?\"",
+        "Ouve a resposta sem corrigir logo.",
+        "Procurem juntos uma forma de tornar a tarefa possível.",
+      ],
+      experimenta: "No próximo \"não quero\", experimenta perguntar \"o que está difícil?\" antes de insistir.",
+      seNao: { texto: "Às vezes não há tempo nem paciência para perguntar, e insiste-se. Tudo bem. Podes voltar ao assunto mais tarde: \"Há pouco não querias. O que estava difícil?\"" },
+      frase: "Por trás do \"não quero\" está muitas vezes um \"não consigo\".",
+      inspiracao: "Ross W. Greene, The Explosive Child.",
+    },
+    {
+      id: "duas-escolhas-um-limite",
+      estado: "rascunho",
+      titulo: "Duas escolhas, um limite",
+      etiquetas: ["limites", "autonomia"],
+      ideia: "Há coisas que não estão em discussão: a matemática faz-se hoje. Mas dentro desse limite pode haver escolhas: começar pela matemática ou pela leitura, fazer à mesa ou no chão, com lápis ou com caneta.",
+      porque: "Quando tudo é imposto, a criança só pode resistir ou obedecer. Uma escolha pequena devolve-lhe uma parte do controlo, e isso baixa a resistência. O limite fica claro e a criança participa.",
+      ferramenta: [
+        "Decide o que não muda (o quê, ou até quando).",
+        "Oferece duas escolhas reais dentro disso.",
+        "Aceita a escolha da criança, mesmo que não fosse a tua.",
+      ],
+      experimenta: "Esta semana, oferece duas escolhas no início de cada dia de estudo.",
+      seNao: { texto: "Se a criança recusou as duas escolhas, podes dizer: \"Então escolho eu hoje, e amanhã escolhes tu.\" O limite mantém-se sem gritos." },
+      frase: "Um limite claro com uma escolha dentro pesa menos aos dois.",
+      inspiracao: "Adele Faber e Elaine Mazlish, Como Falar para as Crianças Ouvirem e Como Ouvir para as Crianças Falarem.",
+    },
+    {
+      id: "nomear-antes-de-explicar",
+      estado: "rascunho",
+      titulo: "Nomear antes de explicar",
+      etiquetas: ["emoções", "comunicação"],
+      ideia: "Quando uma criança está zangada ou frustrada, a explicação raramente entra. Dar nome ao que ela sente (\"Estas contas estão mesmo a custar-te\") ajuda a acalmar antes de qualquer conversa.",
+      porque: "Uma emoção forte ocupa o espaço todo, e não sobra lugar para pensar. Quando a emoção é reconhecida, perde força. Depois disso, a explicação já tem onde entrar.",
+      ferramenta: [
+        "Diz o que vês que a criança sente, numa frase curta.",
+        "Espera um pouco, sem acrescentar \"mas\".",
+        "Só quando ela estiver mais calma, volta à tarefa.",
+      ],
+      experimenta: "Na próxima frustração no estudo, diz primeiro o que vês que ela sente e só depois o que há para fazer.",
+      seNao: { texto: "Se saiu primeiro o sermão, é normal: estamos habituados a explicar. Podes voltar atrás: \"Acho que aquilo estava mesmo a custar-te, não era?\"" },
+      frase: "Primeiro a ligação, depois a explicação.",
+      inspiracao: "Daniel J. Siegel e Tina Payne Bryson, O Cérebro da Criança.",
+    },
+    {
+      id: "comecar-pelo-mais-pequeno",
+      estado: "rascunho",
+      titulo: "Começar pelo passo mais pequeno",
+      etiquetas: ["autonomia", "tempo"],
+      ideia: "Uma página inteira de contas pode parecer uma montanha. Uma conta, não. Encolher o primeiro passo até ser fácil ajuda a criança a começar, e começar é muitas vezes o que falta.",
+      porque: "O \"não quero\" aparece muitas vezes antes de a tarefa começar, quando parece grande demais. Um passo pequeno não assusta. E, depois de começar, continuar costuma ser mais fácil.",
+      ferramenta: [
+        "Divide a tarefa até o primeiro passo parecer quase ridículo de tão pequeno.",
+        "Combina só esse passo: \"Fazemos a primeira e vemos.\"",
+        "Se quiser parar depois, respeita, e volta mais tarde.",
+      ],
+      experimenta: "Esta semana, quando uma tarefa assustar, combina só o primeiro passo.",
+      seNao: { texto: "Às vezes nem o passo mais pequeno arranca. Pode ser cansaço, fome ou outra coisa. Não há problema em parar e tentar noutro momento do dia." },
+      frase: "Ninguém sobe uma montanha; sobem-se passos.",
+      inspiracao: "BJ Fogg, Tiny Habits.",
+    },
+    {
+      id: "sem-premios-nem-castigos",
+      estado: "rascunho",
+      titulo: "Sem prémios nem castigos",
+      etiquetas: ["limites", "autonomia"],
+      ideia: "Quando a criança não quer, é tentador prometer um prémio ou ameaçar com um castigo. Funciona por pouco tempo e ensina que estudar só vale pelo que se ganha ou se evita.",
+      porque: "O prémio põe a atenção no prémio, não no que se aprende. Com o tempo, a criança pode pedir mais para fazer o mesmo. Interesse, sentido e companhia sustentam o estudo durante mais tempo.",
+      ferramenta: [
+        "Explica para que serve o que vão fazer, numa frase da vida real.",
+        "Liga a tarefa a algo de que a criança gosta.",
+        "Faz o início com ela, ao lado.",
+      ],
+      experimenta: "Esta semana, troca um \"se fizeres, ganhas\" por \"vamos fazer juntos as primeiras\".",
+      seNao: { texto: "Se prometeste um prémio num dia difícil, não estragaste nada. É só uma ferramenta que podes ir usando menos." },
+      frase: "Aprender com sentido dura mais do que aprender por um prémio.",
+      inspiracao: "Alfie Kohn, Punished by Rewards.",
+    },
+  ],
 };

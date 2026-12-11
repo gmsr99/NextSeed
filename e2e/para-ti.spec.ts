@@ -34,6 +34,9 @@ test("equipa: vê os percursos novos com a etiqueta Rascunho", async ({ page }) 
   await open(page, "/para-ti");
   await expect(page.getByText("Rascunho")).toHaveCount(5);
   await page.getByText("Rotina sem rigidez").click();
-  await expect(page.getByText("As leituras deste percurso estão a ser escritas.")).toBeVisible();
+  // lote 2 (noite 4): as leituras existem, em rascunho, só para a equipa
+  await page.getByText("Ritmo, não horário").first().click();
+  await expect(page.getByText(/A ordem segura o dia/)).toBeVisible();
+  await expect(page.getByText("Rascunho").first()).toBeVisible();
   await page.screenshot({ path: "/private/tmp/claude-501/-Users-eltonmalta-Desktop-Projetos-NexSeed-App-APP/df4a2475-dbaa-427f-b94a-30f0d60bfe6d/scratchpad/para-ti-equipa.png", fullPage: true });
 });

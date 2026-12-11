@@ -88,7 +88,28 @@ describe("Para ti · revisto e rascunho", () => {
       expect(fam).not.toContain(id);
     }
   });
-  it("os percursos novos são esqueletos: título e descrição, sem leituras", () => {
+  it("lote 2 (noite 4): as leituras dos 5 percursos novos e as palavras s9 a s24 estão em rascunho", () => {
+    for (const p of PERCURSOS.filter((x) => x.estado === "rascunho")) {
+      expect(p.leituras.length, p.id).toBeGreaterThanOrEqual(5);
+      expect(p.leituras.length, p.id).toBeLessThanOrEqual(6);
+      for (const l of p.leituras) expect(l.estado, l.id).toBe("rascunho");
+    }
+    const lote2 = PALAVRAS.filter((w) => Number(w.id.slice(1)) >= 9);
+    expect(lote2).toHaveLength(16);
+    for (const w of lote2) expect(w.estado, w.id).toBe("rascunho");
+    // de 14 dez 2026 a 29 mar 2027, uma por semana
+    expect(lote2.map((w) => w.semana)[0]).toBe("2026-12-14");
+    expect(lote2.map((w) => w.semana).at(-1)).toBe("2027-03-29");
+  });
+  it("lote 2: sem linhas de apoio nem contactos (decisão do Elton, 5 dez)", () => {
+    const novas = PERCURSOS.filter((x) => x.estado === "rascunho").flatMap((p) => p.leituras);
+    const textos = [...novas.map(textoDe), ...PALAVRAS.filter((w) => w.estado === "rascunho").map((w) => w.texto.join(" "))];
+    for (const t of textos) {
+      expect(t).not.toMatch(/SNS ?24|\b112\b|linha de (apoio|ajuda)|\b\d{3} ?\d{3} ?\d{3}\b/i);
+    }
+    for (const l of novas) expect(l.apoio, l.id).toBeUndefined();
+  });
+  it("os percursos novos têm título e descrição", () => {
     for (const p of PERCURSOS.filter((x) => x.estado === "rascunho")) {
       expect(p.titulo && p.tensao).toBeTruthy();
     }
@@ -126,7 +147,7 @@ describe("Para ti · calendário das palavras (2027 inteiro)", () => {
     expect(new Set(ordem.slice(0, 8)).size).toBe(8);
   });
   it("uma palavra revista marcada para uma semana aparece nessa semana; em rascunho, só a equipa a vê", () => {
-    const seg = new Date(2027, 2, 1);
+    const seg = new Date(2027, 5, 7); // semana sem palavra marcada
     const base: Palavra = { id: "t1", estado: "revisto", semana: chaveDaSemana(seg), tipo: "ideia", texto: ["Teste."] };
     expect(palavraDaSemana(seg, [...PALAVRAS, base]).id).toBe("t1");
     const rasc = { ...base, estado: "rascunho" as const };

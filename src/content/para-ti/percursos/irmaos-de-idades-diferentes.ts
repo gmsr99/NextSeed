@@ -1,6 +1,6 @@
-// "Para ti" · percurso em RASCUNHO (I-54): só o esqueleto (título e descrição).
-// As leituras chegam no próximo lote (guia: docs/conteudos/para-ti-guia.md).
-// Enquanto estiver em rascunho, só a equipa o vê.
+// "Para ti" · percurso em RASCUNHO (I-54, lote 2, noite 4): leituras por rever
+// pelo Elton (docs/conteudos/para-ti-lote2-para-rever.md). Enquanto estiver em
+// rascunho, só a equipa o vê. Guia: docs/conteudos/para-ti-guia.md
 import type { Percurso } from "../types";
 
 export const irmaosDeIdadesDiferentes: Percurso = {
@@ -8,5 +8,91 @@ export const irmaosDeIdadesDiferentes: Percurso = {
   estado: "rascunho",
   titulo: "Irmãos de idades diferentes",
   tensao: "Ensinar o de 4 e o de 9 na mesma mesa, sem que um espere sempre pelo outro.",
-  leituras: [],
+  leituras: [
+    {
+      id: "um-tema-varios-niveis",
+      estado: "rascunho",
+      titulo: "Um tema, vários níveis",
+      etiquetas: ["tempo", "autonomia"],
+      ideia: "Em vez de três aulas diferentes, pode haver um só tema para todos, com tarefas à medida de cada um. Sobre as plantas, o mais velho mede e regista, o do meio desenha e legenda, o mais novo rega e conta as folhas.",
+      porque: "Um tema comum poupa preparação e cria conversa entre irmãos. Cada um trabalha ao seu nível, mas todos falam do mesmo. Os mais novos ouvem mais do que parece.",
+      ferramenta: [
+        "Escolhe um tema que dê para todas as idades.",
+        "Pensa numa tarefa para cada criança, do mais simples ao mais exigente.",
+        "No fim, cada um mostra aos outros o que fez.",
+      ],
+      experimenta: "Escolhe um tema desta semana e dá-lhe uma tarefa diferente para cada criança.",
+      seNao: { texto: "Às vezes os níveis não encaixam e alguém fica aborrecido. Tudo bem: há dias para o tema comum e dias para cada um no seu." },
+      frase: "Um tema partilhado, um passo para cada um.",
+      inspiracao: "Maria Montessori, A Mente Absorvente.",
+    },
+    {
+      id: "quando-o-mais-velho-explica",
+      estado: "rascunho",
+      titulo: "Quando o mais velho explica",
+      etiquetas: ["autonomia", "comunidade"],
+      ideia: "Explicar uma coisa a outra pessoa é uma das melhores formas de a aprender. Quando o irmão mais velho mostra ao mais novo como se conta de dois em dois, os dois aprendem.",
+      porque: "O mais velho consolida o que sabe e sente-se capaz. O mais novo aprende com alguém próximo, com outras palavras. E o adulto ganha uns minutos para outra coisa.",
+      ferramenta: [
+        "Escolhe uma coisa que o mais velho já domina bem.",
+        "Pede-lhe ajuda, não uma obrigação: \"Consegues mostrar ao teu irmão?\"",
+        "Agradece no fim, sem comparar os dois.",
+      ],
+      experimenta: "Esta semana, pede ao mais velho que ensine uma coisa pequena ao mais novo.",
+      seNao: { texto: "Se a explicação acabou em discussão, não quer dizer que não resulta. Pode ter sido o momento ou o tema. Tenta outra vez com uma coisa mais curta." },
+      frase: "Quem explica aprende duas vezes.",
+      inspiracao: "Peter Gray, Free to Learn.",
+    },
+    {
+      id: "uma-caixa-para-esperar",
+      estado: "rascunho",
+      titulo: "Uma caixa para esperar",
+      etiquetas: ["autonomia", "tempo"],
+      ideia: "Enquanto estás com um, o outro precisa de algo que consiga fazer sozinho. Uma caixa com materiais que só aparece nesses momentos (plasticina, puzzles, livros de imagens) dá-lhe um lugar para estar.",
+      porque: "Sem nada para fazer, a criança que espera procura atenção, e com razão. Com uma caixa própria, esperar deixa de ser vazio. Se a caixa for especial e mudar de vez em quando, mantém o interesse.",
+      ferramenta: [
+        "Junta numa caixa coisas que a criança faz sem ajuda.",
+        "Guarda-a fora de vista e tira-a só nos momentos de espera.",
+        "Troca o conteúdo de duas em duas semanas.",
+      ],
+      experimenta: "Prepara esta semana uma caixa de espera para o mais novo.",
+      seNao: { texto: "Às vezes nem a caixa segura a criança, sobretudo se está cansada. Nesse dia, pode estar ao teu colo enquanto ajudas o outro." },
+      frase: "Esperar custa menos quando há algo à espera.",
+      inspiracao: "Kim John Payne e Lisa M. Ross, Simplicity Parenting.",
+    },
+    {
+      id: "cada-um-no-seu-caminho",
+      estado: "rascunho",
+      titulo: "Cada um no seu caminho",
+      etiquetas: ["emoções", "conflitos"],
+      ideia: "\"O teu irmão com a tua idade já lia.\" Comparar irmãos sai quase sem querer, mesmo para elogiar. Descrever o que cada um fez, sem o pôr ao lado do outro, protege os dois.",
+      porque: "A comparação faz de um o exemplo e do outro o atraso, e isso pesa a ambos. Os irmãos passam a competir pela tua aprovação. Quando cada um é visto no seu caminho, há mais espaço para se ajudarem.",
+      ferramenta: [
+        "Fala de cada criança em relação a ela mesma: \"Há um mês não sabias isto.\"",
+        "Elogia o esforço, não a posição na fila.",
+        "Se um se comparar ao outro, devolve: \"E tu, como te sentes com o teu?\"",
+      ],
+      experimenta: "Esta semana, repara nas comparações que te escapam e troca uma por uma descrição.",
+      seNao: { texto: "Se saiu uma comparação, podes corrigir mais tarde, a sós com essa criança: \"Há pouco comparei-te com o teu irmão. Não foi justo.\"" },
+      frase: "Cada criança mede-se pelo seu próprio caminho.",
+      inspiracao: "Adele Faber e Elaine Mazlish, Siblings Without Rivalry.",
+    },
+    {
+      id: "dez-minutos-com-cada-um",
+      estado: "rascunho",
+      titulo: "Dez minutos só com cada um",
+      etiquetas: ["emoções", "comunicação"],
+      ideia: "Com vários filhos em casa o dia todo, é fácil nunca estar a sós com nenhum. Dez minutos por dia com cada criança, só os dois, sem estudo e sem telemóvel, mudam muito.",
+      porque: "Estar sempre juntos não é o mesmo que ter tempo de cada um. Quando a criança sabe que o seu momento vai chegar, disputa menos a atenção no resto do dia. E esses minutos tornam-se o lugar onde ela conta coisas.",
+      ferramenta: [
+        "Marca um momento fixo para cada criança (pode ser ao deitar).",
+        "Deixa a criança escolher o que fazem.",
+        "Protege esses minutos como protegerias uma consulta.",
+      ],
+      experimenta: "Durante cinco dias, dá dez minutos só a cada criança e repara no que muda.",
+      seNao: { texto: "Houve dias em que não deu. Não precisas de compensar. Amanhã os dez minutos estão lá outra vez." },
+      frase: "Estar juntos o dia todo não substitui dez minutos a sós.",
+      inspiracao: "Lawrence J. Cohen, Playful Parenting.",
+    },
+  ],
 };

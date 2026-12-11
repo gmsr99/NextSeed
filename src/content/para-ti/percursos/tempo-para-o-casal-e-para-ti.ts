@@ -1,6 +1,6 @@
-// "Para ti" · percurso em RASCUNHO (I-54): só o esqueleto (título e descrição).
-// As leituras chegam no próximo lote (guia: docs/conteudos/para-ti-guia.md).
-// Enquanto estiver em rascunho, só a equipa o vê.
+// "Para ti" · percurso em RASCUNHO (I-54, lote 2, noite 4): leituras por rever
+// pelo Elton (docs/conteudos/para-ti-lote2-para-rever.md). Enquanto estiver em
+// rascunho, só a equipa o vê. Guia: docs/conteudos/para-ti-guia.md
 import type { Percurso } from "../types";
 
 export const tempoParaOCasalEParaTi: Percurso = {
@@ -8,5 +8,91 @@ export const tempoParaOCasalEParaTi: Percurso = {
   estado: "rascunho",
   titulo: "Tempo para o casal e para ti",
   tensao: "Quando a casa é também a escola, o tempo a dois e o tempo só teu precisam de lugar marcado.",
-  leituras: [],
+  leituras: [
+    {
+      id: "dez-minutos-ao-domingo",
+      estado: "rascunho",
+      titulo: "Dez minutos ao domingo",
+      etiquetas: ["comunicação", "tempo"],
+      ideia: "Quando a casa é também escola, as conversas entre adultos acontecem aos bocados, no meio de tudo. Dez minutos combinados ao domingo, só para ver a semana em conjunto, evitam muitos mal-entendidos.",
+      porque: "Sem um momento próprio, a organização da semana fica na cabeça de uma só pessoa. Dez minutos chegam para saber o que vem aí e quem trata do quê. E a semana começa com os dois do mesmo lado.",
+      ferramenta: [
+        "Escolham um momento fixo ao domingo, depois de as crianças dormirem.",
+        "Vejam juntos a semana: compromissos, saídas, o que preocupa.",
+        "Terminem com uma coisa boa que querem fazer a dois.",
+      ],
+      experimenta: "Marquem este domingo os primeiros dez minutos.",
+      seNao: { texto: "Se o domingo foi engolido pelo cansaço, não há problema. Uma mensagem com os três compromissos da semana já é um começo." },
+      frase: "Dez minutos a dois poupam uma semana de desencontros.",
+      inspiracao: "Eve Rodsky, Fair Play.",
+    },
+    {
+      id: "quem-faz-o-que",
+      estado: "rascunho",
+      titulo: "Quem faz o quê, às claras",
+      etiquetas: ["limites", "comunicação"],
+      ideia: "Educar em casa traz tarefas que não se veem: preparar materiais, falar com a escola, organizar o portefólio, pensar na semana. Pôr essas tarefas por escrito e dividi-las torna o peso visível.",
+      porque: "O que não se vê não se divide, e acaba quase sempre na mesma pessoa. Quando as tarefas estão escritas, a conversa deixa de ser sobre quem faz mais e passa a ser sobre como organizar. E dividir inclui pensar, não só fazer.",
+      ferramenta: [
+        "Escrevam juntos todas as tarefas da semana, incluindo as invisíveis.",
+        "Para cada uma, decidam quem trata dela do início ao fim.",
+        "Revejam a lista ao fim de um mês.",
+      ],
+      experimenta: "Esta semana, escrevam juntos as tarefas invisíveis do ensino em casa.",
+      seNao: { texto: "Se a conversa ficou tensa, é sinal de que havia algo por dizer. Podem parar e retomar noutro dia, com mais calma." },
+      frase: "Uma tarefa escrita pode ser dividida; uma tarefa invisível não.",
+      inspiracao: "Eve Rodsky, Fair Play.",
+    },
+    {
+      id: "os-pequenos-momentos",
+      estado: "rascunho",
+      titulo: "Os pequenos momentos contam",
+      etiquetas: ["comunicação", "emoções"],
+      ideia: "Num dia cheio, quase não sobra tempo a dois. Mas a relação também se faz de gestos pequenos: responder quando o outro comenta alguma coisa, um café trazido sem pedir, uma pergunta sobre como correu o dia.",
+      porque: "John Gottman observou que os casais que se mantêm próximos respondem mais vezes a estes pequenos pedidos de atenção. Não é preciso um jantar fora para cuidar da relação. Os gestos de todos os dias contam.",
+      ferramenta: [
+        "Repara quando o outro te chama a atenção para alguma coisa.",
+        "Responde, mesmo que seja só com um olhar ou uma frase.",
+        "Uma vez por dia, pergunta ao outro como correu o dia e ouve a resposta.",
+      ],
+      experimenta: "Hoje, pergunta ao outro adulto da casa como correu o dia e ouve sem interromper.",
+      seNao: { texto: "Há dias em que os dois estão sem energia para nada. Um \"hoje foi difícil, amanhã falamos\" também é um gesto de cuidado." },
+      frase: "A relação também se faz no meio do caos.",
+      inspiracao: "John Gottman, The Seven Principles for Making Marriage Work.",
+    },
+    {
+      id: "uma-hora-de-porta-fechada",
+      estado: "rascunho",
+      titulo: "Uma hora de porta fechada",
+      etiquetas: ["tempo", "limites"],
+      ideia: "Quem educa em casa passa o dia disponível. Uma hora por semana só para ti, com a porta fechada ou fora de casa, para fazer algo que te dá prazer, não é um luxo: é o que te permite continuar.",
+      porque: "Sem tempo próprio, a pessoa que educa vai-se perdendo no papel. Uma hora marcada, protegida e repetida mostra a ti e às crianças que também tens um lugar. E volta-se com mais paciência.",
+      ferramenta: [
+        "Escolhe uma hora fixa na semana e escreve-a no plano.",
+        "Combina com outro adulto quem fica com as crianças.",
+        "Usa a hora para algo teu, não para tarefas da casa.",
+      ],
+      experimenta: "Marca esta semana a tua primeira hora de porta fechada.",
+      seNao: { texto: "Se a hora foi interrompida ou adiada, não desistas da ideia. Meia hora também conta, e para a semana a hora está lá outra vez." },
+      frase: "Cuidar de quem cuida também é parte do plano.",
+      inspiracao: "Eve Rodsky, Find Your Unicorn Space.",
+    },
+    {
+      id: "quando-educas-sem-outro-adulto",
+      estado: "rascunho",
+      titulo: "Quando educas sem outro adulto",
+      etiquetas: ["comunidade", "tempo"],
+      ideia: "Nem todas as famílias têm dois adultos em casa. Quando educas sem mais ninguém, o tempo para ti depende de uma rede: outra família, um avô, uma vizinha, um grupo.",
+      porque: "Fazer tudo sozinho é possível durante algum tempo, mas cansa. Uma rede pequena, com trocas regulares, dá-te horas livres e dá às crianças outros adultos de confiança. E ninguém fica a dever: hoje ficas tu, amanhã fica a outra pessoa.",
+      ferramenta: [
+        "Pensa em duas ou três pessoas ou famílias com quem podias trocar tempo.",
+        "Propõe uma troca concreta: uma manhã por semana, à vez.",
+        "Começa pequeno e vê como corre.",
+      ],
+      experimenta: "Esta semana, propõe uma troca de uma manhã a outra família.",
+      seNao: { texto: "Pedir é difícil, e nem sempre há a quem pedir. Outras famílias que educam em casa perto de ti podem ser um bom começo." },
+      frase: "Ninguém educa sozinho por muito tempo, e não tem de o fazer.",
+      inspiracao: "Brigid Schulte, Overwhelmed.",
+    },
+  ],
 };
