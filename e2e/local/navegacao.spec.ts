@@ -1,10 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
-import { autoDismissOverlays, open } from "../helpers";
+import { autoDismissOverlays, skipTours, closeTourIfShown, open } from "../helpers";
 
 // I-55 · Navegação nova com o papel de equipa verdadeiro (Supabase local do CI).
 test.skip(process.env.E2E_LOCAL !== "1", "só no CI, com o Supabase local");
 
 async function equipa(page: Page) {
+  await skipTours(page);
   await autoDismissOverlays(page);
   await page.goto("/login");
   await page.locator("#login-email").fill(process.env.E2E_EMAIL!);
@@ -28,7 +29,10 @@ for (const vp of [{ nome: "telemóvel", w: 375, h: 812 }, { nome: "computador", 
     await expect(page).toHaveURL(/\/weekly-planner$/);
     await expect(page.getByTestId("ideias-semana")).toBeVisible();
     await page.getByTestId("ideias-semana").getByRole("link", { name: "Missões do Mundo" }).click();
-    await expect(page.getByTestId("separadores").getByRole("link", { name: "Missões do Mundo" })).toHaveAttribute("aria-current", "page");
+    // T-28: a página tem visita guiada, que às vezes abre por cima no telemóvel
+    await expect(page).toHaveURL(/\/world-missions/);
+    await closeTourIfShown(page);
+    await expect(page.getByTestId("separadores").getByRole("link", { name: "Missões do Mundo" })).toHaveAttribute("aria-current", "page", { timeout: 15_000 });
     await expect(nav.getByRole("link", { name: "Semana" })).toHaveAttribute("aria-current", "page");
     // 3. Registar: 1 toque até ao Diário
     await nav.getByRole("link", { name: "Registo" }).click();
