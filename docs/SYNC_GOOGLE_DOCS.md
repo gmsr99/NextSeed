@@ -21,6 +21,69 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### Noite 4 (11 dez) · T-26, Planeador, Para ti lote 2, importação da Financinhas, T-23, sementeira do Fórum
+
+#### NexSeed | Backlog
+- Topo: "Última atualização: 11 de dezembro de 2026".
+- **T-26** (secção E8), linha inteira: substituir pela linha nova e **mover para ✅ FEITO** (E8):
+  - `| T-26 | No plano gerado, algumas atividades ficam na disciplina ao lado (ex.: em Matemática, uma atividade de escrever; em Estudo do Meio, uma de tabuada): a disciplina do horário não bate com o conteúdo | Claude, 8 dez (ao testar o P-47 com a conta de demonstração, nos planos de 7 dez e 4 jan). Parece um desvio de uma posição ao juntar a resposta da IA aos blocos do horário | A/A | S | Feito a 11 dez (noite 4). Causa: a resposta da IA era junta aos blocos pela posição; no plano de 7 dez a IA devolveu um objeto a mais no início e tudo ficou deslocado uma posição. Agora cada bloco tem um id e a chave da disciplina, a junção é pelo id, o que falta ou vem trocado pede-se outra vez (só esses) e fica registado só com contagens (evento `plan_join_repaired`). Planos guardados não foram alterados; nos das famílias não há sinal do desvio: não é preciso regenerar. `generate-weekly-plan` sem mudanças. Spec: docs/specs/T-26.md. V-182 |`
+- **I-39, I-41, I-42, I-43, I-44** (secção E11), coluna Estado de cada uma: `Feito a 11 dez (noite 4), sem migração. Spec: docs/specs/I-42_importacao_historico.md. V-186, V-187` e **mover as cinco para ✅ FEITO** (E11).
+- **T-23** (Qualidade técnica), linha inteira: substituir e **mover para ✅ FEITO**:
+  - `| T-23 | Teste automático "o painel funciona por teclado" (Rumo do ano) falha de vez em quando: ao carregar em Escape, o painel do conteúdo fica aberto | Claude, 5 dez (I-45 revisão) | B/M | S | Feito a 11 dez (noite 4): causa no Radix (decide no render se a janela é a de cima e só atualiza o Escape depois de dois efeitos; um Escape logo a seguir a abrir era ignorado, 10 em 20 no teste, também em nexseed.pt; a versão 1.2 tem a mesma lógica). Escape de reserva nos nossos Dialog e Sheet (`src/lib/escapeFallback.ts`), só quando ninguém o tratou e na janela de cima. 20 em 20 seguidas. V-188 |`
+- Qualidade técnica, duas linhas novas a seguir à T-23:
+  - `| T-28 | O job de testes `e2e-equipa` do CI falha de vez em quando (merges f763025 e 23080ba6d8) | Claude, 10 e 11 dez | B/M | S | Por investigar. A 10 dez foi a pesquisa "setembro" do Fórum (anotação do Playwright); a 11 dez não houve anotação de teste, por isso falhou num passo de preparação (Supabase local ou dados); os 3 merges seguintes passaram. Ler os registos do CI precisa de login no GitHub (Gil, ou `gh` com sessão no Mac) |`
+  - `| T-29 | O teste "Ver o dia" (`e2e/semana-e-dia.spec.ts`) depende do conteúdo do plano de demonstração do próprio dia (procura uma frase sobre o g e o j) | Claude, 11 dez (noite 4): à sexta 11 dez falhou porque o plano de 7 dez da conta de demonstração está deslocado (T-26) | B/B | S | Por fazer: o teste deve preparar o seu próprio plano, ou procurar só a estrutura (Objetivo, Para explicar, Materiais) |`
+- **I-47**, linha inteira (fica onde está; acrescenta a noite 4 ao Estado):
+  - `| I-47 | Fórum da comunidade: uma lista única com cinco espaços como filtros (Apresentações, Organizar o estudo, Lei e escola, Dia a dia, Perto de nós); perguntas com "Isto ajudou-me"; nome na comunidade; regras e moderação; "Direitos e deveres" passa a guia dentro de Lei e escola | Elton, 5 dez (problemas 1, 2, 3 e 6; D-001, D-002). Spec em docs/specs/I-47_forum.md (era I-46 na especificação, renumerado a 5 dez porque o I-46 é o "Para ti"). Aprovado: Elton, 5 dez 2026, 12:19, no chat ("Vamos implementar agora e esconder logo que esteja completo, para lançar em janeiro"; D-036). BD (049) | M/A | L | Publicado no main a 5 dez (merge 8759a7a; produção atualizada), escondido. Migração 049 aplicada a 5 dez (Fórum fechado: `aberto = false`); só a equipa vê até o Elton o abrir em janeiro em Fórum › Moderação. Até lá, as famílias veem "Fórum: em breve"; a equipa já vê o Fórum. A 5 dez: `export-family-data` publicada (exporta só o Fórum de quem pede; testada) e teste em nexseed.pt com a conta de demonstração (sem "Comunidade" nem "Fórum" no menu; /forum e /direitos com "Fórum: em breve"; o resto da app sem erros). Falta: teste no browser com uma conta da equipa (V-136 a V-141), escolher o nome no Fórum e correr a sementeira (`supabase/seeds/049_forum_sementeira.sql`). Antes de abrir: Política de Privacidade e Termos com o Fórum. Fases B e C depois Fase B feita a 9 dez (ainda fechado): pesquisa sem acentos, "Já se falou disto?", aviso do nome da criança, novidades no Início e no email de domingo, filtro de região e concelho em Perto de nós; migração 054 aplicada. Spec: docs/specs/I-47_forum_faseB.md. V-169 a V-171. Sementeira pronta a correr (comando no relatório da noite 2). Sementeira (supabase/seeds/049_forum_sementeira.sql) corrida na produção a 11 dez, com o OK do Elton (adenda da noite 4): ensaio em transação desfeita e depois a sério; 9 conversas em nome do perfil da equipa "Andrea" (o primeiro membro da equipa com regras aceites), "Quem somos" fixada, Fórum continua fechado (`aberto = false`). V-189 |`
+- **I-54**, linha inteira (fica onde está; acrescenta a noite 4 ao Estado):
+  - `| I-54 | "Para ti" pronto a crescer: conteúdo em ficheiros por percurso, estado rascunho/revisto (as famílias só veem o revisto), modelo de leitura testado, etiquetas fechadas e Caixa de ferramentas, calendário das palavras por semana, 5 percursos novos em rascunho e guia de escrita | Elton, missão da noite 2 (9 dez) | M/M | S | Feito a 9 dez. Sem migração; os vistos "Li esta" continuam válidos. Próximo: escrever o lote 2 (guia em docs/conteudos/para-ti-guia.md) e passar a "revisto" depois da revisão do Elton. Spec: docs/specs/I-54_para_ti_arquitetura.md. V-167, V-168. Lote 2 escrito a 11 dez (noite 4), **em rascunho**: 5 leituras para cada um dos 5 percursos novos e as palavras s9 a s24 (14 dez a 29 mar), sem linhas de apoio nem conselhos de saúde; para rever em docs/conteudos/para-ti-lote2-para-rever.md. A leitura "Pedir ajuda é parte do plano" (versão com dois pontos, 3 frases) foi confirmada pelo Elton a 11 dez. V-185 |`
+- **I-55**, linha inteira (fica onde está; acrescenta a noite 4 ao Estado):
+  - `| I-55 | Navegação essencial (UX-01): cinco entradas (Hoje, Semana, Ano, Registo, Comunidade) e Para ti; barra inferior no telemóvel; menu do perfil (Crianças, Metodologias, Extracurriculares, Definições, Ajuda, Equipa); Registo, Ideias para a semana e Comunidade com separadores | Elton, missão da noite 3 (10 dez) | A/A | L | Feito a 10 dez, **só a equipa vê** (flag `nav_v2`, `NAV_V2_FAMILIAS = false`). Investigação com uso real, toques por tarefa, avaliação heurística e capturas antes/depois na spec. Nada apagado; endereços antigos e atalhos curtos funcionam. Abrir a todos: o Elton diz "abre a nav_v2". Spec: docs/specs/I-55_navegacao_essencial.md. V-172 a V-175. Polimento do Planeador feito a 11 dez (noite 4), para todos: um só botão principal (Guardar plano / Enviar por email), PDFs ao lado e "Mais"; estados vazios explicados (sem crianças, semana de balanço, pré-escolar); erros visíveis em qualquer passo e aviso calmo quando a IA falha. Spec: docs/specs/I-55_planeador_polimento.md. V-183, V-184 |`
+- Tabela "Para testar", oito linhas novas a seguir à V-181:
+  - `| V-182 | Planeador (conta do Elton), semana de 14 dez | Gerar o plano da semana com as duas crianças | Cada atividade na disciplina certa: em Matemática, contas e medidas; em Português, letras e textos; os episódios da história só nos blocos de Leitura; no pré-escolar, as áreas das Orientações Curriculares (T-26) |  |`
+  - `| V-183 | Planeador, num plano já guardado, no telemóvel | Ver os botões por cima do plano | Um só botão em destaque ("Enviar por email"), "Descarregar PDFs" ao lado e "Mais" com "Folha para imprimir"; por cima, discreto, "Ajustar e gerar de novo" (I-55) |  |`
+  - `| V-184 | Planeador, num plano guardado | Trocar uma atividade (o botão de regenerar dessa atividade) | O botão em destaque passa a "Guardar alterações" e o subtítulo diz "Plano por guardar"; depois de guardar, volta a "Enviar por email" (I-55) |  |`
+  - `| V-185 | Para ti (conta do Elton, equipa) | Abrir os percursos "Rotina sem rigidez", "O olhar dos outros", "Quando a criança não quer", "Irmãos de idades diferentes" e "Tempo para o casal e para ti"; ou ler docs/conteudos/para-ti-lote2-para-rever.md | 5 leituras em cada, com a etiqueta "Rascunho"; diz no chat o que passa a revisto ou o que muda (I-54) |  |`
+  - `| V-186 | Financinhas › Importar histórico (conta do Elton) | Escolher o ficheiro do histórico das tuas aulas (o do script) | Lê as aulas das duas crianças; os níveis aparecem como propostas, nenhum aceite ("Aceitar todos" ou um a um); os sinais "o que observar" aparecem para confirmar; nada é gravado antes de "Importar" (I-42, I-39, I-41) |  |`
+  - `| V-187 | Financinhas › Importar histórico | Importar outra vez o mesmo ficheiro com a data de uma aula mudada; depois colar um texto qualquer | A aula com outra data aparece em "Já existe uma aula com o mesmo título noutra data", com "Deixar como está", "Substituir" ou "Guardar as duas"; com o texto qualquer, a mensagem explica e há "Descarregar exemplo" (I-43, I-44) |  |`
+  - `| V-188 | Rumo do ano › Áreas, só com o teclado | Tab até um conteúdo, Enter para abrir o painel e logo a seguir Escape | O painel fecha sempre à primeira (T-23) |  |`
+  - `| V-189 | Fórum (conta do Elton, equipa) | Abrir o Fórum | 9 conversas de arranque, "Quem somos: apresentem-se aqui" fixada no topo; numa conta de família, o Fórum continua "em breve" (I-47) |  |`
+
+#### Testes NexSeed
+- Secção **2. Para testar**, subsecção nova **Noite 4 (11 dez)**: caixas V-182 a V-189 (textos iguais aos da tabela). As mais importantes no sábado: V-182 (plano com as disciplinas certas) e V-186 (importar o histórico).
+
+#### Missões do Gil
+- Caixa "Ligar o Fórum (I-47)", ponto 4 (sementeira): marcar como **feito**, com a nota `Corrida pelo Claude a 11 dez com o OK do Elton (ensaio em begin/rollback, depois commit): 9 conversas em nome do perfil da equipa "Andrea", "Quem somos" fixada, Fórum continua fechado (aberto = false).`
+- Caixa nova: `T-28 · O job e2e-equipa do CI falhou no merge 23080ba6d8 (11 dez) sem anotação de teste, e passou nos três seguintes. Quando puderes, abre o registo desse job no GitHub (Actions › Testes › e2e-equipa) e diz-me em que passo falhou (Supabase local, setup ou testes).`
+
+#### Sheet de proveniência
+Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94a-30f0d60bfe6d` (salvo indicação). Nos merges desta noite, Aprovado por `Elton (11 dez 2026, no chat: noite 4, T-26, Planeador, Para ti lote 2, importação da Financinhas e o que puder avançar)`, Data de aprovação `2026-12-11`.
+
+Da entrada anterior (noite 3, docs) e da T-27 (outra sessão, `session_014yPfzqc2iC6zCjVB9ySSoy`, Aprovado por `Elton (modo autónomo, decisão de 3 dez 2026)`, `2026-12-09`):
+| Data | Commit | Descrição | Spec | Tipo |
+|---|---|---|---|---|
+| 2026-12-09 | `73085d7761` | Relatório da noite 3; I-55, I-58 e matriz final no backlog (V-172 a V-179, Q-23), SYNC, estado, esquema | I-55, I-04, I-58 | docs |
+| 2026-12-09 | `6e76053e25` | Merge: relatório da noite 3 | I-55, I-04, I-58 | merge |
+| 2026-12-09 | `8d932211e9` | Erros de entrar e criar conta em português (outra sessão) | T-27 | fix |
+| 2026-12-09 | `52d42d6112` | Texto do limite de pedidos escolhido pelo Elton (outra sessão) | T-27 | fix |
+| 2026-12-09 | `4d0568c662` | Merge: T-27 (outra sessão) | T-27 | merge |
+
+Noite 4:
+| Data | Commit | Descrição | Spec | Tipo |
+|---|---|---|---|---|
+| 2026-12-11 | `6576b1aa1f` | Juntar a resposta da IA ao horário pelo id do bloco | T-26 (docs/specs/T-26.md) | fix |
+| 2026-12-11 | `23080ba6d8` | Merge: T-26 | T-26 | merge |
+| 2026-12-11 | `a397013735` | Planeador: um botão principal, estados vazios e mensagens calmas | I-55 (docs/specs/I-55_planeador_polimento.md) | feat |
+| 2026-12-11 | `011e168e18` | Merge: polimento do Planeador | I-55 | merge |
+| 2026-12-11 | `5c2447e336` | Para ti: lote 2 em rascunho (25 leituras, 16 palavras) | I-54 (docs/conteudos/para-ti-lote2-para-rever.md) | feat |
+| 2026-12-11 | `7609f5b1f8` | Merge: Para ti lote 2 | I-54 | merge |
+| 2026-12-11 | `ab94ea9586` | Financinhas: importação do histórico com propostas, sinais e conflitos | I-42, I-39, I-41, I-43, I-44 (docs/specs/I-42_importacao_historico.md) | feat |
+| 2026-12-11 | `a91b61385d` | Merge: importação do histórico | I-42, I-39, I-41, I-43, I-44 | merge |
+| 2026-12-11 | `45632f466c` | Escape de reserva nas janelas; testes dos manuais com criança do 1.º ciclo | T-23 | fix |
+| 2026-12-11 | `25cfec49e4` | Merge: T-23 | T-23 | merge |
+
+O commit deste registo (docs da noite 4: backlog, estado, SYNC, relatório) e o seu merge entram no SYNC seguinte.
+
 ### Noite 1 (8 dez) · I-04 Stripe pronto a ligar
 
 #### NexSeed | Backlog (I-04)
