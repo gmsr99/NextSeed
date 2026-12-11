@@ -23,16 +23,35 @@ for (const viewport of [{ width: 900, height: 900 }, { width: 1280, height: 900 
   });
 }
 
-// P-44: "Ver o dia" mostra as atividades em detalhe (objetivo, explicação, materiais)
-test("P-44 · Ver o dia abre as atividades de hoje em detalhe", async ({ page }) => {
-  const dow = new Date().getDay();
-  test.skip(dow === 0 || dow === 6, "fim de semana: não há dia de aulas");
+// P-44: "Ver o dia" mostra as atividades em detalhe (objetivo, explicação, materiais).
+// T-29: o teste não depende do dia em que corre nem do texto do plano. Fixa o
+// relógio do browser numa semana com plano guardado na conta de demonstração
+// (7 a 11 dez 2026) e confirma só a estrutura. Ao domingo não há "Ver o dia".
+const SEMANA_COM_PLANO = [
+  { dia: "segunda", quando: "2026-12-07T10:00:00", titulo: /segunda-feira, 7 de dezembro/i },
+  { dia: "sexta", quando: "2026-12-11T10:00:00", titulo: /sexta-feira, 11 de dezembro/i },
+];
+for (const { dia, quando, titulo } of SEMANA_COM_PLANO) {
+  test(`P-44 · Ver o dia abre as atividades em detalhe (${dia})`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(quando));
+    await login(page);
+    const ver = page.getByRole("button", { name: /Ver o dia/ });
+    await expect(ver).toBeEnabled({ timeout: 20_000 });
+    await ver.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("heading", { name: titulo })).toBeVisible();
+    await expect(dialog.locator("article").first()).toBeVisible();
+    await expect(dialog.getByText("Objetivo:").first()).toBeVisible();
+    await expect(dialog.getByText("Para explicar").first()).toBeVisible();
+    await expect(dialog.getByText("Materiais:").first()).toBeVisible();
+    await dialog.getByRole("button", { name: "Fechar" }).last().click();
+    await expect(dialog).toBeHidden();
+  });
+}
+
+test("P-44 · ao domingo não há Ver o dia", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-13T10:00:00"));
   await login(page);
-  await page.getByRole("button", { name: /Ver o dia/ }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByText("Objetivo:").first()).toBeVisible();
-  await expect(dialog.getByText("Para explicar").first()).toBeVisible();
-  await expect(dialog.getByText(/antes de e e i, o g soa como j/).first()).toBeVisible();
-  await expect(dialog.getByText(/Materiais:/).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /A próxima semana|Hoje/ }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /Ver o dia/ })).toHaveCount(0);
 });
