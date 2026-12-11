@@ -29,7 +29,7 @@ export default function CookieBanner() {
           Utilizamos cookies estritamente necessários para manter a tua sessão e preferências.
           Não usamos cookies de rastreamento ou publicidade. Ao continuar, aceitas o uso destes
           cookies conforme descrito na nossa{" "}
-          <Link to="/privacidade" className="text-primary underline">
+          <Link to="/privacidade" className="text-amber-800 underline">
             Política de Privacidade
           </Link>.
         </p>

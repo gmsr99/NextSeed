@@ -39,7 +39,7 @@ export default function ProfileDialog({ open, onOpenChange, profile, firstName, 
           <div className="space-y-1.5">
             <Label>Fase</Label>
             <Select value={stage} onValueChange={(v) => setStage(v as "trilho" | "ciclo")}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Fase"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="trilho">Trilho de Iniciação (12 sessões)</SelectItem>
                 <SelectItem value="ciclo">Ciclo semanal adaptativo</SelectItem>
@@ -54,7 +54,7 @@ export default function ProfileDialog({ open, onOpenChange, profile, firstName, 
             <div className="space-y-1.5">
               <Label>Dia do ritual</Label>
               <Select value={weekday} onValueChange={setWeekday}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Dia do ritual"><SelectValue /></SelectTrigger>
                 <SelectContent>{WEEKDAYS.map((d, i) => <SelectItem key={d} value={String(i + 1)}>{d}</SelectItem>)}</SelectContent>
               </Select>
             </div>

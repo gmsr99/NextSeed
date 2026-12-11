@@ -1,0 +1,69 @@
+# T-33 · CI completo, todas as noites (03:30 UTC): a matriz inteira de
+# browsers e ecrãs contra um Supabase LOCAL com famílias fictícias criadas e
+# apagadas pelos testes, e um teste só de leitura em nexseed.pt com a conta de
+# demonstração. O CI rápido (testes.yml) corre em cada PR.
+# Também corre à mão (workflow_dispatch) e em ramos matriz/** (para afinar).
+name: Noturno
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: ["matriz/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  matriz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Supabase local e dados fictícios
+        run: bash scripts/e2e-local/start.sh
+      - name: Matriz (7 projetos de browser e ecrã)
+        run: npx playwright test
+        env:
+          E2E_MATRIX: "1"
+      - name: Registos (só quando falha)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: noturno-registos-${{ github.run_attempt }}
+          path: |
+            e2e-logs/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  producao-leitura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+      E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Público (sem login)
+        run: npx playwright test e2e/publico.spec.ts
+        env:
+          E2E_BASE_URL: https://nexseed.pt
+      - name: Só leitura com a conta de demonstração (sem os segredos, é ignorado)
+        if: env.E2E_EMAIL != ''
+        run: npx playwright test e2e/producao
+        env:
+          E2E_BASE_URL: https://nexseed.pt

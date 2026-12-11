@@ -109,7 +109,8 @@ jobs:
       - name: Supabase local e dados fictícios
         run: bash scripts/e2e-local/start.sh
       - name: Testes de equipa
-        run: npx playwright test e2e/local
+        # T-33: e os testes de conteúdo no browser (fotos, HEIC, PDFs), que não precisam da BD
+        run: npx playwright test e2e/local e2e/situacoes/conteudo.spec.ts
       - name: Registos (só quando falha)
         if: failure()
         uses: actions/upload-artifact@v4

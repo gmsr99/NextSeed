@@ -224,7 +224,7 @@ function ChildrenContent() {
                   <div className="space-y-2">
                     <Label>Ano escolar *</Label>
                     <Select value={form.schoolYear} onValueChange={(v) => setForm({ ...form, schoolYear: v })}>
-                      <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                      <SelectTrigger aria-label="Ano escolar"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                       <SelectContent>
                         {SCHOOL_YEARS.map((y) => (
                           <SelectItem key={y} value={y}>{y}</SelectItem>
@@ -242,7 +242,7 @@ function ChildrenContent() {
                 <div className="space-y-2">
                   <Label>Currículo</Label>
                   <Select value={form.curriculum} onValueChange={(v) => setForm({ ...form, curriculum: v })}>
-                    <SelectTrigger><SelectValue placeholder="Selecionar currículo" /></SelectTrigger>
+                    <SelectTrigger aria-label="Currículo"><SelectValue placeholder="Selecionar currículo" /></SelectTrigger>
                     <SelectContent>
                       {["Nacional", "Nacional adaptado", "Internacional", "Waldorf", "Montessori", "Personalizado"].map((c) => (
                         <SelectItem key={c} value={c}>{c}</SelectItem>
@@ -261,7 +261,7 @@ function ChildrenContent() {
                 <div className="space-y-2">
                   <Label>Preferências de aprendizagem</Label>
                   <Select value={form.learningPreferences} onValueChange={(v) => setForm({ ...form, learningPreferences: v })}>
-                    <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                    <SelectTrigger aria-label="Preferências de aprendizagem"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                     <SelectContent>
                       {["Visual", "Auditivo", "Cinestésico", "Visual e prático", "Misto"].map((p) => (
                         <SelectItem key={p} value={p}>{p}</SelectItem>
@@ -272,7 +272,7 @@ function ChildrenContent() {
                 <div className="space-y-2">
                   <Label>Ritmo de aprendizagem</Label>
                   <Select value={form.learningPace} onValueChange={(v) => setForm({ ...form, learningPace: v })}>
-                    <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                    <SelectTrigger aria-label="Ritmo de aprendizagem"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                     <SelectContent>
                       {["Rápido", "Moderado", "Calmo", "Variável"].map((r) => (
                         <SelectItem key={r} value={r}>{r}</SelectItem>
@@ -422,7 +422,7 @@ function ChildrenContent() {
               <div className="space-y-2">
                 <Label>Ano escolar *</Label>
                 <Select value={editForm.schoolYear} onValueChange={(v) => setEditForm({ ...editForm, schoolYear: v })}>
-                  <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                  <SelectTrigger aria-label="Ano escolar"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                   <SelectContent>
                     {schoolYearOptions(editingChild?.school_year).map((y) => (
                       <SelectItem key={y} value={y}>{y}</SelectItem>
@@ -440,7 +440,7 @@ function ChildrenContent() {
             <div className="space-y-2">
               <Label>Currículo</Label>
               <Select value={editForm.curriculum} onValueChange={(v) => setEditForm({ ...editForm, curriculum: v })}>
-                <SelectTrigger><SelectValue placeholder="Selecionar currículo" /></SelectTrigger>
+                <SelectTrigger aria-label="Currículo"><SelectValue placeholder="Selecionar currículo" /></SelectTrigger>
                 <SelectContent>
                   {["Nacional", "Nacional adaptado", "Internacional", "Waldorf", "Montessori", "Personalizado"].map((c) => (
                     <SelectItem key={c} value={c}>{c}</SelectItem>
@@ -459,7 +459,7 @@ function ChildrenContent() {
             <div className="space-y-2">
               <Label>Preferências de aprendizagem</Label>
               <Select value={editForm.learningPreferences} onValueChange={(v) => setEditForm({ ...editForm, learningPreferences: v })}>
-                <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                <SelectTrigger aria-label="Preferências de aprendizagem"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                 <SelectContent>
                   {["Visual", "Auditivo", "Cinestésico", "Visual e prático", "Misto"].map((p) => (
                     <SelectItem key={p} value={p}>{p}</SelectItem>
@@ -470,7 +470,7 @@ function ChildrenContent() {
             <div className="space-y-2">
               <Label>Ritmo de aprendizagem</Label>
               <Select value={editForm.learningPace} onValueChange={(v) => setEditForm({ ...editForm, learningPace: v })}>
-                <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                <SelectTrigger aria-label="Ritmo de aprendizagem"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                 <SelectContent>
                   {["Rápido", "Moderado", "Calmo", "Variável"].map((r) => (
                     <SelectItem key={r} value={r}>{r}</SelectItem>

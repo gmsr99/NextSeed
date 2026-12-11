@@ -125,7 +125,7 @@ function NavItem({
 }) {
   if (item.disabled) {
     return (
-      <div className="rounded-lg px-3 py-2 flex items-center gap-2 text-sidebar-foreground/25 cursor-default select-none">
+      <div className="rounded-lg px-3 py-2 flex items-center gap-2 text-sidebar-foreground/60 cursor-default select-none" aria-disabled="true">
         <item.icon className="h-[18px] w-[18px] shrink-0" />
         {!collapsed && (
           <span className="flex-1 truncate">{item.title}</span>
@@ -144,7 +144,7 @@ function NavItem({
         to={item.url}
         end={item.url === "/"}
         state={{ from: "menu" }}
-        className="rounded-lg px-3 py-2 text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-all duration-200"
+        className="rounded-lg px-3 py-2 text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-all duration-200"
         activeClassName="bg-sidebar-accent text-sidebar-primary font-semibold"
       >
         <item.icon className="h-[18px] w-[18px] shrink-0" />
@@ -209,7 +209,7 @@ export function AppSidebar() {
       <SidebarContent className="px-2">
         {allGroups.map(({ label, items, tourId }) => (
           <SidebarGroup key={label} data-tour={tourId}>
-            <SidebarGroupLabel className="text-sidebar-foreground/40 text-xs uppercase tracking-wider font-semibold mb-1">
+            <SidebarGroupLabel className="text-sidebar-foreground/95 text-xs uppercase tracking-wider font-semibold mb-1">
               {!collapsed && label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -241,7 +241,7 @@ export function AppSidebar() {
                 </div>
                 <button
                   onClick={signOut}
-                  className="text-sidebar-foreground/40 hover:text-sidebar-foreground transition-colors"
+                  className="text-sidebar-foreground/80 hover:text-sidebar-foreground transition-colors"
                   title="Sair"
                 >
                   <LogOut className="h-4 w-4" />

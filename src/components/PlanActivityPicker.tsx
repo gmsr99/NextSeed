@@ -82,7 +82,7 @@ export default function PlanActivityPicker({ children, value, onPick }: {
     <div className="space-y-2 rounded-lg bg-muted/40 p-3">
       <Label>Do plano da semana (opcional)</Label>
       <Select value={value ?? "__none__"} onValueChange={onChange}>
-        <SelectTrigger><SelectValue placeholder="Escolher uma atividade do plano" /></SelectTrigger>
+        <SelectTrigger aria-label="Do plano da semana (opcional)"><SelectValue placeholder="Escolher uma atividade do plano" /></SelectTrigger>
         <SelectContent>
           <SelectItem value="__none__">Outra atividade (escrever à mão)</SelectItem>
           {items.map((i) => (

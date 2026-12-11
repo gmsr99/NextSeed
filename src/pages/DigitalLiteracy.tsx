@@ -142,7 +142,7 @@ const DigitalLiteracy = () => {
         {/* Child selector */}
         <div className="flex items-center gap-3">
           <Select value={selectedChildId} onValueChange={setSelectedChildId}>
-            <SelectTrigger className="w-48">
+            <SelectTrigger aria-label="Criança" className="w-48">
               <SelectValue placeholder="Selecionar criança" />
             </SelectTrigger>
             <SelectContent>

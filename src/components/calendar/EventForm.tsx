@@ -64,7 +64,7 @@ export function EventForm({ initialDate, children, event, onSave, onDelete, onCa
         <div className="space-y-1">
           <Label>Tipo</Label>
           <Select value={type} onValueChange={v => setType(v as CalendarEvent['type'])}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Tipo"><SelectValue /></SelectTrigger>
             <SelectContent>
               {EVENT_TYPES.map(t => (
                 <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
@@ -87,7 +87,7 @@ export function EventForm({ initialDate, children, event, onSave, onDelete, onCa
         <div className="space-y-1">
           <Label>Criança (opcional)</Label>
           <Select value={childId} onValueChange={setChildId}>
-            <SelectTrigger><SelectValue placeholder="Toda a família" /></SelectTrigger>
+            <SelectTrigger aria-label="Criança (opcional)"><SelectValue placeholder="Toda a família" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="">Toda a família</SelectItem>
               {children.map(c => (

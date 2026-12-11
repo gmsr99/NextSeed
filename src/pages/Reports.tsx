@@ -284,14 +284,14 @@ export default function Reports() {
         {/* Selectors */}
         <motion.div initial="hidden" animate="visible" custom={0} variants={fadeUp} className="flex flex-wrap gap-3">
           <Select value={selectedChildId} onValueChange={setSelectedChildId}>
-            <SelectTrigger className="w-[200px]"><SelectValue placeholder="Todas as crianças" /></SelectTrigger>
+            <SelectTrigger aria-label="Criança" className="w-[200px]"><SelectValue placeholder="Todas as crianças" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todas as crianças</SelectItem>
               {children.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
-            <SelectTrigger className="w-[180px]"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Período" className="w-[180px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               {PERIODS.map(p => <SelectItem key={p.id} value={p.id}>{p.label}</SelectItem>)}
             </SelectContent>

@@ -127,7 +127,9 @@ export async function compressImage(file: File): Promise<File> {
     // original, mas sem os metadados (T-32: nunca sobe a localização GPS).
     if (!best) return withoutMetadata(file);
     if (best.size >= file.size) return withoutMetadata(file);
-    return new File([best], toJpegName(file.name), { type: "image/jpeg", lastModified: Date.now() });
+    // O Safari (WebKit) escreve um bloco EXIF próprio no JPEG do canvas: limpar também o resultado
+    const clean = stripJpegMetadata(await readBytes(best));
+    return new File([clean], toJpegName(file.name), { type: "image/jpeg", lastModified: Date.now() });
   } catch {
     return withoutMetadata(file);
   } finally {

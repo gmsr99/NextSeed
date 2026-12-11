@@ -232,7 +232,7 @@ export default function WorldMissions() {
           <div className="flex items-center gap-2 shrink-0">
             {children.length > 1 && (
               <Select value={effectiveChildId} onValueChange={setSelectedChildId}>
-                <SelectTrigger className="w-[160px] h-9 text-sm">
+                <SelectTrigger aria-label="Criança" className="w-[160px] h-9 text-sm">
                   <SelectValue placeholder="Criança" />
                 </SelectTrigger>
                 <SelectContent>

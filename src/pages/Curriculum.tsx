@@ -235,7 +235,7 @@ const Curriculum = () => {
           </div>
           <div className="w-full sm:w-64">
             <Select value={selectedSubject} onValueChange={setSelectedSubject}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Área">
                 <SelectValue placeholder="Selecionar área" />
               </SelectTrigger>
               <SelectContent>

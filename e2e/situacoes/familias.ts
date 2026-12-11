@@ -4,7 +4,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { randomBytes } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { autoDismissOverlays, skipTours } from "../helpers";
 
 export const LOCAL = process.env.E2E_LOCAL === "1" && !!process.env.E2E_LOCAL_SR;
@@ -75,7 +75,18 @@ export async function createFamily(spec: FamilySpec = {}): Promise<TestFamily> {
   return { email, password, userId, familyId, cleanup: async () => { await db.auth.admin.deleteUser(userId); } };
 }
 
+/** A app instalada (PWA): o browser diz que está em "display-mode: standalone" */
+export async function asInstalledApp(page: Page) {
+  await page.addInitScript(() => {
+    const m = window.matchMedia.bind(window);
+    window.matchMedia = (q: string) => (q.includes("display-mode: standalone")
+      ? ({ matches: true, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; } } as unknown as MediaQueryList)
+      : m(q));
+  });
+}
+
 export async function loginAs(page: Page, f: Pick<TestFamily, "email" | "password">) {
+  if (test.info().project.name.endsWith("-pwa")) await asInstalledApp(page);
   await skipTours(page);
   await autoDismissOverlays(page);
   await page.goto("/login");

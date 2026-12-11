@@ -45,7 +45,7 @@ function Row({ ev }: { ev: CommunityEvent }) {
             <Check className="h-4 w-4 mr-1" />Publicar
           </Button>
           <Select value={reason} onValueChange={setReason}>
-            <SelectTrigger className="h-9 sm:w-[240px]"><SelectValue placeholder="Motivo para recusar" /></SelectTrigger>
+            <SelectTrigger aria-label="Motivo para recusar" className="h-9 sm:w-[240px]"><SelectValue placeholder="Motivo para recusar" /></SelectTrigger>
             <SelectContent>
               {REJECTION_REASONS.map((r) => <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}
             </SelectContent>
