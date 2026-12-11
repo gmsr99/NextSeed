@@ -27,6 +27,7 @@ for (const viewport of [{ width: 900, height: 900 }, { width: 1280, height: 900 
 // T-29: o teste não depende do dia em que corre nem do texto do plano. Fixa o
 // relógio do browser numa semana com plano guardado na conta de demonstração
 // (7 a 11 dez 2026) e confirma só a estrutura. Ao domingo não há "Ver o dia".
+// As datas ficam no passado: com o relógio à frente do servidor, a sessão expira.
 const SEMANA_COM_PLANO = [
   { dia: "segunda", quando: "2026-12-07T10:00:00", titulo: /segunda-feira, 7 de dezembro/i },
   { dia: "sexta", quando: "2026-12-11T10:00:00", titulo: /sexta-feira, 11 de dezembro/i },
@@ -50,8 +51,15 @@ for (const { dia, quando, titulo } of SEMANA_COM_PLANO) {
 }
 
 test("P-44 · ao domingo não há Ver o dia", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2026-12-13T10:00:00"));
+  // Domingo no passado: um relógio à frente do servidor faz a sessão parecer expirada
+  await page.clock.setFixedTime(new Date("2026-12-06T10:00:00"));
   await login(page);
+  // ao fim de semana o Início pode oferecer o fecho da semana numa janela
+  const janela = page.getByRole("dialog");
+  if (await janela.first().waitFor({ timeout: 5_000 }).then(() => true, () => false)) {
+    await page.keyboard.press("Escape");
+    await expect(janela).toHaveCount(0);
+  }
   await expect(page.getByRole("heading", { name: /A próxima semana|Hoje/ }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /Ver o dia/ })).toHaveCount(0);
 });
