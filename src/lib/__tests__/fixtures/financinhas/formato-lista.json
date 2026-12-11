@@ -1,0 +1,11 @@
+{
+  "aulas": [
+    { "crianca": "C1", "titulo": "Mercearia da esquina", "data_dada": "2026-10-05", "sessao_trilho": "S4", "temas": "6, 7", "skills_alvo": "VL1 + DC2", "modo_descoberta": "MD5",
+      "sinais": ["VL1 sobe a 2 se comparar dois preços sem ajuda", "DC2 → 3 quando decidir sozinho entre duas opções"] },
+    { "crianca": "C2", "titulo": "Água, sumo ou leite?", "data": "2026-10-12", "skills": ["DC1"] }
+  ],
+  "niveis": {
+    "C1": { "data": "2026-09-30", "fonte": "fotografia", "skills": { "VL1": { "nivel": 1, "nota": "Não compara preços." }, "DC2": { "nivel": 2 } } },
+    "C2": { "CP": 1 }
+  }
+}

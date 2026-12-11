@@ -1,0 +1,17 @@
+{
+  "criancas": [
+    {
+      "key": "c1",
+      "fotografia": { "date": "2026-06-20", "levels": { "CP": 9, "XX1": 2, "AD1": "nível 3" } },
+      "aulas": [
+        { "date": "2026-06-20", "status": "dada" },
+        { "title": "  Sem data e com espaços  ", "status": "dada" }
+      ],
+      "sinais": [
+        { "skill": "ZZ9", "description": "Competência que não existe." },
+        { "skill": "CP" },
+        "uma frase sem competência nenhuma"
+      ]
+    }
+  ]
+}

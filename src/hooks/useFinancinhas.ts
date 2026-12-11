@@ -10,7 +10,7 @@ import { asJson, type FinLesson, type FinProfile, type FinRitual, type FinSignal
 import { generateLesson, type GenerationContext, type InvokeModel } from "@/lib/financinhas/generator";
 import { currentLevels, levelAfterConfirm, nextTarget } from "@/lib/financinhas/levels";
 import { ritualSignals, type RitualEntry } from "@/lib/financinhas/ritual";
-import type { ImportedLesson, ImportedLevel } from "@/lib/financinhas/importer";
+import { lessonForSignal, type ImportedLesson, type LessonConflict, type PlannedLevel, type PlannedSignal } from "@/lib/financinhas/importer";
 
 export interface FinData {
   available: boolean;
@@ -203,22 +203,40 @@ export function useFinancinhas() {
 
   /** Importa o histórico já filtrado (sem duplicados) por planImport. */
   const importHistory = useMutation({
-    mutationFn: async ({ lessons, levels }: { lessons: (ImportedLesson & { child_id: string })[]; levels: (ImportedLevel & { child_id: string })[] }) => {
+    mutationFn: async ({ lessons, levels, signals = [], replace = [] }: {
+      lessons: (ImportedLesson & { child_id: string })[];
+      /** I-42: só os níveis que o adulto aceitou */
+      levels: PlannedLevel[];
+      /** I-41: sinais "o que observar", por confirmar */
+      signals?: PlannedSignal[];
+      /** I-43: aulas com outra data que o adulto mandou substituir */
+      replace?: LessonConflict[];
+    }) => {
+      const rowOf = (l: ImportedLesson & { child_id: string }) => ({
+        child_id: l.child_id, status: (l.given_on ? "dada" : "por_dar") as "dada" | "por_dar",
+        given_on: l.given_on, track_session: l.track_session, theme_numbers: l.theme_numbers, skill_codes: l.skill_codes,
+        discovery_mode: l.discovery_mode, protagonist: l.protagonist, universe: l.universe, title: l.title,
+        notebook_prompt: l.notebook_prompt && l.notebook_prompt.length <= 5000 ? l.notebook_prompt : null,
+        quiz_md: l.quiz_md, activities_md: l.activities_md, challenge_md: l.challenge_md,
+        adult_guide_md: l.adult_guide_md, tracking_md: l.tracking_md,
+        content_md: l.content_md ?? (l.notebook_prompt && l.notebook_prompt.length > 5000 ? l.notebook_prompt : null),
+        notes: l.notes, source: "importada" as const,
+      });
+      const saved: { id: string; child_id: string; title: string | null; given_on: string | null }[] = [];
       if (lessons.length) {
-        const rows = lessons.map((l) => ({
-          family_id: fid(), child_id: l.child_id, status: (l.given_on ? "dada" : "por_dar") as "dada" | "por_dar",
-          given_on: l.given_on, track_session: l.track_session, theme_numbers: l.theme_numbers, skill_codes: l.skill_codes,
-          discovery_mode: l.discovery_mode, protagonist: l.protagonist, universe: l.universe, title: l.title,
-          notebook_prompt: l.notebook_prompt && l.notebook_prompt.length <= 5000 ? l.notebook_prompt : null,
-          quiz_md: l.quiz_md, activities_md: l.activities_md, challenge_md: l.challenge_md,
-          adult_guide_md: l.adult_guide_md, tracking_md: l.tracking_md,
-          content_md: l.content_md ?? (l.notebook_prompt && l.notebook_prompt.length > 5000 ? l.notebook_prompt : null),
-          notes: l.notes, source: "importada" as const,
-        }));
-        const { error } = await supabase.from("fin_lessons").insert(rows);
+        const { data: ins, error } = await supabase.from("fin_lessons")
+          .insert(lessons.map((l) => ({ family_id: fid(), ...rowOf(l) })))
+          .select("id, child_id, title, given_on");
         if (error) throw error;
+        saved.push(...(ins ?? []));
       }
-      // Níveis só entram para crianças que ainda não têm fotografia (não duplica)
+      // I-43: substituir a aula que já existia (a mesma, noutra data)
+      for (const c of replace) {
+        const { error } = await supabase.from("fin_lessons").update(rowOf(c.lesson)).eq("id", c.existing.id);
+        if (error) throw error;
+        saved.push({ id: c.existing.id, child_id: c.lesson.child_id, title: c.lesson.title, given_on: c.lesson.given_on });
+      }
+      // Níveis aceites só entram para crianças que ainda não têm fotografia (não duplica)
       const withPhoto = new Set(data.events.filter((e) => e.origin === "fotografia").map((e) => e.child_id));
       const lv = levels.filter((l) => !withPhoto.has(l.child_id));
       if (lv.length) {
@@ -228,7 +246,22 @@ export function useFinancinhas() {
         })));
         if (error) throw error;
       }
-      return { lessons: lessons.length, levels: lv.length };
+      // I-41: sinais por confirmar, ligados à aula quando se encontra (do ficheiro ou já guardada)
+      if (signals.length) {
+        const all = [...saved, ...data.lessons.map((l) => ({ id: l.id, child_id: l.child_id, title: l.title, given_on: l.given_on }))];
+        const { error } = await supabase.from("fin_signals").insert(signals.map((x) => {
+          const levelsNow = currentLevels([
+            ...data.events.filter((e) => e.child_id === x.child_id),
+            ...lv.filter((l) => l.child_id === x.child_id).map((l) => ({ skill_code: l.skill_code, level: l.level, origin: "fotografia" as const, observed_on: l.observed_on ?? today() })),
+          ] as FinSkillEvent[]);
+          return {
+            family_id: fid(), child_id: x.child_id, lesson_id: lessonForSignal(x, all)?.id ?? null, origin: "aula" as const,
+            skill_code: x.skill_code, target_level: x.target_level ?? nextTarget(levelsNow[x.skill_code]), description: x.description,
+          };
+        }));
+        if (error) throw error;
+      }
+      return { lessons: lessons.length, replaced: replace.length, levels: lv.length, signals: signals.length };
     },
     onSuccess: invalidate,
   });

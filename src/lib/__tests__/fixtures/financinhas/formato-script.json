@@ -1,0 +1,32 @@
+{
+  "_nota": "Ficheiro fictício (testes I-39 a I-44): crianças numa lista, como o do script de importação.",
+  "criancas": [
+    {
+      "key": "c1",
+      "match_child_id": null,
+      "profile": { "stage": "trilho", "tier": "T2", "allowance": 3, "started_on": "2026-06-01", "notes": "Gosta de lojas 🛒" },
+      "fotografia": {
+        "date": "2026-06-20",
+        "levels": { "CP": 2, "AD1": 2, "AD3": 1, "GP5": 1 },
+        "notes": { "AD3": "Ainda não nomeia vontades que passaram.", "GP5": "Pede tudo já." }
+      },
+      "aulas": [
+        { "title": "A Loja do Avô Zé 🏪", "date": "2026-06-20", "status": "dada", "track_session": 1, "themes": [1, 2], "skills": ["CP", "AD1"], "reinforce": [], "mode": "MD3", "protagonist": "A Raposa Ruça", "universe": "lojas", "interest": "lojas", "notes": "Correu bem, quis repetir.", "tracking": null, "slides": 7, "file": "c1_x.md", "kind": "trilho", "tier": "T2", "victory": null },
+        { "title": "Orçamento do arraial", "date": "2026-08-09", "status": "dada", "track_session": 2, "themes": [5], "skills": ["AD3"], "reinforce": ["CP"], "mode": "md2", "protagonist": "O Ouriço Óscar", "universe": "festas", "notes": null, "tracking": "AD3 sobe a 3 se nomear sozinho uma vontade que passou", "slides": null },
+        { "title": "Poupar para a trotinete", "date": null, "status": "planeada", "track_session": 3, "themes": [], "skills": ["GP5"], "mode": null }
+      ],
+      "sinais": [
+        { "skill": "AD3", "target": 3, "description": "Nomeia sozinho uma vontade que passou.", "lesson": "2026-08-09" },
+        { "skill": "GP5", "target": 2, "description": "Espera um dia antes de pedir.", "lesson": "A Loja do Avô Zé 🏪" }
+      ]
+    },
+    {
+      "key": "c2",
+      "fotografia": null,
+      "aulas": [
+        { "title": "Três portas 🚪", "date": "2026-09-02", "status": "dada", "skills": ["CP"], "themes": [1] }
+      ],
+      "sinais": []
+    }
+  ]
+}
