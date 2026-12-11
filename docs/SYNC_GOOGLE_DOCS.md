@@ -94,7 +94,14 @@ Mesmas colunas. Coautoria IA: `Claude Opus 5.5`, sessão `df4a2475-dbaa-427f-b94
 | 2026-12-11 | `91eee7a125` | Spec do R-05 | R-05 | docs |
 | 2026-12-11 | `6105de8d8f` | Merge: R-05 | R-05 | merge |
 
-O commit deste registo (docs da noite 5: backlog, estado, SYNC, roteiro, lançamento, relatório) e o seu merge entram no SYNC seguinte.
+| 2026-12-11 | `51989db8c2` | Relatório da noite 5; backlog, estado, SYNC, roteiro do sábado, lançamento de janeiro | noite 5 | docs |
+| 2026-12-11 | `c030e9b624` | Merge: docs da noite 5 | noite 5 | merge |
+| 2026-12-11 | `6dd2ed256f` | Pesquisa do Fórum (teste) independente do teste anterior | T-28 | test |
+| 2026-12-11 | `ec56632d51` | Espera pela resposta antes de recarregar | T-28 | test |
+| 2026-12-11 | `337e6101f9` | Tira a matriz de 5 execuções (5 em 5) | T-28 | ci |
+| 2026-12-11 | `e3836cd4e2` | Merge: T-28 pesquisa do Fórum | T-28 | merge |
+
+O commit deste acerto ao registo e o seu merge entram no SYNC seguinte.
 
 #### Doc 04 (RGPD), para o Elton colar quando rever · Noite 5 (11 dez)
 - Entrada nova (ou completar a de dados de crianças): `Marcos e acontecimentos (R-05): o adulto pode registar marcos de cada criança (data, título, categoria, descrição opcional), em qualquer idade; aparecem no relatório do trimestre e no PDF do portefólio que a família entrega à escola. Já existiam desde a migração 012 (child_milestones, só a família vê); na noite 5 só mudaram as categorias e a saída no PDF. Não vão para a IA. Apagam-se com a conta.`
