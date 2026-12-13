@@ -1,25 +1,26 @@
 # Sincronização com os Google Docs
 
-Desde 3 dez 2026 (modo autónomo), o agente não abre os Google Docs, os Sheets nem o Drive. Tudo o que devia ir para lá fica escrito aqui, no mesmo commit que muda o `BACKLOG.md`. O Elton pede numa conversa com o Claude 'sincroniza os docs' e o Claude aplica as alterações com os conectores Google; nessa altura as entradas passam de "Por aplicar" para "Aplicado".
+Desde 13 dez 2026, os três Google Docs (NexSeed | Backlog, Testes NexSeed e NexSeed | Resolvido) são a fonte única do trabalho; o repositório já não tem `BACKLOG.md`, `TESTES.md` nem `RESOLVIDO.md`. Este ficheiro fica só como caixa de saída dos agentes que não abrem os Docs (ex.: Antigravity em modo autónomo): o que devia ir para os Docs, o "Missões do Gil" ou o Sheet de proveniência escreve-se aqui, em "Por aplicar". O Claude do projeto NexSeed | DEV aplica as entradas com os conectores Google e passa-as para "Aplicado".
 
-Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto exato. Edições pontuais: nunca recriar o documento, para não perder comentários nem o link.
-
-**Regras desde a arrumação de 11 dez 2026** (as entradas antigas mais abaixo usam as regras anteriores, com ✅ FEITO e secções E):
-- Os Docs são três, cada um espelho de um ficheiro: **NexSeed | Backlog** ↔ `BACKLOG.md` (perguntas, Missões desta semana, Próximas missões com um H3 por missão, Ideias sem data); **Testes NexSeed** ↔ `TESTES.md`; **NexSeed | Resolvido** ↔ `RESOLVIDO.md`. Mais o **Sheet de proveniência**, que não muda.
-- A sincronização faz-se **por ID e por missão**: cada entrada localiza a linha pelo ID e diz em que missão entra (ou fica), ou que passa para o Resolvido.
-- Um item novo entra numa missão, ou em "Ideias sem data" se não tiver decisão.
-- Feito e confirmado: sai do Backlog para o Resolvido. Teste confirmado: sai do Testes NexSeed para o Resolvido.
-- "Missões desta semana" muda todas as semanas, a partir do Doc Prompts Antigravity dessa semana.
+Cada entrada diz em que documento, onde (por ID e por missão: que linha, que coluna ou secção) e o texto exato. Edições pontuais: nunca recriar o documento, para não perder comentários nem o link. As entradas antigas citam "o texto da linha X do `TESTES.md`/`RESOLVIDO.md`": esses ficheiros estão no histórico do git (último commit antes de 13 dez 2026).
 
 | Documento | Link |
 |---|---|
-| NexSeed \| Backlog (espelho do `BACKLOG.md`) | https://docs.google.com/document/d/1wXtLr3gHcJ5vKpuQ9a0mkORafchokye2dOJDw0dN_Cw/edit |
-| Testes NexSeed (espelho do `TESTES.md`) | https://docs.google.com/document/d/104uet4031oozWlBr10oaEdndpFG8S8FZ0vjePL5kA4M/edit |
-| NexSeed \| Resolvido (espelho do `RESOLVIDO.md`) | (na pasta 2. Produto da Drive) |
+| NexSeed \| Backlog | https://docs.google.com/document/d/1wXtLr3gHcJ5vKpuQ9a0mkORafchokye2dOJDw0dN_Cw/edit |
+| Testes NexSeed | https://docs.google.com/document/d/104uet4031oozWlBr10oaEdndpFG8S8FZ0vjePL5kA4M/edit |
+| NexSeed \| Resolvido | https://docs.google.com/document/d/110Z7gFOzE_0h3fDLBsDb3ZDGMbBJ75lPgio0u5DEjh0/edit |
 | Missões do Gil | https://docs.google.com/document/d/1o1G8ZTF2-7OUiysYe74OAwc4dTfd37IyjiC9hyFHDq8/edit |
 | NexSeed \| Registo de proveniência do código (Sheet) | https://docs.google.com/spreadsheets/d/1_DU-AgUHTfi-TxfmJF6mk5M7b-8H9IfYaZV-kmHN0pM/edit |
 
 ## Por aplicar
+
+### 13 dez · Retirada do BACKLOG.md, TESTES.md e RESOLVIDO.md (o que ainda não estava nos Docs)
+
+Comparação por ID feita a 13 dez entre os ficheiros (no `main` em `153c1be`) e os Docs. Para copiar dos ficheiros nesse commit (`git show 153c1be:TESTES.md`, `git show 153c1be:RESOLVIDO.md`, `git show 153c1be:BACKLOG.md`):
+- **Backlog (Doc):** estado de T-32, I-56 e I-57 ("Feito a 11 dez (noite 6)…") e linha nova T-34 em "Qualidade técnica e telemóvel" (já descritos nas entradas da noite 6, abaixo).
+- **Testes NexSeed (Doc):** V-193 a V-196 e V-201, V-202 (noite 6); e V-05, V-31, V-49, V-53, V-57, V-58, V-59, V-67, V-73, V-74, que estão no `TESTES.md` mas não aparecem no Doc (confirmar com o Elton se foram tirados de propósito).
+- **Resolvido (Doc):** T-32, I-56 e I-57 (noite 6); B-12 e I-19 (secção "Publicado e confirmado"); P-01, P-02, P-11, P-12, R-08, R-09, T-06, T-09, T-10 (mesma secção); OK-01 a OK-06 ("Feito antes de 13 nov 2026").
+
 
 A arrumação de 11 dez, o registo seguinte (Sheet) e as entradas do doc 04 (RGPD) e da Política de Privacidade, para o Elton colar quando rever com o jurista (Q-04). O agente não abre o Drive.
 

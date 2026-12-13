@@ -6,7 +6,7 @@ Este repositório é desenvolvido com assistência de IA (Claude). Este document
 
 | Prova | Onde fica | Quem a cria |
 |---|---|---|
-| Pedido e decisão de produto (problema, proposta, critérios de aceitação) | `BACKLOG.md` (ID estável) e especificação no chat ou no Google Doc do backlog | Equipa NexSeed, com o Claude a redigir |
+| Pedido e decisão de produto (problema, proposta, critérios de aceitação) | Google Doc NexSeed | Backlog (ID estável) e especificação no chat ou em `docs/specs/` | Equipa NexSeed, com o Claude a redigir |
 | Implementação | Commits em branches `feat/…`, `fix/…`, `chore/…`, com autor humano e as linhas `Co-Authored-By` e `Claude-Session` | Claude, na sessão aberta pela equipa |
 | Ligação ao pedido | Linha `Spec:` no corpo do commit | Claude |
 | Aprovação humana | Linha `Aprovado:` no commit de merge para `main` | Claude, a partir da aprovação escrita no chat |
