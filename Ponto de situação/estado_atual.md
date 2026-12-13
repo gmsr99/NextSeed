@@ -1,7 +1,7 @@
 # NexSeed — Ponto de situação
 **Atualizado:** 11 de dezembro de 2026, noite 4 (T-26: plano junto ao horário pelo id do bloco; I-55: polimento do Planeador; I-54: lote 2 do "Para ti" em rascunho; Financinhas: importação do histórico I-39 a I-44; T-23: Escape das janelas; sementeira do Fórum corrida, Fórum fechado). Sem migrações nem edge functions novas.
 
-O que falta fazer está em `BACKLOG.md`. Este ficheiro descreve o que **existe**.
+O que falta fazer está no Google Doc NexSeed | Backlog (pasta 2. Produto da Drive). Este ficheiro descreve o que **existe**.
 
 ## Noite 6 (11–12 dez)
 - **Segurança (T-32):** auditoria em `docs/SEGURANCA.md` (detalhe em `docs/privado/`, fora do git). Testes de BD novos: `150_matriz_rls` (todas as tabelas × 5 papéis × 4 operações), `160_apagamento_cascata`, `170_dois_passos`. Edge functions com CORS só para nexseed.pt e pré-visualizações (`_shared/cors.ts`), limites de pedidos e erros genéricos; export com lista partilhada (`_shared/exportTables.ts`). Fotos sem EXIF em todos os caminhos. Migração **059** (`app_config.team_mfa_required`, desligada; `is_team_admin()` com aal2; limites do bucket das fotos). Verificação em dois passos em Definições. Cabeçalhos de segurança no `vercel.json` (CSP em Report-Only). CI: job `seguranca` (gitleaks + `scripts/audit-gate.mjs`).
