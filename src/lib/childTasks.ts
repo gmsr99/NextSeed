@@ -1,4 +1,4 @@
-// R-19 (3 dez): o mapa da criança sugere tarefas da casa pela idade, em vez de
+// R-16 (3 dez): o mapa da criança sugere tarefas da casa pela idade, em vez de
 // só linhas em branco. Lista fixa e revista (sem IA): tarefas que uma criança
 // dessa idade faz sozinha ou quase, com um desenho simples para o pré-escolar
 // (R-17). A família pode escrever as suas na linha livre.

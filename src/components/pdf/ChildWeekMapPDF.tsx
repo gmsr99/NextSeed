@@ -59,7 +59,7 @@ function Box({ size = 11 }: { size?: number }) {
   );
 }
 
-/** R-19/R-17: desenho simples de cada tarefa da casa (formas básicas, sem personagens) */
+/** R-16/R-17: desenho simples de cada tarefa da casa (formas básicas, sem personagens) */
 function TaskPicture({ icon, size }: { icon: TaskIcon; size: number }) {
   const c = "#2D4A2D";
   const common = { width: size, height: size, viewBox: "0 0 24 24" };
@@ -247,7 +247,7 @@ export default function ChildWeekMapPDF({ children, planItems, weekStart, intere
                 <Text style={S.taskLabel}> </Text>
                 {days.map((d) => <Text key={d} style={S.taskHead}>{DAY_LABELS[d - 1].slice(0, 3)}</Text>)}
               </View>
-              {/* R-19: três tarefas pela idade, com desenho; a última linha fica livre */}
+              {/* R-16: três tarefas pela idade, com desenho; a última linha fica livre */}
               {tasks.map((t) => (
                 <View key={t.label} style={[S.taskRow, pre ? { height: 30 } : {}]}>
                   <View style={S.taskLabelRow}>
