@@ -29,6 +29,7 @@ const Activities        = lazyWithReload(() => import("./pages/Activities"));
 const Projects          = lazyWithReload(() => import("./pages/Projects"));
 const Portfolio         = lazyWithReload(() => import("./pages/Portfolio"));
 const Reports           = lazyWithReload(() => import("./pages/Reports"));
+const SchoolDocuments   = lazyWithReload(() => import("./pages/SchoolDocuments"));
 const CalendarPage      = lazyWithReload(() => import("./pages/CalendarPage"));
 const AgendaPropose     = lazyWithReload(() => import("./pages/AgendaPropose"));
 const AgendaProposals   = lazyWithReload(() => import("./pages/AgendaProposals"));
@@ -264,6 +265,8 @@ function AppRoutes() {
         <Route path="/digital-literacy"   element={<ProtectedRoute><CutRoute><DigitalLiteracy /></CutRoute></ProtectedRoute>} />
         <Route path="/portfolio"      element={<ProtectedRoute><Portfolio /></ProtectedRoute>} />
         <Route path="/reports"        element={<ProtectedRoute><Reports /></ProtectedRoute>} />
+        {/* R-19: relatório do período e projeto educativo para a escola (só a equipa, fase a) */}
+        <Route path="/documentos-escola" element={<ProtectedRoute><SchoolDocuments /></ProtectedRoute>} />
         <Route path="/calendar"       element={<ProtectedRoute><CalendarPage /></ProtectedRoute>} />
         <Route path="/agenda/propor"    element={<ProtectedRoute><AgendaPropose /></ProtectedRoute>} />
         <Route path="/agenda/propostas" element={<ProtectedRoute><AgendaProposals /></ProtectedRoute>} />

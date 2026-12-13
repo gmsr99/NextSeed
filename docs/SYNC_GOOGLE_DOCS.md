@@ -21,6 +21,13 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### R-19 (13 dez) · Documentos para a escola
+
+- **Doc NexSeed | Backlog**, missão "Portefólio e entrega às escolas": acrescentar no topo da tabela a linha:
+  `R-19 | Documentos para a escola: relatório do período (identificação completa, uma secção por área com as Aprendizagens Essenciais, Cidadania e Desenvolvimento, fotos à escolha) e projeto educativo, gerados a partir dos registos e revistos pela família | Elton, 13 dez: missão prioritária. O relatório atual é só uma compilação | A/A | M | Fase a no ramo, só equipa, sem IA, por publicar; fase b (BD e IA) por decidir`
+- **Doc NexSeed | Backlog**, "Última atualização": 13 de dezembro de 2026 (R-19).
+
+
 A arrumação de 11 dez, o registo seguinte (Sheet) e as entradas do doc 04 (RGPD) e da Política de Privacidade, para o Elton colar quando rever com o jurista (Q-04). O agente não abre o Drive.
 
 ### Arrumação de 11 dez (BACKLOG.md, TESTES.md, RESOLVIDO.md)

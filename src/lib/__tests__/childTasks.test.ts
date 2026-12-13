@@ -3,7 +3,7 @@ import { ageOn, suggestedTasks } from "../childTasks";
 
 const on = new Date("2026-12-03T12:00:00");
 
-describe("tarefas da casa pela idade (R-16)", () => {
+describe("tarefas da casa pela idade (R-19)", () => {
   it("calcula a idade em anos completos", () => {
     expect(ageOn("2021-12-04", on)).toBe(4);
     expect(ageOn("2021-12-03", on)).toBe(5);
