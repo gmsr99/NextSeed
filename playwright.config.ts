@@ -13,13 +13,14 @@ const webkit = process.env.E2E_BROWSER === "webkit";
 // corre os testes de situações (e2e/situacoes) e os da equipa (e2e/local).
 const matrix = process.env.E2E_MATRIX === "1";
 const MATRIX_PROJECTS = [
+  // Firefox e WebKit primeiro: o relatório do CI só detalha as primeiras falhas
+  { name: "firefox-computador", use: { browserName: "firefox" as const, viewport: { width: 1366, height: 768 } } },
+  { name: "webkit-iphone", use: { ...devices["iPhone 13"] } },
   { name: "chromium-375", use: { browserName: "chromium" as const, viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true } },
   { name: "chromium-telemovel-grande", use: { ...devices["Pixel 7"] } },
   { name: "chromium-tablet", use: { browserName: "chromium" as const, viewport: { width: 820, height: 1180 }, hasTouch: true } },
   { name: "chromium-computador", use: { browserName: "chromium" as const, viewport: { width: 1366, height: 768 } } },
   { name: "chromium-pwa", use: { browserName: "chromium" as const, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } }, // a app instalada: e2e/situacoes/familias.ts simula display-mode standalone
-  { name: "webkit-iphone", use: { ...devices["iPhone 13"] } },
-  { name: "firefox-computador", use: { browserName: "firefox" as const, viewport: { width: 1366, height: 768 } } },
 ];
 
 export default defineConfig({

@@ -102,3 +102,15 @@ export async function loginAs(page: Page, f: Pick<TestFamily, "email" | "passwor
 export async function expectNoCrash(page: Page) {
   await expect(page.getByText(/Algo correu mal|Something went wrong/i)).toHaveCount(0);
 }
+
+/** Abre uma página; no WebKit, um redirecionamento da app a meio do carregamento interrompe o goto: tenta outra vez */
+export async function goTo(page: Page, path: string) {
+  try {
+    await page.goto(path);
+  } catch (e) {
+    if (!/interrupted|NS_BINDING_ABORTED/i.test(String(e))) throw e;
+    await page.waitForTimeout(500);
+    await page.goto(path);
+  }
+  await page.waitForLoadState("networkidle").catch(() => {});
+}
