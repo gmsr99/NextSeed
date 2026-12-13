@@ -14,15 +14,16 @@ Cada entrada diz em que documento, onde (por ID e por missão: que linha, que co
 
 ## Por aplicar
 
-### 13 dez · Retirada do BACKLOG.md, TESTES.md e RESOLVIDO.md (o que ainda não estava nos Docs)
+**Aplicado a 13 dez 2026** (Claude, projeto NexSeed | DEV, com o OK do Elton no chat: "Sim, passa tudo"): todas as entradas desta secção para o Backlog, o Testes NexSeed, o Resolvido, o Missões do Gil e o Sheet de proveniência (17 linhas, de 33d1bb9 a 153c1be). **Ficam por aplicar só** as entradas do Doc 04 (RGPD) e da Política de Privacidade, que o Elton cola quando rever com o jurista (Q-04).
 
-Comparação por ID feita a 13 dez entre os ficheiros (no `main` em `153c1be`) e os Docs. Para copiar dos ficheiros nesse commit (`git show 153c1be:TESTES.md`, `git show 153c1be:RESOLVIDO.md`, `git show 153c1be:BACKLOG.md`):
-- **Backlog (Doc):** estado de T-32, I-56 e I-57 ("Feito a 11 dez (noite 6)…") e linha nova T-34 em "Qualidade técnica e telemóvel" (já descritos nas entradas da noite 6, abaixo).
-- **Testes NexSeed (Doc):** V-193 a V-196 e V-201, V-202 (noite 6); e V-05, V-31, V-49, V-53, V-57, V-58, V-59, V-67, V-73, V-74, que estão no `TESTES.md` mas não aparecem no Doc (confirmar com o Elton se foram tirados de propósito).
-- **Resolvido (Doc):** T-32, I-56 e I-57 (noite 6); B-12 e I-19 (secção "Publicado e confirmado"); P-01, P-02, P-11, P-12, R-08, R-09, T-06, T-09, T-10 (mesma secção); OK-01 a OK-06 ("Feito antes de 13 nov 2026").
+### 13 dez · Retirada do BACKLOG.md, TESTES.md e RESOLVIDO.md (aplicado a 13 dez)
 
-
-A arrumação de 11 dez, o registo seguinte (Sheet) e as entradas do doc 04 (RGPD) e da Política de Privacidade, para o Elton colar quando rever com o jurista (Q-04). O agente não abre o Drive.
+Comparação por ID entre os ficheiros (no `main` em `153c1be`) e os Docs. O que faltava e passou para os Docs:
+- **Backlog:** estado de T-32, I-56 e I-57; linhas novas T-34, B-14, Q-26 (jurista: DPA do Stripe e agenda Google), Q-27 (confirmar a matriz grátis/pago como D-039), I-60 e I-61 (ficaram de fora de propósito na semana de 8 dez); as notas do Elton nos testes passaram a P-51 a P-54; a introdução deixa de dizer "espelho".
+- **Testes NexSeed:** V-193 a V-196, V-201 e V-202 (secção "Noite 6").
+- **Resolvido:** T-32, I-56 e I-57; secção nova "Arquivo antigo" com B-12 (ID antigo), I-19, P-01, P-02, P-11, P-12, R-08, R-09, T-06, T-09, T-10 e OK-01 a OK-06.
+- **Missões do Gil:** entrada "T-32 e B-14 · Segurança e credenciais".
+- **Não passou:** V-05, V-31, V-49, V-53, V-57, V-58, V-59, V-67, V-73 e V-74 estavam no `TESTES.md` mas não no Doc; à espera de o Elton dizer se saíram de propósito (`git show 153c1be:TESTES.md`).
 
 ### Arrumação de 11 dez (BACKLOG.md, TESTES.md, RESOLVIDO.md)
 
