@@ -77,7 +77,7 @@ Elton: responde na coluna Resposta, quando puderes. Não tem de ser tudo de uma 
 | R-01 | Testar portefólio e relatório trimestral com uma família, na entrega real à escola | Docs 08 (Bloco 3) | A/A | M | Elton |
 | R-02 | Corrigir o que o R-01 revelar | Depende do R-01 | A/A | M | Por fazer |
 | R-03 | Validar a secção "relatórios" do Manual (está como rascunho) | Auditoria (FASE 2.3) | A/A | S | Aguarda Elton |
-| R-07 | Versão compacta para imprimir e guia detalhado só em digital | Equipa. As famílias imprimem demasiadas folhas | M/M | M | Publicado a 14 nov: Folha para imprimir (uma página por semana). Relatórios e portefólio compactos ficam por fazer |
+| R-07 | Versão compacta para imprimir e guia detalhado só em digital | Equipa. As famílias imprimem demasiadas folhas | M/M | M | **Feito a 13 dez (noite 6)**: "Para imprimir (compacto)" no Relatório e no Portefólio, sem capa, descrições nem fotos (30 registos: relatório 5 → 2 páginas, portefólio 7 → 3). A Folha da semana já existia (14 nov). Spec `docs/specs/R-07_compacto.md`. Teste: V-203 |
 | R-06 | Crianças até 2 ou 3 anos: diário de marcos em vez de plano de atividades | F-05, equipa. Alarga a app a uma fase fora do ensino doméstico formal | M/B | M | Em estudo |
 
 ### Plano à medida de cada criança

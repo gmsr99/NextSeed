@@ -161,6 +161,8 @@ interface Props {
   trimesterLabel: string;
   startDate: string; // "yyyy-MM-dd"
   endDate: string;   // "yyyy-MM-dd"
+  /** R-07: versão compacta para imprimir (sem capa, descrições nem fotos; o detalhe fica no digital) */
+  compact?: boolean;
 }
 
 function getAcademicYear(startDate: string) {
@@ -179,6 +181,7 @@ export default function TrimesterReportPDF({
   trimesterLabel,
   startDate,
   endDate,
+  compact = false,
 }: Props) {
   const startFmt = format(parseISO(startDate + "T00:00:00"), "d 'de' MMMM 'de' yyyy", { locale: pt });
   const endFmt   = format(parseISO(endDate   + "T00:00:00"), "d 'de' MMMM 'de' yyyy", { locale: pt });
@@ -207,7 +210,8 @@ export default function TrimesterReportPDF({
 
   return (
     <Document>
-      {/* ── Cover page ── */}
+      {/* ── Cover page ── (R-07: a versão compacta não tem capa; os dados passam para o topo da 1.ª página) */}
+      {!compact && (
       <Page size="A4" style={S.coverPage}>
         <View>
           <Text style={S.coverBrand}>NEXSEED</Text>
@@ -252,6 +256,7 @@ export default function TrimesterReportPDF({
           </Text>
         </View>
       </Page>
+      )}
 
       {/* ── Content page ── */}
       <Page size="A4" style={S.page}>
@@ -263,6 +268,17 @@ export default function TrimesterReportPDF({
           </View>
           <Text style={S.pageHeaderBrand}>NexSeed</Text>
         </View>
+
+        {compact && (
+          <View style={{ marginBottom: 8 }}>
+            <Text style={S.pageHeaderSub}>
+              Família: {familyName} · Criança: {child.name} · {child.school_year} · Ano letivo {academicYear}
+            </Text>
+            <Text style={[S.pageHeaderSub, { marginTop: 2 }]}>
+              Relatório elaborado no âmbito do regime jurídico do ensino individual e do ensino doméstico (Decreto-Lei n.º 70/2021, de 3 de agosto, na redação em vigor). Versão compacta para imprimir; o detalhe de cada atividade está na versão digital.
+            </Text>
+          </View>
+        )}
 
         {/* Summary */}
         <View style={S.summaryBox}>
@@ -303,10 +319,10 @@ export default function TrimesterReportPDF({
                           Também trabalhou: {(act.extra_disciplines ?? []).map((d) => DISCIPLINE_LABELS[d] ?? d).join(", ")}
                         </Text>
                       ) : null}
-                      {act.description ? (
+                      {!compact && act.description ? (
                         <Text style={S.activityDesc}>{act.description}</Text>
                       ) : null}
-                      {(act.photos?.length ?? 0) > 0 && (
+                      {!compact && (act.photos?.length ?? 0) > 0 && (
                         <View style={S.photosRow}>
                           {(act.photos ?? []).slice(0, 4).map((url, i) => (
                             <Image key={i} style={S.photo} src={url} />

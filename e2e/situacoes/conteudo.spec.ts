@@ -9,6 +9,8 @@ type H = {
   photo: (w: number, h: number) => Promise<{ before: number; after: number; type: string; width: number; height: number; exif: boolean; gps: boolean }>;
   heic: () => Promise<{ ok: boolean; name: string; size: number }>;
   weekSheet: (years: string[], names?: string[]) => Promise<number>;
+  report: (n: number, compact: boolean) => Promise<number>;
+  portfolio: (n: number, compact: boolean) => Promise<number>;
 };
 
 async function harness(page: Page) {
@@ -43,6 +45,21 @@ test("PDF da folha da semana: o número de páginas certo (1 criança e 4 crian�
   expect(await call(page, "weekSheet", ["1º ano", "2º ano", "3º ano", "4º ano"], ["Inês 🌻", "João", "Mª d'Ávila", "C4"])).toBe(PAGES_4);
 });
 
+test("R-07: relatório e portefólio compactos para imprimir têm muito menos páginas", async ({ page }) => {
+  test.setTimeout(180_000);
+  await harness(page);
+  const r = { full: await call(page, "report", 30, false), compact: await call(page, "report", 30, true) };
+  const p = { full: await call(page, "portfolio", 30, false), compact: await call(page, "portfolio", 30, true) };
+  console.log("páginas (30 registos)", JSON.stringify({ relatorio: r, portefolio: p }));
+  expect(r.compact).toBe(REPORT_COMPACT_30);
+  expect(p.compact).toBe(PORTFOLIO_COMPACT_30);
+  expect(r.compact).toBeLessThan(r.full);
+  expect(p.compact).toBeLessThan(p.full);
+});
+
 // Valores medidos a 11 dez 2026 (Chromium); se mudarem, o layout mudou.
 const PAGES_1 = Number(process.env.T33_PAGES_1 ?? 1);
 const PAGES_4 = Number(process.env.T33_PAGES_4 ?? 2);
+// R-07, 30 registos (medido a 13 dez 2026): relatório 5 → 2 páginas, portefólio 7 → 3
+const REPORT_COMPACT_30 = Number(process.env.T33_REPORT_COMPACT_30 ?? 2);
+const PORTFOLIO_COMPACT_30 = Number(process.env.T33_PORTFOLIO_COMPACT_30 ?? 3);

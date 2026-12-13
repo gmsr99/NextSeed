@@ -119,9 +119,11 @@ interface Props {
   familyName: string;
   /** R-05: marcos já filtrados e ordenados (milestonesForPdf) */
   milestones?: PdfMilestone[];
+  /** R-07: versão compacta para imprimir (sem capa nem descrições; o detalhe fica no digital) */
+  compact?: boolean;
 }
 
-export default function PortfolioPDF({ entries, children: kids, childId, familyName, milestones = [] }: Props) {
+export default function PortfolioPDF({ entries, children: kids, childId, familyName, milestones = [], compact = false }: Props) {
   const child = kids.find((c) => c.id === childId);
   const childName = child ? child.name : "Todos";
   const schoolYear = child ? child.school_year : null;
@@ -150,6 +152,7 @@ export default function PortfolioPDF({ entries, children: kids, childId, familyN
   return (
     <Document>
       {/* ── Cover ─────────────────────────────────────────────────────────── */}
+      {!compact && (
       <Page size="A4" style={S.coverPage}>
         <Text style={S.coverLabel}>NexSeed · Portfólio</Text>
         <View style={S.coverRule} />
@@ -158,12 +161,13 @@ export default function PortfolioPDF({ entries, children: kids, childId, familyN
         <Text style={S.coverSub}>{familyName}</Text>
         <Text style={S.coverDate}>Exportado em {today}</Text>
       </Page>
+      )}
 
       {/* ── Content ───────────────────────────────────────────────────────── */}
       <Page size="A4" style={S.page}>
         {/* Header */}
         <View style={S.pageHeader}>
-          <Text style={S.pageHeaderLeft}>NexSeed · Portfólio de {childName}</Text>
+          <Text style={S.pageHeaderLeft}>NexSeed · Portfólio de {childName}{compact && schoolYear ? ` · ${schoolYear}` : ""}{compact ? ` · versão compacta (${today})` : ""}</Text>
           <Text style={S.pageHeaderRight}>{familyName}</Text>
         </View>
 
@@ -206,10 +210,13 @@ export default function PortfolioPDF({ entries, children: kids, childId, familyN
                     <Text style={S.cardDate}>{formatDate(date)}</Text>
                   </View>
                   <View style={S.cardBody}>
-                    {description && (
+                    {!compact && description && (
                       <Text style={S.cardDesc}>{description}</Text>
                     )}
-                    {entry.coverage.length > 0 && (
+                    {compact && entry.coverage.length > 0 && (
+                      <Text style={S.cardDesc}>Ligada a {entry.coverage.length} {entry.coverage.length === 1 ? "objetivo" : "objetivos"} do currículo</Text>
+                    )}
+                    {!compact && entry.coverage.length > 0 && (
                       <View style={S.coverageRow}>
                         {entry.coverage.slice(0, 6).map((c, i) => (
                           <View key={i} style={S.tag}>
@@ -242,7 +249,7 @@ export default function PortfolioPDF({ entries, children: kids, childId, familyN
                     {m.category}{childId === "all" ? ` · ${kids.find((c) => c.id === m.child_id)?.name ?? ""}` : ""}
                   </Text>
                   <Text style={S.msHead}>{m.title}</Text>
-                  {m.description ? <Text style={S.msDesc}>{m.description}</Text> : null}
+                  {!compact && m.description ? <Text style={S.msDesc}>{m.description}</Text> : null}
                 </View>
               </View>
             ))}

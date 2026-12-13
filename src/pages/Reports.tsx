@@ -202,7 +202,8 @@ export default function Reports() {
   // PDF export — qualquer trimestre (auto ou específico)
   const canExportPDF = ["quarter", "q1", "q2", "q3"].includes(selectedPeriod) && selectedChildId !== "all";
 
-  const handleExport = async () => {
+  // R-07: compact = versão para imprimir (sem capa, descrições nem fotos)
+  const handleExport = async (compact = false) => {
     if (!canExportPDF) return;
     const child = children.find(c => c.id === selectedChildId);
     if (!child) return;
@@ -232,15 +233,16 @@ export default function Reports() {
           startDate={range.start}
           endDate={range.end}
           familyName={family?.name ?? "Família"}
+          compact={compact}
         />
       ).toBlob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `relatorio_${child.name.replace(/\s+/g, "_")}_${range.label.replace(/\s+/g, "_")}.pdf`;
+      a.download = `relatorio_${compact ? "imprimir_" : ""}${child.name.replace(/\s+/g, "_")}_${range.label.replace(/\s+/g, "_")}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
-      track("report_generated", { period: range.label });
+      track("report_generated", { period: range.label, compact });
       notifyEvent("portfolio_report");
     } finally {
       setExporting(false);
@@ -269,7 +271,7 @@ export default function Reports() {
           )}
           <Button
             variant="warmth"
-            onClick={handleExport}
+            onClick={() => handleExport(false)}
             disabled={!canExportPDF || exporting}
             className="gap-2"
             title={!canExportPDF ? "Seleciona uma criança e o período 'Este trimestre' para exportar PDF" : undefined}
@@ -278,6 +280,16 @@ export default function Reports() {
               ? <Loader2 className="h-4 w-4 animate-spin" />
               : <FileDown className="h-4 w-4" />}
             Exportar PDF
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => handleExport(true)}
+            disabled={!canExportPDF || exporting}
+            className="gap-2"
+            title="Versão curta para imprimir: sem capa, descrições nem fotos. O detalhe fica no PDF completo."
+          >
+            <FileDown className="h-4 w-4" aria-hidden />
+            Para imprimir (compacto)
           </Button>
         </div>
 
