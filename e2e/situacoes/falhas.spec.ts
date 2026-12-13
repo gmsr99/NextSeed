@@ -16,8 +16,9 @@ test("sem rede a meio: a app não rebenta e recupera quando a rede volta", async
   await page.goto("/weekly-planner");
   await page.waitForLoadState("networkidle");
   await context.setOffline(true);
-  await page.getByRole("link", { name: /Portefólio|Diário/ }).first().click().catch(() => {});
-  await page.waitForTimeout(1500);
+  // um pedido de dados sem rede (navegar dentro da app, sem recarregar a página)
+  await page.evaluate(() => { history.pushState({}, "", "/portfolio"); dispatchEvent(new PopStateEvent("popstate")); });
+  await page.waitForTimeout(2000);
   await expectNoCrash(page);
   await context.setOffline(false);
   await page.goto("/portfolio");

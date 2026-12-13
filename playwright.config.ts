@@ -35,7 +35,8 @@ export default defineConfig({
     locale: "pt-PT",
     trace: "retain-on-failure",
   },
-  ...(matrix ? { projects: MATRIX_PROJECTS.map((p) => ({ ...p, testMatch: /e2e\/(situacoes|local)\/.*\.spec\.ts/ })) } : {}),
+  // e2e/local escreve na mesma base local (Fórum, CRM…): corre uma vez, no computador
+  ...(matrix ? { projects: MATRIX_PROJECTS.map((p) => ({ ...p, testMatch: p.name === "chromium-computador" ? /e2e\/(situacoes|local)\/.*\.spec\.ts/ : /e2e\/situacoes\/.*\.spec\.ts/ })) } : {}),
   webServer: base ? undefined : {
     command: "npx vite --port 8137 --strictPort",
     url: "http://localhost:8137",

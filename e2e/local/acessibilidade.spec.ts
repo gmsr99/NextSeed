@@ -50,7 +50,8 @@ for (const [nome, path] of TAREFAS) {
   });
 }
 
-test("teclado: o Tab chega à navegação, o Enter abre a página e o foco fica visível", async ({ page }) => {
+test("teclado: o Tab chega à navegação, o Enter abre a página e o foco fica visível", async ({ page }, info) => {
+  test.skip(!!info.project.use.isMobile, "no telemóvel a navegação está recolhida num menu");
   await familia(page);
   await page.goto("/");
   await page.waitForLoadState("networkidle");

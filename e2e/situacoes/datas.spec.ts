@@ -25,8 +25,10 @@ for (const [nome, iso] of DATES) {
     await page.clock.setFixedTime(new Date(iso));
     await loginAs(page, f);
     for (const p of ["/", "/weekly-planner", "/roteiro-anual"]) {
-      await page.goto(p);
-      await page.waitForLoadState("networkidle");
+      // com o relógio parado, a rede pode nunca "acalmar": espera pela página
+      await page.goto(p, { waitUntil: "domcontentloaded" });
+      await page.locator("main, [role=main], h1").first().waitFor({ timeout: 30_000 });
+      await page.waitForTimeout(1500);
       await expectNoCrash(page);
     }
     // nada mostra "NaN" nem "Invalid Date"

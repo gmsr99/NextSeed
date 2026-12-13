@@ -40,6 +40,7 @@ export async function createFamily(spec: FamilySpec = {}): Promise<TestFamily> {
   const { data: fam } = await db.from("families").select("id").eq("user_id", userId).single();
   const familyId = (fam as { id: string }).id;
   await db.from("families").update({ name: "Família Exemplo", onboarding_completed_at: spec.midOnboarding ? null : new Date().toISOString() }).eq("id", familyId);
+  if (spec.spaces?.includes("financinhas")) await db.from("families").update({ financinhas_enabled: true }).eq("id", familyId);
   await db.from("user_spaces").upsert({ user_id: userId, family_id: familyId, spaces: spec.spaces ?? ["nexseed"] }, { onConflict: "user_id" });
 
   const kids = (spec.children ?? []).map((c, i) => ({
@@ -69,7 +70,8 @@ export async function createFamily(spec: FamilySpec = {}): Promise<TestFamily> {
     const monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
     const { data: p } = await db.from("weekly_plans").insert({ family_id: familyId, week_start: monday.toISOString().slice(0, 10) }).select("id").single();
     await db.from("weekly_plan_items").insert(childIds.flatMap((c) => [1, 2, 3, 4, 5].map((d) => ({
-      plan_id: (p as { id: string }).id, child_id: c, day_of_week: d, time_slot: "09:00", discipline: "portugues", title: "Ler uma história",
+      plan_id: (p as { id: string }).id, child_id: c, day_of_week: d, time_slot: "09:45-10:10", discipline: "language", title: "Ler uma história",
+      description: "Objetivo: ouvir e contar uma história.\nComo fazer: leiam juntos e recontem.", materials: ["livro"], sort_order: 1,
     }))));
   }
   return { email, password, userId, familyId, cleanup: async () => { await db.auth.admin.deleteUser(userId); } };
