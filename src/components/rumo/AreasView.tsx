@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { useChildren } from "@/hooks/useChildren";
 import { useChildCurriculum } from "@/hooks/useChildCurriculum";
 import {
-  GC_DISCIPLINE_LABELS,
+  gcLabel,
   PERIOD_LABELS,
   STATUS_CONFIG,
   STATUS_ORDER,
@@ -219,7 +219,7 @@ export default function AreasView({ selectedId }: { selectedId: string }) {
               <p className="font-medium">{child.name} — {child.school_year}</p>
               <p className="text-sm text-muted-foreground">
                 {isPreschool(child.school_year)
-                  ? "No pré-escolar não há programa a cumprir: o plano da semana segue as três áreas das Orientações Curriculares (Formação Pessoal e Social, Expressão e Comunicação, Conhecimento do Mundo), a brincar."
+                  ? "No pré-escolar não há programa a cumprir: o plano da semana segue as áreas e os domínios das Orientações Curriculares (Formação Pessoal e Social; Expressão e Comunicação: Linguagem Oral e Abordagem à Escrita, Matemática, Educação Artística, Educação Física; Conhecimento do Mundo), a brincar."
                   : "Para este ano ainda não há conteúdos do currículo nesta vista (vai do 1.º ao 4.º ano). No Calendário, o rumo pode seguir o índice dos vossos manuais."}
               </p>
             </CardContent>
@@ -246,7 +246,7 @@ export default function AreasView({ selectedId }: { selectedId: string }) {
                     )}
                   >
                     <p className="text-sm font-medium leading-tight">
-                      {GC_DISCIPLINE_LABELS[g.discipline] ?? g.discipline}
+                      {gcLabel(g.discipline, child?.school_year)}
                     </p>
                     <div className="mt-1.5 h-1.5 w-full rounded-full bg-muted overflow-hidden">
                       <div
@@ -266,7 +266,7 @@ export default function AreasView({ selectedId }: { selectedId: string }) {
                 <Card className="border-border/60">
                   <CardHeader className="pb-4">
                     <CardTitle className="font-heading text-lg">
-                      {GC_DISCIPLINE_LABELS[activeGroup.discipline] ?? activeGroup.discipline}
+                      {gcLabel(activeGroup.discipline, child?.school_year)}
                     </CardTitle>
                     <CardDescription>
                       {child.name} · {child.school_year}

@@ -12,6 +12,7 @@ import { applyPortfolioHints, splitPortfolio, withPortfolio, DEFAULT_HINTS } fro
 import { applyWeekRoutine, renumberEpisodes, type WeekRoutine } from "./familyRoutine";
 import { dropReadingDay, isOptionalSlot, markOptional, targetMinutes } from "./essentialPlan";
 import { fillMissing, joinBySlot, joinHasIssues, slotId, type AiActivity, type JoinReport } from "./planJoin";
+import { assignManualTopics, followsTopic, offTopicSlots, topicPromptLines } from "./manualTopics";
 
 const MODE_LABEL: Record<BlockMode, string> = {
   juntos: "EM CONJUNTO",
@@ -269,6 +270,10 @@ Não escrevas o modo no título nem na descrição: a app acrescenta-o.\n`
     english: "Inglês", expression: "Expressão Artística", project: "Projeto",
     // P-49: pré-escolar (OCEPE). O horário usa as chaves do irmão; diz-se onde entra cada área.
     personal_social: "Formação Pessoal e Social (pré-escolar: ao longo da semana, nas rotinas e nas atividades)",
+    ec_oral: "Expressão e Comunicação · Linguagem Oral e Abordagem à Escrita (pré-escolar: nas atividades de linguagem e de leitura)",
+    ec_math: "Expressão e Comunicação · Matemática (pré-escolar: nas atividades de matemática)",
+    ec_arts: "Expressão e Comunicação · Educação Artística (pré-escolar: nas atividades de expressão)",
+    ec_physical: "Expressão e Comunicação · Educação Física (pré-escolar: no movimento e nas saídas)",
     expression_communication: "Expressão e Comunicação (pré-escolar: nas atividades de linguagem, matemática e expressão)",
     world_knowledge: "Conhecimento do Mundo (pré-escolar: nas atividades de explorar o mundo)",
   };
@@ -525,7 +530,11 @@ export async function generateWithGemini(
   const realNames = children.map((c) => c.name);
   const skeleton = buildSkeleton(aiChildren, routine);
   if (skeleton.length === 0) throw new Error("A vossa semana não tem dias de estudo. Ajustem em \"A nossa semana\".");
-  const prompt = buildPrompt(aiChildren, skeleton, childInterests, fridayActivity, weeklyReadingTheme, nexseedByYear, gcProgressByChild, gcAllByChild, weeklyContent, familyMethodologies);
+  // P-54: nas disciplinas com manual, cada bloco segue o tema do índice dessa semana, pela ordem
+  const manualTopics = assignManualTopics(skeleton, gcProgressByChild);
+  const topicLines = topicPromptLines(manualTopics, slotId);
+  const prompt = buildPrompt(aiChildren, skeleton, childInterests, fridayActivity, weeklyReadingTheme, nexseedByYear, gcProgressByChild, gcAllByChild, weeklyContent, familyMethodologies)
+    + (topicLines.length ? `\n\n## TEMA DO MANUAL EM CADA BLOCO (P-54)\nNestes blocos a família segue o manual. A atividade nasce desse tema, pela ordem do índice, e o título diz o tema por palavras simples. Quando há páginas, a ficha ou o exercício do manual é a página indicada e a descrição diz "página N" (ex.: "No manual, página 34."). NUNCA inventes nem copies o texto ou os exercícios do manual; a atividade é uma forma prática e curta de introduzir ou praticar o tema:\n${topicLines.join("\n")}\n` : "");
 
   // Até 2 tentativas para respostas mal formadas; os limites do Gemini tratam-se em callGemini.
   let aiContent: AiActivity[] | null = null;
@@ -568,8 +577,34 @@ export async function generateWithGemini(
       // sem a 2.ª resposta, esses blocos ficam com o nome da disciplina (como antes)
     }
   }
-  lastJoinReport = { ...report, pedidas_de_novo: pedidasDeNovo, em_falta_no_fim: joined.filter((j) => !j).length };
-  if (joinHasIssues(report)) {
+  // P-54: confirmar que cada bloco com manual segue o seu tema; os que fugiram pedem-se outra vez, só esses
+  const fora = offTopicSlots(joined, manualTopics);
+  let foraNoFim = fora.length;
+  if (fora.length > 0) {
+    const ids = fora.map(slotId);
+    try {
+      const raw = (await callGemini({
+        prompt: `${prompt}\n\n## SÓ ESTAS ATIVIDADES, NO TEMA DO MANUAL\nAs atividades destes blocos fugiram ao tema do manual. Devolve APENAS estas (${ids.length}), cada uma com o seu "slot" e a sua "discipline", a trabalhar exatamente o tema (e a página) indicados para esse bloco: ${ids.join(", ")}.`,
+        responseSchema: PLAN_RESPONSE_SCHEMA,
+      })) || "[]";
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const blank = joined.map((j, i) => (fora.includes(i) ? null : j));
+        const again = fillMissing(skeleton, blank, parsed).joined;
+        joined = joined.map((j, i) => {
+          if (!fora.includes(i) || !again[i]) return j;
+          // fica a nova se seguir o tema; se nenhuma seguir, fica a nova na mesma (foi pedida com o tema)
+          return again[i];
+        });
+        foraNoFim = fora.filter((i) => joined[i] && !followsTopic(joined[i]!, manualTopics.get(i)!)).length;
+      }
+    } catch {
+      // sem a 2.ª resposta, ficam as primeiras
+    }
+  }
+  lastJoinReport = { ...report, pedidas_de_novo: pedidasDeNovo, em_falta_no_fim: joined.filter((j) => !j).length,
+    manual_blocos: manualTopics.size, manual_fora_do_tema: fora.length, manual_fora_no_fim: foraNoFim };
+  if (joinHasIssues(report) || fora.length > 0) {
     // Só contagens: nada de nomes, títulos ou textos
     console.warn("[T-26] resposta da IA corrigida ao juntar ao horário", lastJoinReport);
   }
@@ -595,7 +630,11 @@ export async function generateWithGemini(
   }))), hints), routine);
 }
 
-export type PlanJoinReport = JoinReport & { pedidas_de_novo: number; em_falta_no_fim: number };
+export type PlanJoinReport = JoinReport & {
+  pedidas_de_novo: number; em_falta_no_fim: number;
+  /** P-54: blocos com tema do manual, quantos fugiram ao tema e quantos continuavam fora depois de repetir */
+  manual_blocos?: number; manual_fora_do_tema?: number; manual_fora_no_fim?: number;
+};
 let lastJoinReport: PlanJoinReport | null = null;
 /** T-26: como correu a junção da última geração (só contagens). */
 export function getLastJoinReport(): PlanJoinReport | null {

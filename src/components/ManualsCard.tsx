@@ -1,6 +1,6 @@
 // Manuais de uma criança (I-01): a família escreve o índice e o Rumo do ano
 // passa a seguir o manual nessa disciplina. Só títulos e páginas (INS-05).
-import { manualsApply } from "@/lib/childDisciplines";
+import { manualsApply, PRESCHOOL_CONTENT_FIELDS } from "@/lib/childDisciplines";
 import { useMemo, useState } from "react";
 import { BookMarked, ListChecks, Pencil, Plus, Trash2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { GC_DISCIPLINE_LABELS } from "@/lib/gcConstants";
+import { gcLabel, GC_DISCIPLINE_LABELS } from "@/lib/gcConstants";
 import {
   MANUAL_DISCIPLINES, topicGroup, applyCurrentPage, applyCurrentTopic, countGroups, currentPageOf, currentTopicOf, formatIndex,
   hasNextLesson, hasUsablePages, indexEntries, isNextLesson, lessonsPerWeek,
@@ -53,6 +53,15 @@ function progressLabel(all: ManualEntry[]): string {
   const topic = currentTopicOf(entries);
   if (topic !== null) return `${prefix}vão em "${entries[topic].title}"`;
   return `${prefix}começa no 1.º tema`;
+}
+
+/** P-53: as áreas e os domínios das OCEPE, como aparecem no Diário, no plano e no Rumo do ano › Áreas */
+function PreschoolAreasList() {
+  return (
+    <ul aria-label="Áreas e domínios do pré-escolar" className="list-disc space-y-0.5 pl-5 text-foreground">
+      {PRESCHOOL_CONTENT_FIELDS.map((f) => <li key={f.key}>{f.label}</li>)}
+    </ul>
+  );
 }
 
 export default function ManualsCard({ child }: { child: Child }) {
@@ -239,17 +248,17 @@ export default function ManualsCard({ child }: { child: Child }) {
             está a ser ligada; por agora o rumo segue o currículo.
           </p>
         ) : preschool && mine.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No pré-escolar o plano segue as áreas das Orientações Curriculares (Formação Pessoal e Social, Expressão e
-            Comunicação, Conhecimento do Mundo); os manuais entram a partir do 1.º ano.
-          </p>
+          <div className="space-y-2 text-sm text-muted-foreground">
+            <p>No pré-escolar, o plano de {child.name} segue estas áreas e domínios das Orientações Curriculares (OCEPE); os manuais com índice entram a partir do 1.º ano.</p>
+            <PreschoolAreasList />
+          </div>
         ) : (
           <>
             {preschool ? (
-              <p className="text-sm text-muted-foreground">
-                No pré-escolar o plano segue as áreas das Orientações Curriculares; os manuais entram a partir do 1.º ano.
-                Os que já tinham guardado ficam aqui, para os poderem editar ou retirar.
-              </p>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p>No pré-escolar, o plano de {child.name} segue estas áreas e domínios das Orientações Curriculares (OCEPE); os manuais entram a partir do 1.º ano. Os que já tinham guardado ficam aqui, para os poderem editar ou retirar.</p>
+                <PreschoolAreasList />
+              </div>
             ) : (
             <p className="text-sm text-muted-foreground">
               Se trabalham com um manual, um curso ou um PDF que compraram, escrevam ou colem aqui o índice. Nessa
@@ -264,7 +273,7 @@ export default function ManualsCard({ child }: { child: Child }) {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-foreground">{m.title}</p>
                       <p className="text-xs text-muted-foreground">
-                        {GC_DISCIPLINE_LABELS[m.discipline] ?? m.discipline}
+                        {gcLabel(m.discipline, child.school_year)}
                         {isNextLesson(m.entries) ? "" : ` · ${indexEntries(m.entries).length} ${indexEntries(m.entries).length === 1 ? "tema" : "temas"}`}
                         {` · ${progressLabel(m.entries)}`}
                       </p>

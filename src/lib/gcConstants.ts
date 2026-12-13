@@ -34,6 +34,23 @@ export const GC_DISCIPLINE_LABELS: Record<string, string> = {
   ingles:                  "Inglês",
 };
 
+// P-53 (nota do Elton, V-157 reaberto): no pré-escolar, as disciplinas do
+// currículo (mesmas chaves na BD) mostram-se com as áreas e os domínios das
+// Orientações Curriculares para a Educação Pré-Escolar (OCEPE).
+export const PRESCHOOL_GC_LABELS: Record<string, string> = {
+  formacao_pessoal_social: "Formação Pessoal e Social",
+  portugues:               "Expressão e Comunicação · Linguagem Oral e Abordagem à Escrita",
+  matematica:              "Expressão e Comunicação · Matemática",
+  artes_visuais:           "Expressão e Comunicação · Educação Artística e Física",
+  estudo_do_meio:          "Conhecimento do Mundo",
+};
+
+/** Rótulo de uma disciplina do currículo para o ano da criança. */
+export function gcLabel(discipline: string, schoolYear?: string | null): string {
+  if ((schoolYear ?? "").trim().toLowerCase().startsWith("pré") && PRESCHOOL_GC_LABELS[discipline]) return PRESCHOOL_GC_LABELS[discipline];
+  return GC_DISCIPLINE_LABELS[discipline] ?? discipline;
+}
+
 // ── Labels dos períodos ──────────────────────────────────────────────────────
 export const PERIOD_LABELS: Record<string, string> = {
   "1": "1º Período",

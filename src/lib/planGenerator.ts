@@ -59,6 +59,10 @@ export const DISCIPLINE_LABELS: Record<string, string> = {
   // P-49: áreas do pré-escolar (OCEPE), para o registo de atividades
   personal_social:          "Formação Pessoal e Social",
   expression_communication: "Expressão e Comunicação",
+  ec_oral:                  "Expressão e Comunicação · Linguagem Oral e Abordagem à Escrita",
+  ec_math:                  "Expressão e Comunicação · Matemática",
+  ec_arts:                  "Expressão e Comunicação · Educação Artística",
+  ec_physical:              "Expressão e Comunicação · Educação Física",
   world_knowledge:          "Conhecimento do Mundo",
 };
 
@@ -81,6 +85,10 @@ export const DISCIPLINE_COLORS: Record<string, string> = {
   // P-49: áreas do pré-escolar (OCEPE)
   personal_social:          "#F9A8D4",
   expression_communication: "#FDBA74",
+  ec_oral:                  "#FDBA74",
+  ec_math:                  "#FCD34D",
+  ec_arts:                  "#F9A8D4",
+  ec_physical:              "#A5B4FC",
   world_knowledge:          "#86EFAC",
 };
 

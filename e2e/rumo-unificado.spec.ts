@@ -38,21 +38,20 @@ test("sub-rotas: recarregar mantém a vista; voltar regressa à anterior; a base
 test("mudar de vista mantém a criança escolhida", async ({ page }) => {
   await login(page);
   await open(page, "/roteiro-anual/calendario");
-  const sel = page.getByRole("combobox", { name: "Criança" });
-  const current = (await sel.innerText()).trim();
-  await sel.click();
-  const options = page.getByRole("option");
-  const names = (await options.allInnerTexts()).map((t) => t.trim()).filter((t) => t !== "A família");
+  const group = page.getByRole("group", { name: "Escolher a criança" });
+  const pressed = () => group.locator('[aria-pressed="true"]');
+  const current = (await pressed().innerText()).trim();
+  const names = (await group.getByRole("button").allInnerTexts()).map((t) => t.trim()).filter((t) => t !== "A família");
   test.skip(names.length < 2, "a conta de demonstração precisa de duas crianças");
   // outra criança que não a escolhida (escolher a mesma não muda nada)
   const second = names.find((n) => n !== current)!;
-  await page.getByRole("option", { name: second, exact: true }).click();
-  await expect(sel).toHaveText(second);
+  await group.getByRole("button", { name: second, exact: true }).click();
+  await expect(pressed()).toHaveText(second);
   await views(page).getByRole("link", { name: "Áreas" }).click();
   await expect(page).toHaveURL(/crianca=/);
-  await expect(page.getByRole("combobox", { name: "Criança" })).toHaveText(second);
+  await expect(pressed()).toHaveText(second);
   await views(page).getByRole("link", { name: "Calendário" }).click();
-  await expect(page.getByRole("combobox", { name: "Criança" })).toHaveText(second);
+  await expect(pressed()).toHaveText(second);
 });
 
 test("a caixa \"O ano\" do Início abre o Rumo do ano (Calendário)", async ({ page }) => {

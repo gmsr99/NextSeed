@@ -80,49 +80,7 @@ export default function DayDetailDialog({ open, onOpenChange, itemIds, dayLabel,
                     </ul>
                   </div>
                 )}
-                {items.map((r) => {
-                  const d = activityDetail(r.description);
-                  const optional = isOptional({ title: r.title });
-                  return (
-                    <article key={r.id} className={cn("rounded-xl border p-4 space-y-2", optional && "opacity-80")}>
-                      <header className="space-y-0.5">
-                        <p className="text-xs text-muted-foreground">
-                          {planLabelForChild(r.discipline, child, DISCIPLINE_LABELS)}
-                          {child.school_year ? ` · ${durationLabel(child.school_year)}` : ""}
-                          {d.mode ? ` · ${modeLabel(d.mode)}` : ""}
-                        </p>
-                        <h4 className="font-semibold leading-snug">{r.title}</h4>
-                      </header>
-                      {d.reading ? (
-                        <div className="space-y-2 text-sm">
-                          <p className="whitespace-pre-line">{d.reading.text}</p>
-                          {d.reading.question && <p><span className="font-medium">Pergunta:</span> {d.reading.question}</p>}
-                          {d.reading.discussion && <p><span className="font-medium">Para conversarem:</span> {d.reading.discussion}</p>}
-                        </div>
-                      ) : (
-                        <div className="space-y-2 text-sm">
-                          {d.objective && <p><span className="font-medium">Objetivo:</span> {d.objective}</p>}
-                          {d.steps && <p>{d.steps}</p>}
-                          {d.explain && (
-                            <p className="rounded-lg bg-primary/5 p-3">
-                              <span className="inline-flex items-center gap-1 font-medium">
-                                Para explicar
-                                <InfoTip label="Para explicar">O que dizer à criança antes de começar, com exemplos. Não precisam de mais nada.</InfoTip>
-                              </span>{" "}
-                              {d.explain}
-                            </p>
-                          )}
-                        </div>
-                      )}
-                      {(r.materials?.length ?? 0) > 0 && (
-                        <p className="text-xs text-muted-foreground"><span className="font-medium">Materiais:</span> {r.materials!.join(", ")}</p>
-                      )}
-                      {d.portfolio && (
-                        <p className="text-xs text-muted-foreground"><span className="font-medium">Para o portefólio:</span> {d.portfolio}</p>
-                      )}
-                    </article>
-                  );
-                })}
+                {items.map((r) => <ActivityDetailArticle key={r.id} item={r} child={child} />)}
               </section>
             ))}
           </div>
@@ -134,5 +92,61 @@ export default function DayDetailDialog({ open, onOpenChange, itemIds, dayLabel,
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Uma atividade em detalhe (P-44 "Ver o dia"; P-51 Planeador). */
+export function ActivityDetailArticle({ item: r, child, manualLines = [], showTitle = true }: {
+  item: { title: string; discipline: string; description: string | null; materials: string[] | null };
+  child: { name: string; school_year: string | null };
+  /** P-51: manuais da semana desta criança (página ou lição), quando a disciplina tem manual */
+  manualLines?: string[];
+  showTitle?: boolean;
+}) {
+  const d = activityDetail(r.description);
+  const optional = isOptional({ title: r.title });
+  return (
+    <article className={cn("rounded-xl border p-4 space-y-2", optional && "opacity-80")}>
+      <header className="space-y-0.5">
+        <p className="text-xs text-muted-foreground">
+          {planLabelForChild(r.discipline, child, DISCIPLINE_LABELS)}
+          {child.school_year ? ` · ${durationLabel(child.school_year)}` : ""}
+          {d.mode ? ` · ${modeLabel(d.mode)}` : ""}
+        </p>
+        {showTitle && <h4 className="font-semibold leading-snug">{r.title}</h4>}
+      </header>
+      {d.reading ? (
+        <div className="space-y-2 text-sm">
+          <p className="whitespace-pre-line">{d.reading.text}</p>
+          {d.reading.question && <p><span className="font-medium">Pergunta:</span> {d.reading.question}</p>}
+          {d.reading.discussion && <p><span className="font-medium">Para conversarem:</span> {d.reading.discussion}</p>}
+        </div>
+      ) : (
+        <div className="space-y-2 text-sm">
+          {d.objective && <p><span className="font-medium">Objetivo:</span> {d.objective}</p>}
+          {d.steps && <p><span className="font-medium">Como se faz:</span> {d.steps}</p>}
+          {d.explain && (
+            <p className="rounded-lg bg-primary/5 p-3">
+              <span className="inline-flex items-center gap-1 font-medium">
+                Para explicar
+                <InfoTip label="Para explicar">O que dizer à criança antes de começar, com exemplos. Não precisam de mais nada.</InfoTip>
+              </span>{" "}
+              {d.explain}
+            </p>
+          )}
+        </div>
+      )}
+      {(r.materials?.length ?? 0) > 0 && (
+        <p className="text-xs text-muted-foreground"><span className="font-medium">Materiais:</span> {r.materials!.join(", ")}</p>
+      )}
+      {d.portfolio && (
+        <p className="text-xs text-muted-foreground"><span className="font-medium">Para o portefólio:</span> {d.portfolio}</p>
+      )}
+      {manualLines.length > 0 && (
+        <div className="text-xs text-muted-foreground" aria-label="Manual desta semana">
+          <span className="font-medium">Manual:</span> {manualLines.map((l) => l.replace(/^📖\s*/u, "")).join(" · ")}
+        </div>
+      )}
+    </article>
   );
 }
