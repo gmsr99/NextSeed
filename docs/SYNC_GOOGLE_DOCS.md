@@ -135,6 +135,27 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 202
 | 2026-12-11 | (ver `git log`: "docs(sync): I-56") | SYNC do I-56 | I-56 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
 | 2026-12-11 | (ver `git log`: "Merge: I-56 CRM da equipa") | Merge do I-56 | I-56 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
 
+### Noite 6 · M5 · Notas do Elton (P-51 a P-54)
+
+Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 2026, no chat, "noite 6"`. Data de aprovação `2026-12-11`.
+
+- **Backlog (Doc), missão "Plano à medida de cada criança", linhas novas P-51, P-52, P-53 e P-54:** o texto das linhas do `BACKLOG.md`.
+- **Backlog (Doc), "Perguntas à espera de resposta", linha nova Q-26:** o texto da linha do `BACKLOG.md`.
+- **Backlog (Doc), Missões desta semana, nota "Notas do Elton no Testes NexSeed":** `as 4 notas passaram a P-51 a P-54 (missão Plano à medida de cada criança), feitas a 12 dez; Q-26 sobre a nota 3.`
+- **Testes NexSeed (Doc), linhas novas V-197 a V-200:** o texto das linhas do `TESTES.md`.
+- **Testes NexSeed (Doc), secção "1. Notas novas" → passar para "Notas já respondidas" no Resolvido, com a resposta numa frase:**
+  1. Nota do Planeador (tocar numa atividade): `Feito (P-51): tocar no título de qualquer atividade, na semana ou no horário, abre o detalhe completo, como no "Ver o dia", também com o teclado; Escape fecha.`
+  2. Nota do Rumo do ano (seletor e nome): `Feito (P-52): por baixo do título há "Para quem" com um botão grande por criança e o nome e o ano da criança em letra grande, nas duas vistas e no telemóvel.`
+  3. Nota do pré-escolar (V-157): `Feito (P-53): as áreas e os domínios das OCEPE aparecem no Diário, no plano, no Rumo do ano › Áreas e nos Manuais; escolhi mostrar todos os do currículo do pré-escolar e deixei a Q-26 para confirmares.`
+  4. Nota dos manuais: `Feito (P-54): nas disciplinas com manual, cada atividade segue o tema da semana pela ordem do índice e diz a página; se a IA fugir ao tema, a app pede outra vez só esse bloco, e a semana seguinte continua de onde esta ficou.`
+
+#### Sheet de proveniência
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-12 | `04a81dd54c` | Notas do Elton: detalhe da atividade no Planeador, "Para quem" no Rumo, OCEPE no pré-escolar, manuais pelo tema da semana | P-51 a P-54 (docs/specs/) | feat | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-12 | (ver `git log`: "docs(sync): M5") | SYNC do M5 | P-51 a P-54 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-12 | (ver `git log`: "Merge: notas do Elton (M5)") | Merge do M5 | P-51 a P-54 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
+
 ## Aplicado
 
 - **11 dez, aplicado pelo Claude com os conectores Google (Backlog, Testes NexSeed, Missões do Gil e 31 linhas no Sheet, de 2acd1a0 a e3836cd):** a entrada "Noite 5" abaixo. Ficam em "Por aplicar" as entradas do doc 04 e da Política (incluindo a da noite 5).
