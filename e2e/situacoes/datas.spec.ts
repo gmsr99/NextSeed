@@ -22,6 +22,16 @@ const DATES: [string, string][] = [
 
 for (const [nome, iso] of DATES) {
   test(`${nome}: Início, Planeador e Rumo do ano abrem`, async ({ page }) => {
+    // Com o relógio do browser meses à frente, a sessão parecia logo caducada e o
+    // browser renovava-a sem parar (429). A validade passa a contar a partir do
+    // relógio do teste (sem "expires_at" absoluto); o servidor continua a
+    // validar o token pela hora real.
+    await page.route("**/auth/v1/token**", async (route) => {
+      const res = await route.fetch();
+      const body = await res.json().catch(() => null);
+      if (body && typeof body === "object") delete (body as Record<string, unknown>).expires_at;
+      await route.fulfill({ response: res, json: body });
+    });
     await page.clock.setFixedTime(new Date(iso));
     await loginAs(page, f);
     for (const p of ["/", "/weekly-planner", "/roteiro-anual"]) {

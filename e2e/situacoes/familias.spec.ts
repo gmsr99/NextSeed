@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { createFamily, expectNoCrash, loginAs, LOCAL, type FamilySpec, type TestFamily } from "./familias";
+import { createFamily, expectNoCrash, goTo, loginAs, LOCAL, type FamilySpec, type TestFamily } from "./familias";
 
 // T-33 · Tipos de família e pessoas (docs/TESTES_MATRIZ.md). Cada teste cria a
 // sua família fictícia no Supabase LOCAL e apaga-a no fim.
@@ -24,8 +24,7 @@ for (const [nome, spec] of CASES) {
     try {
       await loginAs(page, f);
       for (const p of PAGES) {
-        await page.goto(p);
-        await page.waitForLoadState("networkidle");
+        await goTo(page, p);
         await expectNoCrash(page);
       }
     } finally { await f.cleanup(); }
@@ -36,8 +35,7 @@ test("família só Financinhas: abre no espaço da Financinhas", async ({ page }
   const f = await createFamily({ children: [{ year: "2º ano" }], spaces: ["financinhas"] });
   try {
     await loginAs(page, f);
-    await page.goto("/financinhas");
-    await page.waitForLoadState("networkidle");
+    await goTo(page, "/financinhas");
     await expectNoCrash(page);
     await expect(page).toHaveURL(/\/financinhas/);
   } finally { await f.cleanup(); }
