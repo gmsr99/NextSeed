@@ -29,10 +29,30 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - name: Supabase local e dados fictícios
         run: bash scripts/e2e-local/start.sh
-      - name: Matriz (7 projetos de browser e ecrã)
-        run: npx playwright test
+      # Um passo por browser: cada passo mostra os seus próprios erros no
+      # resumo do CI (o GitHub só mostra os 10 primeiros de cada passo).
+      - name: Matriz · Firefox
+        id: firefox
+        continue-on-error: true
+        run: npx playwright test --project=firefox-computador
         env:
           E2E_MATRIX: "1"
+      - name: Matriz · WebKit (iPhone)
+        id: webkit
+        continue-on-error: true
+        run: npx playwright test --project=webkit-iphone
+        env:
+          E2E_MATRIX: "1"
+      - name: Matriz · Chromium (5 ecrãs)
+        id: chromium
+        continue-on-error: true
+        run: npx playwright test --project=chromium-375 --project=chromium-telemovel-grande --project=chromium-tablet --project=chromium-computador --project=chromium-pwa
+        env:
+          E2E_MATRIX: "1"
+      - name: Resultado da matriz
+        run: |
+          echo "Firefox: ${{ steps.firefox.outcome }} · WebKit: ${{ steps.webkit.outcome }} · Chromium: ${{ steps.chromium.outcome }}"
+          test "${{ steps.firefox.outcome }}" = success && test "${{ steps.webkit.outcome }}" = success && test "${{ steps.chromium.outcome }}" = success
       - name: Registos (só quando falha)
         if: failure()
         uses: actions/upload-artifact@v4

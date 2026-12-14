@@ -95,7 +95,26 @@ export async function loginAs(page: Page, f: Pick<TestFamily, "email" | "passwor
   await page.locator("#login-email").fill(f.email);
   await page.locator("#login-password").fill(f.password);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await expect(page).not.toHaveURL(/\/login/, { timeout: 30_000 });
+  try {
+    await expect(page).not.toHaveURL(/\/login/, { timeout: 30_000 });
+  } catch {
+    throw new Error(`login não saiu de ${page.url()}: ${await pageSummary(page)}`);
+  }
+}
+
+/** Resumo curto do que a página mostra (para a mensagem de erro no CI) */
+export async function pageSummary(page: Page): Promise<string> {
+  const text = await page.locator("body").innerText({ timeout: 2_000 }).catch(() => "(sem texto)");
+  return text.replace(/\s+/g, " ").slice(0, 300);
+}
+
+/** Espera pela página (main ou h1); se não aparecer, diz onde estava e o que se via */
+export async function waitForPage(page: Page, timeout = 30_000) {
+  try {
+    await page.locator("main, [role=main], h1").first().waitFor({ timeout });
+  } catch {
+    throw new Error(`a página não apareceu em ${page.url()}: ${await pageSummary(page)}`);
+  }
 }
 
 /** A página abriu sem o ecrã de erro da app */
@@ -108,6 +127,7 @@ export async function goTo(page: Page, path: string) {
   try {
     await page.goto(path);
   } catch (e) {
+    if (/timeout/i.test(String(e))) throw new Error(`goto ${path} sem resposta (${page.url()}): ${await pageSummary(page)}`);
     if (!/interrupted|NS_BINDING_ABORTED/i.test(String(e))) throw e;
     await page.waitForTimeout(500);
     await page.goto(path);
