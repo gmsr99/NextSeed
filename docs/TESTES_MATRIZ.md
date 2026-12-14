@@ -75,6 +75,7 @@ Estados: ✅ automático e a passar · 🟡 automático, só no CI noturno (ver 
 ## Acessibilidade
 | Situação | O que se testa | Teste automático | Estado |
 |---|---|---|---|
+| CSP obrigatória | a política do `vercel.json` aplicada ao documento: um PDF (WebAssembly) e uma foto fazem-se sem avisos | `e2e/situacoes/csp.spec.ts` (CI rápido e matriz) | ✅ |
 | axe nas 5 tarefas principais | login, Início, Planear a semana, Diário, Portefólio, Rumo do ano sem violações graves (WCAG 2 A/AA) | `e2e/local/acessibilidade.spec.ts` | ✅ (sem o contraste de cor: T-35) |
 | Teclado | Tab até à navegação, foco visível, Enter abre; calendário abre e fecha com Escape | acessibilidade.spec | ✅ |
 
