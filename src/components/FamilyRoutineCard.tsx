@@ -167,28 +167,34 @@ export default function FamilyRoutineCard() {
                     Entre estas datas, cada criança tem menos atividades por dia. Repete-se todos os anos.
                   </p>
                   {draft.summer && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Label htmlFor="summer-from" className="text-xs">De</Label>
-                      <Input
-                        id="summer-from" type="date" className="h-9 w-[9.5rem]"
-                        value={toDateInput(draft.summer.from)}
-                        onChange={(e) => { const md = fromDateInput(e.target.value); if (md) setSummer({ from: md }); }}
-                      />
-                      <Label htmlFor="summer-to" className="text-xs">a</Label>
-                      <Input
-                        id="summer-to" type="date" className="h-9 w-[9.5rem]"
-                        value={toDateInput(draft.summer.to)}
-                        onChange={(e) => { const md = fromDateInput(e.target.value); if (md) setSummer({ to: md }); }}
-                      />
+                    <>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="summer-from" className="w-5 text-xs">De</Label>
+                          <Input
+                            id="summer-from" type="date" className="h-9 w-[9.5rem]"
+                            value={toDateInput(draft.summer.from)}
+                            onChange={(e) => { const md = fromDateInput(e.target.value); if (md) setSummer({ from: md }); }}
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="summer-to" className="w-5 text-xs">a</Label>
+                          <Input
+                            id="summer-to" type="date" className="h-9 w-[9.5rem]"
+                            value={toDateInput(draft.summer.to)}
+                            onChange={(e) => { const md = fromDateInput(e.target.value); if (md) setSummer({ to: md }); }}
+                          />
+                        </div>
+                      </div>
                       <Select value={String(draft.summer.factor)} onValueChange={(v) => setSummer({ factor: Number(v) as SummerRule["factor"] })}>
-                        <SelectTrigger aria-label="Quanto menos no verão" className="h-9 min-w-0 flex-1 sm:max-w-[11rem]"><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label="Quanto menos no verão" className="h-9 w-full sm:w-[14rem]"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {SUMMER_FACTORS.map((f) => (
                             <SelectItem key={f} value={String(f)}>{SUMMER_FACTOR_LABELS[f]}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
-                    </div>
+                    </>
                   )}
                 </div>
               </div>
