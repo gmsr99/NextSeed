@@ -3,6 +3,9 @@
 
 O que falta fazer está em `BACKLOG.md`. Este ficheiro descreve o que **existe**.
 
+## Documentos para a escola (R-19, 14 dez; só a equipa)
+- Página `/documentos-escola`: ficha da criança (localStorage), rascunho do relatório do período e do projeto educativo a partir dos registos (`src/lib/schoolDocs/`), PDFs em `src/components/pdf/schoolDocs/` (Lora/Nunito, verde da app). Sem IA nem tabelas novas (fase b por decidir). Lições do 1.º relatório real na spec `docs/specs/R-19_documentos_escola.md`.
+
 ## Noite 6 (11–12 dez)
 - **Segurança (T-32):** auditoria em `docs/SEGURANCA.md` (detalhe em `docs/privado/`, fora do git). Testes de BD novos: `150_matriz_rls` (todas as tabelas × 5 papéis × 4 operações), `160_apagamento_cascata`, `170_dois_passos`. Edge functions com CORS só para nexseed.pt e pré-visualizações (`_shared/cors.ts`), limites de pedidos e erros genéricos; export com lista partilhada (`_shared/exportTables.ts`). Fotos sem EXIF em todos os caminhos. Migração **059** (`app_config.team_mfa_required`, desligada; `is_team_admin()` com aal2; limites do bucket das fotos). Verificação em dois passos em Definições. Cabeçalhos de segurança no `vercel.json` (CSP em Report-Only). CI: job `seguranca` (gitleaks + `scripts/audit-gate.mjs`).
 - **Códigos de origem (I-57):** migração **057** (`referral_codes`, só equipa; `families.signup_source`, gravada por gatilho no registo se o código existir e estiver ativo, sem mudar depois; `origin_code_stats()` só agregados). Captura em `src/main.tsx` (`src/lib/origin.ts`, sessionStorage). Página `/equipa/codigos`. O e2e local aplica as migrações 057+ por cima da fotografia (`scripts/e2e-local/setup.mjs`).

@@ -75,6 +75,7 @@ Estados: ✅ automático e a passar · 🟡 automático, só no CI noturno (ver 
 ## Acessibilidade
 | Situação | O que se testa | Teste automático | Estado |
 |---|---|---|---|
+| CSP obrigatória | a política do `vercel.json` aplicada ao documento: um PDF (WebAssembly) e uma foto fazem-se sem avisos | `e2e/situacoes/csp.spec.ts` (CI rápido e matriz) | ✅ |
 | axe nas 5 tarefas principais | login, Início, Planear a semana, Diário, Portefólio, Rumo do ano sem violações graves (WCAG 2 A/AA) | `e2e/local/acessibilidade.spec.ts` | ✅ (sem o contraste de cor: T-35) |
 | Teclado | Tab até à navegação, foco visível, Enter abre; calendário abre e fecha com Escape | acessibilidade.spec | ✅ |
 
@@ -87,3 +88,8 @@ Estados: ✅ automático e a passar · 🟡 automático, só no CI noturno (ver 
 - **Seletores sem nome** (leitores de ecrã) em 37 sítios: corrigidos (o rótulo visível passa a ser o nome).
 - **Contraste de cor** baixo em vários sítios (dourado como cor de texto, etiquetas com transparência): melhorados a barra lateral, o cinzento secundário e as ligações do registo; o resto fica no **T-35**.
 - **CRM:** o botão "Registar" ficava por baixo do "Conta-nos" (corrigido antes do merge).
+- **CSP obrigatória e PDFs:** o layout dos PDFs usa WebAssembly carregado de um endereço `data:`; com a CSP completa sem `'wasm-unsafe-eval'` e `data:` o PDF falhava. Acertado antes de a tornar obrigatória (`csp.spec.ts`).
+- **Os próprios testes** (não a app): com o relógio do browser meses à frente, a sessão parecia caducada; no Firefox e no WebKit, a navegação do teste logo a seguir ao login era cancelada pelo redirecionamento da app. Corrigidos nos testes.
+
+## Último resultado da matriz completa
+14 dez 2026, commit `2a5a4ec`: **verde** nos 7 projetos (Firefox, WebKit iPhone, Chromium 375 px, telemóvel grande, tablet, computador e PWA) e no teste só de leitura em nexseed.pt. O CI noturno mostra um passo por browser.

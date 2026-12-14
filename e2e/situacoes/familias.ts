@@ -97,6 +97,9 @@ export async function loginAs(page: Page, f: Pick<TestFamily, "email" | "passwor
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   try {
     await expect(page).not.toHaveURL(/\/login/, { timeout: 30_000 });
+    // deixa a app acabar o redirecionamento depois do login
+    await page.waitForLoadState("load").catch(() => {});
+    await page.waitForTimeout(500);
   } catch {
     throw new Error(`login não saiu de ${page.url()}: ${await pageSummary(page)}`);
   }
@@ -122,15 +125,21 @@ export async function expectNoCrash(page: Page) {
   await expect(page.getByText(/Algo correu mal|Something went wrong/i)).toHaveCount(0);
 }
 
-/** Abre uma página; no WebKit, um redirecionamento da app a meio do carregamento interrompe o goto: tenta outra vez */
-export async function goTo(page: Page, path: string) {
-  try {
-    await page.goto(path);
-  } catch (e) {
-    if (/timeout/i.test(String(e))) throw new Error(`goto ${path} sem resposta (${page.url()}): ${await pageSummary(page)}`);
-    if (!/interrupted|NS_BINDING_ABORTED/i.test(String(e))) throw e;
-    await page.waitForTimeout(500);
-    await page.goto(path);
+/**
+ * Abre uma página. No Firefox e no WebKit, um redirecionamento da própria app
+ * (por exemplo, logo a seguir ao login) cancela a navegação do teste
+ * ("interrupted", NS_BINDING_ABORTED, NS_ERROR_FAILURE): espera e tenta outra vez.
+ */
+export async function goTo(page: Page, path: string, waitUntil: "load" | "domcontentloaded" = "load") {
+  for (let i = 0; ; i++) {
+    try {
+      await page.goto(path, { waitUntil });
+      break;
+    } catch (e) {
+      if (/timeout/i.test(String(e))) throw new Error(`goto ${path} sem resposta (${page.url()}): ${await pageSummary(page)}`);
+      if (i >= 3 || !/interrupted|NS_BINDING_ABORTED|NS_ERROR_FAILURE/i.test(String(e))) throw e;
+      await page.waitForTimeout(700);
+    }
   }
-  await page.waitForLoadState("networkidle").catch(() => {});
+  if (waitUntil === "load") await page.waitForLoadState("networkidle").catch(() => {});
 }

@@ -1,6 +1,6 @@
 # NexSeed: backlog de produto e desenvolvimento
 
-Última atualização: 11 de dezembro de 2026 (noite 6)
+Última atualização: 14 de dezembro de 2026 (R-19 publicado)
 
 Espelho em Google Docs: [NexSeed | Backlog](https://docs.google.com/document/d/1wXtLr3gHcJ5vKpuQ9a0mkORafchokye2dOJDw0dN_Cw/edit). Este ficheiro e o Doc têm o mesmo conteúdo; ver as regras de sincronização em `CLAUDE.md`.
 
@@ -48,7 +48,7 @@ Elton: responde na coluna Resposta, quando puderes. Não tem de ser tudo de uma 
 | I-56 | CRM da equipa (B2C): organizações que chegam às famílias, pessoas, oportunidades por fases com critérios, histórico só de leitura, uma regra por resultado que cria a tarefa seguinte (dias úteis, feriados de PT), página Hoje, registo rápido no telemóvel, quadro, ficha com famílias trazidas pelo código de origem (só agregados), boletim de segunda, importação do Sheet "Afiliados e parceiros" em ensaio. As famílias da app não entram | Elton, 11 dez (M3). Sem comissões (A-06). Depende do I-57 (códigos de origem). RGPD: contactos de terceiros, entrada no doc 04 | M/M | L | **Feito a 11 dez (noite 6)**, ver RESOLVIDO: migração 058, `/equipa/crm` (Hoje, Quadro, Lista, ficha, Definições com importação do Sheet), registo rápido, boletim de segunda (`crm-weekly-digest`, modo de teste). Com os dois ajustes do Elton (tipo "marca"; importação do CSV do Sheet tal como está). As 6 decisões da spec foram confirmadas pelo Elton (11 dez). Testes: V-193 a V-196 |
 | T-32 | Segurança: auditoria de dados, utilizadores e credenciais; verificação em dois passos para a equipa; cabeçalhos de segurança; procura de segredos no CI | Doc Prompts Antigravity (noite 6 da semana). Tem de estar feito antes de entrarem famílias novas em janeiro | A/A | L | **Feito a 11 dez (noite 6)**, ver RESOLVIDO e `docs/SEGURANCA.md`: 0 críticos, 3 altos e 5 médios corrigidos (migração 059). Falta: Elton e Andrea ligarem os dois passos (Definições) e pedirem para ligar a regra da equipa; CSP passa a obrigatória depois de verificada; recomendações do Auth para o Gil. Teste: V-201 |
 | I-57 | Códigos de origem por canal: ligação com ?origem= e /r/CÓDIGO, e quantas famílias entram e ativam por código | Doc Prompts Antigravity (noite 4 da semana). Medir o lançamento de janeiro por canal | A/A | M | **Feito a 11 dez (noite 6)**, ver RESOLVIDO; spec `docs/specs/I-57_codigos_origem.md`; migração 057. Página da equipa: Códigos de origem. Teste: V-202 |
-| T-33 | Testes em situações diferentes: browsers, ecrãs, tipos de família, datas e falhas, com CI rápido em cada PR e completo todas as noites | Doc Prompts Antigravity (noite 6 da semana) | A/M | L | Prompt pronto (noite 6, 11 dez) |
+| T-33 | Testes em situações diferentes: browsers, ecrãs, tipos de família, datas e falhas, com CI rápido em cada PR e completo todas as noites | Doc Prompts Antigravity (noite 6 da semana) | A/M | L | Feito a 14 dez (noite 6), ver Resolvido e `docs/TESTES_MATRIZ.md`: 7 projetos de browser e ecrã, famílias fictícias, datas, falhas de rede, fotos/HEIC/PDF no browser, axe e teclado; CI rápido em cada PR e completo todas as noites (verde a 14 dez). CSP obrigatória. O contraste de cor fica no T-35 |
 
 - **Notas do Elton no Testes NexSeed:** as 4 notas passaram a P-51 a P-54 (missão Plano à medida de cada criança), feitas a 12 dez; Q-26 sobre a nota 3.
 - **Fecho da semana:** atualizar o TESTES.md, o RESOLVIDO.md e o SYNC com o que a semana fechou.
@@ -74,10 +74,11 @@ Elton: responde na coluna Resposta, quando puderes. Não tem de ser tudo de uma 
 
 | ID | Item | Origem e porquê | Imp./Urg. | Esforço | Estado |
 |---|---|---|---|---|---|
+| R-19 | Documentos para a escola: relatório do período (identificação completa, uma secção por área com as Aprendizagens Essenciais, Cidadania e Desenvolvimento, fotos à escolha) e projeto educativo, gerados a partir dos registos e revistos pela família | Elton, 13 dez: missão prioritária. O relatório atual é só uma compilação. Spec `docs/specs/R-19_documentos_escola.md` | A/A | M | Fase a publicada a 14 dez (só equipa, `/documentos-escola`, sem IA), com as lições do 1.º relatório real; fase b (BD e IA) por decidir |
 | R-01 | Testar portefólio e relatório trimestral com uma família, na entrega real à escola | Docs 08 (Bloco 3) | A/A | M | Elton |
 | R-02 | Corrigir o que o R-01 revelar | Depende do R-01 | A/A | M | Por fazer |
 | R-03 | Validar a secção "relatórios" do Manual (está como rascunho) | Auditoria (FASE 2.3) | A/A | S | Aguarda Elton |
-| R-07 | Versão compacta para imprimir e guia detalhado só em digital | Equipa. As famílias imprimem demasiadas folhas | M/M | M | **Feito a 13 dez (noite 6)**: "Para imprimir (compacto)" no Relatório e no Portefólio, sem capa, descrições nem fotos (30 registos: relatório 5 → 2 páginas, portefólio 7 → 3). A Folha da semana já existia (14 nov). Spec `docs/specs/R-07_compacto.md`. Teste: V-203 |
+| R-07 | Versão compacta para imprimir e guia detalhado só em digital | Equipa. As famílias imprimem demasiadas folhas | M/M | M | **Feito a 13 dez (noite 6)**: "Para imprimir (compacto)" no Relatório e no Portefólio, sem capa, descrições nem fotos (30 registos: relatório 5 → 2 páginas, portefólio 7 → 3). A Folha da semana já existia (14 nov). Spec `docs/specs/R-07_compacto.md`. Teste: V-205 |
 | R-06 | Crianças até 2 ou 3 anos: diário de marcos em vez de plano de atividades | F-05, equipa. Alarga a app a uma fase fora do ensino doméstico formal | M/B | M | Em estudo |
 
 ### Plano à medida de cada criança

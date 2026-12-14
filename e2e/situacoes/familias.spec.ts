@@ -45,7 +45,7 @@ test("família com as duas (NexSeed e Financinhas)", async ({ page }) => {
   const f = await createFamily({ children: [{ year: "3º ano" }], spaces: ["nexseed", "financinhas"] });
   try {
     await loginAs(page, f);
-    for (const p of ["/", "/financinhas"]) { await page.goto(p); await page.waitForLoadState("networkidle"); await expectNoCrash(page); }
+    for (const p of ["/", "/financinhas"]) { await goTo(page, p); await expectNoCrash(page); }
   } finally { await f.cleanup(); }
 });
 
@@ -56,7 +56,7 @@ test("família com 500 registos no Diário: o Portefólio abre em menos de 10 s"
     f = await createFamily({ children: [{ year: "2º ano" }, { year: "4º ano" }], activities: 500 });
     await loginAs(page, f);
     const t0 = Date.now();
-    await page.goto("/portfolio");
+    await goTo(page, "/portfolio", "domcontentloaded");
     await expect(page.getByText(/Registo 1 /).first()).toBeVisible({ timeout: 10_000 });
     expect(Date.now() - t0).toBeLessThan(10_000);
     await expectNoCrash(page);
@@ -67,7 +67,7 @@ test("conta a meio do arranque: vai para o arranque e não rebenta", async ({ pa
   const f = await createFamily({ midOnboarding: true });
   try {
     await loginAs(page, f);
-    await page.goto("/weekly-planner");
+    await goTo(page, "/weekly-planner", "domcontentloaded");
     await expect(page).toHaveURL(/\/onboarding/, { timeout: 15_000 });
     await expectNoCrash(page);
   } finally { await f.cleanup(); }

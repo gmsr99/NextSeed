@@ -28,17 +28,17 @@ test("rede lenta (2 s por pedido à API): as páginas acabam por abrir", async (
   test.setTimeout(180_000);
   await loginAs(page, f);
   await page.route("**/rest/v1/**", async (r) => { await new Promise((res) => setTimeout(res, 2000)); await r.continue(); });
-  await page.goto("/");
+  await goTo(page, "/", "domcontentloaded");
   await page.waitForLoadState("networkidle", { timeout: 90_000 });
   await expectNoCrash(page);
 });
 
 test("sessão expirada a meio: volta ao login sem ecrã de erro", async ({ page }) => {
   await loginAs(page, f);
-  await page.goto("/weekly-planner");
+  await goTo(page, "/weekly-planner", "domcontentloaded");
   await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.includes("auth-token")) localStorage.removeItem(k); });
   await page.route("**/auth/v1/token**", (r) => r.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "invalid_grant" }) }));
-  await page.goto("/portfolio");
+  await goTo(page, "/portfolio", "domcontentloaded");
   await expect(page).toHaveURL(/\/login/, { timeout: 20_000 });
   await expectNoCrash(page);
 });

@@ -21,6 +21,16 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### R-19 (13 dez) · Documentos para a escola
+
+- **Doc NexSeed | Backlog**, missão "Portefólio e entrega às escolas": acrescentar no topo da tabela a linha:
+  `R-19 | Documentos para a escola: relatório do período (identificação completa, uma secção por área com as Aprendizagens Essenciais, Cidadania e Desenvolvimento, fotos à escolha) e projeto educativo, gerados a partir dos registos e revistos pela família | Elton, 13 dez: missão prioritária. O relatório atual é só uma compilação | A/A | M | Fase a no ramo, só equipa, sem IA, por publicar; fase b (BD e IA) por decidir`
+- **Doc NexSeed | Backlog**, "Última atualização": 13 de dezembro de 2026 (R-19).
+- **Doc NexSeed | Backlog**, linha R-19, coluna Estado (14 dez): `Fase a publicada a 14 dez (só equipa, /documentos-escola, sem IA), com as lições do 1.º relatório real; fase b (BD e IA) por decidir`. "Última atualização": 14 de dezembro de 2026.
+- **Doc Testes NexSeed**, acrescentar V-203 e V-204 (texto em `TESTES.md`).
+- **Sheet de proveniência**, linha nova: `R-19 | feat/documentos-escola → main | Documentos para a escola (fase a) e correção do teste do "Para ti" dependente da data | Elton | 14 dez 2026 ("avança para produção")`.
+
+
 A arrumação de 11 dez, o registo seguinte (Sheet) e as entradas do doc 04 (RGPD) e da Política de Privacidade, para o Elton colar quando rever com o jurista (Q-04). O agente não abre o Drive.
 
 ### Arrumação de 11 dez (BACKLOG.md, TESTES.md, RESOLVIDO.md)
@@ -176,7 +186,7 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 202
 
 - **Backlog (Doc), linha R-07, coluna Estado:** o texto da coluna Estado da linha R-07 do `BACKLOG.md`.
 - **Resolvido (Doc), "E7 · Impressão e documentos", linha nova R-07:** o texto da linha R-07 do `RESOLVIDO.md`.
-- **Testes NexSeed (Doc), linha nova V-203:** o texto da linha V-203 do `TESTES.md`.
+- **Testes NexSeed (Doc), linha nova V-205:** o texto da linha V-205 do `TESTES.md`.
 - **Backlog (Doc), linha P-04, coluna Estado, acrescentar no fim:** `Spec pronta a 13 dez (noite 6): docs/specs/P-04_minutos_inverno_verao.md (migração 060 prevista).`
 - **Backlog (Doc), linha B-05, coluna Estado, acrescentar no fim:** `13 dez (noite 6): --verificar no Mac do Elton: .env.backup fora do git ✓; faltam SUPABASE_DB_URL, BACKUP_DIR, BACKUP_PASSPHRASE, pg_dump, pg_restore e gpg (o backup é do Gil; não foi feito).`
 - **Backlog (Doc), linha B-13, coluna Estado, acrescentar no fim:** `13 dez (noite 6): não feito pelo agente: neste Mac há o token do Supabase, mas não há chave do Resend guardada. Lista de 2 minutos para o Gil no Missões do Gil.`
