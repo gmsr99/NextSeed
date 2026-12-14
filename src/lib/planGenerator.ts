@@ -1,5 +1,5 @@
 import { applyWeekRoutine, type WeekRoutine } from "./familyRoutine";
-import { dropReadingDay, markOptional } from "./essentialPlan";
+import { applyChildTime, childTimeLimits, coreForChildTime, dropReadingDay, keepOnShortDay, markOptional } from "./essentialPlan";
 import type { Child } from "./types";
 import RAW_TEMPLATES from "./planTemplates.json";
 
@@ -24,6 +24,8 @@ export interface GeneratedPlanItem {
   is_friday_world: boolean;
   sort_order: number;
   is_fixed?: boolean; // se true: só para visualização no horário, não guardado na BD
+  /** P-04: bloco a mais, só para quem escolheu 3 h por dia (sai antes de chegar ao plano) */
+  extra?: boolean;
 }
 
 // ─── Disciplinas com rótulos e cores ──────────────────────────────────────────
@@ -134,6 +136,12 @@ export const PRIMARY_DAYS: PrimarySlot[][] = [
     { slot: "14:45-15:15", discipline: "reading",     tIdx: 0, episode: 3 },
   ],
 ];
+
+// P-04: o 5.º bloco do dia, só para quem escolheu "3 h ou mais" (Seg a Qui;
+// a sexta copia a segunda). Sem essa escolha, sai antes de chegar ao plano.
+export const EXTRA_SLOT = "15:30-16:00";
+export const EXTRA_DISCIPLINES = ["expression", "english", "english", "expression"];
+export const EXTRA_DISCIPLINE_PRESCHOOL = "expression";
 
 // Blocos variáveis da sexta-feira
 export const FRIDAY_VARIABLE = [
@@ -303,6 +311,15 @@ function primarySchedule(
         });
       }
     });
+    const extraDisc = EXTRA_DISCIPLINES[dayIdx];
+    const extraTpls = T[extraDisc];
+    if (extraTpls?.length) {
+      items.push({
+        child_id: child.id, day_of_week: dayIdx + 1, time_slot: EXTRA_SLOT, discipline: extraDisc,
+        ...applyTpl(extraTpls[Math.min(1, extraTpls.length - 1)], i1),
+        is_friday_world: false, sort_order: day.length, extra: true,
+      });
+    }
   });
 
   // Sexta — blocos variáveis
@@ -433,6 +450,11 @@ function preSchoolSchedule(
         sort_order: sIdx,
       });
     });
+    const extraTpl = PRE_SCHOOL[EXTRA_DISCIPLINE_PRESCHOOL];
+    items.push({
+      child_id: child.id, day_of_week: dayIdx + 1, time_slot: EXTRA_SLOT, discipline: EXTRA_DISCIPLINE_PRESCHOOL,
+      ...applyTpl(extraTpl, i1), is_friday_world: false, sort_order: daySlots.length, extra: true,
+    });
   }
 
   // Sexta — pré-escolar
@@ -462,14 +484,18 @@ export function generateWeeklyPlan(
   weeklyReadingTheme = "",
   /** P-18: a semana da família; null = semana de sempre */
   routine: WeekRoutine | null = null,
+  /** P-04: segunda-feira da semana (yyyy-MM-dd), para o verão; null = sem verão */
+  weekStart: string | null = null,
 ): GeneratedPlanItem[] {
   // Deteta família multi-nível: existe pelo menos um filho no primário E um no pré-escolar
   const hasPrimaryChild = children.some(
     (c) => !c.school_year.toLowerCase().startsWith("pré"),
   );
 
+  // P-04: o tempo de cada criança (blocos por dia, verão); sem escolha, como antes
+  const limits = childTimeLimits(children, routine, weekStart);
   // P-27: plano essencial (sem a leitura de terça; a tarde "se houver tempo")
-  return markOptional(dropReadingDay(applyWeekRoutine(children.flatMap((child) => {
+  return markOptional(dropReadingDay(applyChildTime(applyWeekRoutine(children.flatMap((child) => {
     const interests = childInterests[child.id] || [];
     const isPreSchool = child.school_year.toLowerCase().startsWith("pré");
     // Alinha pré-escolar com primário quando ambos existem na mesma família
@@ -477,7 +503,7 @@ export function generateWeeklyPlan(
     return isPreSchool
       ? preSchoolSchedule(child, interests, fridayActivity, aligned)
       : primarySchedule(child, interests, fridayActivity, weeklyReadingTheme);
-  }), routine), routine), routine);
+  }), routine, keepOnShortDay(limits)), limits), routine), routine, coreForChildTime(limits));
 }
 
 // ─── Utilitários ──────────────────────────────────────────────────────────────

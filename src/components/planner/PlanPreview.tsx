@@ -2,7 +2,7 @@ import { useState } from "react";
 import ActivityDetailDialog from "./ActivityDetailDialog";
 import { planLabelForChild } from "@/lib/childDisciplines";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { slotText } from "@/lib/essentialPlan";
+import { slotText, childDailyMinutes } from "@/lib/essentialPlan";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -142,7 +142,7 @@ function ChildView({ child, planItems, onRegenerateItem, regeneratingKey, hours 
         const dayFixed = childFixed.filter((i) => i.day_of_week === day);
         const merged = [...dayItems, ...dayFixed].sort((a, b) => a.time_slot.localeCompare(b.time_slot) || a.sort_order - b.sort_order);
         return (
-          <Card key={day} className="border-border/60">
+          <Card key={day} className="border-border/60" data-testid={`plano-dia-${day}`}>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                 {DAY_LABELS[day - 1]}
@@ -162,11 +162,12 @@ function ChildView({ child, planItems, onRegenerateItem, regeneratingKey, hours 
                 return (
                   <div
                     key={idx}
+                    data-plan-item={item.discipline}
                     className="flex gap-3 rounded-xl p-3"
                     style={{ backgroundColor: color + "22", borderLeft: `3px solid ${color}` }}
                   >
                     <div className="text-xs text-muted-foreground w-24 shrink-0 pt-0.5">
-                      {slotText(item, child.school_year, hours)}
+                      {slotText(item, child.school_year, hours, childDailyMinutes(child))}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">

@@ -8,7 +8,7 @@ import { DISCIPLINE_LABELS, DAY_LABELS, collectMaterials, formatWeekRange } from
 import type { Child } from "@/lib/types";
 import { splitPortfolio, weekPortfolioList } from "@/lib/portfolioHints";
 import { splitMode } from "@/lib/familyWeek";
-import { slotText } from "@/lib/essentialPlan";
+import { slotText, childDailyMinutes } from "@/lib/essentialPlan";
 
 const GREEN = "#2D4A2D";
 const S = StyleSheet.create({
@@ -68,7 +68,7 @@ export default function WeekSheetPDF({ children, planItems, weekStart, familyNam
                       const hint = splitPortfolio(i.description).hint;
                       return (
                         <Text key={k} style={S.line}>
-                          <Text style={S.time}>{hours ? i.time_slot.split("-")[0] : slotText(i, child.school_year, false) ? `(${slotText(i, child.school_year, false)})` : ""} </Text>
+                          <Text style={S.time}>{hours ? i.time_slot.split("-")[0] : slotText(i, child.school_year, false, childDailyMinutes(child)) ? `(${slotText(i, child.school_year, false, childDailyMinutes(child))})` : ""} </Text>
                           <Text style={S.bold}>{planLabelForChild(i.discipline, child, DISCIPLINE_LABELS)}: </Text>
                           {i.title}
                           {mode ? ` (${MODE_SHORT[mode]})` : ""}

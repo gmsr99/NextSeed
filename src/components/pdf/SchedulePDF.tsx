@@ -2,7 +2,7 @@ import React from "react";
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import type { GeneratedPlanItem } from "@/lib/planGenerator";
 import { showsHours, type WeekRoutine } from "@/lib/familyRoutine";
-import { durationLabel } from "@/lib/essentialPlan";
+import { durationLabel, childDailyMinutes } from "@/lib/essentialPlan";
 import {
   DISCIPLINE_COLORS,
   DAY_LABELS,
@@ -251,7 +251,7 @@ export default function SchedulePDF({ children, planItems, weekStart, familyName
             {sortedChildren.map((child, idx) => (
               <View key={child.id} style={S.childLegendItem}>
                 <View style={[S.childLegendDot, { backgroundColor: CHILD_COLORS[idx % CHILD_COLORS.length] }]} />
-                <Text style={S.childLegendText}>{child.name}{hours ? "" : ` · atividades de ${durationLabel(child.school_year)}`}</Text>
+                <Text style={S.childLegendText}>{child.name}{hours ? "" : ` · atividades de ${durationLabel(child.school_year, childDailyMinutes(child))}`}</Text>
               </View>
             ))}
           </View>

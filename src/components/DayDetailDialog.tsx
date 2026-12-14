@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import InfoTip from "@/components/InfoTip";
 import { supabase } from "@/lib/supabase";
 import { activityDetail, modeLabel } from "@/lib/dayDetail";
-import { durationLabel, isOptional } from "@/lib/essentialPlan";
+import { durationLabel, isOptional, childDailyMinutes } from "@/lib/essentialPlan";
 import { DISCIPLINE_LABELS } from "@/lib/planGenerator";
 import { cn } from "@/lib/utils";
 import type { ManualWeek } from "@/lib/manualWeek";
@@ -110,7 +110,7 @@ export function ActivityDetailArticle({ item: r, child, manualLines = [], showTi
       <header className="space-y-0.5">
         <p className="text-xs text-muted-foreground">
           {planLabelForChild(r.discipline, child, DISCIPLINE_LABELS)}
-          {child.school_year ? ` · ${durationLabel(child.school_year)}` : ""}
+          {child.school_year ? ` · ${durationLabel(child.school_year, childDailyMinutes(child))}` : ""}
           {d.mode ? ` · ${modeLabel(d.mode)}` : ""}
         </p>
         {showTitle && <h4 className="font-semibold leading-snug">{r.title}</h4>}
