@@ -36,7 +36,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import InfoTip from "@/components/InfoTip";
 import { useCurrentShell } from "@/contexts/shell";
-import { childUpdate, deleteWarning, schoolYearOptions } from "@/lib/childProfile";
+import { childUpdate, dailyMinutesValue, deleteWarning, schoolYearOptions } from "@/lib/childProfile";
+import { childDailyMinutes, DAILY_MINUTES_OPTIONS } from "@/lib/essentialPlan";
 import type { Child } from "@/lib/types";
 
 // Data de nascimento: escolher ano e mês diretamente em listas, em vez de
@@ -75,7 +76,29 @@ const emptyForm = {
   interests: [] as string[],
   learningPreferences: "",
   learningPace: "",
+  dailyMinutes: "" as string | undefined,
 };
+
+// P-04: "Quanto tempo de estudo por dia?" (opcional). Sem escolha, o plano fica como sempre.
+function DailyMinutesField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="daily-minutes">Quanto tempo de estudo por dia?</Label>
+      <Select value={value || "none"} onValueChange={(v) => onChange(v === "none" ? "" : v)}>
+        <SelectTrigger id="daily-minutes" aria-label="Quanto tempo de estudo por dia?"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="none">Não escolher (o plano de sempre)</SelectItem>
+          {DAILY_MINUTES_OPTIONS.map((o) => (
+            <SelectItem key={o.value} value={String(o.value)}>{o.label}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <p className="text-xs text-muted-foreground">
+        O plano ajusta o número de atividades de cada dia a este tempo. Podem mudar quando quiserem.
+      </p>
+    </div>
+  );
+}
 
 // I-45: no espaço Financinhas a página é mínima (nome, data de nascimento e
 // ano escolar); o invólucro vem do AppLayout, por isso o conteúdo vive dentro dele
@@ -98,22 +121,31 @@ function ChildrenContent() {
   const [editForm, setEditForm] = useState(emptyForm);
 
   const resetForm = () => setForm(emptyForm);
+  // P-04: o tempo de estudo só aparece depois da migração 060 (a coluna vem com as crianças)
+  const minutesAvailable = children.length === 0 || children.some((c) => "daily_minutes" in c);
+  const minutesLater = (e: unknown) => e instanceof Error && e.message.startsWith("O tempo de estudo");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name || !form.birthDate || !form.schoolYear || !family) return;
-    await createChild.mutateAsync({
-      family_id: family.id,
-      name: form.name,
-      birth_date: format(form.birthDate, "yyyy-MM-dd"),
-      school_year: form.schoolYear,
-      school: form.school || null,
-      curriculum: form.curriculum || null,
-      manuals: form.manuals || null,
-      interests: form.interests,
-      learning_preferences: form.learningPreferences || null,
-      learning_pace: form.learningPace || null,
-    });
+    try {
+      await createChild.mutateAsync({
+        family_id: family.id,
+        name: form.name,
+        birth_date: format(form.birthDate, "yyyy-MM-dd"),
+        school_year: form.schoolYear,
+        school: form.school || null,
+        curriculum: form.curriculum || null,
+        manuals: form.manuals || null,
+        interests: form.interests,
+        learning_preferences: form.learningPreferences || null,
+        learning_pace: form.learningPace || null,
+        ...(minutesAvailable && !fin ? { daily_minutes: dailyMinutesValue(form.dailyMinutes) } : {}),
+      });
+    } catch (e) {
+      toast({ title: "Não foi possível guardar tudo", description: e instanceof Error ? e.message : String(e), variant: "destructive" });
+      if (!minutesLater(e)) return;
+    }
     resetForm();
     setDialogOpen(false);
   };
@@ -130,6 +162,7 @@ function ChildrenContent() {
       interests: child.interests ?? [],
       learningPreferences: child.learning_preferences ?? "",
       learningPace: child.learning_pace ?? "",
+      dailyMinutes: minutesAvailable ? String(childDailyMinutes(child) ?? "") : undefined,
     });
     setEditDialogOpen(true);
   };
@@ -138,7 +171,12 @@ function ChildrenContent() {
     e.preventDefault();
     if (!editingChild || !editForm.name || !editForm.birthDate || !editForm.schoolYear) return;
     // No espaço Financinhas grava só os campos visíveis: os da NexSeed ficam como estão
-    await updateChild.mutateAsync({ id: editingChild.id, ...childUpdate(editForm, fin ? "financinhas" : "nexseed") });
+    try {
+      await updateChild.mutateAsync({ id: editingChild.id, ...childUpdate(editForm, fin ? "financinhas" : "nexseed") });
+    } catch (e) {
+      toast({ title: "Não foi possível guardar tudo", description: e instanceof Error ? e.message : String(e), variant: "destructive" });
+      if (!minutesLater(e)) return;
+    }
     setEditDialogOpen(false);
     setEditingChild(null);
   };
@@ -280,6 +318,9 @@ function ChildrenContent() {
                     </SelectContent>
                   </Select>
                 </div>
+                {minutesAvailable && (
+                  <DailyMinutesField value={form.dailyMinutes ?? ""} onChange={(v) => setForm({ ...form, dailyMinutes: v })} />
+                )}
 </>)}
                 <div className="flex justify-end gap-3 pt-2">
                   <Button type="button" variant="ghost" onClick={() => { resetForm(); setDialogOpen(false); }}>Cancelar</Button>
@@ -478,6 +519,9 @@ function ChildrenContent() {
                 </SelectContent>
               </Select>
             </div>
+            {editForm.dailyMinutes !== undefined && (
+              <DailyMinutesField value={editForm.dailyMinutes} onChange={(v) => setEditForm({ ...editForm, dailyMinutes: v })} />
+            )}
 </>)}
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="ghost" onClick={() => setEditDialogOpen(false)}>Cancelar</Button>
