@@ -1,12 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { createFamily, expectNoCrash, loginAs, LOCAL, type TestFamily } from "./familias";
+import { createFamily, expectNoCrash, loginAs, waitForPage, LOCAL, type TestFamily } from "./familias";
 
 // T-33 · Datas com o relógio controlado (page.clock): mudança de hora,
 // passagem de ano, semana de 28 dez a 3 jan, fim de período escolar e 2028
 // bissexto. A lógica pura está em src/lib/__tests__/situacoes.test.ts; aqui
 // confirma-se que as páginas abrem nessas datas.
 test.skip(!LOCAL, "só no CI, com o Supabase local");
-test.describe.configure({ mode: "serial" });
 
 let f: TestFamily;
 test.beforeAll(async () => { f = await createFamily({ children: [{ year: "2º ano" }, { year: "Pré-escolar" }] }); });
@@ -37,7 +36,7 @@ for (const [nome, iso] of DATES) {
     for (const p of ["/", "/weekly-planner", "/roteiro-anual"]) {
       // com o relógio parado, a rede pode nunca "acalmar": espera pela página
       await page.goto(p, { waitUntil: "domcontentloaded" });
-      await page.locator("main, [role=main], h1").first().waitFor({ timeout: 30_000 });
+      await waitForPage(page);
       await page.waitForTimeout(1500);
       await expectNoCrash(page);
     }
