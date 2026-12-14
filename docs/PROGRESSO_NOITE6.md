@@ -17,3 +17,14 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Se os créditos acabarem, o chat
 
 ## Continuação (12 dez)
 O Elton pediu "Continua a noite 6". Esta continuação corre no mesmo histórico de chat; a proveniência usa o id `c516263e-65d1-4966-a00d-3edaa930f964` (é o id que o ambiente dá a esta sessão).
+
+## Estado a 14 dez (continuação)
+| Passo | Estado |
+|---|---|
+| M3 · I-56 | **feito**: merge 153c1be, 058 aplicada, `crm-weekly-digest` publicada e agendada (segunda 08:00 Lisboa, só equipa); CSV fictício ensaiado na produção numa transação desfeita. O teste com a conta da equipa fica para o Elton (V-193 a V-196) |
+| M4 · T-33 | ramo `feat/T-33-testes-situacoes`: CI rápido verde; matriz noturna num passo por browser (Chromium 5 ecrãs: 158 passaram; faltavam 7 no Firefox/WebKit por navegação cancelada pelo redirecionamento do login, corrigido em 2a5a4ec, a confirmar). **CSP obrigatória** no mesmo ramo (com `'wasm-unsafe-eval'` e `data:` em `connect-src`, que os PDFs precisam; teste `e2e/situacoes/csp.spec.ts`) |
+| M5 | ramo `feat/M5-notas-elton` (P-51 a P-54, R-07, spec P-04, T-35 no backlog, SYNC do T-33 e da parte 2): CI verde; merge depois do T-33 |
+| M6 | produção verificada (só leitura, 14 dez): as 19 tabelas das migrações 050–059 com RLS e políticas; 0 funções SECURITY DEFINER executáveis por anon; 15 edge functions ativas, só `stripe-webhook` e `calendar-feed` sem JWT. Falta: bateria 3×, relatório da semana |
+| Parte 2 | R-07 feito; P-04 spec; B-05 verificado; B-13 não feito (sem chave do Resend; lista para o Gil no SYNC); P-05 parado (Q-25) |
+
+Falta, por ordem: matriz verde → merge T-33 → confirmar CSP em nexseed.pt (0 avisos e um PDF) → merge M5 → capturas "depois" e plano real na conta de demonstração (P-54) → bateria 3× → `docs/RELATORIO_SEMANA_2026-12-13.md` e `docs/RELATORIO_NOITE6_2026-12-12.md` → RESOLVIDO (T-33, P-51 a P-54, R-07) → `npm run db:snapshot` e `db:types`.
