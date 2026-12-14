@@ -21,7 +21,6 @@ test("família (telemóvel): só o revisto; a Caixa de ferramentas abre por tema
   await page.getByRole("link", { name: /Caixa de ferramentas/ }).click();
   await page.getByRole("radio", { name: "limites" }).click();
   await expect(page.getByText("Dizer não sem culpa")).toBeVisible();
-  await page.screenshot({ path: "/private/tmp/claude-501/-Users-eltonmalta-Desktop-Projetos-NexSeed-App-APP/df4a2475-dbaa-427f-b94a-30f0d60bfe6d/scratchpad/caixa-375.png", fullPage: true });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   await page.goto("/para-ti/rotina-sem-rigidez");
@@ -32,11 +31,14 @@ test("equipa: vê os percursos novos com a etiqueta Rascunho", async ({ page }) 
   await pretendTeam(page);
   await login(page);
   await open(page, "/para-ti");
-  await expect(page.getByText("Rascunho")).toHaveCount(5);
+  // + 1 nas semanas em que a palavra da semana ainda é rascunho (muda com a data)
+  const palavra = page.getByText("A palavra desta semana");
+  await expect(palavra).toBeVisible();
+  const palavraRascunho = await palavra.getByText("Rascunho").count();
+  await expect(page.getByText("Rascunho")).toHaveCount(5 + palavraRascunho);
   await page.getByText("Rotina sem rigidez").click();
   // lote 2 (noite 4): as leituras existem, em rascunho, só para a equipa
   await page.getByText("Ritmo, não horário").first().click();
   await expect(page.getByText(/A ordem segura o dia/)).toBeVisible();
   await expect(page.getByText("Rascunho").first()).toBeVisible();
-  await page.screenshot({ path: "/private/tmp/claude-501/-Users-eltonmalta-Desktop-Projetos-NexSeed-App-APP/df4a2475-dbaa-427f-b94a-30f0d60bfe6d/scratchpad/para-ti-equipa.png", fullPage: true });
 });

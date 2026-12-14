@@ -17,7 +17,7 @@ Auditoria de 11 dez 2026 (noite 6), na produção, só leitura. O detalhe dos ac
 | M1 | Médio | CORS das edge functions | Corrigido (T-32) |
 | M2 | Médio | Registos e mensagens de erro das edge functions | Corrigido (T-32) |
 | M3 | Médio | Storage: limites do bucket das fotos | Corrigido (migração 059) |
-| M4 | Médio | Cabeçalhos de segurança do site | Corrigido (vercel.json); CSP em modo de relatório |
+| M4 | Médio | Cabeçalhos de segurança do site | Corrigido (vercel.json); CSP obrigatória desde 14 dez |
 | M5 | Médio | Tabelas fora da exportação | Corrigido (T-32) |
 | M6 | Médio | Configuração do Auth | Aberto: recomendações para o Gil (abaixo) |
 | M7 | Médio | Dependências (npm audit) | 31 de 36 resolvidos; 4 aceites com prazo (T-34) |
@@ -46,7 +46,7 @@ O commit que corrige cada um está no registo de proveniência (SYNC, noite 6).
 
 ## Cabeçalhos do site (vercel.json)
 HSTS (1 ano), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (câmara e microfone desligados; localização só no próprio site, para a Agenda), `X-Frame-Options: DENY` e `frame-ancestors 'none'`.
-A **CSP completa** esteve em modo de relatório de 11 a 13 dez (0 avisos nas páginas principais em nexseed.pt) e passou a **obrigatória** a 13 dez (noite 6). Duas entradas a mais que o modo de relatório não mostrava, porque a volta às páginas não gera PDFs: `'wasm-unsafe-eval'` em `script-src` e `data:` em `connect-src` (o layout dos PDFs usa WebAssembly, carregado de um endereço `data:`). O teste `e2e/situacoes/csp.spec.ts` aplica a CSP do `vercel.json` e gera um PDF e uma foto; o teste noturno em nexseed.pt falha se houver avisos da CSP.
+A **CSP completa** esteve em modo de relatório de 11 a 14 dez (0 avisos nas páginas principais em nexseed.pt) e passou a **obrigatória** a 14 dez (noite 6, merge `12635b4c0c`). Duas entradas a mais que o modo de relatório não mostrava, porque a volta às páginas não gera PDFs: `'wasm-unsafe-eval'` em `script-src` e `data:` em `connect-src` (o layout dos PDFs usa WebAssembly, carregado de um endereço `data:`). O teste `e2e/situacoes/csp.spec.ts` aplica a CSP do `vercel.json` e gera um PDF e uma foto; o teste noturno em nexseed.pt falha se houver avisos da CSP.
 Por decidir com o Gil: `includeSubDomains` no HSTS (só se todos os subdomínios de nexseed.pt servirem HTTPS).
 
 ## Auth: recomendações (só leitura; não mudámos nada)
