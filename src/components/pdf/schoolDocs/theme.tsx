@@ -55,7 +55,7 @@ export const S = StyleSheet.create({
   h2Wrap: { flexDirection: "row", alignItems: "center", marginTop: 18, marginBottom: 8 },
   h2Bar: { width: 4, height: 16, backgroundColor: C.accent, borderRadius: 2, marginRight: 8 },
   h2: { fontFamily: "Nunito", fontWeight: 800, fontSize: 15, color: C.ink },
-  p: { marginBottom: 7, textAlign: "justify" },
+  p: { marginBottom: 9, textAlign: "justify" },
   bulletRow: { flexDirection: "row", marginBottom: 3 },
   bulletDot: { width: 12, color: C.accent },
   bulletText: { flex: 1 },

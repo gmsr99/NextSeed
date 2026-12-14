@@ -39,3 +39,14 @@ O relatório atual (`TrimesterReportPDF`) é uma compilação de atividades. Nã
 
 ## Esforço
 Fase a: M (feita). Fase b: M (BD) + M (IA).
+
+## Aprendizagens do primeiro relatório real (14 dez 2026)
+Feito à mão para a família F-01 (C1, 2.º ano), a partir dos dados da app. O que passou para o modelo:
+- **Registo do texto:** terceira pessoa ("O C1 concluiu…"), nem formal de ofício nem tom de conversa. Rascunhos sem "nós trabalhámos"; os campos por preencher dizem o que escrever e em que registo.
+- **Estrutura de cada área:** o que foi feito (manual, unidades) → o que se viu na vida real (notas do portefólio) → caixa das Aprendizagens Essenciais (consolidado / em progresso) com a linha do manual no fim → fotos em pares, com legenda "Título, d de mês".
+- **Atividades regulares fora de casa** (desporto, música, ateliers) entram em Expressões; grupos de ensino doméstico, bibliotecas e oficinas em Socialização.
+- **Introdução:** um parágrafo de enquadramento e outro com a organização do período (manhã de estudo estruturado, tarde de projetos e saídas).
+- **Professor-tutor** em branco imprime "Não indicado pelo agrupamento até à data" (há agrupamentos que não o indicam).
+- **Data da assinatura:** a do fim do período, não a do dia em que se gera o PDF.
+- **Paragrafação:** um só estilo de parágrafo (justificado, mesmo espaçamento), sem linhas em branco soltas. Cor de destaque verde da app (não castanho).
+- **Projeto educativo:** a referência real segue Identificação → Enquadramento → Perfil (interesses, pontos fortes, competências a desenvolver, estilo de aprendizagem) → Objetivos gerais e específicos (académicos, pessoais e sociais, expressivos, projetos) → Currículo (tabela) → Projetos estruturantes e atividades regulares → Metodologias → Tempo e espaço → Recursos → Avaliação → Articulação. O modelo ganhou a secção "Projetos e atividades regulares" e os pontos fortes e competências no perfil.

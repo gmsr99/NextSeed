@@ -20,12 +20,13 @@ interface Props {
   /** Já convertidas em data URL, só as escolhidas */
   photos: ReportPhoto[];
   coverSrc: string | null;
-  today: string;
+  /** Já não é usado: o relatório é datado do fim do período. */
+  today?: string;
 }
 
 const MAX_AE = 14;
 
-export default function SchoolReportPDF({ sheet, childName, birthDate, schoolYear, draft, evidence, photos, coverSrc, today }: Props) {
+export default function SchoolReportPDF({ sheet, childName, birthDate, schoolYear, draft, evidence, photos, coverSrc }: Props) {
   registerSchoolFonts();
   const fullName = sheet.studentFullName || childName;
   const ano = academicYearOf(draft.startDate);
@@ -54,7 +55,7 @@ export default function SchoolReportPDF({ sheet, childName, birthDate, schoolYea
             ["Agrupamento de escolas", sheet.agrupamento],
             ["Escola de matrícula", sheet.escola],
             ["Turma de referência", sheet.turma],
-            ["Professor(a)-tutor(a)", sheet.professorTutor],
+            ["Professor(a)-tutor(a)", sheet.professorTutor.trim() || "Não indicado pelo agrupamento até à data"],
             ["Responsável educativo(a)", sheet.responsavelNome],
           ]}
         />
@@ -97,7 +98,7 @@ export default function SchoolReportPDF({ sheet, childName, birthDate, schoolYea
 
         <Signature
           place={sheet.localidade}
-          date={fmtDateLong(today)}
+          date={fmtDateLong(draft.endDate)}
           name={sheet.responsavelNome}
           role={sheet.responsavelPapel}
         />

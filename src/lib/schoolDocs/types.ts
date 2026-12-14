@@ -93,6 +93,7 @@ export const PROJECT_SECTIONS = [
   { key: "objetivosGerais", label: "Objetivos gerais" },
   { key: "objetivosEspecificos", label: "Objetivos para este ano letivo" },
   { key: "curriculo", label: "Organização do currículo" },
+  { key: "projetos", label: "Projetos e atividades regulares" },
   { key: "cidadania", label: "Cidadania e Desenvolvimento" },
   { key: "metodologias", label: "Metodologias" },
   { key: "tempoEspaco", label: "Organização do tempo e do espaço" },

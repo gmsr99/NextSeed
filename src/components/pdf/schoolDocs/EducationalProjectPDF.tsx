@@ -40,7 +40,7 @@ export default function EducationalProjectPDF({ sheet, childName, birthDate, sch
             ["Agrupamento de escolas", sheet.agrupamento],
             ["Escola de matrícula", sheet.escola],
             ["Turma de referência", sheet.turma],
-            ["Professor(a)-tutor(a)", sheet.professorTutor],
+            ["Professor(a)-tutor(a)", sheet.professorTutor.trim() || "A indicar pelo agrupamento"],
             ["Responsável educativo(a)", sheet.responsavelNome],
           ]}
         />
@@ -48,7 +48,7 @@ export default function EducationalProjectPDF({ sheet, childName, birthDate, sch
 
       <Page size="A4" style={S.page}>
         {PROJECT_SECTIONS.map(({ key, label }, i) => (
-          <Section key={key} title={`${i + 1}. ${label}`} text={draft.texts[key]}>
+          <Section key={key} title={`${i + 1}. ${label}`} text={draft.texts[key] ?? ""}>
             {key === "curriculo" && draft.curriculo.length > 0 && (
               <View style={S.table}>
                 <View style={S.tr} wrap={false} fixed>

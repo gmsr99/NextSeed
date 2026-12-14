@@ -66,6 +66,18 @@ describe("documentos para a escola (R-19)", () => {
     expect(p.curriculo.find((r) => r.disciplina === "Português")?.como).toContain("Manual Fictício 1");
   });
 
+  it("registo de relatório: terceira pessoa, atividades expressivas em Expressões, legendas com data", () => {
+    const d = composeReport(input, { ...EMPTY_SHEET, studentFullName: "C1 Apelido" });
+    expect(d.areas.matematica).toContain("Em Matemática, C1 trabalhou");
+    expect(Object.values(d.areas).join(" ")).not.toMatch(/Trabalhámos/);
+    expect(d.areas.expressoes).toContain("Natação");
+    expect(d.texts.socializacao).not.toContain("Natação");
+    expect(photoCandidates(input.activities, input.startDate, input.endDate)[0].caption).toBe("Leitura em voz alta, 2 de outubro");
+    const p = composeProject({ child: input.child, manuals: [], extras: input.extras, methodologies: [], anoLetivo: "2026/2027" }, EMPTY_SHEET);
+    expect(p.texts.projetos).toContain("Natação");
+    expect(p.texts.perfil).toContain("Competências a desenvolver");
+  });
+
   it("Inglês é disciplina a partir do 3.º ano e sensibilização antes", () => {
     expect(curriculumRows("3º ano", []).some((r) => r.disciplina === "Inglês")).toBe(true);
     expect(curriculumRows("1º ano", []).some((r) => r.disciplina.startsWith("Inglês (sens"))).toBe(true);

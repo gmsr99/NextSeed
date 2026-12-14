@@ -1,6 +1,16 @@
 // R-19 · Compõe os rascunhos do relatório do período e do projeto educativo a
 // partir do que a família já registou na app. Funções puras (testáveis), sem
 // IA: o texto é um ponto de partida que a família revê e reescreve.
+//
+// Registo do texto (aprendido no 1.º relatório real, dez 2026):
+// - terceira pessoa ("O C1 concluiu…"), nunca "nós trabalhámos" nem tom de
+//   conversa ("passa lá o dia"); nem formal de ofício, nem coloquial;
+// - cada área: o que foi feito (manual, unidades) → o que se viu na vida real
+//   (notas do portefólio) → caixa das Aprendizagens Essenciais;
+// - atividades regulares fora de casa (desporto, música, ateliers) entram em
+//   Expressões; grupos e encontros com outras crianças em Socialização;
+// - as dificuldades dizem-se com serenidade e com o que se vai fazer a seguir;
+// - o relatório é assinado na data de fim do período.
 import { format, parseISO } from "date-fns";
 import { pt } from "date-fns/locale";
 import type { ManualEntry } from "@/lib/manualIndex";
@@ -87,6 +97,16 @@ export function academicYearOf(date: string): string {
 
 export function fmtDate(d: string): string {
   return format(parseISO(d.slice(0, 10)), "d 'de' MMMM", { locale: pt });
+}
+
+/** Legenda de foto: "Título, 4 de dezembro" (sem o ano, que já está na capa). */
+export function photoCaption(title: string, date: string): string {
+  return `${title.trim()}, ${format(parseISO(date), "d 'de' MMMM", { locale: pt })}`;
+}
+
+const EXPRESSIVE_TYPES = ["desporto", "musica", "música", "arte", "artes", "atelier", "danca", "dança", "teatro"];
+export function isExpressiveExtra(e: ExtraIn): boolean {
+  return EXPRESSIVE_TYPES.includes((e.type ?? "").toLowerCase());
 }
 
 export function fmtDateLong(d: string): string {
@@ -205,7 +225,7 @@ export function photoCandidates(activities: ActivityIn[], start: string, end: st
     const area = activityAreas(a)[0];
     if (!area) continue;
     (a.photos ?? []).forEach((url, i) => {
-      out.push({ id: `${a.id}:${i}`, url, caption: a.title, date: a.activity_date, area });
+      out.push({ id: `${a.id}:${i}`, url, caption: photoCaption(a.title, a.activity_date), date: a.activity_date, area });
     });
   }
   return out.sort((x, y) => x.date.localeCompare(y.date));
@@ -250,16 +270,20 @@ export function composeReport(input: ReportInput, sheet: SchoolSheet): ReportDra
     const paras: string[] = [];
     const manual = input.manuals.find((m) => GC_TO_AREA[m.discipline] === key);
     const domains = domainsOf(ev[key], input.contents, key);
-    let intro = `Em ${label}, o trabalho deste período seguiu as Aprendizagens Essenciais do ${ano}`;
+    let intro = `Em ${label}, ${name} trabalhou as Aprendizagens Essenciais do ${ano}`;
     intro += manual ? `, com o apoio do manual «${manual.title}».` : ".";
-    if (domains.length) intro += ` Trabalhámos sobretudo ${joinList(domains)}.`;
+    if (domains.length) intro += ` O período incidiu sobretudo em ${joinList(domains)}.`;
     if (key === "cidadania") {
       intro = `Em Cidadania e Desenvolvimento, o trabalho deste período tocou as dimensões [escolhe: ${CIDADANIA_DIMENSOES.slice(0, 4).join(", ")}…], através de situações reais do dia a dia.`;
     }
     paras.push(intro);
     const notes = notesParagraphs(byArea(key));
     if (notes.length) paras.push(...notes);
-    paras.push(`[Escreve aqui, com as tuas palavras, o que ${name} já faz com autonomia em ${label}, o que mais o(a) entusiasmou e onde precisa de mais tempo.]`);
+    if (key === "expressoes") {
+      const exp = input.extras.filter(isExpressiveExtra);
+      if (exp.length) paras.push(`Fora de casa, ${name} frequenta regularmente ${joinList(exp.map((e) => (e.location ? `${e.name} (${e.location})` : e.name)))}. [Descreve o que faz em cada uma e o que se nota de evolução.]`);
+    }
+    paras.push(`[O que ${name} já faz com autonomia em ${label}, o que mais o(a) motivou e onde precisa de mais tempo. Escreve na terceira pessoa, em tom de relatório.]`);
     areas[key] = paras.join("\n\n");
   }
 
@@ -272,7 +296,7 @@ export function composeReport(input: ReportInput, sheet: SchoolSheet): ReportDra
   const visits = projActs.filter((a) => !a.description).map((a) => a.title);
   if (visits.length) projParas.push(`Outras experiências do período: ${joinList(visits)}.`);
 
-  const extrasNames = input.extras.map((e) => (e.location ? `${e.name} (${e.location})` : e.name));
+  const extrasNames = input.extras.filter((e) => !isExpressiveExtra(e)).map((e) => (e.location ? `${e.name} (${e.location})` : e.name));
   const socialMiles = miles.filter((m) => m.category === "social");
   const devMiles = miles.filter((m) => ["aprendizagem", "cognitivo", "linguagem", "motor", "geral"].includes(m.category));
 
@@ -282,7 +306,7 @@ export function composeReport(input: ReportInput, sheet: SchoolSheet): ReportDra
   const texts: Record<ReportTextKey, string> = {
     introducao: [
       `O presente relatório descreve o percurso educativo de ${name} ao longo do ${input.periodLabel.toLowerCase()}, em regime de ensino doméstico, e acompanha o portefólio entregue à escola. Para cada área indicamos as Aprendizagens Essenciais do ${ano} que foram trabalhadas e as evidências que as sustentam.`,
-      `[Em duas ou três frases: qual foi o fio condutor deste período e como o organizámos?]`,
+      `O período organizou-se em torno de duas linhas: de manhã, o estudo estruturado com os manuais e cadernos de fichas; à tarde, projetos ligados aos interesses de ${name}, saídas e atividades com outras crianças. [Ajusta à vossa rotina e diz qual foi o fio condutor do período.]`,
     ].join("\n\n"),
     projetos: projParas.length
       ? projParas.join("\n\n")
@@ -290,7 +314,7 @@ export function composeReport(input: ReportInput, sheet: SchoolSheet): ReportDra
     socializacao: [
       extrasNames.length ? `${name} participa regularmente em ${joinList(extrasNames)}, onde convive com outras crianças e adultos.` : "",
       ...socialMiles.map((m) => `${sentence(m.title)} ${sentence(m.description ?? "")}`.trim()),
-      `[Encontros com outras famílias, comunidade, amizades: o que mudou neste período?]`,
+      `[Grupos de ensino doméstico, oficinas, bibliotecas, visitas: com quem ${name} conviveu, o que fizeram e que relações se criaram.]`,
     ].filter(Boolean).join("\n\n"),
     metodologias: [
       `O processo educativo articula o estudo estruturado com aprendizagens em contexto real${input.methodologies.length ? `, inspirado em ${joinList(input.methodologies)}` : ""}.`,
@@ -300,7 +324,7 @@ export function composeReport(input: ReportInput, sheet: SchoolSheet): ReportDra
     avaliacao: [
       `Neste período registámos ${acts.length} atividade${acts.length === 1 ? "" : "s"} no portefólio${areasCount ? `, em ${areasCount} área${areasCount === 1 ? "" : "s"} do currículo` : ""}.`,
       ...devMiles.map((m) => `${sentence(m.title)} ${sentence(m.description ?? "")}`.trim()),
-      `[Uma visão global: como evoluiu ${name} em autonomia, curiosidade, responsabilidade e confiança?]`,
+      `[Visão global do período: como evoluiu ${name} em autonomia, curiosidade, responsabilidade e confiança. Destaca um ou dois aspetos concretos.]`,
     ].join("\n\n"),
     proximos: [
       inProgress.length ? `No próximo período vamos consolidar: ${joinList(inProgress.slice(0, 6).map(lowerFirst))}.` : "",
@@ -380,7 +404,8 @@ export function composeProject(input: ProjectInput, sheet: SchoolSheet): Project
       interests.length ? `Interesses principais: ${joinList(interests.map(lowerFirst))}.` : `[Interesses principais de ${name}.]`,
       input.child.learning_preferences ? `Forma de aprender: ${sentence(input.child.learning_preferences)}` : `[Como aprende melhor: de forma prática, por projetos, a ler, a construir…]`,
       input.child.learning_pace ? `Ritmo: ${sentence(input.child.learning_pace)}` : "",
-      `[Pontos fortes: o que distingue ${name}?]`,
+      `Pontos fortes a valorizar: [curiosidade, raciocínio, criatividade…]`,
+      `Competências a desenvolver prioritariamente: [concentração, confiança, persistência, autonomia…]`,
     ].filter(Boolean).join("\n\n"),
     objetivosGerais: [
       "• Promover o desenvolvimento integral: cognitivo, motor, emocional e social.",
@@ -395,6 +420,10 @@ export function composeProject(input: ProjectInput, sheet: SchoolSheet): Project
       `Expressivos e físicos: ${weekly.length ? `manter atividades regulares (${joinList(input.extras.map((e) => e.name))}) e ` : ""}desenvolver a expressão artística e o gosto pelo movimento.`,
     ].join("\n\n"),
     curriculo: `A tabela seguinte resume como cada componente do currículo é trabalhada ao longo do ano.`,
+    projetos: [
+      `Além do estudo orientado, o ano organiza-se em torno de projetos de longa duração, escolhidos a partir dos interesses de ${name}, que integram várias áreas do currículo. [Para cada projeto: nome, o que se vai fazer e que áreas e competências desenvolve.]`,
+      weekly.length ? `Atividades regulares: ${joinList(weekly)}.` : `[Atividades regulares: desporto, música, biblioteca, grupo de ensino doméstico…]`,
+    ].join("\n\n"),
     cidadania: [
       `Cidadania e Desenvolvimento é trabalhada de forma transversal, a partir de situações reais. Ao longo do ano, abordamos as oito dimensões das Aprendizagens Essenciais: ${joinList(CIDADANIA_DIMENSOES)}.`,
       "[Exemplos concretos: reciclagem em casa, gestão da semanada (literacia financeira), participação na comunidade, segurança na rua…]",

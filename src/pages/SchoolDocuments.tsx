@@ -334,7 +334,7 @@ function ReportTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; s
       const chosen = draft.includePhotos ? candidates.filter((c) => draft.selectedPhotos.includes(c.id)) : [];
       const photos = (await Promise.all(chosen.map(async (c) => {
         const data = await toDataUrl(c.url);
-        return data ? { src: data, caption: `${c.caption} · ${c.date.split("-").reverse().join("/")}`, area: c.area } : null;
+        return data ? { src: data, caption: c.caption, area: c.area } : null;
       }))).filter(Boolean) as { src: string; caption: string; area: (typeof candidates)[number]["area"] }[];
       const coverCand = draft.includePhotos && draft.coverPhoto ? candidates.find((c) => c.id === draft.coverPhoto) : null;
       const coverSrc = coverCand ? await toDataUrl(coverCand.url, 1800) : null;
@@ -574,7 +574,7 @@ function ProjectTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; 
         <>
           {PROJECT_SECTIONS.map(({ key, label }, i) => (
             <div key={key} className="space-y-3">
-              <TextBlock label={`${i + 1}. ${label}`} value={draft.texts[key]} onChange={(v) => setDraft((d) => ({ ...d, texts: { ...d.texts, [key]: v } }))} rows={key === "curriculo" ? 2 : 6} />
+              <TextBlock label={`${i + 1}. ${label}`} value={draft.texts[key] ?? ""} onChange={(v) => setDraft((d) => ({ ...d, texts: { ...d.texts, [key]: v } }))} rows={key === "curriculo" ? 2 : 6} />
               {key === "curriculo" && (
                 <Card>
                   <CardContent className="p-3 space-y-2">
