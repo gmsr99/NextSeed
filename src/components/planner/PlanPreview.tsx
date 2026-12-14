@@ -1,3 +1,5 @@
+import { useState } from "react";
+import ActivityDetailDialog from "./ActivityDetailDialog";
 import { planLabelForChild } from "@/lib/childDisciplines";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { slotText } from "@/lib/essentialPlan";
@@ -115,6 +117,8 @@ interface PlanPreviewProps {
 
 interface ChildViewProps {
   child: Child;
+  /** P-51: abrir o detalhe da atividade */
+  onOpenItem?: (item: GeneratedPlanItem) => void;
   planItems: GeneratedPlanItem[];
   onRegenerateItem?: (item: GeneratedPlanItem) => void;
   regeneratingKey?: string | null;
@@ -123,7 +127,7 @@ interface ChildViewProps {
 }
 
 // Per-child view (existing)
-function ChildView({ child, planItems, onRegenerateItem, regeneratingKey, hours = false, fixedItems = [] }: ChildViewProps) {
+function ChildView({ child, planItems, onRegenerateItem, regeneratingKey, hours = false, fixedItems = [], onOpenItem }: ChildViewProps) {
   const childItems = planItems.filter((i) => i.child_id === child.id);
   const childFixed = fixedItems.filter((i) => i.child_id === child.id);
   return (
@@ -189,7 +193,8 @@ function ChildView({ child, planItems, onRegenerateItem, regeneratingKey, hours 
                           </Button>
                         )}
                       </div>
-                      <p className="text-sm font-medium text-foreground">{item.title}</p>
+                      <button type="button" onClick={() => onOpenItem?.(item)} aria-haspopup="dialog" aria-label={`Ver o detalhe de ${item.title}`}
+                        className="text-left text-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">{item.title}</button>
                       <ActivityDescription description={item.description} />
                       {item.materials.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-2">
@@ -213,7 +218,7 @@ function ChildView({ child, planItems, onRegenerateItem, regeneratingKey, hours 
 }
 
 // Family unified view — all children by day, color-coded per child
-function FamilyView({ children, planItems, hours = false }: { children: Child[]; planItems: GeneratedPlanItem[]; hours?: boolean }) {
+function FamilyView({ children, planItems, hours = false, onOpenItem }: { children: Child[]; planItems: GeneratedPlanItem[]; hours?: boolean; onOpenItem?: (item: GeneratedPlanItem) => void }) {
   const childColorMap = new Map(children.map((c, i) => [c.id, CHILD_COLORS[i % CHILD_COLORS.length]]));
   const childNameMap = new Map(children.map((c) => [c.id, c.name.split(" ")[0]]));
 
@@ -281,7 +286,8 @@ function FamilyView({ children, planItems, hours = false }: { children: Child[];
                               {planLabelForChild(item.discipline, itemChild, DISCIPLINE_LABELS)}
                             </span>
                           </div>
-                          <p className="text-sm font-medium text-foreground">{item.title}</p>
+                          <button type="button" onClick={() => onOpenItem?.(item)} aria-haspopup="dialog" aria-label={`Ver o detalhe de ${item.title}`}
+                            className="text-left text-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">{item.title}</button>
                         </div>
                       );
                     })}
@@ -298,6 +304,9 @@ function FamilyView({ children, planItems, hours = false }: { children: Child[];
 
 export function PlanPreview({ children, planItems, weekTheme, onRegenerateItem, regeneratingKey, hours = false, fixedItems = [], manualWeek = {} }: PlanPreviewProps) {
   const showFamilyTab = children.length > 1;
+  // P-51: detalhe da atividade
+  const [open, setOpen] = useState<GeneratedPlanItem | null>(null);
+  const openChild = open ? children.find((c) => c.id === open.child_id) ?? null : null;
   const defaultTab = showFamilyTab ? "familia" : children[0]?.id ?? "familia";
 
   return (
@@ -327,7 +336,7 @@ export function PlanPreview({ children, planItems, weekTheme, onRegenerateItem, 
 
       {showFamilyTab && (
         <TabsContent value="familia">
-          <FamilyView children={children} planItems={planItems} hours={hours} />
+          <FamilyView children={children} planItems={planItems} hours={hours} onOpenItem={setOpen} />
         </TabsContent>
       )}
 
@@ -340,10 +349,12 @@ export function PlanPreview({ children, planItems, weekTheme, onRegenerateItem, 
             regeneratingKey={regeneratingKey}
             hours={hours}
             fixedItems={fixedItems}
+            onOpenItem={setOpen}
           />
         </TabsContent>
       ))}
     </Tabs>
+    <ActivityDetailDialog item={open} child={openChild} manualLines={openChild ? manualWeek[openChild.id] ?? [] : []} onOpenChange={(v) => !v && setOpen(null)} />
     </>
   );
 }

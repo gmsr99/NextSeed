@@ -31,8 +31,8 @@ describe("P-49 · áreas pela etapa da criança", () => {
 
   it("atividade do plano numa criança do pré-escolar passa para a área das OCEPE", () => {
     const pre = { school_year: "Pré-escolar" };
-    expect(planDisciplineForChild("language", pre)).toBe("expression_communication");
-    expect(planDisciplineForChild("math", pre)).toBe("expression_communication");
+    expect(planDisciplineForChild("language", pre)).toBe("ec_oral");
+    expect(planDisciplineForChild("math", pre)).toBe("ec_math");
     expect(planDisciplineForChild("world", pre)).toBe("world_knowledge");
     expect(planDisciplineForChild("practical_life", pre)).toBe("personal_social");
     expect(planDisciplineForChild("lunch", pre)).toBeNull();
@@ -55,18 +55,20 @@ describe("P-49 · áreas pela etapa da criança", () => {
 import { planLabelForChild, PRESCHOOL_CONTENT_FIELDS } from "../childDisciplines";
 
 describe("P-49 · Planeador no pré-escolar", () => {
-  const labels = { language: "Português", math: "Matemática", world: "Estudo do Meio", lunch: "Almoço", expression_communication: "Expressão e Comunicação", world_knowledge: "Conhecimento do Mundo" };
+  const labels = { language: "Português", math: "Matemática", world: "Estudo do Meio", lunch: "Almoço", ec_oral: "Expressão e Comunicação · Linguagem Oral e Abordagem à Escrita", ec_math: "Expressão e Comunicação · Matemática", world_knowledge: "Conhecimento do Mundo" };
   it("as atividades do pré-escolar mostram a área das OCEPE", () => {
     const pre = { school_year: "Pré-escolar" };
-    expect(planLabelForChild("language", pre, labels)).toBe("Expressão e Comunicação");
-    expect(planLabelForChild("math", pre, labels)).toBe("Expressão e Comunicação");
+    expect(planLabelForChild("language", pre, labels)).toBe("Expressão e Comunicação · Linguagem Oral e Abordagem à Escrita");
+    expect(planLabelForChild("math", pre, labels)).toBe("Expressão e Comunicação · Matemática");
     expect(planLabelForChild("world", pre, labels)).toBe("Conhecimento do Mundo");
     expect(planLabelForChild("lunch", pre, labels)).toBe("Almoço");
   });
   it("no 1.º ciclo fica tudo igual", () => {
     expect(planLabelForChild("language", { school_year: "2º ano" }, labels)).toBe("Português");
   });
-  it("os campos de ajustar conteúdos do pré-escolar são as três áreas", () => {
-    expect(PRESCHOOL_CONTENT_FIELDS.map((f) => f.label)).toEqual(["Formação Pessoal e Social", "Expressão e Comunicação", "Conhecimento do Mundo"]);
+  it("P-53: os campos de ajustar conteúdos do pré-escolar são as áreas e os domínios das OCEPE", () => {
+    expect(PRESCHOOL_CONTENT_FIELDS.map((f) => f.label)).toEqual(["Formação Pessoal e Social",
+      "Expressão e Comunicação · Linguagem Oral e Abordagem à Escrita", "Expressão e Comunicação · Matemática",
+      "Expressão e Comunicação · Educação Artística", "Expressão e Comunicação · Educação Física", "Conhecimento do Mundo"]);
   });
 });

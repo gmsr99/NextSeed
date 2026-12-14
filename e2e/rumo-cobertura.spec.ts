@@ -62,23 +62,22 @@ test("A família no Calendário → Áreas abre a última criança → Calendár
   });
   await login(page);
   await open(page, "/roteiro-anual/calendario");
-  const sel = page.getByRole("combobox", { name: "Criança" });
-  const byDefault = (await sel.innerText()).trim(); // a que as Áreas mostrariam sem memória
-  await sel.click();
-  const names = (await page.getByRole("option").allInnerTexts()).map((t) => t.trim());
+  const group = page.getByRole("group", { name: "Escolher a criança" });
+  const pressed = () => group.locator('[aria-pressed="true"]');
+  const byDefault = (await pressed().innerText()).trim(); // a que as Áreas mostrariam sem memória
+  const names = (await group.getByRole("button").allInnerTexts()).map((t) => t.trim());
   test.skip(!names.includes("A família"), "a conta de demonstração precisa de duas crianças com rumo");
   // outra que não a de omissão, para se ver que foi mesmo lembrada
   const chosen = names.find((n) => n !== "A família" && n !== byDefault)!;
-  await page.getByRole("option", { name: chosen, exact: true }).click();
-  await expect(sel).toHaveText(chosen);
-  await sel.click();
-  await page.getByRole("option", { name: "A família" }).click();
-  await expect(sel).toContainText("A família");
+  await group.getByRole("button", { name: chosen, exact: true }).click();
+  await expect(pressed()).toHaveText(chosen);
+  await group.getByRole("button", { name: "A família" }).click();
+  await expect(pressed()).toContainText("A família");
   await views(page).getByRole("link", { name: "Áreas" }).click();
   await expect(page).toHaveURL(/\/roteiro-anual\/areas/);
-  await expect(page.getByRole("combobox", { name: "Criança" })).toHaveText(chosen);
+  await expect(pressed()).toHaveText(chosen);
   await views(page).getByRole("link", { name: "Calendário" }).click();
-  await expect(page.getByRole("combobox", { name: "Criança" })).toContainText("A família");
+  await expect(pressed()).toContainText("A família");
 });
 
 test("375 px: o bloco cabe, sem deslizar para o lado", async ({ page }) => {

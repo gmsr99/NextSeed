@@ -549,7 +549,7 @@ export default function WeeklyPlanner() {
       setGeneratingStep("A montar o horário...");
       // T-26: se a resposta da IA teve de ser corrigida ao juntar ao horário, fica registado (só contagens)
       const join = getLastJoinReport();
-      if (join && joinHasIssues(join)) track("plan_join_repaired", { ...join });
+      if (join && (joinHasIssues(join) || (join.manual_fora_do_tema ?? 0) > 0)) track("plan_join_repaired", { ...join });
       setWeekTheme(getLastWeekTheme());
       setPlanItems(items);
       setManualWeek(manualWeekByChild);

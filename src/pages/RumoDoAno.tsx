@@ -7,7 +7,6 @@ import { useEffect, useRef } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { CalendarRange, LayoutList, Lightbulb, Map as MapIcon, Users } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useChildren } from "@/hooks/useChildren";
 import { useAnnualPlans } from "@/hooks/useAnnualPlan";
 import CalendarView from "@/components/rumo/CalendarView";
@@ -108,22 +107,38 @@ export default function RumoDoAno() {
               O que dar ao longo do ano e o que já ficou aprendido, para cada criança. O plano semanal segue este rumo.
             </p>
           </div>
-          {children.length > 1 && selectedId && (
-            <Select value={selectedId} onValueChange={setChild}>
-              <SelectTrigger className="w-full sm:w-[200px]" aria-label="Criança">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {familyAllowed && (
-                  <SelectItem value={FAMILY}>
-                    <span className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5" aria-hidden /> A família</span>
-                  </SelectItem>
-                )}
-                {children.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          )}
         </div>
+
+        {/* Nota do Elton (P-52): para quem é este rumo, em destaque, no computador e no telemóvel */}
+        {selectedId && (
+          <section aria-label="Para quem" className="rounded-2xl border-2 border-primary/40 bg-primary/5 p-3 sm:p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-sm font-semibold text-foreground">Para quem:</span>
+              {children.length > 1 ? (
+                <div role="group" aria-label="Escolher a criança" className="flex flex-wrap gap-2">
+                  {familyAllowed && (
+                    <button type="button" aria-pressed={selectedId === FAMILY} onClick={() => setChild(FAMILY)}
+                      className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 px-4 py-2 text-base font-semibold transition-colors ${selectedId === FAMILY ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:bg-accent"}`}>
+                      <Users className="h-4 w-4" aria-hidden /> A família
+                    </button>
+                  )}
+                  {children.map((c) => (
+                    <button key={c.id} type="button" aria-pressed={selectedId === c.id} onClick={() => setChild(c.id)}
+                      className={`inline-flex min-h-11 items-center rounded-full border-2 px-4 py-2 text-base font-semibold transition-colors ${selectedId === c.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:bg-accent"}`}>
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            <p className="mt-2 font-heading text-2xl font-bold text-foreground" data-testid="rumo-para-quem">
+              {selectedId === FAMILY ? "A família" : children.find((c) => c.id === selectedId)?.name}
+              {selectedId !== FAMILY && children.find((c) => c.id === selectedId)?.school_year && (
+                <span className="ml-2 text-base font-medium text-muted-foreground">· {children.find((c) => c.id === selectedId)!.school_year}</span>
+              )}
+            </p>
+          </section>
+        )}
 
         <RhythmBanner />
 

@@ -330,7 +330,8 @@ export default function Portfolio() {
 
   // ─── Exportar PDF ────────────────────────────────────────────────────────
 
-  const handleExportPDF = async () => {
+  // R-07: compact = versão para imprimir (sem capa nem descrições)
+  const handleExportPDF = async (compact = false) => {
     setExportingPDF(true);
     try {
       const { default: PortfolioPDFComp } = await import("@/components/pdf/PortfolioPDF");
@@ -342,6 +343,7 @@ export default function Portfolio() {
           childId={selectedChildId}
           familyName={children[0] ? "Família NexSeed" : "NexSeed"}
           milestones={milestonesForPdf(milestones, selectedChildId)}
+          compact={compact}
         />
       ).toBlob();
       const a = document.createElement("a");
@@ -349,9 +351,9 @@ export default function Portfolio() {
       const childLabel = selectedChildId !== "all"
         ? (children.find((c) => c.id === selectedChildId)?.name ?? "portfolio")
         : "portfolio";
-      a.download = `nexseed-portfolio-${childLabel}-${format(new Date(), "yyyy-MM-dd")}.pdf`;
+      a.download = `nexseed-portfolio-${compact ? "imprimir-" : ""}${childLabel}-${format(new Date(), "yyyy-MM-dd")}.pdf`;
       a.click();
-      track("portfolio_generated", { entries: entriesToExport.length });
+      track("portfolio_generated", { entries: entriesToExport.length, compact });
       notifyEvent("portfolio_report");
     } catch (e) {
       toast({
@@ -424,7 +426,7 @@ export default function Portfolio() {
             <Button
               variant="outline"
               size="sm"
-              onClick={handleExportPDF}
+              onClick={() => handleExportPDF(false)}
               disabled={exportingPDF || isLoading || entries.length === 0}
               className="gap-2 shrink-0"
             >
@@ -432,6 +434,17 @@ export default function Portfolio() {
                 ? <Loader2 className="h-4 w-4 animate-spin" />
                 : <Download className="h-4 w-4" />}
               PDF
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleExportPDF(true)}
+              disabled={exportingPDF || isLoading || entries.length === 0}
+              className="gap-2 shrink-0"
+              title="Versão curta para imprimir: sem capa nem descrições. O detalhe fica no PDF completo."
+            >
+              <Download className="h-4 w-4" aria-hidden />
+              Para imprimir
             </Button>
           </div>
         </div>

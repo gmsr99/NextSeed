@@ -5,8 +5,13 @@
 // oferecem a uma criança ao registar uma atividade. Os registos antigos ficam
 // como estão (só deixam de ser oferecidas as áreas que não são da etapa).
 
-/** Áreas do pré-escolar (chaves guardadas em activities.discipline) */
-export const PRESCHOOL_AREAS = ["personal_social", "expression_communication", "world_knowledge"] as const;
+/**
+ * Áreas e domínios do pré-escolar (chaves guardadas em activities.discipline).
+ * P-53 (nota do Elton, V-157 reaberto): a Expressão e Comunicação aparece pelos
+ * seus domínios. "expression_communication" (P-49) continua válida nos
+ * registos antigos, mas deixa de ser oferecida.
+ */
+export const PRESCHOOL_AREAS = ["personal_social", "ec_oral", "ec_math", "ec_arts", "ec_physical", "world_knowledge"] as const;
 
 /** Áreas do 1.º ciclo que se podem registar (sem os blocos fixos do dia: almoço, pausa, ritual…) */
 export const PRIMARY_AREAS = ["language", "math", "world", "expression", "english", "project", "reading", "world_visit"] as const;
@@ -40,11 +45,12 @@ export function planDisciplineForChild(planDiscipline: string | null | undefined
   if (!planDiscipline) return null;
   if (!isPreschool(child?.school_year)) return (PRIMARY_AREAS as readonly string[]).includes(planDiscipline) ? planDiscipline : null;
   const map: Record<string, string> = {
-    language: "expression_communication",
-    math: "expression_communication",
-    expression: "expression_communication",
-    english: "expression_communication",
-    reading: "expression_communication",
+    language: "ec_oral",
+    math: "ec_math",
+    expression: "ec_arts",
+    english: "ec_oral",
+    reading: "ec_oral",
+    physical: "ec_physical",
     world: "world_knowledge",
     world_visit: "world_knowledge",
     project: "world_knowledge",
@@ -79,6 +85,9 @@ export function planLabelForChild(
 /** "Ajustar os conteúdos desta semana" no Planeador (P-49): campos por etapa. */
 export const PRESCHOOL_CONTENT_FIELDS = [
   { key: "personal_social", label: "Formação Pessoal e Social", placeholder: "Ex: vestir-se sozinho, esperar a vez, arrumar..." },
-  { key: "expression_communication", label: "Expressão e Comunicação", placeholder: "Ex: rimas, sons das letras M e P, contar até 10, pintar com esponjas..." },
+  { key: "ec_oral", label: "Expressão e Comunicação · Linguagem Oral e Abordagem à Escrita", placeholder: "Ex: rimas, sons das letras M e P, contar uma história..." },
+  { key: "ec_math", label: "Expressão e Comunicação · Matemática", placeholder: "Ex: contar até 10, formas, mais e menos..." },
+  { key: "ec_arts", label: "Expressão e Comunicação · Educação Artística", placeholder: "Ex: pintar com esponjas, canções, faz de conta..." },
+  { key: "ec_physical", label: "Expressão e Comunicação · Educação Física", placeholder: "Ex: saltar a pés juntos, equilíbrio, jogos de bola..." },
   { key: "world_knowledge", label: "Conhecimento do Mundo", placeholder: "Ex: animais da quinta, estações do ano..." },
 ] as const;

@@ -145,6 +145,60 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 202
 | 2026-12-11 | (ver `git log`: "docs(sync): I-56") | SYNC do I-56 | I-56 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
 | 2026-12-11 | (ver `git log`: "Merge: I-56 CRM da equipa") | Merge do I-56 | I-56 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
 
+### Noite 6 · M5 · Notas do Elton (P-51 a P-54)
+
+Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 2026, no chat, "noite 6"`. Data de aprovação `2026-12-11`.
+
+- **Backlog (Doc), missão "Plano à medida de cada criança", linhas novas P-51, P-52, P-53 e P-54:** o texto das linhas do `BACKLOG.md`.
+- **Backlog (Doc), "Perguntas à espera de resposta", linha nova Q-26:** o texto da linha do `BACKLOG.md`.
+- **Backlog (Doc), Missões desta semana, nota "Notas do Elton no Testes NexSeed":** `as 4 notas passaram a P-51 a P-54 (missão Plano à medida de cada criança), feitas a 12 dez; Q-26 sobre a nota 3.`
+- **Testes NexSeed (Doc), linhas novas V-197 a V-200:** o texto das linhas do `TESTES.md`.
+- **Testes NexSeed (Doc), secção "1. Notas novas" → passar para "Notas já respondidas" no Resolvido, com a resposta numa frase:**
+  1. Nota do Planeador (tocar numa atividade): `Feito (P-51): tocar no título de qualquer atividade, na semana ou no horário, abre o detalhe completo, como no "Ver o dia", também com o teclado; Escape fecha.`
+  2. Nota do Rumo do ano (seletor e nome): `Feito (P-52): por baixo do título há "Para quem" com um botão grande por criança e o nome e o ano da criança em letra grande, nas duas vistas e no telemóvel.`
+  3. Nota do pré-escolar (V-157): `Feito (P-53): as áreas e os domínios das OCEPE aparecem no Diário, no plano, no Rumo do ano › Áreas e nos Manuais; escolhi mostrar todos os do currículo do pré-escolar e deixei a Q-26 para confirmares.`
+  4. Nota dos manuais: `Feito (P-54): nas disciplinas com manual, cada atividade segue o tema da semana pela ordem do índice e diz a página; se a IA fugir ao tema, a app pede outra vez só esse bloco, e a semana seguinte continua de onde esta ficou.`
+
+#### Sheet de proveniência
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-12 | `04a81dd54c` | Notas do Elton: detalhe da atividade no Planeador, "Para quem" no Rumo, OCEPE no pré-escolar, manuais pelo tema da semana | P-51 a P-54 (docs/specs/) | feat | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-12 | (ver `git log`: "docs(sync): M5") | SYNC do M5 | P-51 a P-54 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-12 | (ver `git log`: "Merge: notas do Elton (M5)") | Merge do M5 | P-51 a P-54 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
+
+### Noite 6 · M4 · T-33 Testes em situações diferentes
+
+Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 2026, no chat, "noite 6"`. Data de aprovação `2026-12-11`.
+
+- **Backlog (Doc), Missões desta semana, linha T-33, coluna Estado:** o texto da coluna Estado da linha T-33 do `BACKLOG.md`.
+- **Backlog (Doc), missão "Qualidade técnica e telemóvel", linha nova T-35:** `| T-35 | Contraste de cor: rever o dourado como cor de texto e as etiquetas com transparência, até o axe não ter avisos de contraste | T-33 (12 dez): o axe nas 5 tarefas principais só passa sem a regra do contraste; já melhorados a barra lateral, o cinzento secundário e as ligações do registo | M/M | S | Por fazer (revisão do design com a Andrea; depois tirar a exceção do teste) |`
+- **Resolvido (Doc), "Qualidade técnica (sem impacto visível)", linha nova T-33:** o texto da linha T-33 do `RESOLVIDO.md`.
+
+#### Sheet de proveniência
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-12 | (ver `git log`: "test(T-33)") | T-33: matriz de testes (7 projetos de browser e ecrã, famílias fictícias, datas, falhas de rede, axe e teclado, PDFs e fotos no browser), CI rápido e noturno | T-33 (docs/TESTES_MATRIZ.md) | test | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-13 | (ver `git log`: "Merge: T-33") | Merge do T-33 | T-33 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
+
+### Noite 6 · Parte 2 · R-07, P-04, B-05, B-13
+
+Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 2026, no chat, "noite 6"`. Data de aprovação `2026-12-11`.
+
+- **Backlog (Doc), linha R-07, coluna Estado:** o texto da coluna Estado da linha R-07 do `BACKLOG.md`.
+- **Resolvido (Doc), "E7 · Impressão e documentos", linha nova R-07:** o texto da linha R-07 do `RESOLVIDO.md`.
+- **Testes NexSeed (Doc), linha nova V-205:** o texto da linha V-205 do `TESTES.md`.
+- **Backlog (Doc), linha P-04, coluna Estado, acrescentar no fim:** `Spec pronta a 13 dez (noite 6): docs/specs/P-04_minutos_inverno_verao.md (migração 060 prevista).`
+- **Backlog (Doc), linha B-05, coluna Estado, acrescentar no fim:** `13 dez (noite 6): --verificar no Mac do Elton: .env.backup fora do git ✓; faltam SUPABASE_DB_URL, BACKUP_DIR, BACKUP_PASSPHRASE, pg_dump, pg_restore e gpg (o backup é do Gil; não foi feito).`
+- **Backlog (Doc), linha B-13, coluna Estado, acrescentar no fim:** `13 dez (noite 6): não feito pelo agente: neste Mac há o token do Supabase, mas não há chave do Resend guardada. Lista de 2 minutos para o Gil no Missões do Gil.`
+- **Missões do Gil (Doc), entrada nova "B-13 · Emails de conta pelo Resend (2 minutos)":** `1) Resend › API Keys: criar uma chave só de envio ("Sending access") para o domínio nexseed.pt (ou usar a que já está nos secrets das edge functions). 2) Supabase › Authentication › Emails › SMTP Settings: ligar "Custom SMTP"; host smtp.resend.com; porta 465; utilizador resend; password = essa chave; remetente geral@nexseed.pt; nome NexSeed. 3) Authentication › Rate Limits: "emails por hora" = 30. 4) Authentication › Email Templates › Confirm signup: confirmar que o texto está em português. 5) Criar uma conta de teste com geral+b13@nexseed.pt, confirmar que o email chega, e apagar essa conta em Authentication › Users. Antes de mudar, copiar os campos atuais para docs/B-13_antes.md. Motivo: o agente não muda definições do Auth e neste Mac não há chave do Resend.`
+- **Missões do Gil (Doc), entrada "B-05", acrescentar:** `13 dez: o --verificar no Mac do Elton confirma que falta tudo o que é do Gil (variáveis do .env.backup, pg_dump 17, pg_restore e gpg). O primeiro backup continua a bloquear o lançamento.`
+
+#### Sheet de proveniência
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-13 | `59c8250c2f` | R-07: relatório e portefólio compactos para imprimir | R-07 (docs/specs/R-07_compacto.md) | feat | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-13 | (ver `git log`: "docs: P-04 spec") | P-04: spec dos minutos por criança e do inverno/verão; B-05 e B-13 verificados | P-04, B-05, B-13 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
+
 ## Aplicado
 
 - **11 dez, aplicado pelo Claude com os conectores Google (Backlog, Testes NexSeed, Missões do Gil e 31 linhas no Sheet, de 2acd1a0 a e3836cd):** a entrada "Noite 5" abaixo. Ficam em "Por aplicar" as entradas do doc 04 e da Política (incluindo a da noite 5).
