@@ -56,7 +56,7 @@ Duas sessões: a primeira (11–12 dez) e a continuação (12–14 dez), com o m
 | B-05 | `./scripts/backup-semanal.sh --verificar` corrido: falta tudo o que é do Gil. **O backup não foi feito** | (docs) |
 | B-13 | Não foi feito: neste Mac não há chave do Resend. Lista de 2 minutos para o Gil | (docs) |
 | P-05 | Parado: espera pela Q-25 | — |
-| M6 | Produção verificada; bateria 3 vezes; relatório da semana (`docs/RELATORIO_SEMANA_2026-12-13.md`) | (docs) |
+| M6 | Produção verificada; bateria 3 vezes (mais uma depois de corrigir 5 testes que dependiam da data); relatório da semana (`docs/RELATORIO_SEMANA_2026-12-13.md`) | merge do fix |
 
 **O que os testes novos encontraram e foi corrigido:**
 - as fotos tiradas no Safari levavam EXIF;
@@ -115,4 +115,7 @@ As linhas para o Sheet estão no `docs/SYNC_GOOGLE_DOCS.md`.
 - Produção (14 dez, só leitura): 78 tabelas, todas com RLS. As 19 das migrações 050 a 059 têm políticas. Nenhuma função privilegiada pode ser chamada sem sessão. 15 edge functions ativas, e só as 2 exceções documentadas aceitam pedidos sem login.
 - CI noturno verde a 14 dez nos 7 projetos e no teste em nexseed.pt.
 - Bateria local, 3 voltas seguidas, sem falhas: typecheck, lint (0 erros), 886 testes unitários e `db:test`.
-- Testes ponta a ponta em nexseed.pt (conta de demonstração), 3 voltas: RESULTADO_E2E.
+- **Testes ponta a ponta em nexseed.pt** (conta de demonstração), 3 voltas:
+  - nas 3 voltas falharam sempre os mesmos 5 testes (69 a 70 passaram). Não era a app: eram testes que dependiam da semana em que corriam (a conta de demonstração não tem plano na semana de 14 dez, e a palavra desta semana ainda é rascunho). Corrigidos com o relógio fixo numa semana com plano;
+  - na 1.ª volta caiu mais um, isolado, que não se repetiu;
+  - depois da correção, uma 4.ª volta: **75 passaram, 0 falharam**. Os outros 61 só correm com o Supabase local ou na matriz noturna.
