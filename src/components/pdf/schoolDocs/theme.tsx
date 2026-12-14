@@ -33,7 +33,7 @@ export const C = {
   ink: "#2B2A28",
   soft: "#5E5850",
   muted: "#8A8378",
-  accent: "#C2603A",
+  accent: "#4A6640",
   sage: "#6B8F71",
   sageTint: "#EEF3EC",
   cream: "#FBF7F0",
