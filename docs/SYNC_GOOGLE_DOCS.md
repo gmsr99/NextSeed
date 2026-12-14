@@ -204,6 +204,29 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 202
 - **Resolvido (Doc):** linhas novas P-51, P-53, P-54 (E2), P-52 (E3), R-07 (E7) e T-33 (Qualidade técnica): o texto das linhas do `RESOLVIDO.md`.
 - **Testes NexSeed (Doc):** o teste do compacto para imprimir é o **V-205** (o V-203 é dos documentos da escola, de outra sessão).
 
+### Noite 7 (14–15 dez) · P-04 Tempo por criança (no ramo, sem merge)
+
+Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Trabalho aprovado por: `Elton, 14 dez 2026, no chat, "noite 7" (sem merge nem 060 até ao OK)`. O merge e a migração 060 esperam pelo OK do Elton no chat; a coluna "Aprovado por" do merge fica para essa altura.
+
+- **Backlog (Doc), linha P-04, coluna Estado, substituir a última frase ("Spec pronta a 13 dez…") por:** `Feito no ramo feat/p-04-tempo-por-crianca, à espera do OK para merge e para a 060 (noite 7, 15 dez): minutos por dia na ficha da criança e verão com menos tempo em "A nossa semana". Relatório: docs/RELATORIO_NOITE7_2026-12-15.md. V-206 a V-209.`
+- **Backlog (Doc), "Última atualização":** `15 de dezembro de 2026 (noite 7: P-04 feito no ramo, à espera do OK)`.
+- **Testes NexSeed (Doc), linhas novas V-206, V-207, V-208 e V-209:** o texto das linhas do `TESTES.md`. Nota no topo dessas linhas: `Só depois do merge e da migração 060 (antes disso os campos não aparecem).`
+- **Doc 04 (RGPD, base do Projeto "NexSeed | DEV"), registo de tratamentos, linha nova:** `Tempo de estudo por dia, por criança (children.daily_minutes: 30, 60, 120 ou 180 minutos; opcional) e verão com menos tempo, por família (family_week_routines.summer: datas e percentagem; opcional). Finalidade: ajustar o número de atividades do plano semanal. Dado mínimo: um número por criança, escolhido pela família; sem escolha, nada se guarda. Ao Gemini vai só o número de minutos de cada atividade (ex.: "~15 min"), nunca o nome nem a escolha em si. Acesso: só a família (RLS por my_family_id(); a equipa não lê). Export: incluído (tabelas children e family_week_routines). Apagamento: em cascata com a criança e com a família. Base: a mesma do plano semanal (execução do serviço pedido pela família).`
+- **Missões do Gil (Doc), entrada nova "P-04 · abrir o PR (1 minuto, se o Elton pedir)":** `Neste Mac não há gh nem acesso do agente ao GitHub para abrir PRs. O ramo feat/p-04-tempo-por-crianca está publicado; abrir em https://github.com/gmsr99/NextSeed/pull/new/feat/p-04-tempo-por-crianca com o título "P-04: tempo de estudo por criança e verão com menos tempo" e o texto da secção "Texto do PR" do docs/RELATORIO_NOITE7_2026-12-15.md. Não fazer merge: espera pelo OK do Elton.`
+- **Missões do Gil (Doc), entrada "Token da Vercel", acrescentar:** `14 dez: o token na Keychain deste Mac (nexseed-vercel-token) responde 403 ao projeto next-seed. As pré-visualizações pedem login na Vercel (SSO). Motivo: o agente não consegue ver o estado dos deploys pela Vercel nem abrir pré-visualizações; usa a API pública do GitHub.`
+
+#### Sheet de proveniência (ramo, ainda sem merge)
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-14 | `8af1ae73b7` | Snapshot do esquema e tipos da produção (depois da 057 a 059) | P-04 (preparação) | chore | `Elton, 14 dez 2026, no chat, "noite 7"` |
+| 2026-12-14 | `d41595b0a1` | Migração 060: children.daily_minutes e family_week_routines.summer, teste 200 e reversão (não aplicada) | P-04 (docs/specs/P-04_minutos_inverno_verao.md) | feat | `Elton, 14 dez 2026, no chat, "noite 7"` |
+| 2026-12-14 | `877173b20d` | Plano de referência antes do P-04 (sem escolha = igual) | P-04 | test | `Elton, 14 dez 2026, no chat, "noite 7"` |
+| 2026-12-14 | `6e56a16ec1` | Gerador: blocos e minutos por criança, verão com menos tempo | P-04 | feat | `Elton, 14 dez 2026, no chat, "noite 7"` |
+| 2026-12-14 | `40bcd7f8cc` | Ficha da criança e "A nossa semana" (com a app a funcionar sem a 060) | P-04 | feat | `Elton, 14 dez 2026, no chat, "noite 7"` |
+| 2026-12-14 | `69b99a582b` | e2e do P-04 contra o Supabase local do CI | P-04 | test | `Elton, 14 dez 2026, no chat, "noite 7"` |
+| 2026-12-15 | `870dfbc63d` | Verão em "A nossa semana" cabe no telemóvel; capturas | P-04 | fix | `Elton, 14 dez 2026, no chat, "noite 7"` |
+| 2026-12-15 | (ver `git log`: "docs: noite 7") | Relatório da noite 7, backlog, testes, SYNC | P-04 | docs | `Elton, 14 dez 2026, no chat, "noite 7"` |
+
 ## Aplicado
 
 - **11 dez, aplicado pelo Claude com os conectores Google (Backlog, Testes NexSeed, Missões do Gil e 31 linhas no Sheet, de 2acd1a0 a e3836cd):** a entrada "Noite 5" abaixo. Ficam em "Por aplicar" as entradas do doc 04 e da Política (incluindo a da noite 5).
