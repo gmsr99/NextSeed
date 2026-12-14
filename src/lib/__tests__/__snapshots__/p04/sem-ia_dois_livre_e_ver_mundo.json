@@ -1,0 +1,326 @@
+[
+ {
+  "child_id": "c1",
+  "day_of_week": 1,
+  "time_slot": "09:45-10:10",
+  "discipline": "language",
+  "title": "Leitura — A história de vulcões",
+  "description": "Lê um texto sobre vulcões. Sublinha as palavras difíceis. Responde: O que aconteceu? Quem são as personagens?",
+  "materials": [
+   "texto impresso ou livro",
+   "lápis de cor",
+   "caderno"
+  ],
+  "is_friday_world": false,
+  "sort_order": 0
+ },
+ {
+  "child_id": "c1",
+  "day_of_week": 1,
+  "time_slot": "10:17-10:42",
+  "discipline": "math",
+  "title": "Matemática — Problemas com vulcões",
+  "description": "Inventa 5 problemas de adição e subtração com vulcões. \"Havia 12 vulcõess, apareceram mais 7. Quantos ficam?\"",
+  "materials": [
+   "caderno de matemática",
+   "lápis"
+  ],
+  "is_friday_world": false,
+  "sort_order": 1
+ },
+ {
+  "child_id": "c1",
+  "day_of_week": 1,
+  "time_slot": "11:05-11:50",
+  "discipline": "world",
+  "title": "Estudo do Meio — Descobrir vulcões",
+  "description": "Pesquisa 3 factos curiosos sobre vulcões. Desenha um mapa mental. Partilha com a família ao jantar.",
+  "materials": [
+   "livros ou tablet",
+   "papel A4",
+   "lápis de cor"
+  ],
+  "is_friday_world": false,
+  "sort_order": 2
+ },
+ {
+  "child_id": "c1",
+  "day_of_week": 1,
+  "time_slot": "14:00-14:30",
+  "discipline": "english",
+  "title": "Se houver tempo · English — vulcões words",
+  "description": "Aprende 5 palavras em inglês sobre vulcões. Desenha cada uma com a legenda. Pratica a pronúncia em voz alta.",
+  "materials": [
+   "caderno",
+   "lápis de cor"
+  ],
+  "is_friday_world": false,
+  "sort_order": 3
+ },
+ {
+  "child_id": "c1",
+  "day_of_week": 1,
+  "time_slot": "14:45-15:15",
+  "discipline": "reading",
+  "title": "Leitura · Ep.1 — dinossauros: O Começo",
+  "description": "Descobre as personagens e o mundo de \"dinossauros\". Lê ou ouve o 1.º episódio. Desenha a cena favorita e escreve 1 frase sobre ela.",
+  "materials": [
+   "episódio impresso ou em tablet",
+   "caderno de portefólio",
+   "lápis de cor"
+  ],
+  "is_friday_world": false,
+  "sort_order": 4
+ },
+ {
+  "child_id": "c1",
+  "day_of_week": 2,
+  "time_slot": "09:30-12:30",
+  "discipline": "world_visit",
+  "title": "Ver Mundo — Museu",
+  "description": "Atividade: Museu. Tirem fotos, façam perguntas e registem 3 descobertas.",
+  "materials": [
+   "mochila",
+   "caderno de campo",
+   "câmara/telemóvel",
+   "lanche"
+  ],
+  "is_friday_world": true,
+  "sort_order": 0
+ },
+ {
+  "child_id": "c1",
+  "day_of_week": 2,
+  "time_slot": "14:00-14:30",
+  "discipline": "expression",
+  "title": "Se houver tempo · Artes — Criar vulcões",
+  "description": "Usa técnica livre (pintura, colagem, modelagem) para criar algo inspirado em vulcões. Explica a tua obra em 2 frases.",
+  "materials": [
+   "tintas ou lápis de cor",
+   "folha A4",
+   "materiais reciclados"
+  ],
+  "is_friday_world": false,
+  "sort_order": 3
+ },
+ {
+  "child_id": "c1",
+  "day_of_week": 3,
+  "time_slot": "14:45-15:15",
+  "discipline": "reading",
+  "title": "Leitura · Ep.3 — dinossauros: A Descoberta",
+  "description": "Há uma descoberta importante em \"dinossauros\"! Lê com atenção. Escreve 2 factos novos e faz um desenho da descoberta.",
+  "materials": [
+   "episódio impresso ou em tablet",
+   "caderno de portefólio",
+   "lápis"
+  ],
+  "is_friday_world": false,
+  "sort_order": 4
+ },
+ {
+  "child_id": "c1",
+  "day_of_week": 4,
+  "time_slot": "09:45-10:10",
+  "discipline": "math",
+  "title": "Tabuada com vulcões",
+  "description": "Pratica a tabuada do 2 ao 5 usando vulcões como tema. Cria um problema de multiplicação com vulcõess.",
+  "materials": [
+   "caderno",
+   "lápis",
+   "fichas de tabuada"
+  ],
+  "is_friday_world": false,
+  "sort_order": 0
+ },
+ {
+  "child_id": "c1",
+  "day_of_week": 4,
+  "time_slot": "10:17-10:42",
+  "discipline": "language",
+  "title": "Ditado sobre vulcões",
+  "description": "O adulto lê um pequeno texto sobre vulcões e a criança escreve. Corrigem juntos e ilustram a palavra favorita.",
+  "materials": [
+   "caderno",
+   "lápis",
+   "texto preparado pelo adulto"
+  ],
+  "is_friday_world": false,
+  "sort_order": 1
+ },
+ {
+  "child_id": "c1",
+  "day_of_week": 5,
+  "time_slot": "09:45-11:50",
+  "discipline": "world_visit",
+  "title": "Ver Mundo — Museu",
+  "description": "Atividade: Museu. Tirem fotos, façam perguntas e registem 3 descobertas.",
+  "materials": [
+   "mochila",
+   "caderno de campo",
+   "câmara/telemóvel",
+   "lanche"
+  ],
+  "is_friday_world": true,
+  "sort_order": 0
+ },
+ {
+  "child_id": "c1",
+  "day_of_week": 5,
+  "time_slot": "14:00-14:30",
+  "discipline": "expression",
+  "title": "Registo da Visita — Museu",
+  "description": "Recria o que viveste: desenha, escreve, ou cria uma colagem. Escolhe o formato livre.",
+  "materials": [
+   "material de artes",
+   "caderno",
+   "fotos do dia (se tiradas)"
+  ],
+  "is_friday_world": false,
+  "sort_order": 1
+ },
+ {
+  "child_id": "c1",
+  "day_of_week": 5,
+  "time_slot": "14:45-15:15",
+  "discipline": "world_visit",
+  "title": "Ver Mundo — Encerramento Reflexivo",
+  "description": "Partilha o momento favorito do dia. Como me senti? O que aprendi? O que levei no coração?",
+  "materials": [
+   "caderno de portefólio",
+   "lápis de cor"
+  ],
+  "is_friday_world": false,
+  "sort_order": 2
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 1,
+  "time_slot": "09:45-10:15",
+  "discipline": "language",
+  "title": "Linguagem — Histórias de animais",
+  "description": "Ouve uma história sobre animais. Conta a história com as tuas palavras usando dedoches. Que personagem gostavas de ser?",
+  "materials": [
+   "livro de histórias",
+   "dedoches ou bonecos"
+  ],
+  "is_friday_world": false,
+  "sort_order": 0
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 1,
+  "time_slot": "10:17-10:47",
+  "discipline": "math",
+  "title": "Números — Contar animaiss",
+  "description": "Conta objetos relacionados com animais até 10. Agrupa por cor ou tamanho. Qual grupo tem mais?",
+  "materials": [
+   "objetos pequenos (botões, pedras)",
+   "tabuleiro de contagem (opcional)"
+  ],
+  "is_friday_world": false,
+  "sort_order": 1
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 1,
+  "time_slot": "11:05-11:35",
+  "discipline": "world",
+  "title": "Descoberta — animais no mundo",
+  "description": "Saiam à procura de coisas relacionadas com animais. Tira fotografias ou faz um desenho do que encontraste.",
+  "materials": [
+   "telemóvel para fotos (opcional)",
+   "papel e lápis"
+  ],
+  "is_friday_world": false,
+  "sort_order": 2
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 1,
+  "time_slot": "14:00-14:30",
+  "discipline": "expression",
+  "title": "Se houver tempo · Expressão Criativa — animais em Arte",
+  "description": "Pinta, recorta ou modela algo inspirado em animais. Conta o que fizeste.",
+  "materials": [
+   "tintas de dedos ou lápis de cera",
+   "barro ou massa de modelar",
+   "papel A3"
+  ],
+  "is_friday_world": false,
+  "sort_order": 3
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 2,
+  "time_slot": "09:30-12:30",
+  "discipline": "world_visit",
+  "title": "Ver Mundo — Museu",
+  "description": "Atividade: Museu. C2 vai explorar com os olhos bem abertos!",
+  "materials": [
+   "mochila",
+   "lanche",
+   "brinquedo favorito"
+  ],
+  "is_friday_world": true,
+  "sort_order": 0
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 2,
+  "time_slot": "14:00-14:30",
+  "discipline": "expression",
+  "title": "Se houver tempo · Expressão Criativa — animais em Arte",
+  "description": "Pinta, recorta ou modela algo inspirado em animais. Conta o que fizeste.",
+  "materials": [
+   "tintas de dedos ou lápis de cera",
+   "barro ou massa de modelar",
+   "papel A3"
+  ],
+  "is_friday_world": false,
+  "sort_order": 3
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 4,
+  "time_slot": "09:45-10:15",
+  "discipline": "math",
+  "title": "Números — Contar animaiss",
+  "description": "Conta objetos relacionados com animais até 10. Agrupa por cor ou tamanho. Qual grupo tem mais?",
+  "materials": [
+   "objetos pequenos (botões, pedras)",
+   "tabuleiro de contagem (opcional)"
+  ],
+  "is_friday_world": false,
+  "sort_order": 0
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 4,
+  "time_slot": "10:17-10:47",
+  "discipline": "language",
+  "title": "Linguagem — Histórias de animais",
+  "description": "Ouve uma história sobre animais. Conta a história com as tuas palavras usando dedoches. Que personagem gostavas de ser?",
+  "materials": [
+   "livro de histórias",
+   "dedoches ou bonecos"
+  ],
+  "is_friday_world": false,
+  "sort_order": 1
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 5,
+  "time_slot": "09:30-12:00",
+  "discipline": "world_visit",
+  "title": "Ver Mundo — Museu",
+  "description": "Atividade: Museu. C2 vai explorar com os olhos bem abertos!",
+  "materials": [
+   "mochila",
+   "lanche",
+   "brinquedo favorito"
+  ],
+  "is_friday_world": true,
+  "sort_order": 0
+ }
+]
