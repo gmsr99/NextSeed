@@ -1,7 +1,7 @@
 // I-46 · "Para ti": a página nos três níveis, com os hooks simulados
 // (sem Supabase nem layout).
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { ReactNode } from "react";
 
@@ -43,7 +43,9 @@ describe("Para ti", () => {
     expect(screen.getByText("Os dois papéis")).toBeInTheDocument();
     // a equipa vê também os 5 percursos novos, em rascunho (I-54)
     expect(screen.getAllByText("Ainda não começado")).toHaveLength(7);
-    expect(screen.getAllByText("Rascunho")).toHaveLength(5);
+    // + 1 nas semanas em que a palavra da semana ainda é rascunho (muda com a data)
+    const palavraRascunho = within(screen.getByText("A palavra desta semana")).queryAllByText("Rascunho").length;
+    expect(screen.getAllByText("Rascunho")).toHaveLength(5 + palavraRascunho);
     expect(screen.getByText(/Quando é demais/)).toBeInTheDocument();
   });
 
