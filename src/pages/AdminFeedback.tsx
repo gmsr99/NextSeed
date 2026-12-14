@@ -234,14 +234,14 @@ export default function AdminFeedback() {
           <TabsContent value="respostas" className="space-y-4">
             <div className="flex flex-wrap gap-2 items-end">
               <Select value={instrumentFilter} onValueChange={setInstrumentFilter}>
-                <SelectTrigger className="w-44"><SelectValue placeholder="Instrumento" /></SelectTrigger>
+                <SelectTrigger aria-label="Instrumento" className="w-44"><SelectValue placeholder="Instrumento" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos os instrumentos</SelectItem>
                   {Object.entries(INSTRUMENT_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-36"><SelectValue placeholder="Estado" /></SelectTrigger>
+                <SelectTrigger aria-label="Estado" className="w-36"><SelectValue placeholder="Estado" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos os estados</SelectItem>
                   <SelectItem value="shown">Mostrado</SelectItem>
@@ -251,7 +251,7 @@ export default function AdminFeedback() {
                 </SelectContent>
               </Select>
               <Select value={userFilter} onValueChange={setUserFilter}>
-                <SelectTrigger className="w-48"><SelectValue placeholder="Utilizador" /></SelectTrigger>
+                <SelectTrigger aria-label="Utilizador" className="w-48"><SelectValue placeholder="Utilizador" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos os utilizadores</SelectItem>
                   {userOptions.map((u) => <SelectItem key={u.id} value={u.id}>{u.label}</SelectItem>)}

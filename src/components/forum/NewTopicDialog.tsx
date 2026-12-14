@@ -84,7 +84,7 @@ export default function NewTopicDialog({
           <div className="space-y-1.5">
             <Label>Espaço</Label>
             <Select value={space} onValueChange={(v) => isSpaceId(v) && setSpace(v)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Espaço"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {FORUM_SPACES.map((s) => <SelectItem key={s.id} value={s.id}>{s.emoji} {s.label}</SelectItem>)}
               </SelectContent>
@@ -95,7 +95,7 @@ export default function NewTopicDialog({
             <div className="space-y-1.5">
               <Label>Região</Label>
               <Select value={region} onValueChange={(v) => setRegion(v as ForumRegionId)}>
-                <SelectTrigger><SelectValue placeholder="Onde?" /></SelectTrigger>
+                <SelectTrigger aria-label="Região"><SelectValue placeholder="Onde?" /></SelectTrigger>
                 <SelectContent>
                   {FORUM_REGIONS.map((r) => <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}
                 </SelectContent>

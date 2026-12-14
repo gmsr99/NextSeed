@@ -154,11 +154,11 @@ export default function LoginPage() {
                     />
                     <Label htmlFor="consent" className="text-sm font-normal leading-snug cursor-pointer">
                       Li e aceito a{" "}
-                      <Link to="/privacidade" className="text-primary underline" target="_blank">
+                      <Link to="/privacidade" className="text-amber-800 underline" target="_blank">
                         Política de Privacidade
                       </Link>{" "}
                       e os{" "}
-                      <Link to="/termos" className="text-primary underline" target="_blank">
+                      <Link to="/termos" className="text-amber-800 underline" target="_blank">
                         Termos e Condições
                       </Link>
                     </Label>

@@ -82,7 +82,7 @@ export default function ForumProfileDialog({
           <div className="space-y-1.5">
             <Label>Concelho (opcional)</Label>
             <Select value={municipality} onValueChange={setMunicipality}>
-              <SelectTrigger><SelectValue placeholder="Prefiro não dizer" /></SelectTrigger>
+              <SelectTrigger aria-label="Concelho (opcional)"><SelectValue placeholder="Prefiro não dizer" /></SelectTrigger>
               <SelectContent className="max-h-72">
                 <SelectItem value={NONE}>Prefiro não dizer</SelectItem>
                 {MUNICIPALITIES.map((m) => <SelectItem key={m.code} value={m.code}>{m.name}</SelectItem>)}

@@ -295,7 +295,7 @@ function StartProjectDialog({
           <div className="space-y-1.5">
             <Label>Criança</Label>
             <Select value={childId} onValueChange={setChildId}>
-              <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+              <SelectTrigger aria-label="Criança"><SelectValue placeholder="Selecionar" /></SelectTrigger>
               <SelectContent>
                 {children.map((c) => (
                   <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
@@ -491,7 +491,7 @@ export default function Projects() {
             {/* Filters */}
             <div className="flex flex-wrap items-center gap-2">
               <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="w-[140px] h-9 text-sm"><SelectValue placeholder="Tipo" /></SelectTrigger>
+                <SelectTrigger aria-label="Tipo" className="w-[140px] h-9 text-sm"><SelectValue placeholder="Tipo" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos os tipos</SelectItem>
                   <SelectItem value="Natureza">Natureza</SelectItem>
@@ -501,7 +501,7 @@ export default function Projects() {
                 </SelectContent>
               </Select>
               <Select value={diffFilter} onValueChange={setDiffFilter}>
-                <SelectTrigger className="w-[140px] h-9 text-sm"><SelectValue placeholder="Dificuldade" /></SelectTrigger>
+                <SelectTrigger aria-label="Dificuldade" className="w-[140px] h-9 text-sm"><SelectValue placeholder="Dificuldade" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas</SelectItem>
                   <SelectItem value="Fácil">Fácil</SelectItem>

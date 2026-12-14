@@ -67,7 +67,7 @@ export default function StartProfileCard({
           <div className="space-y-1.5">
             <Label>Dia do ritual da semanada</Label>
             <Select value={weekday} onValueChange={setWeekday}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Dia do ritual da semanada"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {WEEKDAYS.map((d, i) => <SelectItem key={d} value={String(i + 1)}>{d}</SelectItem>)}
               </SelectContent>

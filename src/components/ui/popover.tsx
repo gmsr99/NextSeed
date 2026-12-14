@@ -3,7 +3,31 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 
 import { cn } from "@/lib/utils";
 
-const Popover = PopoverPrimitive.Root;
+// T-33 (achado do teste de teclado): como nas janelas (T-23,
+// src/lib/escapeFallback.ts), o Escape às vezes não chega ao tratador do Radix
+// e o popover (ex.: o calendário da data no Diário) ficava aberto. Reserva: se
+// ninguém tratou o Escape (sem preventDefault), fecha. Funciona com e sem
+// estado controlado por quem usa o componente.
+const Popover = ({ open, defaultOpen, onOpenChange, ...props }: React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Root>) => {
+  const [inner, setInner] = React.useState(defaultOpen ?? false);
+  const controlled = open !== undefined;
+  const value = controlled ? open : inner;
+  const onChangeRef = React.useRef(onOpenChange);
+  onChangeRef.current = onOpenChange;
+  const set = React.useCallback((v: boolean) => {
+    if (!controlled) setInner(v);
+    onChangeRef.current?.(v);
+  }, [controlled]);
+  React.useEffect(() => {
+    if (!value) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented && !e.isComposing) set(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [value, set]);
+  return <PopoverPrimitive.Root open={value} onOpenChange={set} {...props} />;
+};
 
 const PopoverTrigger = PopoverPrimitive.Trigger;
 

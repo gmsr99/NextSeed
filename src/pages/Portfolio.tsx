@@ -401,7 +401,7 @@ export default function Portfolio() {
           </div>
           <div className="flex items-center gap-2">
             <Select value={selectedChildId} onValueChange={(v) => { setSelectedChildId(v); setDisciplineFilter("all"); }}>
-              <SelectTrigger className="w-[180px]"><SelectValue placeholder="Todas as crianças" /></SelectTrigger>
+              <SelectTrigger className="w-[180px]" aria-label="Criança"><SelectValue placeholder="Todas as crianças" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todas as crianças</SelectItem>
                 {children.map((c) => (
@@ -852,7 +852,7 @@ export default function Portfolio() {
                   value={milestoneForm.child_id}
                   onValueChange={(v) => setMilestoneForm((f) => ({ ...f, child_id: v }))}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Criança">
                     <SelectValue placeholder="Seleciona a criança" />
                   </SelectTrigger>
                   <SelectContent>
@@ -885,7 +885,7 @@ export default function Portfolio() {
                 value={milestoneForm.category}
                 onValueChange={(v) => setMilestoneForm((f) => ({ ...f, category: v }))}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Categoria">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -215,7 +215,7 @@ export default function AgendaNearby({ children }: { children: Child[] }) {
           <ToggleGroupItem value="tudo">Tudo</ToggleGroupItem>
         </ToggleGroup>
         <Select value={kind} onValueChange={(v) => setKind(v as typeof kind)}>
-          <SelectTrigger className="h-9 w-[170px]"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Tipo de evento" className="h-9 w-[170px]"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="todos">Encontros e eventos</SelectItem>
             <SelectItem value="encontro">Só encontros</SelectItem>
@@ -223,7 +223,7 @@ export default function AgendaNearby({ children }: { children: Child[] }) {
           </SelectContent>
         </Select>
         <Select value={category} onValueChange={setCategory}>
-          <SelectTrigger className="h-9 w-[200px]"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Categoria" className="h-9 w-[200px]"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="todas">Todas as categorias</SelectItem>
             {CATEGORIES.map((c) => <SelectItem key={c.id} value={c.id}>{c.label}</SelectItem>)}

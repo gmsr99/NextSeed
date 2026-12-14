@@ -274,7 +274,7 @@ export default function Extracurricular() {
               <div className="space-y-2">
                 <Label>Tipo</Label>
                 <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
-                  <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                  <SelectTrigger aria-label="Tipo"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                   <SelectContent>
                     {EXTRACURRICULAR_TYPES.map((t) => (
                       <SelectItem key={t} value={t}>{t}</SelectItem>
@@ -286,7 +286,7 @@ export default function Extracurricular() {
               <div className="space-y-2">
                 <Label>Criança</Label>
                 <Select value={form.child_id} onValueChange={(v) => setForm({ ...form, child_id: v })}>
-                  <SelectTrigger><SelectValue placeholder="Todos" /></SelectTrigger>
+                  <SelectTrigger aria-label="Criança"><SelectValue placeholder="Todos" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos</SelectItem>
                     {children.map((c) => (
@@ -301,7 +301,7 @@ export default function Extracurricular() {
               <div className="space-y-2">
                 <Label>Dia da semana</Label>
                 <Select value={form.day_of_week} onValueChange={(v) => setForm({ ...form, day_of_week: v })}>
-                  <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                  <SelectTrigger aria-label="Dia da semana"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                   <SelectContent>
                     {DAY_LABELS_FULL.map((d, i) => (
                       <SelectItem key={i + 1} value={(i + 1).toString()}>{d}</SelectItem>

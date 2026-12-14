@@ -229,7 +229,7 @@ const Activities = () => {
                 <div className="space-y-2">
                   <Label>Criança</Label>
                   <Select value={childIds[0] ?? ""} onValueChange={(v) => setChildIds([v])}>
-                    <SelectTrigger><SelectValue placeholder="Selecionar criança" /></SelectTrigger>
+                    <SelectTrigger aria-label="Criança"><SelectValue placeholder="Selecionar criança" /></SelectTrigger>
                     <SelectContent>
                       {children.map((c) => (
                         <SelectItem key={c.id} value={c.id}>{c.name} — {c.school_year}</SelectItem>
@@ -243,8 +243,8 @@ const Activities = () => {
                 <Label>Data</Label>
                 <Popover>
                   <PopoverTrigger asChild>
-                    <Button variant="outline" className={cn("w-full justify-start text-left font-normal")}>
-                      <CalendarIcon className="mr-2 h-4 w-4" />
+                    <Button variant="outline" aria-label={`Data: ${format(date, "PPP", { locale: pt })}`} className={cn("w-full justify-start text-left font-normal")}>
+                      <CalendarIcon className="mr-2 h-4 w-4" aria-hidden />
                       {format(date, "PPP", { locale: pt })}
                     </Button>
                   </PopoverTrigger>
@@ -268,7 +268,7 @@ const Activities = () => {
               <div className="space-y-2">
                 <Label>Área Curricular</Label>
                 <Select value={discipline} onValueChange={setDiscipline}>
-                  <SelectTrigger><SelectValue placeholder="Opcional" /></SelectTrigger>
+                  <SelectTrigger aria-label="Área Curricular"><SelectValue placeholder="Opcional" /></SelectTrigger>
                   <SelectContent>
                     {DISCIPLINES.map((d) => (
                       <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>

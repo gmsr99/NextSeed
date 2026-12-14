@@ -55,6 +55,8 @@ if (process.env.GITHUB_ENV) {
     `E2E_LOCAL=1`,
     `E2E_EMAIL=${users.equipa.email}`, `E2E_PASSWORD=${users.equipa.password}`,
     `E2E_FAMILIA_EMAIL=${users.familia.email}`, `E2E_FAMILIA_PASSWORD=${users.familia.password}`,
+    // T-33: os testes de situações criam e apagam as suas famílias fictícias no Supabase LOCAL
+    `E2E_LOCAL_API=${API}`, `E2E_LOCAL_SR=${SR}`,
   ].join("\n") + "\n");
 }
 console.log("Supabase local pronto: equipa e família fictícias criadas.");

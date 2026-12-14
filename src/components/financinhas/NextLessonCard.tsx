@@ -99,7 +99,7 @@ export default function NextLessonCard({
             <div className="space-y-1.5">
               <Label>Competência a trabalhar</Label>
               <Select value={focusSkill} onValueChange={setFocusSkill} disabled={continueModule}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Competência a trabalhar"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="auto">Deixar a app escolher (as mais frágeis)</SelectItem>
                   {SKILLS.map((s) => <SelectItem key={s.code} value={s.code}>{s.code} · {s.name}</SelectItem>)}

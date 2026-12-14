@@ -302,7 +302,7 @@ export default function Onboarding() {
                 <div className="space-y-2">
                   <Label>Ano de escolaridade</Label>
                   <Select value={schoolYear} onValueChange={setSchoolYear}>
-                    <SelectTrigger><SelectValue placeholder="Escolher" /></SelectTrigger>
+                    <SelectTrigger aria-label="Ano de escolaridade"><SelectValue placeholder="Escolher" /></SelectTrigger>
                     <SelectContent>
                       {SCHOOL_YEARS.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}
                     </SelectContent>

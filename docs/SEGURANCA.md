@@ -46,7 +46,7 @@ O commit que corrige cada um está no registo de proveniência (SYNC, noite 6).
 
 ## Cabeçalhos do site (vercel.json)
 HSTS (1 ano), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (câmara e microfone desligados; localização só no próprio site, para a Agenda), `X-Frame-Options: DENY` e `frame-ancestors 'none'`.
-A **CSP completa** entra em modo de relatório (`Content-Security-Policy-Report-Only`): o browser avisa na consola, sem bloquear. Passa a obrigatória quando uma volta às páginas principais em nexseed.pt não mostrar avisos (ver relatório da noite 6).
+A **CSP completa** esteve em modo de relatório de 11 a 13 dez (0 avisos nas páginas principais em nexseed.pt) e passou a **obrigatória** a 13 dez (noite 6). Duas entradas a mais que o modo de relatório não mostrava, porque a volta às páginas não gera PDFs: `'wasm-unsafe-eval'` em `script-src` e `data:` em `connect-src` (o layout dos PDFs usa WebAssembly, carregado de um endereço `data:`). O teste `e2e/situacoes/csp.spec.ts` aplica a CSP do `vercel.json` e gera um PDF e uma foto; o teste noturno em nexseed.pt falha se houver avisos da CSP.
 Por decidir com o Gil: `includeSubDomains` no HSTS (só se todos os subdomínios de nexseed.pt servirem HTTPS).
 
 ## Auth: recomendações (só leitura; não mudámos nada)

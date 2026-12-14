@@ -271,7 +271,7 @@ export default function CreativeEngine() {
                   resetSuggestions();
                 }}
               >
-                <SelectTrigger><SelectValue placeholder="Escolher criança…" /></SelectTrigger>
+                <SelectTrigger aria-label="Criança"><SelectValue placeholder="Escolher criança…" /></SelectTrigger>
                 <SelectContent>
                   {children.map((c) => (
                     <SelectItem key={c.id} value={c.id}>{c.name} — {c.school_year}</SelectItem>
@@ -319,7 +319,7 @@ export default function CreativeEngine() {
                 onValueChange={(v) => { setSelectedCurriculumId(v); resetSuggestions(); }}
                 disabled={!selectedChild}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Objetivo">
                   <SelectValue placeholder={selectedChild ? "Escolher objetivo…" : "Seleciona uma criança primeiro"} />
                 </SelectTrigger>
                 <SelectContent className="max-h-72">
