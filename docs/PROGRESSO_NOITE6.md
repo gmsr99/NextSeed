@@ -28,3 +28,6 @@ O Elton pediu "Continua a noite 6". Esta continuação corre no mesmo histórico
 | Parte 2 | R-07 feito; P-04 spec; B-05 verificado; B-13 não feito (sem chave do Resend; lista para o Gil no SYNC); P-05 parado (Q-25) |
 
 Falta, por ordem: matriz verde → merge T-33 → confirmar CSP em nexseed.pt (0 avisos e um PDF) → merge M5 → capturas "depois" e plano real na conta de demonstração (P-54) → bateria 3× → `docs/RELATORIO_SEMANA_2026-12-13.md` e `docs/RELATORIO_NOITE6_2026-12-12.md` → RESOLVIDO (T-33, P-51 a P-54, R-07) → `npm run db:snapshot` e `db:types`.
+
+## Fecho (14 dez)
+Tudo publicado: T-33 e CSP obrigatória (`12635b4c0c`), M5, R-07 e spec do P-04 (`3360b33ef8`), fix do P-54, testes sem depender da data e relatórios (merge "P-54 lição seguinte; relatórios"). CI noturno verde; em nexseed.pt, 75 testes a passar e 0 falhas. Relatórios: `docs/RELATORIO_NOITE6_2026-12-12.md` e `docs/RELATORIO_SEMANA_2026-12-13.md`. Para a próxima sessão: `npm run db:snapshot` e `db:types`; P-04 (spec pronta); T-34 até 31 jan; T-35.

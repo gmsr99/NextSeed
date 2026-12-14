@@ -8,6 +8,8 @@ test.skip(!hasCredentials, "sem credenciais da conta de demonstração");
 for (const viewport of [{ width: 900, height: 900 }, { width: 1280, height: 900 }, { width: 390, height: 844 }]) {
   test(`T-17 · Mostrar à criança cabe em ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
+    // numa semana com plano guardado na conta de demonstração (como o P-44)
+    await page.clock.setFixedTime(new Date("2026-12-09T10:00:00"));
     await login(page);
     await page.goto("/semana-da-crianca");
     await page.waitForLoadState("networkidle");

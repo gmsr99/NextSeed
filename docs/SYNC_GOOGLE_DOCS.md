@@ -164,7 +164,7 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 202
 |---|---|---|---|---|---|
 | 2026-12-12 | `04a81dd54c` | Notas do Elton: detalhe da atividade no Planeador, "Para quem" no Rumo, OCEPE no pré-escolar, manuais pelo tema da semana | P-51 a P-54 (docs/specs/) | feat | `Elton, 11 dez 2026, no chat, "noite 6"` |
 | 2026-12-12 | (ver `git log`: "docs(sync): M5") | SYNC do M5 | P-51 a P-54 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
-| 2026-12-12 | (ver `git log`: "Merge: notas do Elton (M5)") | Merge do M5 | P-51 a P-54 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-14 | `3360b33ef8` | Merge do M5 (com o R-07 e a spec do P-04) | P-51 a P-54, R-07, P-04 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
 
 ### Noite 6 · M4 · T-33 Testes em situações diferentes
 
@@ -178,14 +178,13 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 202
 | Data | Commit | Descrição | Spec | Tipo | Aprovado por |
 |---|---|---|---|---|---|
 | 2026-12-12 | (ver `git log`: "test(T-33)") | T-33: matriz de testes (7 projetos de browser e ecrã, famílias fictícias, datas, falhas de rede, axe e teclado, PDFs e fotos no browser), CI rápido e noturno | T-33 (docs/TESTES_MATRIZ.md) | test | `Elton, 11 dez 2026, no chat, "noite 6"` |
-| 2026-12-13 | (ver `git log`: "Merge: T-33") | Merge do T-33 | T-33 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-14 | `12635b4c0c` | Merge do T-33 (com a CSP obrigatória) | T-33 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
 
 ### Noite 6 · Parte 2 · R-07, P-04, B-05, B-13
 
 Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 2026, no chat, "noite 6"`. Data de aprovação `2026-12-11`.
 
 - **Backlog (Doc), linha R-07, coluna Estado:** o texto da coluna Estado da linha R-07 do `BACKLOG.md`.
-- **Resolvido (Doc), "E7 · Impressão e documentos", linha nova R-07:** o texto da linha R-07 do `RESOLVIDO.md`.
 - **Testes NexSeed (Doc), linha nova V-205:** o texto da linha V-205 do `TESTES.md`.
 - **Backlog (Doc), linha P-04, coluna Estado, acrescentar no fim:** `Spec pronta a 13 dez (noite 6): docs/specs/P-04_minutos_inverno_verao.md (migração 060 prevista).`
 - **Backlog (Doc), linha B-05, coluna Estado, acrescentar no fim:** `13 dez (noite 6): --verificar no Mac do Elton: .env.backup fora do git ✓; faltam SUPABASE_DB_URL, BACKUP_DIR, BACKUP_PASSPHRASE, pg_dump, pg_restore e gpg (o backup é do Gil; não foi feito).`
@@ -198,6 +197,12 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 11 dez 202
 |---|---|---|---|---|---|
 | 2026-12-13 | `59c8250c2f` | R-07: relatório e portefólio compactos para imprimir | R-07 (docs/specs/R-07_compacto.md) | feat | `Elton, 11 dez 2026, no chat, "noite 6"` |
 | 2026-12-13 | (ver `git log`: "docs: P-04 spec") | P-04: spec dos minutos por criança e do inverno/verão; B-05 e B-13 verificados | P-04, B-05, B-13 | docs | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-14 | `bf1304ce59` | P-54: "Lição seguinte · <título>" conta como tema (encontrado com um plano real) | P-54 | fix | `Elton, 11 dez 2026, no chat, "noite 6"` |
+| 2026-12-14 | (ver `git log`: "Merge: P-54 lição seguinte; relatórios") | Merge do fix do P-54, relatórios da noite 6 e da semana | P-54, M6 | merge | `Elton, 11 dez 2026, no chat, "noite 6"` |
+
+- **Backlog (Doc), linhas P-51, P-52, P-53, P-54 e R-07, coluna Estado, acrescentar no fim:** `Publicado a 14 dez, ver Resolvido.`
+- **Resolvido (Doc):** linhas novas P-51, P-53, P-54 (E2), P-52 (E3), R-07 (E7) e T-33 (Qualidade técnica): o texto das linhas do `RESOLVIDO.md`.
+- **Testes NexSeed (Doc):** o teste do compacto para imprimir é o **V-205** (o V-203 é dos documentos da escola, de outra sessão).
 
 ## Aplicado
 

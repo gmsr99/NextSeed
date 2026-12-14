@@ -68,7 +68,9 @@ export function assignManualTopics(
   });
   for (const [key, idxs] of groups) {
     const [child, gc] = key.split("|");
-    const topics = (progressByChild[child]?.[gc] ?? []).map(parseManualLine).filter((t): t is ManualTopic => !!t && !t.nextLesson && !!t.topic);
+    // "Lição seguinte · <título>" são as lições previstas pela ordem do índice:
+    // contam como tema. Só a "Lição seguinte" sem título não tem tema.
+    const topics = (progressByChild[child]?.[gc] ?? []).map(parseManualLine).filter((t): t is ManualTopic => !!t && !!t.topic);
     if (!topics.length) continue;
     const ordered = [...idxs].sort((a, b) => slots[a].day_of_week - slots[b].day_of_week || slots[a].sort_order - slots[b].sort_order);
     ordered.forEach((idx, k) => out.set(idx, topics[Math.min(k, topics.length - 1)]));
