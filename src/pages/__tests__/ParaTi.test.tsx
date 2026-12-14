@@ -37,7 +37,12 @@ beforeEach(() => {
 
 describe("Para ti", () => {
   it("mostra a palavra da semana, os percursos e 'Quando é demais'", () => {
+    // Data fixa: a palavra da semana muda com a data e pode ser um rascunho,
+    // o que mudava a contagem das etiquetas abaixo.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-07T10:00:00Z"));
     renderAt("/para-ti");
+    vi.useRealTimers();
     expect(screen.getByText("A palavra desta semana")).toBeInTheDocument();
     expect(screen.getByText("Cuidar de ti")).toBeInTheDocument();
     expect(screen.getByText("Os dois papéis")).toBeInTheDocument();
