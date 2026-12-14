@@ -39,6 +39,14 @@ describe("tema de cada bloco, pela ordem do índice", () => {
     expect(t.has(0)).toBe(false);
     expect(t.get(1)?.topic).toBe("Números até 100");
   });
+
+  it("'Lição seguinte · <título>' (índice sem páginas) conta como tema, pela ordem", () => {
+    const t = assignManualTopics([slot("c1", "world", 1), slot("c1", "world", 3)], {
+      c1: { estudo_do_meio: ["[manual «Meio 2»] Lição seguinte · As plantas da horta", "[manual «Meio 2»] Lição seguinte · O ciclo da água"] },
+    });
+    expect(t.get(0)).toMatchObject({ topic: "As plantas da horta", nextLesson: true, pages: null });
+    expect(t.get(1)?.topic).toBe("O ciclo da água");
+  });
 });
 
 describe("confirmar o tema depois da resposta", () => {
