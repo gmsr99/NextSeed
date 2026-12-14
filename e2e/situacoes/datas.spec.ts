@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { createFamily, expectNoCrash, loginAs, waitForPage, LOCAL, type TestFamily } from "./familias";
+import { createFamily, expectNoCrash, goTo, loginAs, waitForPage, LOCAL, type TestFamily } from "./familias";
 
 // T-33 · Datas com o relógio controlado (page.clock): mudança de hora,
 // passagem de ano, semana de 28 dez a 3 jan, fim de período escolar e 2028
@@ -35,7 +35,7 @@ for (const [nome, iso] of DATES) {
     await loginAs(page, f);
     for (const p of ["/", "/weekly-planner", "/roteiro-anual"]) {
       // com o relógio parado, a rede pode nunca "acalmar": espera pela página
-      await page.goto(p, { waitUntil: "domcontentloaded" });
+      await goTo(page, p, "domcontentloaded");
       await waitForPage(page);
       await page.waitForTimeout(1500);
       await expectNoCrash(page);
