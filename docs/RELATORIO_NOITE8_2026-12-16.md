@@ -162,6 +162,6 @@ Os commits dos dois ramos estão no SYNC (entrada "Noite 8"), com Spec P-17 e T-
 
 ## Resultado do CI e dos e2e do T-34
 
-- **CI do ramo: verde em `761a09c`** (testes com typecheck, lint, build e db:test; segurança com o `audit-gate`; e2e-equipa, 32 e2e contra o Supabase local).
+- **CI do ramo: verde em `761a09c`** (testes com typecheck, lint, build e db:test; segurança com o `audit-gate`; e2e-equipa contra o Supabase local).
 - **e2e completo contra a produção, com o react-router 7** (conta de demonstração): 76 passaram, 60 ignorados e 2 falharam. As duas falhas foram no mesmo passo: o interruptor "Financinhas para a família" ficou a gravar mais de 5 s. Sozinhos, os dois testes passaram (7 de 7, com `espacos`).
 - **Um percalço da sessão:** a primeira corrida completa foi interrompida a meio do teste "só Financinhas", e a conta de demonstração ficou nesse estado. Por isso, o teste do convite falhou duas vezes. Os testes dos espaços repuseram a conta, e o convite passou. **A conta de demonstração ficou como estava:** só NexSeed, com a Financinhas da família desligada.
