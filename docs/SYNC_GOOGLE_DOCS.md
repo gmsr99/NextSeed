@@ -21,6 +21,33 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### Noite 8 (15–16 dez) · P-17 Horas do plano e T-34 Versões maiores (nos ramos, sem merge)
+
+Sessão `ee4633df-8ac1-4a43-ad98-fd1980015f9b`. Trabalho aprovado por: `Elton, 15 dez 2026, no chat, "noite 8" (sem merge, sem migrações nem edge functions até ao OK)`. Os merges esperam pelo OK do Elton no chat; a coluna "Aprovado por" dos merges fica para essa altura. Não há migração (a 061 continua livre).
+
+- **Backlog (Doc), linha P-17 (missão "Plano à medida de cada criança"), coluna Estado, substituir "Depende de P-04" por:** `Feito no ramo feat/p-17-horas-do-plano, à espera do OK para merge (noite 8, 16 dez), sem migração: no modo "horas", as horas seguem a idade e o tempo de cada criança; em "A nossa semana", "Horas fixas (opcional)" põe uma atividade a uma hora, nos dias escolhidos. A metodologia fica de fora (precisa do P-15). Spec docs/specs/P-17.md; relatório docs/RELATORIO_NOITE8_2026-12-16.md. V-210 a V-213`
+- **Backlog (Doc), linha T-34 (missão "Qualidade técnica e telemóvel"), coluna Estado, substituir "Por fazer (antes de 31 jan 2027)" por:** `Feito no ramo chore/t-34-versoes-maiores, à espera do OK para merge (noite 8, 16 dez): vitest 4, vite 7 e react-router 7, um commit de cada; os 4 alertas saíram da allowlist e o npm audit --audit-level=high passa sem exceções. Nada muda para as famílias. Relatório docs/RELATORIO_NOITE8_2026-12-16.md. V-214`
+- **Backlog (Doc), "Última atualização":** `16 de dezembro de 2026 (noite 8: P-17 e T-34 nos ramos, à espera do OK)`.
+- **Testes NexSeed (Doc), linhas novas V-210, V-211, V-212, V-213 (P-17) e V-214 (T-34):** o texto das linhas do `TESTES.md`. Nota no topo dessas linhas: `Só depois do merge de cada ramo (antes disso não aparecem em nexseed.pt).`
+- **Doc 04 (RGPD):** não muda. As horas fixas são da família (guardadas em `family_week_routines.days`, que já está no registo de tratamentos, no export e no apagamento) e não vão ao Gemini. Nada novo sobre as crianças.
+
+#### Sheet de proveniência (ramo feat/p-17-horas-do-plano, ainda sem merge)
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-16 | `069cce7c18` | Spec do P-17: o que o P-27 e o P-04 já resolvem e a versão mais pequena | P-17 (docs/specs/P-17.md) | docs | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | `52ea1b34ce` | Horas pela idade e hora fixa: regras (planHours) e 19 testes | P-17 | feat | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | `003aad9f10` | Horas fixas em "A nossa semana", horas no Planeador e nos PDF, e2e para o CI, capturas | P-17 | feat | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | `47e3387ea4` | e2e do P-04: o campo "De" do verão pelo nome exato (CI verde) | P-17 | test | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | (ver `git log`: "docs: noite 8") | Relatório da noite 8, backlog, testes, SYNC | P-17, T-34 | docs | `Elton, 15 dez 2026, no chat, "noite 8"` |
+
+#### Sheet de proveniência (ramo chore/t-34-versoes-maiores, ainda sem merge)
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-16 | `77e05b61d6` | vitest 4 (sai o tinypool vulnerável); tipos do Node explícitos | T-34 | chore | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | `cafbe7dc1c` | vite 7 (PWA, plugin do React e lovable-tagger compatíveis) | T-34 | chore | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | `3e85cd448e` | react-router: future flags da v7 (guia de migração) | T-34 | chore | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | `761a09cb2b` | react-router 7 (pacote react-router) e allowlist do audit vazia | T-34 | chore | `Elton, 15 dez 2026, no chat, "noite 8"` |
+
 ### R-19 (13 dez) · Documentos para a escola
 
 - **Doc NexSeed | Backlog**, missão "Portefólio e entrega às escolas": acrescentar no topo da tabela a linha:
