@@ -225,6 +225,7 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Trabalho aprovado por: `Elton, 1
 | 2026-12-14 | `40bcd7f8cc` | Ficha da criança e "A nossa semana" (com a app a funcionar sem a 060) | P-04 | feat | `Elton, 14 dez 2026, no chat, "noite 7"` |
 | 2026-12-14 | `69b99a582b` | e2e do P-04 contra o Supabase local do CI | P-04 | test | `Elton, 14 dez 2026, no chat, "noite 7"` |
 | 2026-12-15 | `870dfbc63d` | Verão em "A nossa semana" cabe no telemóvel; capturas | P-04 | fix | `Elton, 14 dez 2026, no chat, "noite 7"` |
+| 2026-12-15 | `f56ab1e1ff` | e2e do P-04: o resumo do verão aparece em dois sítios (CI verde) | P-04 | test | `Elton, 14 dez 2026, no chat, "noite 7"` |
 | 2026-12-15 | (ver `git log`: "docs: noite 7") | Relatório da noite 7, backlog, testes, SYNC | P-04 | docs | `Elton, 14 dez 2026, no chat, "noite 7"` |
 
 ## Aplicado

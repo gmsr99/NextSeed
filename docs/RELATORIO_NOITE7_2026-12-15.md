@@ -30,7 +30,7 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Ramo `feat/p-04-tempo-por-crianc
   | 4 a 8 jan 2027 | 2 atividades por dia, "cerca de 15 min" | as 3 de sempre e 1 "se houver tempo", "cerca de 12 min" |
 
   O pedido à IA levou "~15 min" e "~12 min" e nenhum nome. Nada ficou guardado (confirmei na base de dados). Há capturas em `docs/ux/noite7/`.
-- **No CI**, com uma base de dados de teste que já tem a 060: o teste novo `e2e/local/tempo.spec.ts` grava os 30 min e o verão pela interface, recarrega e confirma que ficaram. Depois gera julho e janeiro e conta as atividades. Resultado: ver "Testes" mais abaixo.
+- **No CI**, com uma base de dados de teste que já tem a 060: o teste novo `e2e/local/tempo.spec.ts` grava os 30 min e o verão pela interface, recarrega e confirma que ficaram. Depois gera julho e janeiro e conta as atividades. **Passou** (CI verde em `f56ab1e1ff`).
 
 **O que testar (depois do merge e da migração 060, em nexseed.pt, com a tua conta)**
 - **V-206:** Crianças › Editar a criança do 2.º ano › "Quanto tempo de estudo por dia?" › "Cerca de 30 min" › Guardar. Ao abrir outra vez, aparece "Cerca de 30 min".
@@ -108,7 +108,7 @@ Basta escreveres no chat, por exemplo: "OK merge do P-04" e "OK aplicar a 060".
   - Regressão "sem escolha = igual": 36 referências gravadas com o gerador de antes do P-04 (commit `877173b20d`, antes de mexer no código). Cobrem o plano sem IA, o pedido à IA e os blocos, em 3 famílias e 4 semanas. Continuam iguais.
   - Novos (29 testes): 30 min → no máximo 2 por dia; 3 h → 5; 2 h → 4; o irmão sem escolha fica igual; 1 h = sem escolha; fronteiras do verão (14 jun fora e 15 jun dentro; 15 set dentro e 16 set fora); dia curto + verão; 6 formatos de summer inválidos ignorados; o pedido à IA com os minutos certos por criança e sem nomes; julho com menos blocos do que janeiro.
 - **Base de dados, como no CI:** a lista de migrações desde a 043, a 060, a reversão (duas vezes), a confirmação de que a reversão tirou as colunas e a 060 outra vez (duas vezes): **todos os testes passam**, incluindo o 200. Só com a 060, falha o 190, pela razão da secção b.
-- **CI do ramo:** RESULTADO_CI
+- **CI do ramo: verde em `f56ab1e1ff`** (testes, segurança e e2e-equipa). No e2e-equipa passaram 31, entre eles os 3 do P-04 com a base de teste que já tem a 060: gravar os 30 min e o verão pela interface e relê-los; julho com C1 = 2 e C2 = 2; janeiro com C1 = 2 e C2 = 3 + 1 "se houver tempo"; o pedido com "~15 min" e "~12 min" e sem nomes. A primeira volta falhou num pormenor do próprio teste (o resumo do verão aparece em dois sítios da página), já depois de a gravação ter passado; foi corrigido em `f56ab1e1ff`.
 - **Browser:** ver o Resumo. O que não ficou visto no browser contra a produção: a gravação verdadeira das colunas (só existe depois da 060). Está coberta pelo e2e local do CI e pelo teste 200.
 
 ## f) Texto do PR
