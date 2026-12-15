@@ -255,6 +255,22 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Trabalho aprovado por: `Elton, 1
 | 2026-12-15 | `f56ab1e1ff` | e2e do P-04: o resumo do verão aparece em dois sítios (CI verde) | P-04 | test | `Elton, 14 dez 2026, no chat, "noite 7"` |
 | 2026-12-15 | (ver `git log`: "docs: noite 7") | Relatório da noite 7, backlog, testes, SYNC | P-04 | docs | `Elton, 14 dez 2026, no chat, "noite 7"` |
 
+### Noite 7b (15 dez) · P-04 publicado e 060 aplicada
+
+Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 15 dez 2026, 00:59, no chat ("Tens o meu ok")`.
+
+- **Backlog (Doc), linha P-04, coluna Estado, substituir "Feito no ramo feat/p-04-tempo-por-crianca, à espera do OK para merge e para a 060 (noite 7, 15 dez)" por:** `Publicado (merge do PR #2, 15 dez) e 060 aplicada a 15 dez (noite 7 e 7b)`.
+- **Backlog (Doc), "Última atualização":** `15 de dezembro de 2026 (noite 7b: P-04 publicado, 060 aplicada)`.
+- **Testes NexSeed (Doc), V-206 e V-207, nota:** `15 dez: passaram com a conta de demonstração (C1/C2) em nexseed.pt; falta o Elton confirmar na conta dele.` Tirar das linhas V-206 a V-209 a nota "Só depois do merge e da migração 060".
+
+#### Sheet de proveniência
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-15 | `7605b6bd8e` | Merge: P-04 tempo de estudo por criança e verão com menos tempo (PR #2) | P-04 (docs/specs/P-04_minutos_inverno_verao.md) | merge | `Elton, 15 dez 2026, 00:59, no chat ("Tens o meu ok")` |
+| 2026-12-15 | (sem commit) | Migração 060 aplicada na produção às 01:15, a partir do main, depois do ensaio em begin…rollback | P-04 | migração | `Elton, 15 dez 2026, 00:59, no chat ("Tens o meu ok")` |
+| 2026-12-15 | `dbabc45` | Snapshot do esquema e tipos depois da 060 (ramo chore/snapshot-060, sem merge) | P-04 | chore | `Elton, 15 dez 2026, 00:59, no chat ("Tens o meu ok")`; merge à espera do OK |
+| 2026-12-15 | (ver `git log`: "docs: noite 7b") | Relatório 7b, backlog, estado atual, SYNC | P-04 | docs | `Elton, 15 dez 2026, 00:59, no chat ("Tens o meu ok")` |
+
 ## Aplicado
 
 - **11 dez, aplicado pelo Claude com os conectores Google (Backlog, Testes NexSeed, Missões do Gil e 31 linhas no Sheet, de 2acd1a0 a e3836cd):** a entrada "Noite 5" abaixo. Ficam em "Por aplicar" as entradas do doc 04 e da Política (incluindo a da noite 5).

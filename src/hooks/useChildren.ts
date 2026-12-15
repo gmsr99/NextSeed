@@ -4,11 +4,11 @@ import { removePhotos } from "@/lib/photoStorage";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Child } from "@/lib/types";
 
-type NewChild = Omit<Child, "id" | "created_at" | "updated_at">;
+type NewChild = Omit<Child, "id" | "created_at" | "updated_at" | "daily_minutes">;
 type UpdateChild = Partial<Omit<Child, "id" | "created_at" | "updated_at" | "family_id">> & { id: string };
 
 /** P-04: o tempo de estudo (children.daily_minutes) chega com a migração 060. */
-type WithMinutes<T> = T & { daily_minutes?: number | null };
+type WithMinutes<T> = T & { daily_minutes?: number | null | undefined };
 const MINUTES_LATER = "O tempo de estudo por dia fica disponível depois de uma atualização da base de dados. O resto ficou guardado.";
 const missingMinutes = (e: { message?: string } | null) => !!e && /daily_minutes/.test(e.message ?? "");
 

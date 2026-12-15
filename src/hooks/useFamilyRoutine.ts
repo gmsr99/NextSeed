@@ -3,6 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
+import type { Json } from "@/lib/database.types";
 import { normalizeRoutine, serializeRoutine, type WeekRoutine } from "@/lib/familyRoutine";
 
 type Result = { available: boolean; routine: WeekRoutine | null; summerAvailable: boolean };
@@ -54,7 +55,7 @@ export function useFamilyRoutine() {
       const { days, outing } = serializeRoutine(r);
       const row = { family_id: family!.id, days, outing, updated_at: new Date().toISOString() };
       const { error } = await supabase.from("family_week_routines").upsert(
-        { ...row, schedule_mode: r.hours ? "horas" : "blocos", summer: r.summer ?? null },
+        { ...row, schedule_mode: r.hours ? "horas" : "blocos", summer: (r.summer ?? null) as Json | null },
         { onConflict: "family_id" },
       );
       if (!error) return;
