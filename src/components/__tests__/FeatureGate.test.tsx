@@ -1,7 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-const RR_FUTURE = { v7_startTransition: true, v7_relativeSplatPath: true };
+import { MemoryRouter } from "react-router";
 vi.mock("@/lib/supabase", () => ({ supabase: {} })); // no CI não há variáveis VITE_
 import { resolveEntitlements } from "@/hooks/useEntitlements";
 
@@ -20,7 +19,7 @@ vi.mock("@/hooks/useEntitlements", async (orig) => {
 import FeatureGate from "../billing/FeatureGate";
 import FamiliaBadge from "../billing/FamiliaBadge";
 
-const renderIt = (ui: React.ReactNode) => render(<MemoryRouter future={RR_FUTURE}>{ui}</MemoryRouter>);
+const renderIt = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe("FeatureGate e etiqueta Família com a faturação ligada (só no teste)", () => {
   beforeEach(() => { state.billingEnabled = true; state.plan = "comunidade"; });

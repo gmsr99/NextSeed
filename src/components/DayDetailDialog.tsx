@@ -4,7 +4,7 @@
 // Carrega as descrições só quando a janela abre, pelos ids de hoje.
 import { planLabelForChild } from "@/lib/childDisciplines";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";

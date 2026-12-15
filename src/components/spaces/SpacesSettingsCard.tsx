@@ -1,7 +1,7 @@
 // I-45: Definições › "O que uso na app". Cada adulto escolhe os seus espaços;
 // qualquer adulto liga ou desliga a Financinhas para a família.
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { LayoutGrid } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";

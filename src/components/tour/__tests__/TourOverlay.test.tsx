@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-const RR_FUTURE = { v7_startTransition: true, v7_relativeSplatPath: true };
+import { MemoryRouter } from "react-router";
 import { TourProvider, useTour } from "@/contexts/TourContext";
 import TourOverlay from "../TourOverlay";
 import { getSeenTours, markTourSeen } from "@/lib/tours";
@@ -50,7 +49,7 @@ function StartButton() {
 /** Página fictícia com as âncoras do tour do Diário. */
 function Harness({ at = "/settings" }: { at?: string }) {
   return (
-    <MemoryRouter initialEntries={[at]} future={RR_FUTURE}>
+    <MemoryRouter initialEntries={[at]}>
       <TourProvider>
         <StartButton />
         <div data-tour="diario-form">form</div>

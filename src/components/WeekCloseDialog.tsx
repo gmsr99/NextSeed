@@ -6,7 +6,7 @@
 // A nota é à parte: texto livre, só para o adulto, guardada no Diário. Nunca
 // vai para o plano nem para a IA.
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, RotateCcw, StickyNote } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";

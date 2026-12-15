@@ -1,7 +1,7 @@
 // I-47 · Moderação do Fórum: só a equipa (team_admins). A RLS e as funções da
 // 049 garantem o mesmo no servidor. Inclui o interruptor que abre o Fórum às famílias.
 import { useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router";
 import { ArrowLeft, Check, EyeOff, Loader2 } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";

@@ -1,5 +1,5 @@
 // I-45: seletor de espaço (só para quem usa as duas). Lembra o último espaço.
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router";
 import InfoTip from "@/components/InfoTip";
 import { useSpaces } from "@/contexts/SpacesContext";
 import { useCurrentShell } from "@/contexts/shell";

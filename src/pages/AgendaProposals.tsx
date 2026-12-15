@@ -1,5 +1,5 @@
 // "As nossas propostas": o estado de cada evento que este utilizador propôs (I-03a).
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ArrowLeft, Loader2, Pencil, Plus, XCircle } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";

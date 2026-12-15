@@ -1,6 +1,6 @@
 // I-55 · Menu do perfil: Crianças, Metodologias, Extracurriculares,
 // Definições, Ajuda e, para a equipa, as páginas da equipa. Sair no fim.
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { ChevronDown, HeartHandshake, LogOut, Shield } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { Sprout } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 import HelpLink from "@/components/HelpLink";
 import { helpSlugFor } from "@/lib/helpRoutes";
 import { useSpaces } from "@/contexts/SpacesContext";

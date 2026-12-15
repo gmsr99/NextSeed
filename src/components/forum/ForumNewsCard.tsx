@@ -1,7 +1,7 @@
 // I-47 fase B · Linha discreta no Início: "N conversas com respostas novas no
 // Fórum". Só aparece com o Fórum aberto ou para a equipa (forum_unread_count
 // devolve 0 caso contrário) e só quando há novidades.
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ArrowRight, MessagesSquare } from "lucide-react";
 import { useForumUnreadCount } from "@/hooks/useForum";
 import { forumNewsText } from "@/lib/forum";

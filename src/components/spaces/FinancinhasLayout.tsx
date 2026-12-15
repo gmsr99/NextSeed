@@ -3,7 +3,7 @@
 // Financinhas e o que é comum (crianças, ajuda, definições). Fica fora do
 // núcleo (src/lib/financinhas), que não sabe em que app vive (D-030).
 import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router";
 import { ChevronDown, HelpCircle, LogOut, Menu, MessageSquareText, Settings, ShieldCheck, Users } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import InfoTip from "@/components/InfoTip";

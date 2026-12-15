@@ -2,7 +2,7 @@
 // src/lib/billing/plans.ts) e os preços (lidos do Stripe por billing-prices).
 // Com a faturação desligada, só a equipa abre esta página.
 import { useState } from "react";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Loader2 } from "lucide-react";
 import AppLayout from "@/components/AppLayout";

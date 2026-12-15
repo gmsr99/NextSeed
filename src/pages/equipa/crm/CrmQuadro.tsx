@@ -2,7 +2,7 @@
 // ecrã. Se o critério falhar, a carta fica e aparece a mensagem da BD, com o
 // atalho para resolver (ex.: "Criar código").
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import CrmLayout from "@/components/crm/CrmLayout";
 import { useCrmMutations, useCrmOpps, type CrmOpp } from "@/hooks/useCrm";

@@ -2,7 +2,7 @@
 // separador único). Disciplinas, conteúdos e estados da criança escolhida.
 import { isPreschool } from "@/lib/childDisciplines";
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { useOpenContent } from "./openContent";
 import { Loader2, BookOpen, ChevronDown, ChevronRight, CheckCircle2, Circle, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";

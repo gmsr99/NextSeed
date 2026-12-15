@@ -3,7 +3,7 @@
 // Nunca esconde dados já guardados nem a exportação: usar só à volta de
 // ações novas (gerar, criar), não de registos.
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useEntitlements } from "@/hooks/useEntitlements";
 import { FEATURE_LABEL, type Feature } from "@/lib/billing/plans";
 

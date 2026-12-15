@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { planItemCount } from "@/lib/planItems";
 import FirstPlanInvites from "@/components/onboarding/FirstPlanInvites";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router";
 import { GeminiError } from "@/lib/geminiCall";
 import ConversionCard from "@/components/billing/ConversionCard";
 import IdeasForWeekLink from "@/components/nav/IdeasForWeekLink";

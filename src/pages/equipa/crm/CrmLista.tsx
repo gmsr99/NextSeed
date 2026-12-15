@@ -1,7 +1,7 @@
 // I-56 · Lista: pesquisa sem acentos, filtros, 50 por página, exportação CSV
 // (organizações e oportunidades; as pessoas não entram) e nova organização.
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import CrmLayout from "@/components/crm/CrmLayout";
 import { useCrmMutations, useCrmOpps, useCrmOrgs } from "@/hooks/useCrm";

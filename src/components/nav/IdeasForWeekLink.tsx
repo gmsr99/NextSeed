@@ -1,6 +1,6 @@
 // I-55 · "Ideias para a semana" dentro da Semana: Projetos, Ideias rápidas e
 // Missões do Mundo deixam o menu e passam a estar aqui, onde se usam.
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Lightbulb } from "lucide-react";
 import InfoTip from "@/components/InfoTip";
 import { useNavV2 } from "@/hooks/useNavV2";

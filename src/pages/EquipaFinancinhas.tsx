@@ -2,7 +2,7 @@
 // usam. Só team_admins (a RLS e a função das métricas também o garantem).
 // Só agregados e respostas sem família, nome nem email.
 import { useMemo, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { pt } from "date-fns/locale";

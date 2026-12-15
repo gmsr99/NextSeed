@@ -2,7 +2,7 @@
 // O ano letivo semana a semana, calculado a partir do currículo. A família vê o ano inteiro de uma vez e o plano semanal segue
 // este rumo, sem lhe perguntar o que quer ensinar (doc 10, INS-14).
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Map as MapIcon, CheckCircle2, Circle, Clock, CalendarDays, Sparkles, BookMarked, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";

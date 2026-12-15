@@ -2,8 +2,7 @@
 // (sem Supabase nem layout).
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
-const RR_FUTURE = { v7_startTransition: true, v7_relativeSplatPath: true };
+import { MemoryRouter, Route, Routes } from "react-router";
 import type { ReactNode } from "react";
 
 const state = { isAdmin: true, lidas: new Set<string>() };
@@ -19,7 +18,7 @@ import ParaTi from "../ParaTi";
 
 function renderAt(path: string) {
   return render(
-    <MemoryRouter initialEntries={[path]} future={RR_FUTURE}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/para-ti" element={<ParaTi />} />
         <Route path="/para-ti/:percurso" element={<ParaTi />} />
