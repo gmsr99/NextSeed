@@ -3,9 +3,9 @@
 
 O que falta fazer está em `BACKLOG.md`. Este ficheiro descreve o que **existe**.
 
-## Noite 7 (14–15 dez) · P-04, por publicar
-- **Ramo `feat/p-04-tempo-por-crianca` (PR aberto, sem merge):** tempo de estudo por criança (`children.daily_minutes`: 30, 60, 120, 180 ou nada) e verão com menos tempo (`family_week_routines.summer`). Regras em `src/lib/essentialPlan.ts` (`childTimeLimits`, `applyChildTime`, `activityMinutes`, `blocksPerDay`) e `src/lib/familyRoutine.ts` (`normalizeSummer`, `summerFactor`); o gerador com e sem IA aplica-as; sem escolha e sem verão, o plano e o pedido à IA ficam iguais (referências em `src/lib/__tests__/__snapshots__/p04/`). Migração **060** testada (`supabase/tests/200_tempo_por_crianca.test.sql`, reversão em `supabase/rollback/`), **não aplicada na produção**: espera pelo OK do Elton. Sem a 060, os campos novos ficam escondidos e a app funciona como antes.
-- `scripts/db-test/prod_schema.sql` e `src/lib/database.types.ts` atualizados da produção a 14 dez (depois da 057 a 059).
+## Noite 7 (14–15 dez) · P-04, publicado; 060 aplicada a 15 dez, 01:15
+- **Publicado (merge `7605b6b`, PR #2, 15 dez; migração 060 aplicada na produção a 15 dez, 01:15, depois do ensaio em begin…rollback):** tempo de estudo por criança (`children.daily_minutes`: 30, 60, 120, 180 ou nada) e verão com menos tempo (`family_week_routines.summer`). Regras em `src/lib/essentialPlan.ts` (`childTimeLimits`, `applyChildTime`, `activityMinutes`, `blocksPerDay`) e `src/lib/familyRoutine.ts` (`normalizeSummer`, `summerFactor`); o gerador com e sem IA aplica-as; sem escolha e sem verão, o plano e o pedido à IA ficam iguais (referências em `src/lib/__tests__/__snapshots__/p04/`). Migração **060** testada (`supabase/tests/200_tempo_por_crianca.test.sql`, reversão em `supabase/rollback/`) e aplicada; políticas de `children` e `family_week_routines` iguais às de antes. V-206 e V-207 passaram em nexseed.pt com a conta de demonstração (C1 reposta em "Não escolher").
+- `scripts/db-test/prod_schema.sql` e `src/lib/database.types.ts` atualizados da produção a 15 dez, depois da 060 (ramo `chore/snapshot-060`, à espera do OK para merge).
 
 ## Documentos para a escola (R-19, 14 dez; só a equipa)
 - Página `/documentos-escola`: ficha da criança (localStorage), rascunho do relatório do período e do projeto educativo a partir dos registos (`src/lib/schoolDocs/`), PDFs em `src/components/pdf/schoolDocs/` (Lora/Nunito, verde da app). Sem IA nem tabelas novas (fase b por decidir). Lições do 1.º relatório real na spec `docs/specs/R-19_documentos_escola.md`.

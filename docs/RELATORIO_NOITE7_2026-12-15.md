@@ -130,3 +130,11 @@ Título: `P-04: tempo de estudo por criança e verão com menos tempo`
 ## g) Proveniência
 
 Os commits do ramo estão no SYNC (entrada "Noite 7"), com Spec P-04. O "Aprovado por" do merge fica para quando deres o OK.
+
+## 7b · 060 aplicada
+
+- **Hora:** 15 dez 2026, 01:15, a partir do `main` (`7605b6b`, merge do PR #2, CI verde, nexseed.pt já com o P-04).
+- **Ensaio** (begin…rollback): dentro da transação, 2 colunas e o check; depois, 0 colunas. Correu bem.
+- **Verificação (só leitura):** `children.daily_minutes` com o check (30, 60, 120, 180), `family_week_routines.summer`, RLS ligada e políticas iguais às de antes; 0 linhas preenchidas. Snapshot e tipos no ramo `chore/snapshot-060` (só mudam estas colunas e o check).
+- **V-206 passou:** C1 em "Cerca de 30 min", guardado e relido; C2 em "Não escolher". No fim, C1 reposta em "Não escolher".
+- **V-207 passou** (semana de 14 a 18 dez, a que o Planeador abriu; nada guardado): C1 com 2 atividades por dia, cerca de 15 min, nenhuma "se houver tempo"; C2 com o plano de sempre (3 por dia, 1 "se houver tempo", cerca de 12 min); o pedido à IA com "~15" e "~12" min e sem nomes.
