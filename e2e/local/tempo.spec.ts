@@ -73,7 +73,7 @@ test("P-04: C1 com 30 min e o verão ligado (gravam na base de dados)", async ({
   await expect(semana.getByLabel("a", { exact: true })).toHaveValue(/-09-15$/);
   await semana.getByRole("button", { name: "Guardar" }).click();
   await expect(semana).toBeHidden();
-  await expect(page.getByText(/no verão \(15 jun a 15 set\), menos um terço/)).toBeVisible();
+  await expect(page.getByText(/no verão \(15 jun a 15 set\), menos um terço/).first()).toBeVisible();
 
   // Depois de recarregar, as escolhas continuam lá
   await page.goto("/children", { waitUntil: "domcontentloaded" });
