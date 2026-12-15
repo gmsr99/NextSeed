@@ -1,7 +1,7 @@
 // I-13 → I-47: "Direitos e deveres" passou a guia dentro do espaço "Lei e escola"
 // do Fórum (src/components/forum/DireitosGuia.tsx). Este endereço continua a
 // funcionar para quem o guardou.
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 
 export default function Direitos() {
   return <Navigate to="/forum?espaco=lei-e-escola&guia=1" replace />;

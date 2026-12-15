@@ -2,7 +2,7 @@
 // Com a faturação desligada (hoje), não aparece. Sempre com "Agora não" e
 // sem esconder nada do que a família já registou.
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEntitlements } from "@/hooks/useEntitlements";

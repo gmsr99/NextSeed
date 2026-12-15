@@ -4,7 +4,7 @@
 // marcos, atividades fora de casa), a família reescreve, escolhe as fotos e
 // descarrega o PDF. A ficha e os rascunhos ficam neste navegador.
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { AlertTriangle, FileDown, FileText, Image as ImageIcon, Loader2, RotateCcw, School, Star } from "lucide-react";

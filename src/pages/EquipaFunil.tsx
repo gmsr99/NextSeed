@@ -1,7 +1,7 @@
 // I-58 · /equipa/funil: da conta criada ao plano Família, só com agregados
 // (funnel_metrics, migração 056). Só a equipa.
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import AppLayout from "@/components/AppLayout";

@@ -2,7 +2,7 @@
 // ligação, ativar/desativar e ver quantas famílias entraram e ativaram
 // (1.º plano). Só números (origin_code_stats, migração 057). Só a equipa.
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, Loader2 } from "lucide-react";
 import AppLayout from "@/components/AppLayout";

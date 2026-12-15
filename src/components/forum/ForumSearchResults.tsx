@@ -1,6 +1,6 @@
 // I-47 fase B · Resultados da pesquisa no Fórum (título, espaço e o excerto
 // com as palavras encontradas), com paginação.
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";

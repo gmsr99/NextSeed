@@ -1,7 +1,7 @@
 // Triagem da Agenda (I-03a): só para a equipa (team_admins). A RLS e o trigger da 041
 // garantem o mesmo no servidor; esta página só arruma o trabalho. Meta: ≤ 10 min por semana.
 import { useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router";
 import { ArrowLeft, Check, Loader2, X } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";

@@ -5,7 +5,7 @@
 // percentagens. As caixas usam o mesmo "feito" que o adulto marca no Início
 // (weekly_plan_items.completed_at): não se guarda nada de novo.
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { format, getISODay } from "date-fns";
 import {

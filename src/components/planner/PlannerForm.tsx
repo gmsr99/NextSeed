@@ -7,7 +7,7 @@ import type { WeekCatechism } from "@/lib/tradicao/catechism";
 import { OUTING_LABELS, routineOutings, routineSummary, type OutingPart, type WeekRoutine } from "@/lib/familyRoutine";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CalendarDays, Sparkles, Loader2, ChevronLeft, ChevronRight, BookOpen, ChevronDown, ChevronUp, Target } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";

@@ -7,7 +7,7 @@
 // I-54: as famílias só veem o conteúdo "revisto"; a equipa vê o "rascunho", com a etiqueta.
 // Sem pontos, streaks, emblemas, notificações nem lembretes (spec §4).
 import { useEffect } from "react";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Circle, HeartHandshake, LifeBuoy, Phone, Sprout, Wrench } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";

@@ -2,7 +2,7 @@
 // (as substituídas riscadas), códigos de origem com famílias registadas e
 // ativadas (só números), Não contactar (definitivo) e apagar pessoa (RGPD).
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import CrmLayout from "@/components/crm/CrmLayout";
 import QuickLog from "@/components/crm/QuickLog";

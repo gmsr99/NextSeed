@@ -9,7 +9,7 @@ import { MonthView } from '@/components/calendar/MonthView';
 import { DayPanel } from '@/components/calendar/DayPanel';
 import { useCalendarEvents } from '@/hooks/useCalendarEvents';
 import { useCalendarData } from '@/hooks/useCalendarData';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLinkedEventStatus } from '@/hooks/useCommunityEvents';
 import AgendaNearby from '@/components/agenda/AgendaNearby';

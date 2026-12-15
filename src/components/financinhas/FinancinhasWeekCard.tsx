@@ -2,7 +2,7 @@
 // perfil, o dia da semanada e a aula por dar, com o prompt para copiar. Não gera
 // aulas aqui: isso faz-se na página Financinhas, onde o adulto revê tudo.
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Check, Copy } from "lucide-react";
 import { FinancinhasIcon } from "@/components/spaces/FinancinhasMark";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

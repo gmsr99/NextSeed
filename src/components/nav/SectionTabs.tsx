@@ -1,6 +1,6 @@
 // I-55 · Separadores de um grupo (Registo, Ideias para a semana, Comunidade):
 // as páginas de sempre, agora lado a lado, sem passar pelo menu.
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import { useForumAccess } from "@/hooks/useForum";
 import { sectionFor, tabActive } from "@/lib/navV2";

@@ -1,7 +1,7 @@
 // I-04 (noite 3) · /equipa/retencao: contas grátis sem atividade há 9 meses,
 // em MODO DE ENSAIO. Só a equipa. Sem nomes nem emails; nada é enviado nem
 // apagado (app_config.retention_enabled = false; validar com o jurista, Q-23).
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { pt } from "date-fns/locale";
