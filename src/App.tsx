@@ -325,7 +325,8 @@ const App = () => (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <BrowserRouter>
+        {/* T-34: comportamento do react-router 7 (guia de migração da v6) */}
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <AuthProvider>
             <SpacesProvider>
             <TourProvider>
