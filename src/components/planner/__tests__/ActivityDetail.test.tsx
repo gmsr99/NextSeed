@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 vi.mock("@/lib/supabase", () => ({ supabase: {} }));
-vi.mock("react-router-dom", () => ({ useNavigate: () => () => {} }));
+vi.mock("react-router", () => ({ useNavigate: () => () => {} }));
 import { PlanPreview } from "../PlanPreview";
 import { manualLinesFor } from "../ActivityDetailDialog";
 import type { Child } from "@/lib/types";

@@ -59,7 +59,7 @@ Por decidir com o Gil: `includeSubDomains` no HSTS (só se todos os subdomínios
 7. Sessões: hoje sem limite de tempo; para a equipa, considerar 12 h de inatividade.
 
 ## Dependências
-`npm audit fix` aplicou só patches e minors; `zod` saiu (não era usado). Ficam 4 alertas, com exceção até 31 jan 2027 em `scripts/audit-allowlist.json`: um do react-router (afeta só o browser de quem abre o endereço) e três de ferramentas que só correm nos testes e no servidor local (vitest, vite). Resolvem-se com versões maiores: **T-34**.
+`npm audit fix` aplicou só patches e minors; `zod` saiu (não era usado). Ficam 4 alertas, com exceção até 31 jan 2027 em `scripts/audit-allowlist.json`: um do react-router (afeta só o browser de quem abre o endereço) e três de ferramentas que só correm nos testes e no servidor local (vitest, vite). Resolvem-se com versões maiores: **T-34**. **Resolvidos a 16 dez 2026 (T-34, ramo `chore/t-34-versoes-maiores`):** react-router 7 (pacote `react-router`, sai o `react-router-dom`), vitest 4 (sai o tinypool) e vite 7; a allowlist ficou vazia e o `npm audit --audit-level=high` passa sem exceções.
 
 ## Plano de resposta a uma violação de dados
 Quando alguém da equipa suspeita que dados de famílias saíram de onde deviam (conta da equipa usada por outra pessoa, chave exposta, erro de RLS, email enviado à família errada):

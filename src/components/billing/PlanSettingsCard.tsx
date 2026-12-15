@@ -1,7 +1,7 @@
 // I-04 · Definições › "Plano e pagamento". Com a faturação desligada, só a
 // equipa vê o cartão (para testar em modo teste do Stripe).
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { format, parseISO } from "date-fns";
 import { pt } from "date-fns/locale";
 import { CreditCard, Loader2 } from "lucide-react";

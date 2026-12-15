@@ -4,7 +4,7 @@
 // e os links funcionarem; a criança escolhida vai no endereço e mantém-se ao
 // mudar de vista. Só a vista ativa é montada.
 import { useEffect, useRef } from "react";
-import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { CalendarRange, LayoutList, Lightbulb, Map as MapIcon, Users } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { useChildren } from "@/hooks/useChildren";

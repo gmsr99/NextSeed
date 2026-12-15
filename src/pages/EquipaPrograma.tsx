@@ -2,7 +2,7 @@
 // team_admins (a RLS também o garante). Mostra só o código da família
 // (P-XXXXXX), nunca nome nem email.
 import { useEffect, useMemo, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { pt } from "date-fns/locale";

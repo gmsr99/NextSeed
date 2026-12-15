@@ -13,6 +13,8 @@
 // A coluna outing continua a dizer se há "Ver Mundo" à sexta o dia todo
 // (rotinas antigas sem {m, o} leem-na assim: o histórico mantém-se).
 
+import { normalizeDayPins, type DayPins } from "./planHours";
+
 export type DayMode = "full" | "short" | "free" | "off";
 /** Ver Mundo nesse dia: nenhuma, de manhã, à tarde ou o dia todo. */
 export type OutingPart = "none" | "morning" | "afternoon" | "day";
@@ -28,6 +30,8 @@ export interface WeekRoutine {
   hours?: boolean;
   /** P-04: no verão, menos tempo (family_week_routines.summer, migração 060). Null = desligado. */
   summer?: SummerRule | null;
+  /** P-17: horas fixas de cada dia (segunda a sexta), guardadas em days como {"m", "h"}. Só existe quando há alguma. */
+  pins?: (DayPins | null)[];
 }
 
 /** P-04: entre duas datas do ano (MM-DD, inclusive), os blocos de cada criança descem por este fator. */
@@ -125,17 +129,23 @@ function normalizeRoutineDays(days: unknown, outing: unknown, scheduleMode?: unk
   const validPart = (o: unknown): o is OutingPart => o === "none" || o === "morning" || o === "afternoon" || o === "day";
   const fridayWorld = typeof outing === "boolean" ? outing : false;
   const parsed = Array.isArray(days) && days.length === 5
-    ? days.map((d) => (valid(d) ? { m: d, o: null as OutingPart | null }
+    ? days.map((d) => (valid(d) ? { m: d, o: null as OutingPart | null, h: null as DayPins | null }
         : d && typeof d === "object" && valid((d as { m?: unknown }).m)
-          ? { m: (d as { m: DayMode }).m, o: validPart((d as { o?: unknown }).o) ? (d as { o: OutingPart }).o : null }
+          ? {
+              m: (d as { m: DayMode }).m,
+              o: validPart((d as { o?: unknown }).o) ? (d as { o: OutingPart }).o : null,
+              h: normalizeDayPins((d as { h?: unknown }).h),
+            }
           : null))
     : null;
   if (!parsed || parsed.some((x) => x === null)) {
     return { days: [...DEFAULT_ROUTINE.days], outing: fridayWorld, outings: ["none", "none", "none", "none", fridayWorld ? "day" : "none"], hours: scheduleMode === "horas" };
   }
-  const list = parsed as { m: DayMode; o: OutingPart | null }[];
+  const list = parsed as { m: DayMode; o: OutingPart | null; h: DayPins | null }[];
   const outings = list.map((x, i) => (x.o ?? (i === 4 && fridayWorld ? "day" : "none")));
-  return { days: list.map((x) => x.m), outing: outings[4] === "day", outings, hours: scheduleMode === "horas" };
+  const base: WeekRoutine = { days: list.map((x) => x.m), outing: outings[4] === "day", outings, hours: scheduleMode === "horas" };
+  // P-17: só aparece quando a família pôs alguma hora fixa (as rotinas de antes ficam iguais)
+  return list.some((x) => x.h) ? { ...base, pins: list.map((x) => x.h) } : base;
 }
 
 /** As saídas de cada dia (preenche a partir de outing, para rotinas antigas). */
@@ -146,12 +156,23 @@ export function routineOutings(r: WeekRoutine | null | undefined): OutingPart[] 
 }
 
 /** Para guardar: dias com saída ficam {m, o}; os outros, só o modo. */
-export function serializeRoutine(r: WeekRoutine): { days: (DayMode | { m: DayMode; o: OutingPart })[]; outing: boolean } {
+export function serializeRoutine(r: WeekRoutine): { days: (DayMode | { m: DayMode; o?: OutingPart; h?: DayPins })[]; outing: boolean } {
   const o = routineOutings(r);
   return {
-    days: r.days.map((m, i) => (o[i] !== "none" ? { m, o: o[i] } : m)),
+    days: r.days.map((m, i) => {
+      // P-17: horas fixas em "h" (num dia sem estudo não ficam)
+      const h = m === "off" ? null : normalizeDayPins(r.pins?.[i]);
+      if (o[i] === "none" && !h) return m;
+      return { m, ...(o[i] !== "none" ? { o: o[i] } : {}), ...(h ? { h } : {}) };
+    }),
     outing: o[4] === "day",
   };
+}
+
+/** P-17: as horas fixas de um dia (1 = segunda … 5 = sexta); null = nenhuma. */
+export function dayPins(r: WeekRoutine | null | undefined, day: number): DayPins | null {
+  if (!r?.pins || r.days[day - 1] === "off") return null;
+  return normalizeDayPins(r.pins[day - 1]);
 }
 
 /** P-27: o horário mostra horas? Por omissão (sem configuração), não. */

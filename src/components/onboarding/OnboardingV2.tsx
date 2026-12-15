@@ -3,7 +3,7 @@
 // logo a seguir. O resto (metodologia, manuais, extracurriculares, nome da
 // família) fica para depois, com valores por omissão.
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

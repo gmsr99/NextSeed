@@ -2,7 +2,7 @@
 // as respostas por ordem de chegada (lista simples, sem respostas dentro de
 // respostas) e a caixa para responder.
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Bell, BellOff, CheckCircle2, EyeOff, Flag, Heart, Loader2, Pencil, Pin, Quote, Trash2, X } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { Alert, AlertDescription } from "@/components/ui/alert";

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 vi.mock("@/lib/supabase", () => ({ supabase: {} })); // no CI não há variáveis VITE_
 import { resolveEntitlements } from "@/hooks/useEntitlements";
 

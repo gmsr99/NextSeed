@@ -5,7 +5,7 @@ import { SpacesProvider, useSpaces } from "@/contexts/SpacesContext";
 import { entrySpace, isTeamRoute, redirectFor } from "@/lib/spaces";
 import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { FeedbackProvider } from "@/contexts/FeedbackContext";
 import { TourProvider } from "@/contexts/TourContext";

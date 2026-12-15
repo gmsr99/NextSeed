@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link } from "react-router";
 import AppLayout from "@/components/AppLayout";
 import FamilyTraditionCard from "@/components/FamilyTraditionCard";
 import SundayReminderCard from "@/components/SundayReminderCard";

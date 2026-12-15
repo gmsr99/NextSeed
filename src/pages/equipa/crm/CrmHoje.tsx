@@ -1,7 +1,7 @@
 // I-56 · Hoje: tarefas de hoje e atrasadas, oportunidades sem próxima ação,
 // pausas que voltam esta semana e parcerias a arrefecer.
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import CrmLayout from "@/components/crm/CrmLayout";
 import QuickLog from "@/components/crm/QuickLog";

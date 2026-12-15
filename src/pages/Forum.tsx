@@ -2,7 +2,7 @@
 // Três níveis, nunca mais: lista → conversa → responder.
 // Quem vê: a equipa sempre; as famílias quando a equipa abrir o Fórum (forum_config).
 import { useMemo, useState, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router";
 import { BookOpen, ChevronDown, ChevronUp, Loader2, MessagesSquare, Plus, Shield, UserRound } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavV2 } from "@/hooks/useNavV2";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router";
 import AppLayout from "@/components/AppLayout";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";

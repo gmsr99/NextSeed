@@ -2,7 +2,7 @@
 // Fica pendente até a equipa o publicar. Com ?editar=<id>, edita a própria proposta
 // (o servidor volta a pô-la em triagem). Sem imagens nem anexos.
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";

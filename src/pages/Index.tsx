@@ -4,7 +4,7 @@
 // plano (a próxima semana). Missões ficam na página delas (D-DASH-3).
 import { planLabelForChild } from "@/lib/childDisciplines";
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { format, differenceInYears, parseISO, addDays } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { motion, AnimatePresence } from 'framer-motion';

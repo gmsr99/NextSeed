@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Download, AlertTriangle } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
