@@ -13,6 +13,10 @@ import { useToast } from "@/hooks/use-toast";
 import InfoTip from "@/components/InfoTip";
 import { useFamilyRoutine } from "@/hooks/useFamilyRoutine";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  PIN_LABELS, PINNABLE_DISCIPLINES, closePins, hasPins, pinRows, removePin, setPin, validPinHour, type PinDiscipline,
+} from "@/lib/planHours";
 import {
   DAY_MODE_LABELS, DEFAULT_ROUTINE, DEFAULT_SUMMER, OUTING_LABELS, SUMMER_FACTOR_LABELS, routineOutings, routineSummary,
   type DayMode, type OutingPart, type SummerRule, type WeekRoutine,
@@ -35,10 +39,15 @@ export default function FamilyRoutineCard() {
 
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<WeekRoutine>(current);
+  // P-17: a hora fixa que se está a acrescentar
+  const [pinDisc, setPinDisc] = useState<PinDiscipline>("math");
+  const [pinHour, setPinHour] = useState("10:00");
+  const [pinDays, setPinDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const noStudy = draft.days.every((d) => d === "off");
 
   const openDialog = () => {
-    setDraft({ days: [...current.days], outing: current.outing, outings: routineOutings(current), hours: current.hours === true, summer: current.summer ?? null });
+    setDraft({ days: [...current.days], outing: current.outing, outings: routineOutings(current), hours: current.hours === true, summer: current.summer ?? null, ...(current.pins ? { pins: [...current.pins] } : {}) });
+    setPinDays([1, 2, 3, 4, 5].filter((d) => current.days[d - 1] !== "off"));
     setOpen(true);
   };
   const setDay = (i: number, mode: DayMode) =>
@@ -56,6 +65,17 @@ export default function FamilyRoutineCard() {
   const draftOutings = routineOutings(draft);
   const setSummer = (patch: Partial<SummerRule> | null) =>
     setDraft((d) => ({ ...d, summer: patch === null ? null : { ...(d.summer ?? DEFAULT_SUMMER), ...patch } }));
+
+  const addPin = () => setDraft((d) => ({ ...d, pins: setPin(d.pins, pinDisc, pinHour, pinDays.filter((x) => d.days[x - 1] !== "off")) }));
+  const dropPin = (disc: PinDiscipline, hour: string) =>
+    setDraft((d) => {
+      const pins = removePin(d.pins, disc, hour);
+      if (hasPins(pins)) return { ...d, pins };
+      const { pins: _p, ...rest } = d;
+      return rest;
+    });
+  const rows = pinRows(draft.pins);
+  const close = closePins(draft.pins);
 
   const onSave = async () => {
     try {
@@ -153,6 +173,75 @@ export default function FamilyRoutineCard() {
                     : "Sem horas: o horário mostra a ordem dos blocos e quanto tempo dura cada atividade, pela idade. As horas ficam convosco."}
                 </p>
               </div>
+            </div>
+
+
+            {/* P-17: horas fixas (opcional), para os dois modos */}
+            <div className="space-y-2 rounded-md border border-border/60 p-3" data-testid="horas-fixas">
+              <div>
+                <Label>Horas fixas (opcional)</Label>
+                <InfoTip label="Horas fixas">
+                  Uma atividade que fazem sempre à mesma hora, por exemplo, Matemática às 10:00. Vale para todas as crianças,
+                  nos dias escolhidos. As outras atividades arrumam-se à volta. O que o plano tem não muda.
+                </InfoTip>
+                <p className="text-xs text-muted-foreground">
+                  {draft.hours
+                    ? "As outras horas são sugeridas pela idade e pelo tempo de cada criança."
+                    : "Só estas atividades mostram a hora; as outras continuam sem horas."}
+                </p>
+              </div>
+              {rows.length > 0 && (
+                <ul className="space-y-1">
+                  {rows.map((r) => (
+                    <li key={`${r.discipline}-${r.hour}`} className="flex items-center justify-between gap-2 text-sm">
+                      <span className="min-w-0">
+                        {PIN_LABELS[r.discipline]} às {r.hour}
+                        <span className="text-xs text-muted-foreground"> · {r.days.length === 5 ? "todos os dias" : r.days.map((x) => DAYS[x - 1].toLowerCase()).join(", ")}</span>
+                      </span>
+                      <Button variant="ghost" size="sm" onClick={() => dropPin(r.discipline, r.hour)}
+                        aria-label={`Tirar ${PIN_LABELS[r.discipline]} às ${r.hour}`}>Tirar</Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <Select value={pinDisc} onValueChange={(v) => setPinDisc(v as PinDiscipline)}>
+                  <SelectTrigger aria-label="Atividade com hora fixa" className="h-9 min-w-0 flex-1 sm:max-w-[12rem]"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {PINNABLE_DISCIPLINES.map((d) => (
+                      <SelectItem key={d} value={d}>{PIN_LABELS[d]}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input
+                  type="time" step={300} aria-label="Hora da atividade" className="h-9 w-[7.5rem]"
+                  value={pinHour} onChange={(e) => setPinHour(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-wrap gap-x-3 gap-y-1">
+                {DAYS.map((day, i) => (
+                  <label key={day} className="flex items-center gap-1.5 text-xs">
+                    <Checkbox
+                      checked={pinDays.includes(i + 1)} disabled={draft.days[i] === "off"}
+                      onCheckedChange={(v) => setPinDays((p) => (v ? [...p, i + 1] : p.filter((x) => x !== i + 1)))}
+                    />
+                    {day}
+                  </label>
+                ))}
+              </div>
+              <Button variant="outline" size="sm" onClick={addPin}
+                disabled={!validPinHour(pinHour) || !pinDays.some((x) => draft.days[x - 1] !== "off")}>
+                Pôr esta hora
+              </Button>
+              {!validPinHour(pinHour) && pinHour && (
+                <p className="text-xs text-muted-foreground">Escolham uma hora entre as 07:00 e as 21:59.</p>
+              )}
+              {close.length > 0 && (
+                <p className="text-xs text-muted-foreground" aria-live="polite">
+                  {close.map((c) => `${DAYS[c.day - 1]}: ${PIN_LABELS[c.a]} e ${PIN_LABELS[c.b]} ficam muito perto`).join("; ")}.
+                  {" "}A que vem depois passa para logo a seguir à outra.
+                </p>
+              )}
             </div>
 
             {summerAvailable && (

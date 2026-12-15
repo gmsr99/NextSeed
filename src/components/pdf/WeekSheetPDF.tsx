@@ -4,11 +4,13 @@
 import { planLabelForChild } from "@/lib/childDisciplines";
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import type { GeneratedPlanItem } from "@/lib/planGenerator";
-import { DISCIPLINE_LABELS, DAY_LABELS, collectMaterials, formatWeekRange } from "@/lib/planGenerator";
+import { DISCIPLINE_LABELS, DAY_LABELS, collectMaterials, formatWeekRange, getFixedScheduleBlocks } from "@/lib/planGenerator";
 import type { Child } from "@/lib/types";
 import { splitPortfolio, weekPortfolioList } from "@/lib/portfolioHints";
 import { splitMode } from "@/lib/familyWeek";
 import { slotText, childDailyMinutes } from "@/lib/essentialPlan";
+import { childDayHours, timeLabel } from "@/lib/planHours";
+import type { WeekRoutine } from "@/lib/familyRoutine";
 
 const GREEN = "#2D4A2D";
 const S = StyleSheet.create({
@@ -33,14 +35,18 @@ const MODE_SHORT = { juntos: "juntos", adulto: "com o adulto", sozinho: "sozinho
 interface Props {
   /** P-27: mostrar horas (por omissão, a duração) */
   hours?: boolean;
+  /** P-17: a semana da família (horas fixas e horas pela idade) */
+  routine?: WeekRoutine | null;
   children: Child[];
   planItems: GeneratedPlanItem[];
   weekStart: Date;
   familyName: string;
 }
 
-export default function WeekSheetPDF({ children, planItems, weekStart, familyName, hours = false }: Props) {
+export default function WeekSheetPDF({ children, planItems, weekStart, familyName, hours = false, routine = null }: Props) {
   const items = planItems.filter((i) => !i.is_fixed);
+  // P-17: as horas calculam-se com os blocos fixos do dia, como no Planeador
+  const withFixed = [...items, ...getFixedScheduleBlocks(children, routine)];
   const materials = collectMaterials(planItems);
   const withHints = children.filter((c) => weekPortfolioList(planItems, c.id).length > 0);
 
@@ -57,18 +63,27 @@ export default function WeekSheetPDF({ children, planItems, weekStart, familyNam
             <Text style={S.dayTitle}>{DAY_LABELS[day - 1]}</Text>
             <View style={S.cols}>
               {children.map((child) => {
-                const list = items
-                  .filter((i) => i.child_id === child.id && i.day_of_week === day)
-                  .sort((a, b) => a.time_slot.localeCompare(b.time_slot));
+                const dayHours = childDayHours(child, day, withFixed, routine, hours);
+                const list = dayHours
+                  ? dayHours.order.filter((i) => !i.is_fixed)
+                  : items
+                    .filter((i) => i.child_id === child.id && i.day_of_week === day)
+                    .sort((a, b) => a.time_slot.localeCompare(b.time_slot));
                 return (
                   <View key={child.id} style={S.col}>
                     {children.length > 1 && <Text style={S.child}>{child.name}</Text>}
                     {list.map((i, k) => {
+                      const sheetTime = (it: GeneratedPlanItem, h: Parameters<typeof timeLabel>[0]) => {
+                        if (hours) return h ? h.start : it.time_slot.split("-")[0];
+                        const dur = slotText(it, child.school_year, false, childDailyMinutes(child));
+                        const txt = timeLabel(h, false, dur);
+                        return txt ? `(${txt})` : "";
+                      };
                       const { mode } = splitMode(splitPortfolio(i.description).text);
                       const hint = splitPortfolio(i.description).hint;
                       return (
                         <Text key={k} style={S.line}>
-                          <Text style={S.time}>{hours ? i.time_slot.split("-")[0] : slotText(i, child.school_year, false, childDailyMinutes(child)) ? `(${slotText(i, child.school_year, false, childDailyMinutes(child))})` : ""} </Text>
+                          <Text style={S.time}>{sheetTime(i, dayHours?.hours.get(i))} </Text>
                           <Text style={S.bold}>{planLabelForChild(i.discipline, child, DISCIPLINE_LABELS)}: </Text>
                           {i.title}
                           {mode ? ` (${MODE_SHORT[mode]})` : ""}

@@ -2,6 +2,7 @@ import React from "react";
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import type { GeneratedPlanItem } from "@/lib/planGenerator";
 import { showsHours, type WeekRoutine } from "@/lib/familyRoutine";
+import { childDayHours, timeLabel } from "@/lib/planHours";
 import { durationLabel, childDailyMinutes } from "@/lib/essentialPlan";
 import {
   DISCIPLINE_COLORS,
@@ -203,7 +204,16 @@ export default function SchedulePDF({ children, planItems, weekStart, familyName
   const fixedBlocks = getFixedScheduleBlocks(children, routine).map((b) =>
     liturgyOn && b.title === "Ritual de Chegada" ? { ...b, title: "Orações e liturgia" } : b,
   );
-  const allItems = [...planItems, ...fixedBlocks];
+  // P-17: a grelha fica a de sempre; as atividades com hora fixa levam "(às 10:00)" no título
+  const pinnedTitle = new Map<GeneratedPlanItem, string>();
+  for (const child of children) {
+    for (const day of [1, 2, 3, 4, 5]) {
+      childDayHours(child, day, [...planItems, ...fixedBlocks], routine, false)?.hours.forEach((h, it) => {
+        if (h.pinned) pinnedTitle.set(it, `${it.title} (${timeLabel(h, false, "")})`);
+      });
+    }
+  }
+  const allItems = [...planItems.map((i) => (pinnedTitle.has(i) ? { ...i, title: pinnedTitle.get(i)! } : i)), ...fixedBlocks];
 
   const hasPrimaryChild = children.some(
     (c) => !c.school_year.toLowerCase().startsWith("pré"),

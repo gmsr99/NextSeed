@@ -3,7 +3,8 @@ import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import { slotText, childDailyMinutes } from "@/lib/essentialPlan";
 import { showsHours } from "@/lib/familyRoutine";
 import type { GeneratedPlanItem } from "@/lib/planGenerator";
-import { DISCIPLINE_LABELS, DISCIPLINE_COLORS, DAY_LABELS, collectMaterials, formatWeekRange } from "@/lib/planGenerator";
+import { DISCIPLINE_LABELS, DISCIPLINE_COLORS, DAY_LABELS, collectMaterials, formatWeekRange, getFixedScheduleBlocks } from "@/lib/planGenerator";
+import { childDayHours, timeLabel } from "@/lib/planHours";
 import type { Child } from "@/lib/types";
 import { splitPortfolio, weekPortfolioList } from "@/lib/portfolioHints";
 import { GC_DISCIPLINE_LABELS } from "@/lib/gcConstants";
@@ -71,6 +72,7 @@ interface Props {
 }
 
 export default function ActivityGuidePDF({ children, planItems, weekStart, familyName, weekFocus = {}, weekTheme, routine = null, liturgy = null, catechism = null, manualWeek = {} }: Props) {
+  const fixedBlocks = getFixedScheduleBlocks(children, routine);
   const withFocus = children.filter((c) => weekFocus[c.id]);
   const withManuals = children.filter((c) => (manualWeek[c.id] ?? []).length > 0);
   const allMaterials = collectMaterials(planItems);
@@ -203,7 +205,11 @@ export default function ActivityGuidePDF({ children, planItems, weekStart, famil
               <Text style={S.dayTitle}>{DAY_LABELS[day - 1]}</Text>
 
               {children.map((child) => {
-                const items = dayItems.filter((i) => i.child_id === child.id);
+                // P-17: horas pela idade (modo horas) e horas fixas, com os blocos fixos do dia
+                const dayHours = childDayHours(child, day, [...planItems.filter((i) => !i.is_fixed), ...fixedBlocks], routine);
+                const items = dayHours
+                  ? dayHours.order.filter((i) => !i.is_fixed && i.discipline !== "reading")
+                  : dayItems.filter((i) => i.child_id === child.id);
                 if (items.length === 0) return null;
                 return (
                   <View key={child.id}>
@@ -218,7 +224,7 @@ export default function ActivityGuidePDF({ children, planItems, weekStart, famil
                           <Text style={S.activityTitle}>
                             {planLabelForChild(item.discipline, child, DISCIPLINE_LABELS)} · {item.title}
                           </Text>
-                          <Text style={S.activitySlot}>{slotText(item, child.school_year, showsHours(routine), childDailyMinutes(child))}</Text>
+                          <Text style={S.activitySlot}>{timeLabel(dayHours?.hours.get(item), showsHours(routine), slotText(item, child.school_year, showsHours(routine), childDailyMinutes(child)))}</Text>
                           <Text style={S.activityDesc}>{splitPortfolio(item.description).text}</Text>
                           {splitPortfolio(item.description).hint ? (
                             <Text style={S.portfolioHint}>Para o portefólio: {splitPortfolio(item.description).hint}</Text>
