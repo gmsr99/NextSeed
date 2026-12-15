@@ -15,6 +15,8 @@ export interface ChildForm {
   interests: string[];
   learningPreferences: string;
   learningPace: string;
+  /** P-04: "" = sem escolha; "30", "60", "120", "180". Undefined = não gravar (antes da migração 060). */
+  dailyMinutes?: string;
 }
 
 /** O que se grava ao editar: no espaço Financinhas, só os campos visíveis. */
@@ -33,7 +35,14 @@ export function childUpdate(form: ChildForm, shell: Space) {
     interests: form.interests,
     learning_preferences: form.learningPreferences || null,
     learning_pace: form.learningPace || null,
+    ...(form.dailyMinutes !== undefined ? { daily_minutes: dailyMinutesValue(form.dailyMinutes) } : {}),
   };
+}
+
+/** P-04: o valor a gravar em children.daily_minutes ("" ou outro = sem escolha). */
+export function dailyMinutesValue(v: string | undefined): 30 | 60 | 120 | 180 | null {
+  const n = Number(v);
+  return n === 30 || n === 60 || n === 120 || n === 180 ? n : null;
 }
 
 /** Anos escolares da lista (os do CHECK de children.school_year), mais o valor antigo da criança, se for outro. */

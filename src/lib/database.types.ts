@@ -165,6 +165,7 @@ export type Database = {
           free_features: string[]
           id: boolean
           retention_enabled: boolean
+          team_mfa_required: boolean
           updated_at: string
         }
         ComputedFields: never
@@ -174,6 +175,7 @@ export type Database = {
           free_features?: string[]
           id?: boolean
           retention_enabled?: boolean
+          team_mfa_required?: boolean
           updated_at?: string
         }
         Update: {
@@ -182,6 +184,7 @@ export type Database = {
           free_features?: string[]
           id?: boolean
           retention_enabled?: boolean
+          team_mfa_required?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -678,6 +681,415 @@ export type Database = {
           },
         ]
       }
+      crm_activities: {
+        Row: {
+          automatica: boolean
+          autor: string | null
+          autor_nome: string | null
+          criada_em: string
+          id: string
+          nota: string | null
+          ocorreu_em: string
+          oportunidade_id: string | null
+          organizacao_id: string | null
+          pessoa_id: string | null
+          resultado: string | null
+          substitui: string | null
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          automatica?: boolean
+          autor?: string | null
+          autor_nome?: string | null
+          criada_em?: string
+          id?: string
+          nota?: string | null
+          ocorreu_em?: string
+          oportunidade_id?: string | null
+          organizacao_id?: string | null
+          pessoa_id?: string | null
+          resultado?: string | null
+          substitui?: string | null
+          tipo: string
+        }
+        Update: {
+          automatica?: boolean
+          autor?: string | null
+          autor_nome?: string | null
+          criada_em?: string
+          id?: string
+          nota?: string | null
+          ocorreu_em?: string
+          oportunidade_id?: string | null
+          organizacao_id?: string | null
+          pessoa_id?: string | null
+          resultado?: string | null
+          substitui?: string | null
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_activities_oportunidade_id_fkey"
+            columns: ["oportunidade_id"]
+            isOneToOne: false
+            referencedRelation: "crm_opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_activities_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "crm_organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_activities_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "crm_people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_activities_substitui_fkey"
+            columns: ["substitui"]
+            isOneToOne: false
+            referencedRelation: "crm_activities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_digest_runs: {
+        Row: {
+          enviado_em: string
+          semana: string
+        }
+        ComputedFields: never
+        Insert: {
+          enviado_em?: string
+          semana: string
+        }
+        Update: {
+          enviado_em?: string
+          semana?: string
+        }
+        Relationships: []
+      }
+      crm_lists: {
+        Row: {
+          ativo: boolean
+          chave: string
+          dias: number | null
+          id: string
+          lista: string
+          ordem: number
+          rotulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          chave: string
+          dias?: number | null
+          id?: string
+          lista: string
+          ordem?: number
+          rotulo: string
+        }
+        Update: {
+          ativo?: boolean
+          chave?: string
+          dias?: number | null
+          id?: string
+          lista?: string
+          ordem?: number
+          rotulo?: string
+        }
+        Relationships: []
+      }
+      crm_opportunities: {
+        Row: {
+          atualizado_em: string
+          combinado: string | null
+          criado_em: string
+          fase: string
+          id: string
+          inicio_em: string | null
+          motivo: string | null
+          organizacao_id: string
+          origin_code_id: string | null
+          proxima_acao: string | null
+          proxima_acao_em: string | null
+          reativada: boolean
+          reativar_em: string | null
+          responsavel: string | null
+          teve_ativa: boolean
+          tipo: string
+          voltar_em: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          combinado?: string | null
+          criado_em?: string
+          fase?: string
+          id?: string
+          inicio_em?: string | null
+          motivo?: string | null
+          organizacao_id: string
+          origin_code_id?: string | null
+          proxima_acao?: string | null
+          proxima_acao_em?: string | null
+          reativada?: boolean
+          reativar_em?: string | null
+          responsavel?: string | null
+          teve_ativa?: boolean
+          tipo?: string
+          voltar_em?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          combinado?: string | null
+          criado_em?: string
+          fase?: string
+          id?: string
+          inicio_em?: string | null
+          motivo?: string | null
+          organizacao_id?: string
+          origin_code_id?: string | null
+          proxima_acao?: string | null
+          proxima_acao_em?: string | null
+          reativada?: boolean
+          reativar_em?: string | null
+          responsavel?: string | null
+          teve_ativa?: boolean
+          tipo?: string
+          voltar_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_opportunities_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "crm_organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_opportunities_origin_code_id_fkey"
+            columns: ["origin_code_id"]
+            isOneToOne: false
+            referencedRelation: "referral_codes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_organizations: {
+        Row: {
+          alcance: number | null
+          alcance_data: string | null
+          atualizado_em: string
+          canal: string | null
+          criado_em: string
+          encaixe: number | null
+          estado: string
+          id: string
+          importado_em: string | null
+          importado_lote: string | null
+          importado_por: string | null
+          ligacao: string | null
+          marca_financeira: boolean
+          nao_contactar_em: string | null
+          nome: string
+          notas: string | null
+          origem: string | null
+          pais: string | null
+          prioridade: string | null
+          produto: string | null
+          publico: string[]
+          responsavel: string | null
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          alcance?: number | null
+          alcance_data?: string | null
+          atualizado_em?: string
+          canal?: string | null
+          criado_em?: string
+          encaixe?: number | null
+          estado?: string
+          id?: string
+          importado_em?: string | null
+          importado_lote?: string | null
+          importado_por?: string | null
+          ligacao?: string | null
+          marca_financeira?: boolean
+          nao_contactar_em?: string | null
+          nome: string
+          notas?: string | null
+          origem?: string | null
+          pais?: string | null
+          prioridade?: string | null
+          produto?: string | null
+          publico?: string[]
+          responsavel?: string | null
+          tipo: string
+        }
+        Update: {
+          alcance?: number | null
+          alcance_data?: string | null
+          atualizado_em?: string
+          canal?: string | null
+          criado_em?: string
+          encaixe?: number | null
+          estado?: string
+          id?: string
+          importado_em?: string | null
+          importado_lote?: string | null
+          importado_por?: string | null
+          ligacao?: string | null
+          marca_financeira?: boolean
+          nao_contactar_em?: string | null
+          nome?: string
+          notas?: string | null
+          origem?: string | null
+          pais?: string | null
+          prioridade?: string | null
+          produto?: string | null
+          publico?: string[]
+          responsavel?: string | null
+          tipo?: string
+        }
+        Relationships: []
+      }
+      crm_people: {
+        Row: {
+          base_legal: string
+          consentimento_em: string | null
+          contacto: string | null
+          criado_em: string
+          estado: string
+          id: string
+          nao_contactar_em: string | null
+          nome: string
+          organizacao_id: string | null
+          papel: string | null
+          ultimo_contacto_em: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          base_legal?: string
+          consentimento_em?: string | null
+          contacto?: string | null
+          criado_em?: string
+          estado?: string
+          id?: string
+          nao_contactar_em?: string | null
+          nome: string
+          organizacao_id?: string | null
+          papel?: string | null
+          ultimo_contacto_em?: string | null
+        }
+        Update: {
+          base_legal?: string
+          consentimento_em?: string | null
+          contacto?: string | null
+          criado_em?: string
+          estado?: string
+          id?: string
+          nao_contactar_em?: string | null
+          nome?: string
+          organizacao_id?: string | null
+          papel?: string | null
+          ultimo_contacto_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_people_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "crm_organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_tasks: {
+        Row: {
+          atividade_id: string | null
+          cancelada_em: string | null
+          criada_em: string
+          feita_em: string | null
+          id: string
+          lembrete_em: string | null
+          o_que: string
+          oportunidade_id: string | null
+          organizacao_id: string | null
+          origem: string
+          pessoa_id: string | null
+          prazo: string
+          responsavel: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atividade_id?: string | null
+          cancelada_em?: string | null
+          criada_em?: string
+          feita_em?: string | null
+          id?: string
+          lembrete_em?: string | null
+          o_que: string
+          oportunidade_id?: string | null
+          organizacao_id?: string | null
+          origem?: string
+          pessoa_id?: string | null
+          prazo: string
+          responsavel?: string | null
+        }
+        Update: {
+          atividade_id?: string | null
+          cancelada_em?: string | null
+          criada_em?: string
+          feita_em?: string | null
+          id?: string
+          lembrete_em?: string | null
+          o_que?: string
+          oportunidade_id?: string | null
+          organizacao_id?: string | null
+          origem?: string
+          pessoa_id?: string | null
+          prazo?: string
+          responsavel?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_tasks_atividade_id_fkey"
+            columns: ["atividade_id"]
+            isOneToOne: false
+            referencedRelation: "crm_activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_tasks_oportunidade_id_fkey"
+            columns: ["oportunidade_id"]
+            isOneToOne: false
+            referencedRelation: "crm_opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_tasks_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "crm_organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_tasks_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "crm_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       curriculum_contents: {
         Row: {
           content: string
@@ -882,6 +1294,7 @@ export type Database = {
           name: string
           onboarding_completed_at: string | null
           onboarding_step: number
+          signup_source: string | null
           user_id: string
         }
         ComputedFields: never
@@ -893,6 +1306,7 @@ export type Database = {
           name: string
           onboarding_completed_at?: string | null
           onboarding_step?: number
+          signup_source?: string | null
           user_id: string
         }
         Update: {
@@ -903,6 +1317,7 @@ export type Database = {
           name?: string
           onboarding_completed_at?: string | null
           onboarding_step?: number
+          signup_source?: string | null
           user_id?: string
         }
         Relationships: []
@@ -2803,6 +3218,48 @@ export type Database = {
           },
         ]
       }
+      referral_codes: {
+        Row: {
+          active: boolean
+          channel: string
+          code: string
+          created_at: string
+          created_by: string | null
+          crm_org_id: string | null
+          id: string
+          stripe_promotion_code: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          channel: string
+          code: string
+          created_at?: string
+          created_by?: string | null
+          crm_org_id?: string | null
+          id?: string
+          stripe_promotion_code?: string | null
+        }
+        Update: {
+          active?: boolean
+          channel?: string
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          crm_org_id?: string | null
+          id?: string
+          stripe_promotion_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_codes_crm_org_fk"
+            columns: ["crm_org_id"]
+            isOneToOne: false
+            referencedRelation: "crm_organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reward_redemptions: {
         Row: {
           child_id: string
@@ -3190,6 +3647,40 @@ export type Database = {
           show_child_names: boolean
         }[]
       }
+      crm_add_business_days: { Args: { d: string; n: number }; Returns: string }
+      crm_complete_task: {
+        Args: { p_next?: string; p_next_em?: string; p_task: string }
+        Returns: undefined
+      }
+      crm_delete_person: { Args: { p_id: string }; Returns: undefined }
+      crm_digest_claim: { Args: { p_semana: string }; Returns: boolean }
+      crm_easter: { Args: { y: number }; Returns: string }
+      crm_import_check: { Args: { r: Json }; Returns: string }
+      crm_import_commit: {
+        Args: { linhas: Json; lote: string }
+        Returns: number
+      }
+      crm_import_preview: { Args: { linhas: Json }; Returns: Json }
+      crm_is_holiday: { Args: { d: string }; Returns: boolean }
+      crm_log_activity: {
+        Args: {
+          p_extra?: Json
+          p_nota?: string
+          p_ocorreu_em?: string
+          p_oportunidade: string
+          p_pessoa?: string
+          p_resultado?: string
+          p_substitui?: string
+          p_tipo: string
+        }
+        Returns: Json
+      }
+      crm_norm_link: { Args: { t: string }; Returns: string }
+      crm_norm_nome: { Args: { t: string }; Returns: string }
+      crm_prazo: { Args: { k: string }; Returns: number }
+      crm_refresh_org_state: { Args: { org: string }; Returns: undefined }
+      crm_sync_next_action: { Args: { opp: string }; Returns: undefined }
+      crm_today: { Args: Record<PropertyKey, never>; Returns: string }
       family_plan: { Args: Record<PropertyKey, never>; Returns: string }
       fin_feedback_answers_valid: {
         Args: { a: Json; p_instrument: string }
@@ -3240,6 +3731,14 @@ export type Database = {
       is_team_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_family_id: { Args: Record<PropertyKey, never>; Returns: string }
       my_last_survey_at: { Args: Record<PropertyKey, never>; Returns: string }
+      origin_code_stats: {
+        Args: { desde?: string; ids?: string[] }
+        Returns: {
+          ativacoes: number
+          code_id: string
+          registos: number
+        }[]
+      }
       program_answers_valid: {
         Args: { a: Json; p_round: number }
         Returns: boolean
@@ -3263,6 +3762,7 @@ export type Database = {
       }
       set_financinhas_enabled: { Args: { p_on: boolean }; Returns: boolean }
       set_plan_item_titles: { Args: { p_changes: Json }; Returns: number }
+      team_mfa_ok: { Args: Record<PropertyKey, never>; Returns: boolean }
       trial_days: { Args: Record<PropertyKey, never>; Returns: number }
       trial_max_generations: {
         Args: Record<PropertyKey, never>

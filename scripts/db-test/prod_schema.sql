@@ -1,5 +1,5 @@
 -- Estrutura do esquema public da produção (lqznbdfgyeikeepxgeoo), sem dados.
--- Gerado por scripts/db-test/snapshot.mjs a 2026-12-09. Não editar à mão.
+-- Gerado por scripts/db-test/snapshot.mjs a 2026-12-14. Não editar à mão.
 
 set check_function_bodies = off;
 
@@ -89,7 +89,8 @@ create table if not exists public.app_config (
   free_features text[] not null,
   updated_at timestamp with time zone not null,
   calendar_sync_open boolean not null,
-  retention_enabled boolean not null
+  retention_enabled boolean not null,
+  team_mfa_required boolean not null
 );
 
 create table if not exists public.billing_customers (
@@ -220,6 +221,113 @@ create table if not exists public.community_events (
   updated_at timestamp with time zone not null
 );
 
+create table if not exists public.crm_activities (
+  id uuid not null,
+  oportunidade_id uuid,
+  organizacao_id uuid,
+  pessoa_id uuid,
+  tipo text not null,
+  ocorreu_em timestamp with time zone not null,
+  resultado text,
+  nota text,
+  automatica boolean not null,
+  autor uuid,
+  autor_nome text,
+  substitui uuid,
+  criada_em timestamp with time zone not null
+);
+
+create table if not exists public.crm_digest_runs (
+  semana date not null,
+  enviado_em timestamp with time zone not null
+);
+
+create table if not exists public.crm_lists (
+  id uuid not null,
+  lista text not null,
+  chave text not null,
+  rotulo text not null,
+  dias integer,
+  ordem integer not null,
+  ativo boolean not null
+);
+
+create table if not exists public.crm_opportunities (
+  id uuid not null,
+  organizacao_id uuid not null,
+  tipo text not null,
+  fase text not null,
+  combinado text,
+  inicio_em date,
+  proxima_acao text,
+  proxima_acao_em date,
+  voltar_em date,
+  motivo text,
+  reativar_em date,
+  reativada boolean not null,
+  teve_ativa boolean not null,
+  origin_code_id uuid,
+  responsavel uuid,
+  criado_em timestamp with time zone not null,
+  atualizado_em timestamp with time zone not null
+);
+
+create table if not exists public.crm_organizations (
+  id uuid not null,
+  nome text not null,
+  tipo text not null,
+  pais text,
+  canal text,
+  ligacao text,
+  publico text[] not null,
+  alcance integer,
+  alcance_data date,
+  produto text,
+  encaixe smallint,
+  prioridade text,
+  estado text not null,
+  marca_financeira boolean not null,
+  origem text,
+  responsavel uuid,
+  notas text,
+  importado_em timestamp with time zone,
+  importado_por uuid,
+  importado_lote uuid,
+  nao_contactar_em date,
+  criado_em timestamp with time zone not null,
+  atualizado_em timestamp with time zone not null
+);
+
+create table if not exists public.crm_people (
+  id uuid not null,
+  organizacao_id uuid,
+  nome text not null,
+  papel text,
+  contacto text,
+  estado text not null,
+  base_legal text not null,
+  consentimento_em date,
+  nao_contactar_em date,
+  ultimo_contacto_em timestamp with time zone,
+  criado_em timestamp with time zone not null
+);
+
+create table if not exists public.crm_tasks (
+  id uuid not null,
+  oportunidade_id uuid,
+  organizacao_id uuid,
+  pessoa_id uuid,
+  o_que text not null,
+  prazo date not null,
+  lembrete_em date,
+  feita_em timestamp with time zone,
+  cancelada_em timestamp with time zone,
+  origem text not null,
+  atividade_id uuid,
+  responsavel uuid,
+  criada_em timestamp with time zone not null
+);
+
 create table if not exists public.curriculum_contents (
   id uuid not null,
   school_year text not null,
@@ -277,7 +385,8 @@ create table if not exists public.families (
   created_at timestamp with time zone,
   onboarding_completed_at timestamp with time zone,
   onboarding_step smallint not null,
-  financinhas_enabled boolean not null
+  financinhas_enabled boolean not null,
+  signup_source text
 );
 
 create table if not exists public.family_calendars (
@@ -752,6 +861,17 @@ create table if not exists public.projects (
   updated_at timestamp with time zone
 );
 
+create table if not exists public.referral_codes (
+  id uuid not null,
+  code text not null,
+  channel text not null,
+  crm_org_id uuid,
+  active boolean not null,
+  stripe_promotion_code text,
+  created_by uuid,
+  created_at timestamp with time zone not null
+);
+
 create table if not exists public.reward_redemptions (
   id uuid not null,
   child_id uuid not null,
@@ -1069,6 +1189,600 @@ begin
   end if;
   return new;
 end
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_activities_before_insert()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  new.autor_nome := coalesce(new.autor_nome,
+    (select coalesce(nullif(u.raw_user_meta_data->>'full_name', ''), split_part(u.email, '@', 1)) from auth.users u where u.id = new.autor));
+  if new.pessoa_id is not null and new.tipo <> 'nota' then
+    update public.crm_people set ultimo_contacto_em = greatest(coalesce(ultimo_contacto_em, new.ocorreu_em), new.ocorreu_em) where id = new.pessoa_id;
+  end if;
+  return new;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_activities_immutable()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+  if current_setting('crm.apagar_pessoa', true) = '1' and tg_op = 'UPDATE' then
+    return new;  -- só crm_delete_person (tira a pessoa e a nota)
+  end if;
+  raise exception 'O histórico não se altera: registem um contacto novo que corrige este.' using errcode = 'P0001';
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_add_business_days(d date, n integer)
+ RETURNS date
+ LANGUAGE plpgsql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+declare r date := d; c int := 0;
+begin
+  if n <= 0 then return d; end if;
+  while c < n loop
+    r := r + 1;
+    if extract(isodow from r) < 6 and not public.crm_is_holiday(r) then c := c + 1; end if;
+  end loop;
+  return r;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_complete_task(p_task uuid, p_next text DEFAULT NULL::text, p_next_em date DEFAULT NULL::date)
+ RETURNS void
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare t public.crm_tasks%rowtype;
+begin
+  if not public.is_team_admin() then raise exception 'sem permissão' using errcode = '42501'; end if;
+  select * into t from public.crm_tasks where id = p_task for update;
+  if not found then raise exception 'Tarefa não encontrada.' using errcode = 'P0001'; end if;
+  if p_next is not null and p_next_em is not null then
+    insert into public.crm_tasks (oportunidade_id, organizacao_id, o_que, prazo, origem, responsavel)
+      values (t.oportunidade_id, t.organizacao_id, p_next, p_next_em, 'manual', coalesce(t.responsavel, auth.uid()));
+  end if;
+  update public.crm_tasks set feita_em = now() where id = p_task;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_delete_person(p_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if not public.is_team_admin() then raise exception 'sem permissão' using errcode = '42501'; end if;
+  perform set_config('crm.apagar_pessoa', '1', true);
+  update public.crm_activities set pessoa_id = null, nota = '[apagado a pedido]' where pessoa_id = p_id;
+  perform set_config('crm.apagar_pessoa', '0', true);
+  update public.crm_tasks set cancelada_em = now() where pessoa_id = p_id and feita_em is null and cancelada_em is null;
+  delete from public.crm_people where id = p_id;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_digest_claim(p_semana date)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare ok boolean;
+begin
+  insert into public.crm_digest_runs (semana) values (p_semana) on conflict do nothing returning true into ok;
+  return coalesce(ok, false);
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_easter(y integer)
+ RETURNS date
+ LANGUAGE plpgsql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+declare a int; b int; c int; d int; e int; f int; g int; h int; i int; k int; l int; m int; mes int; dia int;
+begin
+  -- Meeus/Butcher
+  a := y % 19; b := y / 100; c := y % 100; d := b / 4; e := b % 4; f := (b + 8) / 25; g := (b - f + 1) / 3;
+  h := (19 * a + b - d - g + 15) % 30; i := c / 4; k := c % 4; l := (32 + 2 * e + 2 * i - h - k) % 7;
+  m := (a + 11 * h + 22 * l) / 451; mes := (h + l - 7 * m + 114) / 31; dia := ((h + l - 7 * m + 114) % 31) + 1;
+  return make_date(y, mes, dia);
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_import_check(r jsonb)
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO ''
+AS $function$
+declare v text;
+begin
+  if coalesce(btrim(r->>'nome'), '') = '' then return 'sem nome'; end if;
+  v := r->>'tipo';
+  if v is not null and v not in ('comunidade_ensino_domestico','grupo_online','criadora_conteudo','associacao','escola_projeto_educativo',
+      'literacia_financeira','media_podcast','parceiro_institucional','marca','pessoa') then return format('tipo "%s" não está na lista', v); end if;
+  v := r->>'pais';
+  if v is not null and v not in ('PT','BR','outro') then return format('país "%s" não está na lista (PT, BR, outro)', v); end if;
+  v := r->>'canal';
+  if v is not null and v not in ('instagram','facebook','whatsapp','youtube','site','email','presencial') then return format('canal "%s" não está na lista', v); end if;
+  v := r->>'produto';
+  if v is not null and v not in ('nexseed','financinhas','ambos') then return format('produto "%s" não está na lista (nexseed, financinhas, ambos)', v); end if;
+  if r ? 'encaixe' and r->>'encaixe' is not null and (r->>'encaixe' !~ '^[1-3]$') then return format('encaixe "%s" fora de 1 a 3', r->>'encaixe'); end if;
+  if r->>'prioridade' is not null and r->>'prioridade' not in ('A','B','C') then return format('prioridade "%s" fora de A/B/C', r->>'prioridade'); end if;
+  if r->>'alcance' is not null and r->>'alcance' !~ '^\d{1,9}$' then return format('alcance "%s" não é um número', r->>'alcance'); end if;
+  return null;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_import_commit(linhas jsonb, lote uuid)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare p jsonb; r jsonb; n int := 0; idx int;
+begin
+  if not public.is_team_admin() then raise exception 'sem permissão' using errcode = '42501'; end if;
+  if jsonb_array_length(linhas) > 50 then raise exception 'No máximo 50 linhas por lote.' using errcode = 'P0001'; end if;
+  p := public.crm_import_preview(linhas);
+  for idx in 0 .. jsonb_array_length(linhas) - 1 loop
+    if p->idx->>'estado' <> 'entra' then continue; end if;
+    r := linhas->idx;
+    insert into public.crm_organizations (nome, tipo, pais, canal, ligacao, publico, alcance, alcance_data, produto, encaixe,
+        prioridade, marca_financeira, nao_contactar_em, origem, notas, importado_em, importado_por, importado_lote)
+    values (btrim(r->>'nome'), coalesce(r->>'tipo', 'comunidade_ensino_domestico'), r->>'pais', r->>'canal', nullif(btrim(r->>'ligacao'), ''),
+        coalesce((select array_agg(x) from jsonb_array_elements_text(coalesce(r->'publico', '[]'::jsonb)) x
+                  where x in ('ensino_domestico','afterschooling','financinhas')), '{}'),
+        (r->>'alcance')::int, case when r->>'alcance' is not null then public.crm_today() end,
+        r->>'produto', (r->>'encaixe')::smallint, r->>'prioridade',
+        coalesce((r->>'marca_financeira')::boolean, false) or coalesce((r->>'nao_contactar')::boolean, false),
+        case when coalesce((r->>'nao_contactar')::boolean, false) then public.crm_today() end,
+        'sheet', left(r->>'notas', 4000), now(), auth.uid(), lote);
+    n := n + 1;
+  end loop;
+  return n;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_import_preview(linhas jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO ''
+AS $function$
+declare r jsonb; i int := 0; v_out jsonb := '[]'::jsonb; motivo text; dup text; vistos text[] := '{}'; chave text;
+begin
+  if not public.is_team_admin() then raise exception 'sem permissão' using errcode = '42501'; end if;
+  if jsonb_typeof(linhas) <> 'array' or jsonb_array_length(linhas) > 2000 then raise exception 'Ficheiro inválido.' using errcode = 'P0001'; end if;
+  for r in select * from jsonb_array_elements(linhas) loop
+    i := i + 1;
+    motivo := public.crm_import_check(r);
+    chave := public.crm_norm_nome(r->>'nome') || '|' || coalesce(public.crm_norm_link(r->>'ligacao'), '');
+    if motivo is not null then
+      v_out := v_out || jsonb_build_object('linha', i, 'nome', r->>'nome', 'estado', 'recusada', 'motivo', motivo);
+      continue;
+    end if;
+    select o.nome into dup from public.crm_organizations o
+     where public.crm_norm_nome(o.nome) = public.crm_norm_nome(r->>'nome')
+       and coalesce(public.crm_norm_link(o.ligacao), '') = coalesce(public.crm_norm_link(r->>'ligacao'), '')
+     limit 1;
+    if dup is not null then
+      v_out := v_out || jsonb_build_object('linha', i, 'nome', r->>'nome', 'estado', 'duplicado', 'motivo', format('já existe: %s', dup));
+    elsif chave = any(vistos) then
+      v_out := v_out || jsonb_build_object('linha', i, 'nome', r->>'nome', 'estado', 'duplicado', 'motivo', 'repetida no ficheiro');
+    else
+      vistos := vistos || chave;
+      v_out := v_out || jsonb_build_object('linha', i, 'nome', r->>'nome', 'estado', 'entra',
+        'motivo', case when (r->>'nao_contactar')::boolean or (r->>'marca_financeira')::boolean then 'entra em Não contactar (marca financeira)' else null end);
+    end if;
+  end loop;
+  return v_out;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_is_holiday(d date)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+declare p date := public.crm_easter(extract(year from d)::int); md text := to_char(d, 'MM-DD');
+begin
+  return md in ('01-01','04-25','05-01','06-10','08-15','10-05','11-01','12-01','12-08','12-25')
+      or d = p - 2      -- Sexta-feira Santa
+      or d = p          -- Domingo de Páscoa
+      or d = p + 60;    -- Corpo de Deus
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_log_activity(p_oportunidade uuid, p_tipo text, p_resultado text DEFAULT NULL::text, p_nota text DEFAULT NULL::text, p_pessoa uuid DEFAULT NULL::uuid, p_extra jsonb DEFAULT '{}'::jsonb, p_ocorreu_em timestamp with time zone DEFAULT now(), p_substitui uuid DEFAULT NULL::uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+  o public.crm_opportunities%rowtype;
+  act uuid;
+  hoje date := public.crm_today();
+  v_tarefa text; v_prazo date; v_lembrete date; regra text;
+  seguidas int; canais text; nova_fase text;
+begin
+  if not public.is_team_admin() then raise exception 'sem permissão' using errcode = '42501'; end if;
+  select * into o from public.crm_opportunities where id = p_oportunidade for update;
+  if not found then raise exception 'Oportunidade não encontrada.' using errcode = 'P0001'; end if;
+
+  insert into public.crm_activities (oportunidade_id, organizacao_id, pessoa_id, tipo, resultado, nota, ocorreu_em, substitui)
+    values (o.id, o.organizacao_id, p_pessoa, p_tipo, case when p_tipo = 'nota' then null else p_resultado end,
+            left(p_nota, 500), p_ocorreu_em, p_substitui)
+    returning id into act;
+
+  regra := coalesce(p_resultado, case when p_tipo = 'reuniao' then 'reuniao' end);
+  nova_fase := o.fase;
+
+  if regra = 'sem_resposta' then
+    select count(*) into seguidas from public.crm_activities a
+     where a.oportunidade_id = o.id and a.resultado = 'sem_resposta'
+       and not exists (select 1 from public.crm_activities s where s.substitui = a.id)
+       and a.ocorreu_em > coalesce((select max(b.ocorreu_em) from public.crm_activities b where b.oportunidade_id = o.id
+            and b.resultado is not null and b.resultado not in ('sem_resposta','devolvido')), '-infinity');
+    if seguidas >= public.crm_prazo('sem_resposta_max') then
+      update public.crm_opportunities set fase = 'em_pausa', voltar_em = (hoje + make_interval(months => public.crm_prazo('pausa_sem_resposta_meses')))::date
+       where id = o.id;
+      insert into public.crm_activities (oportunidade_id, organizacao_id, tipo, nota, automatica)
+        values (o.id, o.organizacao_id, 'nota', format('%s contactos seguidos sem resposta: em pausa por %s meses.', seguidas, public.crm_prazo('pausa_sem_resposta_meses')), true);
+      nova_fase := 'em_pausa';
+      v_tarefa := 'Voltar a falar'; v_prazo := (hoje + make_interval(months => public.crm_prazo('pausa_sem_resposta_meses')))::date;
+    else
+      select string_agg(distinct c, ', ') into canais from unnest(array['mensagem','email','chamada']) c
+       where c not in (select a.tipo from public.crm_activities a where a.oportunidade_id = o.id);
+      v_tarefa := 'Novo contacto' || coalesce(' (outro canal: ' || split_part(canais, ', ', 1) || ')', '');
+      v_prazo := public.crm_add_business_days(hoje, public.crm_prazo('sem_resposta'));
+    end if;
+  elsif regra = 'devolvido' then
+    if p_pessoa is not null then update public.crm_people set estado = 'contacto_invalido' where id = p_pessoa; end if;
+    v_tarefa := 'Procurar contacto'; v_prazo := public.crm_add_business_days(hoje, public.crm_prazo('contacto_invalido'));
+  elsif regra = 'pessoa_saiu' then
+    if p_pessoa is not null then update public.crm_people set estado = 'saiu' where id = p_pessoa; end if;
+    v_tarefa := 'Identificar novo contacto'; v_prazo := public.crm_add_business_days(hoje, public.crm_prazo('pessoa_saiu'));
+  elsif regra = 'interessada' then
+    v_tarefa := 'Propor conversa'; v_prazo := public.crm_add_business_days(hoje, public.crm_prazo('interessada'));
+  elsif regra = 'pediu_info' then
+    v_tarefa := 'Enviar apresentação ou kit'; v_prazo := public.crm_add_business_days(hoje, public.crm_prazo('pediu_info'));
+  elsif regra = 'reuniao_marcada' then
+    v_prazo := coalesce((p_extra->>'data')::date, public.crm_add_business_days(hoje, 1));
+    v_tarefa := 'Reunião'; v_lembrete := v_prazo - 1;
+    if o.fase in ('identificada','em_contacto') then
+      begin
+        update public.crm_opportunities set fase = 'em_conversa' where id = o.id;
+        nova_fase := 'em_conversa';
+      exception when sqlstate 'P0001' then null;  -- sem resposta ainda: a fase fica
+      end;
+    end if;
+  elsif regra = 'reuniao' then
+    -- uma reunião sem passo seguinte combinado não muda a fase
+    v_tarefa := 'Combinar o passo seguinte'; v_prazo := public.crm_add_business_days(hoje, 1);
+  elsif regra = 'combinamos' then
+    if coalesce(btrim(p_extra->>'combinado'), '') = '' or (p_extra->>'inicio_em') is null then
+      raise exception 'Escrevam o que foi combinado e a data para começar.' using errcode = 'P0001';
+    end if;
+    v_prazo := (p_extra->>'inicio_em')::date; v_tarefa := 'Confirmar arranque';
+    update public.crm_opportunities set combinado = p_extra->>'combinado', inicio_em = v_prazo,
+      proxima_acao = v_tarefa, proxima_acao_em = v_prazo, fase = 'combinado' where id = o.id;
+    nova_fase := 'combinado';
+  elsif regra = 'publicou' then
+    v_tarefa := 'Ver resultado (registos pelo código)'; v_prazo := hoje + public.crm_prazo('ver_resultado');
+    if o.fase = 'combinado' and o.origin_code_id is not null then
+      update public.crm_opportunities set fase = 'ativa', proxima_acao = v_tarefa, proxima_acao_em = v_prazo where id = o.id;
+      nova_fase := 'ativa';
+    end if;
+  elsif regra = 'agora_nao' then
+    v_prazo := coalesce((p_extra->>'voltar_em')::date, (hoje + make_interval(months => public.crm_prazo('agora_nao_meses')))::date);
+    update public.crm_opportunities set fase = 'em_pausa', voltar_em = v_prazo where id = o.id;
+    nova_fase := 'em_pausa'; v_tarefa := 'Voltar a falar';
+  elsif regra = 'sem_interesse' then
+    if coalesce(p_extra->>'motivo', '') = '' then raise exception 'Escolham o motivo.' using errcode = 'P0001'; end if;
+    update public.crm_opportunities set fase = 'nao_avancar', motivo = p_extra->>'motivo',
+      reativar_em = case when (p_extra->>'lembrar')::boolean and not o.reativada then (hoje + interval '12 months')::date end
+     where id = o.id;
+    nova_fase := 'nao_avancar';
+    if (p_extra->>'lembrar')::boolean and not o.reativada then
+      insert into public.crm_tasks (oportunidade_id, organizacao_id, o_que, prazo, origem, atividade_id, responsavel)
+        values (o.id, o.organizacao_id, 'Voltar a tentar (12 meses)', (hoje + interval '12 months')::date, 'regra:lembrar_12_meses', act, auth.uid());
+    end if;
+  elsif regra = 'nao_contactar' then
+    -- primeiro as oportunidades (Não avançar já não pede próxima ação), depois as tarefas
+    update public.crm_opportunities set fase = 'nao_avancar', motivo = 'pediu_nao_contactar'
+     where fase <> 'nao_avancar' and (case when p_pessoa is null then organizacao_id = o.organizacao_id else id = o.id end);
+    if p_pessoa is not null then
+      update public.crm_people set nao_contactar_em = hoje where id = p_pessoa;
+      -- noutras oportunidades, a tarefa fica, mas sem esta pessoa
+      update public.crm_tasks set pessoa_id = null
+       where pessoa_id = p_pessoa and oportunidade_id is distinct from o.id and feita_em is null and cancelada_em is null;
+    else
+      update public.crm_organizations set nao_contactar_em = hoje where id = o.organizacao_id;
+    end if;
+    update public.crm_tasks set cancelada_em = now()
+     where feita_em is null and cancelada_em is null
+       and (oportunidade_id in (select x.id from public.crm_opportunities x where x.fase = 'nao_avancar'
+              and (case when p_pessoa is null then x.organizacao_id = o.organizacao_id else x.id = o.id end))
+            or (p_pessoa is null and organizacao_id = o.organizacao_id and oportunidade_id is null));
+    nova_fase := 'nao_avancar';
+  end if;
+
+  -- A tarefa nova entra antes de fechar as abertas (nunca fica sem passo seguinte)
+  if v_tarefa is not null and nova_fase <> 'nao_avancar' then
+    if not exists (select 1 from public.crm_tasks t where t.oportunidade_id = o.id and t.feita_em is null and t.cancelada_em is null
+                     and t.o_que = v_tarefa and t.prazo = v_prazo) then
+      insert into public.crm_tasks (oportunidade_id, organizacao_id, pessoa_id, o_que, prazo, lembrete_em, origem, atividade_id, responsavel)
+        values (o.id, o.organizacao_id, p_pessoa, v_tarefa, v_prazo, v_lembrete, 'regra:' || regra, act, coalesce(o.responsavel, auth.uid()));
+    end if;
+    update public.crm_tasks set feita_em = now()
+     where oportunidade_id = o.id and feita_em is null and cancelada_em is null and not (o_que = v_tarefa and prazo = v_prazo);
+  end if;
+
+  return jsonb_build_object('atividade', act, 'fase', nova_fase, 'tarefa', v_tarefa, 'prazo', v_prazo);
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_norm_link(t text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  select nullif(regexp_replace(regexp_replace(lower(btrim(coalesce(t, ''))), '^(https?://)?(www\.)?', ''), '/+$', ''), '');
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_norm_nome(t text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  select regexp_replace(lower(public.forum_unaccent(btrim(coalesce(t, '')))), '\s+', ' ', 'g');
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_opps_after()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+  if current_setting('crm.sync', true) is distinct from '1' and new.fase <> 'nao_avancar'
+     and (tg_op = 'INSERT' or new.proxima_acao is distinct from old.proxima_acao or new.proxima_acao_em is distinct from old.proxima_acao_em)
+     and not exists (select 1 from public.crm_tasks t where t.oportunidade_id = new.id and t.feita_em is null and t.cancelada_em is null
+                       and t.o_que = new.proxima_acao and t.prazo = new.proxima_acao_em) then
+    -- a nova próxima ação substitui as abertas (primeiro entra a nova, nunca fica sem passo seguinte)
+    insert into public.crm_tasks (id, oportunidade_id, organizacao_id, o_que, prazo, origem, responsavel)
+      values (gen_random_uuid(), new.id, new.organizacao_id, new.proxima_acao, new.proxima_acao_em, 'manual', coalesce(new.responsavel, auth.uid()));
+    update public.crm_tasks set cancelada_em = now()
+     where oportunidade_id = new.id and feita_em is null and cancelada_em is null
+       and not (o_que = new.proxima_acao and prazo = new.proxima_acao_em);
+  end if;
+  if tg_op = 'UPDATE' and new.fase is distinct from old.fase then
+    insert into public.crm_activities (oportunidade_id, organizacao_id, tipo, nota, automatica)
+      values (new.id, new.organizacao_id, 'nota', format('Fase: %s → %s', old.fase, new.fase), true);
+    if new.fase = 'nao_avancar' then
+      update public.crm_tasks set cancelada_em = now() where oportunidade_id = new.id and feita_em is null and cancelada_em is null
+        and not (origem = 'regra:lembrar_12_meses');
+    end if;
+  end if;
+  perform public.crm_refresh_org_state(new.organizacao_id);
+  return null;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_opps_after_delete()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+  perform public.crm_refresh_org_state(old.organizacao_id);
+  return null;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_opps_before()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+  sync boolean := current_setting('crm.sync', true) = '1';
+  muda boolean := tg_op = 'INSERT' or new.fase is distinct from old.fase;
+begin
+  if muda then
+    if new.fase = 'identificada' and not (
+         exists (select 1 from public.crm_people p where p.organizacao_id = new.organizacao_id and p.estado = 'ativa' and p.contacto is not null and p.nao_contactar_em is null)
+      or exists (select 1 from public.crm_organizations o where o.id = new.organizacao_id and (o.ligacao is not null or o.canal is not null))) then
+      raise exception 'Falta um contacto: juntem uma pessoa ou a ligação do canal.' using errcode = 'P0001';
+    elsif new.fase = 'em_contacto' and not exists (
+         select 1 from public.crm_activities a where a.oportunidade_id = new.id and a.tipo <> 'nota'
+           and not exists (select 1 from public.crm_activities s where s.substitui = a.id)) then
+      raise exception 'Ainda não há nenhum contacto registado.' using errcode = 'P0001';
+    elsif new.fase = 'em_conversa' and not (
+         exists (select 1 from public.crm_activities a where a.oportunidade_id = new.id and a.resultado is not null
+                   and a.resultado not in ('sem_resposta','devolvido') and not exists (select 1 from public.crm_activities s where s.substitui = a.id))
+     and exists (select 1 from public.crm_activities a where a.oportunidade_id = new.id
+                   and (a.resultado = 'reuniao_marcada' or a.tipo in ('reuniao','chamada')) and not exists (select 1 from public.crm_activities s where s.substitui = a.id))) then
+      raise exception 'Ainda não houve resposta com conversa marcada.' using errcode = 'P0001';
+    elsif new.fase = 'combinado' and (coalesce(btrim(new.combinado), '') = '' or new.inicio_em is null) then
+      raise exception 'Escrevam o que foi combinado e a data para começar.' using errcode = 'P0001';
+    elsif new.fase = 'ativa' and new.origin_code_id is null then
+      raise exception 'Uma parceria ativa precisa de um código de origem.' using errcode = 'P0001';
+    elsif new.fase = 'em_pausa' and (new.voltar_em is null or new.voltar_em <= public.crm_today()) then
+      raise exception 'Digam quando voltamos a falar.' using errcode = 'P0001';
+    elsif new.fase = 'nao_avancar' and new.motivo is null then
+      raise exception 'Escolham o motivo.' using errcode = 'P0001';
+    end if;
+    if new.fase = 'ativa' then new.teve_ativa := true; end if;
+  end if;
+  -- Um código de origem pertence a uma só organização
+  if new.origin_code_id is not null and (tg_op = 'INSERT' or new.origin_code_id is distinct from old.origin_code_id) then
+    if exists (select 1 from public.referral_codes r where r.id = new.origin_code_id and r.crm_org_id is not null and r.crm_org_id <> new.organizacao_id) then
+      raise exception 'Este código já é de outra organização.' using errcode = 'P0001';
+    end if;
+    update public.referral_codes set crm_org_id = new.organizacao_id where id = new.origin_code_id and crm_org_id is null;
+  end if;
+  if muda then
+    if new.fase = 'em_pausa' and not sync then
+      new.proxima_acao := 'Voltar a falar';
+      new.proxima_acao_em := new.voltar_em;
+    end if;
+  end if;
+  -- Não avançar: sem próxima ação
+  if new.fase = 'nao_avancar' then
+    new.proxima_acao := null; new.proxima_acao_em := null;
+  elsif new.proxima_acao is null or new.proxima_acao_em is null then
+    if sync then
+      raise exception 'Falta o passo seguinte.' using errcode = 'P0001';
+    end if;
+    raise exception 'Falta a próxima ação e a data.' using errcode = 'P0001';
+  end if;
+  new.atualizado_em := now();
+  return new;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_orgs_before()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+  if tg_op = 'INSERT' and new.marca_financeira then
+    -- regra da Financinhas: bancos e marcas com produtos financeiros para crianças ficam em Não contactar
+    new.nao_contactar_em := coalesce(new.nao_contactar_em, public.crm_today());
+    if coalesce(new.notas, '') not like '%sem decisão do Elton%' then
+      new.notas := coalesce(new.notas || E'\n', '') || 'sem decisão do Elton';
+    end if;
+  end if;
+  if tg_op = 'UPDATE' and old.nao_contactar_em is not null and new.nao_contactar_em is null and not old.marca_financeira then
+    raise exception 'Não contactar é definitivo.' using errcode = 'P0001';
+  end if;
+  new.estado := case
+    when new.nao_contactar_em is not null then 'nao_contactar'
+    when tg_op = 'INSERT' then 'por_contactar'
+    when old.estado = 'nao_contactar' then 'por_contactar'
+    else new.estado end;
+  new.atualizado_em := now();
+  return new;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_prazo(k text)
+ RETURNS integer
+ LANGUAGE sql
+ STABLE
+ SET search_path TO ''
+AS $function$
+  select coalesce((select l.dias from public.crm_lists l where l.lista = 'prazo' and l.chave = k and l.ativo), 0);
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_refresh_org_state(org uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare novo text;
+begin
+  select case
+    when o.nao_contactar_em is not null then 'nao_contactar'
+    when exists (select 1 from public.crm_opportunities p where p.organizacao_id = o.id and p.fase = 'ativa') then 'parceiro_ativo'
+    when exists (select 1 from public.crm_opportunities p where p.organizacao_id = o.id and p.fase not in ('nao_avancar')) then 'em_relacao'
+    when exists (select 1 from public.crm_opportunities p where p.organizacao_id = o.id and p.teve_ativa) then 'ex_parceiro'
+    else 'por_contactar' end
+  into novo from public.crm_organizations o where o.id = org;
+  update public.crm_organizations set estado = novo where id = org and estado is distinct from novo;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_sync_next_action(opp uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare t record;
+begin
+  select o_que, prazo into t from public.crm_tasks
+   where oportunidade_id = opp and feita_em is null and cancelada_em is null
+   order by prazo, criada_em limit 1;
+  perform set_config('crm.sync', '1', true);
+  update public.crm_opportunities set proxima_acao = t.o_que, proxima_acao_em = t.prazo, atualizado_em = now()
+   where id = opp and (proxima_acao is distinct from t.o_que or proxima_acao_em is distinct from t.prazo);
+  perform set_config('crm.sync', '0', true);
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_tasks_after()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+  if tg_op in ('INSERT','UPDATE') and new.oportunidade_id is not null then
+    perform public.crm_sync_next_action(new.oportunidade_id);
+  end if;
+  if tg_op in ('UPDATE','DELETE') and old.oportunidade_id is not null and (tg_op = 'DELETE' or old.oportunidade_id is distinct from new.oportunidade_id) then
+    perform public.crm_sync_next_action(old.oportunidade_id);
+  end if;
+  return null;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.crm_today()
+ RETURNS date
+ LANGUAGE sql
+ STABLE
+ SET search_path TO ''
+AS $function$
+  select (now() at time zone 'Europe/Lisbon')::date;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.families_keep_signup_source()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+  new.signup_source := old.signup_source;
+  return new;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.families_set_signup_source()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_raw text;
+begin
+  select upper(btrim(u.raw_user_meta_data->>'origem')) into v_raw from auth.users u where u.id = new.user_id;
+  new.signup_source := (select r.code from public.referral_codes r where r.code = v_raw and r.active limit 1);
+  return new;
+exception when others then
+  new.signup_source := null;  -- nunca impede a criação da família
+  return new;
+end;
 $function$
 ;
 
@@ -1667,7 +2381,8 @@ CREATE OR REPLACE FUNCTION public.is_team_admin()
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-  SELECT EXISTS (SELECT 1 FROM public.team_admins WHERE user_id = auth.uid());
+  select exists (select 1 from public.team_admins where user_id = (select auth.uid()))
+     and public.team_mfa_ok();
 $function$
 ;
 
@@ -1695,6 +2410,31 @@ AS $function$
     (select max(p.submitted_at) from public.program_feedback p where p.submitted_by = (select auth.uid())),
     (select max(f.shown_at) from public.fin_feedback_state f where f.user_id = (select auth.uid()))
   );
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.origin_code_stats(ids uuid[] DEFAULT NULL::uuid[], desde timestamp with time zone DEFAULT NULL::timestamp with time zone)
+ RETURNS TABLE(code_id uuid, registos bigint, ativacoes bigint)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if not public.is_team_admin() then
+    raise exception 'sem permissão' using errcode = '42501';
+  end if;
+  return query
+    select r.id,
+           count(f.id),
+           count(f.id) filter (where exists (
+             select 1 from public.weekly_plans wp
+             where wp.family_id = f.id
+               and exists (select 1 from public.weekly_plan_items i where i.plan_id = wp.id)))
+    from public.referral_codes r
+    left join public.families f on f.signup_source = r.code and (desde is null or f.created_at >= desde)
+    where ids is null or r.id = any(ids)
+    group by r.id;
+end;
 $function$
 ;
 
@@ -1866,6 +2606,17 @@ AS $function$
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.team_mfa_ok()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select not coalesce((select c.team_mfa_required from public.app_config c limit 1), false)
+      or coalesce((select auth.jwt()) ->> 'aal', '') = 'aal2';
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.trial_days()
  RETURNS integer
  LANGUAGE sql
@@ -1961,6 +2712,8 @@ end;
 $function$
 ;
 
+alter table public.activities alter column updated_at set default now();
+
 alter table public.activities alter column extra_disciplines set default '{}'::text[];
 
 alter table public.activities alter column id set default extensions.uuid_generate_v4();
@@ -1971,59 +2724,55 @@ alter table public.activities alter column is_public set default false;
 
 alter table public.activities alter column created_at set default now();
 
-alter table public.activities alter column updated_at set default now();
-
 alter table public.ai_usage alter column day set default ((now() AT TIME ZONE 'Europe/Lisbon'::text))::date;
 
 alter table public.ai_usage alter column calls set default 0;
 
-alter table public.analytics_events alter column created_at set default now();
-
 alter table public.analytics_events alter column id set default gen_random_uuid();
-
-alter table public.analytics_events alter column user_id set default auth.uid();
 
 alter table public.analytics_events alter column props set default '{}'::jsonb;
 
-alter table public.app_config alter column billing_enabled set default false;
+alter table public.analytics_events alter column user_id set default auth.uid();
+
+alter table public.analytics_events alter column created_at set default now();
 
 alter table public.app_config alter column free_features set default ARRAY[]::text[];
 
-alter table public.app_config alter column calendar_sync_open set default false;
+alter table public.app_config alter column updated_at set default now();
 
 alter table public.app_config alter column retention_enabled set default false;
 
+alter table public.app_config alter column calendar_sync_open set default false;
+
+alter table public.app_config alter column team_mfa_required set default false;
+
 alter table public.app_config alter column id set default true;
 
-alter table public.app_config alter column updated_at set default now();
+alter table public.app_config alter column billing_enabled set default false;
 
 alter table public.billing_customers alter column created_at set default now();
 
-alter table public.billing_events alter column id set default gen_random_uuid();
-
 alter table public.billing_events alter column received_at set default now();
 
-alter table public.calendar_events alter column created_at set default now();
-
-alter table public.calendar_events alter column id set default gen_random_uuid();
+alter table public.billing_events alter column id set default gen_random_uuid();
 
 alter table public.calendar_events alter column type set default 'evento'::text;
 
-alter table public.calendar_feeds alter column id set default gen_random_uuid();
+alter table public.calendar_events alter column id set default gen_random_uuid();
+
+alter table public.calendar_events alter column created_at set default now();
 
 alter table public.calendar_feeds alter column access_count set default 0;
 
-alter table public.calendar_feeds alter column created_at set default now();
+alter table public.calendar_feeds alter column id set default gen_random_uuid();
 
 alter table public.calendar_feeds alter column show_child_names set default false;
+
+alter table public.calendar_feeds alter column created_at set default now();
 
 alter table public.calendar_feeds alter column include_study_days set default false;
 
 alter table public.calendar_feeds alter column user_id set default auth.uid();
-
-alter table public.child_content_progress alter column id set default gen_random_uuid();
-
-alter table public.child_content_progress alter column status set default 'a_aprender'::text;
 
 alter table public.child_content_progress alter column review_count set default 0;
 
@@ -2031,15 +2780,19 @@ alter table public.child_content_progress alter column updated_at set default no
 
 alter table public.child_content_progress alter column created_at set default now();
 
-alter table public.child_manuals alter column created_at set default now();
+alter table public.child_content_progress alter column id set default gen_random_uuid();
+
+alter table public.child_content_progress alter column status set default 'a_aprender'::text;
 
 alter table public.child_manuals alter column updated_at set default now();
-
-alter table public.child_manuals alter column id set default gen_random_uuid();
 
 alter table public.child_manuals alter column entries set default '[]'::jsonb;
 
 alter table public.child_manuals alter column start_date set default CURRENT_DATE;
+
+alter table public.child_manuals alter column created_at set default now();
+
+alter table public.child_manuals alter column id set default gen_random_uuid();
 
 alter table public.child_milestones alter column id set default gen_random_uuid();
 
@@ -2047,71 +2800,129 @@ alter table public.child_milestones alter column category set default 'geral'::t
 
 alter table public.child_milestones alter column created_at set default now();
 
-alter table public.children alter column interests set default '{}'::text[];
+alter table public.children alter column created_at set default now();
 
-alter table public.children alter column updated_at set default now();
+alter table public.children alter column interests set default '{}'::text[];
 
 alter table public.children alter column id set default extensions.uuid_generate_v4();
 
-alter table public.children alter column created_at set default now();
-
-alter table public.community_events alter column recurrence set default 'none'::text;
-
-alter table public.community_events alter column updated_at set default now();
-
-alter table public.community_events alter column created_at set default now();
-
-alter table public.community_events alter column submitted_by set default auth.uid();
-
-alter table public.community_events alter column status set default 'pendente'::text;
-
-alter table public.community_events alter column source set default 'manual'::text;
-
-alter table public.community_events alter column all_day set default false;
-
-alter table public.community_events alter column kind set default 'evento'::text;
+alter table public.children alter column updated_at set default now();
 
 alter table public.community_events alter column id set default gen_random_uuid();
 
-alter table public.curriculum_contents alter column created_at set default now();
+alter table public.community_events alter column kind set default 'evento'::text;
 
-alter table public.curriculum_contents alter column id set default gen_random_uuid();
+alter table public.community_events alter column updated_at set default now();
+
+alter table public.community_events alter column source set default 'manual'::text;
+
+alter table public.community_events alter column status set default 'pendente'::text;
+
+alter table public.community_events alter column submitted_by set default auth.uid();
+
+alter table public.community_events alter column created_at set default now();
+
+alter table public.community_events alter column all_day set default false;
+
+alter table public.community_events alter column recurrence set default 'none'::text;
+
+alter table public.crm_activities alter column automatica set default false;
+
+alter table public.crm_activities alter column criada_em set default now();
+
+alter table public.crm_activities alter column autor set default auth.uid();
+
+alter table public.crm_activities alter column ocorreu_em set default now();
+
+alter table public.crm_activities alter column id set default gen_random_uuid();
+
+alter table public.crm_digest_runs alter column enviado_em set default now();
+
+alter table public.crm_lists alter column ordem set default 0;
+
+alter table public.crm_lists alter column ativo set default true;
+
+alter table public.crm_lists alter column id set default gen_random_uuid();
+
+alter table public.crm_opportunities alter column fase set default 'identificada'::text;
+
+alter table public.crm_opportunities alter column reativada set default false;
+
+alter table public.crm_opportunities alter column atualizado_em set default now();
+
+alter table public.crm_opportunities alter column criado_em set default now();
+
+alter table public.crm_opportunities alter column teve_ativa set default false;
+
+alter table public.crm_opportunities alter column id set default gen_random_uuid();
+
+alter table public.crm_opportunities alter column tipo set default 'divulgacao'::text;
+
+alter table public.crm_organizations alter column atualizado_em set default now();
+
+alter table public.crm_organizations alter column estado set default 'por_contactar'::text;
+
+alter table public.crm_organizations alter column publico set default '{}'::text[];
+
+alter table public.crm_organizations alter column id set default gen_random_uuid();
+
+alter table public.crm_organizations alter column marca_financeira set default false;
+
+alter table public.crm_organizations alter column criado_em set default now();
+
+alter table public.crm_people alter column id set default gen_random_uuid();
+
+alter table public.crm_people alter column estado set default 'ativa'::text;
+
+alter table public.crm_people alter column base_legal set default 'interesse_legitimo_b2b'::text;
+
+alter table public.crm_people alter column criado_em set default now();
+
+alter table public.crm_tasks alter column origem set default 'manual'::text;
+
+alter table public.crm_tasks alter column id set default gen_random_uuid();
+
+alter table public.crm_tasks alter column criada_em set default now();
+
+alter table public.curriculum_contents alter column created_at set default now();
 
 alter table public.curriculum_contents alter column sort_order set default 0;
 
-alter table public.curriculum_coverage alter column id set default gen_random_uuid();
+alter table public.curriculum_contents alter column id set default gen_random_uuid();
 
 alter table public.curriculum_coverage alter column created_at set default now();
 
 alter table public.curriculum_coverage alter column source set default 'ai'::text;
 
-alter table public.curriculum_disciplines alter column id set default gen_random_uuid();
+alter table public.curriculum_coverage alter column id set default gen_random_uuid();
 
-alter table public.curriculum_disciplines alter column objectives set default '[]'::jsonb;
+alter table public.curriculum_disciplines alter column id set default gen_random_uuid();
 
 alter table public.curriculum_disciplines alter column created_at set default now();
 
-alter table public.extracurricular_activities alter column travel_time_minutes set default 0;
-
-alter table public.extracurricular_activities alter column is_active set default true;
-
-alter table public.extracurricular_activities alter column id set default gen_random_uuid();
+alter table public.curriculum_disciplines alter column objectives set default '[]'::jsonb;
 
 alter table public.extracurricular_activities alter column created_at set default now();
 
+alter table public.extracurricular_activities alter column id set default gen_random_uuid();
+
+alter table public.extracurricular_activities alter column is_active set default true;
+
+alter table public.extracurricular_activities alter column travel_time_minutes set default 0;
+
 alter table public.families alter column onboarding_step set default 0;
-
-alter table public.families alter column financinhas_enabled set default false;
-
-alter table public.families alter column created_at set default now();
 
 alter table public.families alter column id set default extensions.uuid_generate_v4();
 
-alter table public.family_calendars alter column breaks set default '[]'::jsonb;
+alter table public.families alter column created_at set default now();
+
+alter table public.families alter column financinhas_enabled set default false;
+
+alter table public.family_calendars alter column updated_at set default now();
 
 alter table public.family_calendars alter column review_weeks set default true;
 
-alter table public.family_calendars alter column updated_at set default now();
+alter table public.family_calendars alter column breaks set default '[]'::jsonb;
 
 alter table public.family_event_settings alter column updated_at set default now();
 
@@ -2119,27 +2930,23 @@ alter table public.family_event_settings alter column preferences set default '{
 
 alter table public.family_invites alter column status set default 'pending'::text;
 
-alter table public.family_invites alter column created_at set default now();
-
 alter table public.family_invites alter column id set default gen_random_uuid();
+
+alter table public.family_invites alter column created_at set default now();
 
 alter table public.family_members alter column role set default 'member'::text;
 
-alter table public.family_members alter column id set default gen_random_uuid();
-
 alter table public.family_members alter column joined_at set default now();
 
-alter table public.family_methodologies alter column priority set default 1;
+alter table public.family_members alter column id set default gen_random_uuid();
 
 alter table public.family_methodologies alter column selected_at set default now();
 
-alter table public.family_notification_prefs alter column updated_at set default now();
+alter table public.family_methodologies alter column priority set default 1;
 
 alter table public.family_notification_prefs alter column sunday_reminder set default true;
 
-alter table public.family_traditions alter column consented_at set default now();
-
-alter table public.family_traditions alter column updated_at set default now();
+alter table public.family_notification_prefs alter column updated_at set default now();
 
 alter table public.family_traditions alter column catechism_questions set default '[]'::jsonb;
 
@@ -2147,33 +2954,35 @@ alter table public.family_traditions alter column calendar set default 'atual'::
 
 alter table public.family_traditions alter column catechism_pos set default 0;
 
+alter table public.family_traditions alter column consented_at set default now();
+
 alter table public.family_traditions alter column proprio_pt set default true;
+
+alter table public.family_traditions alter column updated_at set default now();
 
 alter table public.family_trials alter column generations set default 0;
 
 alter table public.family_trials alter column updated_at set default now();
 
+alter table public.family_usage alter column calls set default 0;
+
 alter table public.family_usage alter column day set default ((now() AT TIME ZONE 'Europe/Lisbon'::text))::date;
 
-alter table public.family_usage alter column calls set default 0;
+alter table public.family_week_routines alter column days set default '["full", "full", "full", "full", "full"]'::jsonb;
 
 alter table public.family_week_routines alter column updated_at set default now();
 
 alter table public.family_week_routines alter column schedule_mode set default 'blocos'::text;
 
-alter table public.family_week_routines alter column days set default '["full", "full", "full", "full", "full"]'::jsonb;
-
 alter table public.family_week_routines alter column outing set default true;
-
-alter table public.feedback_answers alter column user_id set default auth.uid();
 
 alter table public.feedback_answers alter column created_at set default now();
 
 alter table public.feedback_answers alter column id set default gen_random_uuid();
 
-alter table public.feedback_config alter column updated_at set default now();
+alter table public.feedback_answers alter column user_id set default auth.uid();
 
-alter table public.feedback_submissions alter column user_id set default auth.uid();
+alter table public.feedback_config alter column updated_at set default now();
 
 alter table public.feedback_submissions alter column created_at set default now();
 
@@ -2181,127 +2990,129 @@ alter table public.feedback_submissions alter column status set default 'shown':
 
 alter table public.feedback_submissions alter column id set default gen_random_uuid();
 
-alter table public.feedback_trigger_state alter column user_id set default auth.uid();
-
-alter table public.feedback_trigger_state alter column shown_count set default 0;
-
-alter table public.feedback_trigger_state alter column consumed set default false;
+alter table public.feedback_submissions alter column user_id set default auth.uid();
 
 alter table public.feedback_trigger_state alter column meta set default '{}'::jsonb;
 
 alter table public.feedback_trigger_state alter column updated_at set default now();
 
+alter table public.feedback_trigger_state alter column consumed set default false;
+
+alter table public.feedback_trigger_state alter column shown_count set default 0;
+
 alter table public.feedback_trigger_state alter column counter set default 0;
 
-alter table public.fin_feedback_responses alter column user_id set default auth.uid();
-
-alter table public.fin_feedback_responses alter column created_at set default now();
+alter table public.feedback_trigger_state alter column user_id set default auth.uid();
 
 alter table public.fin_feedback_responses alter column id set default gen_random_uuid();
 
-alter table public.fin_feedback_state alter column user_id set default auth.uid();
+alter table public.fin_feedback_responses alter column created_at set default now();
+
+alter table public.fin_feedback_responses alter column user_id set default auth.uid();
 
 alter table public.fin_feedback_state alter column shown_at set default now();
+
+alter table public.fin_feedback_state alter column user_id set default auth.uid();
 
 alter table public.fin_lesson_discards alter column id set default gen_random_uuid();
 
 alter table public.fin_lesson_discards alter column discarded_on set default CURRENT_DATE;
 
-alter table public.fin_lessons alter column created_at set default now();
-
-alter table public.fin_lessons alter column id set default gen_random_uuid();
+alter table public.fin_lessons alter column skill_codes set default '{}'::text[];
 
 alter table public.fin_lessons alter column status set default 'por_dar'::text;
 
 alter table public.fin_lessons alter column theme_numbers set default '{}'::smallint[];
 
-alter table public.fin_lessons alter column skill_codes set default '{}'::text[];
+alter table public.fin_lessons alter column updated_at set default now();
 
-alter table public.fin_lessons alter column module_week set default 1;
+alter table public.fin_lessons alter column created_at set default now();
+
+alter table public.fin_lessons alter column id set default gen_random_uuid();
 
 alter table public.fin_lessons alter column source set default 'app'::text;
 
-alter table public.fin_lessons alter column updated_at set default now();
-
-alter table public.fin_profiles alter column character_mode set default 'generico'::text;
-
-alter table public.fin_profiles alter column updated_at set default now();
+alter table public.fin_lessons alter column module_week set default 1;
 
 alter table public.fin_profiles alter column stage set default 'trilho'::text;
 
-alter table public.fin_profiles alter column ritual_weekday set default 6;
-
 alter table public.fin_profiles alter column created_at set default now();
+
+alter table public.fin_profiles alter column ritual_weekday set default 6;
 
 alter table public.fin_profiles alter column started_on set default CURRENT_DATE;
 
-alter table public.fin_rituals alter column done set default true;
+alter table public.fin_profiles alter column updated_at set default now();
 
-alter table public.fin_rituals alter column floor_used set default false;
+alter table public.fin_profiles alter column character_mode set default 'generico'::text;
 
 alter table public.fin_rituals alter column updated_at set default now();
 
-alter table public.fin_rituals alter column created_at set default now();
-
 alter table public.fin_rituals alter column floor_restored set default false;
+
+alter table public.fin_rituals alter column floor_used set default false;
+
+alter table public.fin_rituals alter column done set default true;
 
 alter table public.fin_rituals alter column id set default gen_random_uuid();
 
-alter table public.fin_signals alter column origin set default 'aula'::text;
-
-alter table public.fin_signals alter column created_at set default now();
+alter table public.fin_rituals alter column created_at set default now();
 
 alter table public.fin_signals alter column id set default gen_random_uuid();
 
+alter table public.fin_signals alter column origin set default 'aula'::text;
+
 alter table public.fin_signals alter column status set default 'pendente'::text;
 
-alter table public.fin_skill_events alter column id set default gen_random_uuid();
-
-alter table public.fin_skill_events alter column created_at set default now();
+alter table public.fin_signals alter column created_at set default now();
 
 alter table public.fin_skill_events alter column observed_on set default CURRENT_DATE;
 
+alter table public.fin_skill_events alter column created_at set default now();
+
+alter table public.fin_skill_events alter column id set default gen_random_uuid();
+
 alter table public.fin_snapshots alter column created_at set default now();
+
+alter table public.fin_snapshots alter column taken_on set default CURRENT_DATE;
 
 alter table public.fin_snapshots alter column id set default gen_random_uuid();
 
 alter table public.fin_snapshots alter column answers set default '{}'::jsonb;
 
-alter table public.fin_snapshots alter column taken_on set default CURRENT_DATE;
+alter table public.forum_config alter column id set default true;
 
 alter table public.forum_config alter column aberto set default false;
 
-alter table public.forum_config alter column id set default true;
-
 alter table public.forum_config alter column updated_at set default now();
-
-alter table public.forum_follows alter column user_id set default auth.uid();
 
 alter table public.forum_follows alter column last_read_at set default now();
 
+alter table public.forum_follows alter column user_id set default auth.uid();
+
 alter table public.forum_follows alter column muted set default false;
-
-alter table public.forum_posts alter column id set default gen_random_uuid();
-
-alter table public.forum_posts alter column created_at set default now();
 
 alter table public.forum_posts alter column hidden set default false;
 
+alter table public.forum_posts alter column created_at set default now();
+
 alter table public.forum_posts alter column author_id set default auth.uid();
 
-alter table public.forum_profiles alter column updated_at set default now();
+alter table public.forum_posts alter column id set default gen_random_uuid();
+
+alter table public.forum_profiles alter column user_id set default auth.uid();
 
 alter table public.forum_profiles alter column created_at set default now();
 
-alter table public.forum_profiles alter column user_id set default auth.uid();
+alter table public.forum_profiles alter column updated_at set default now();
 
 alter table public.forum_reports alter column status set default 'pendente'::text;
 
 alter table public.forum_reports alter column created_at set default now();
 
-alter table public.forum_reports alter column reporter_id set default auth.uid();
-
 alter table public.forum_reports alter column id set default gen_random_uuid();
+
+alter table public.forum_reports alter column reporter_id set default auth.uid();
 
 alter table public.forum_thanks alter column id set default gen_random_uuid();
 
@@ -2309,29 +3120,29 @@ alter table public.forum_thanks alter column created_at set default now();
 
 alter table public.forum_thanks alter column user_id set default auth.uid();
 
+alter table public.forum_topics alter column id set default gen_random_uuid();
+
+alter table public.forum_topics alter column last_activity_at set default now();
+
+alter table public.forum_topics alter column created_at set default now();
+
+alter table public.forum_topics alter column reply_count set default 0;
+
+alter table public.forum_topics alter column author_left set default false;
+
 alter table public.forum_topics alter column hidden set default false;
 
 alter table public.forum_topics alter column pinned set default false;
 
 alter table public.forum_topics alter column is_question set default false;
 
-alter table public.forum_topics alter column id set default gen_random_uuid();
-
-alter table public.forum_topics alter column last_activity_at set default now();
-
-alter table public.forum_topics alter column reply_count set default 0;
-
-alter table public.forum_topics alter column created_at set default now();
-
-alter table public.forum_topics alter column author_left set default false;
-
 alter table public.forum_topics alter column author_id set default auth.uid();
-
-alter table public.literacy_progress alter column id set default gen_random_uuid();
 
 alter table public.literacy_progress alter column status set default 'not_started'::text;
 
 alter table public.literacy_progress alter column updated_at set default now();
+
+alter table public.literacy_progress alter column id set default gen_random_uuid();
 
 alter table public.methodologies alter column sort_order set default 0;
 
@@ -2339,43 +3150,43 @@ alter table public.methodologies alter column is_active set default true;
 
 alter table public.methodologies alter column created_at set default now();
 
+alter table public.methodologies alter column keywords set default '{}'::text[];
+
 alter table public.methodologies alter column id set default gen_random_uuid();
 
-alter table public.methodologies alter column keywords set default '{}'::text[];
+alter table public.methodology_activities alter column id set default gen_random_uuid();
 
 alter table public.methodology_activities alter column created_at set default now();
 
 alter table public.methodology_activities alter column sort_order set default 0;
 
-alter table public.methodology_activities alter column id set default gen_random_uuid();
-
 alter table public.methodology_activities alter column materials set default '{}'::text[];
-
-alter table public.methodology_principles alter column created_at set default now();
 
 alter table public.methodology_principles alter column sort_order set default 0;
 
-alter table public.methodology_principles alter column id set default gen_random_uuid();
+alter table public.methodology_principles alter column created_at set default now();
 
-alter table public.mission_completions alter column points_earned set default 10;
+alter table public.methodology_principles alter column id set default gen_random_uuid();
 
 alter table public.mission_completions alter column id set default extensions.uuid_generate_v4();
 
 alter table public.mission_completions alter column completed_at set default now();
 
-alter table public.mission_rewards alter column id set default gen_random_uuid();
+alter table public.mission_completions alter column points_earned set default 10;
 
 alter table public.mission_rewards alter column is_active set default true;
 
 alter table public.mission_rewards alter column created_at set default now();
 
+alter table public.mission_rewards alter column id set default gen_random_uuid();
+
 alter table public.nexseed_curriculum alter column created_at set default now();
+
+alter table public.nexseed_curriculum alter column is_active set default true;
 
 alter table public.nexseed_curriculum alter column id set default gen_random_uuid();
 
 alter table public.nexseed_curriculum alter column source set default 'nexseed'::text;
-
-alter table public.nexseed_curriculum alter column is_active set default true;
 
 alter table public.para_ti_leituras_lidas alter column lida_em set default now();
 
@@ -2383,21 +3194,19 @@ alter table public.pilot_features alter column created_at set default now();
 
 alter table public.program_enrollments alter column entered_at set default now();
 
-alter table public.program_enrollments alter column status set default 'ativo'::text;
-
 alter table public.program_enrollments alter column id set default gen_random_uuid();
 
 alter table public.program_enrollments alter column created_at set default now();
 
-alter table public.program_feedback alter column id set default gen_random_uuid();
+alter table public.program_enrollments alter column status set default 'ativo'::text;
 
-alter table public.program_feedback alter column submitted_at set default now();
+alter table public.program_feedback alter column id set default gen_random_uuid();
 
 alter table public.program_feedback alter column submitted_by set default auth.uid();
 
-alter table public.projects alter column phases set default '[]'::jsonb;
+alter table public.program_feedback alter column submitted_at set default now();
 
-alter table public.projects alter column status set default 'active'::text;
+alter table public.projects alter column phases set default '[]'::jsonb;
 
 alter table public.projects alter column id set default extensions.uuid_generate_v4();
 
@@ -2405,17 +3214,27 @@ alter table public.projects alter column updated_at set default now();
 
 alter table public.projects alter column created_at set default now();
 
+alter table public.projects alter column status set default 'active'::text;
+
+alter table public.referral_codes alter column active set default true;
+
+alter table public.referral_codes alter column created_by set default auth.uid();
+
+alter table public.referral_codes alter column created_at set default now();
+
+alter table public.referral_codes alter column id set default gen_random_uuid();
+
 alter table public.reward_redemptions alter column requested_at set default now();
 
 alter table public.reward_redemptions alter column id set default gen_random_uuid();
 
 alter table public.reward_redemptions alter column status set default 'pending'::text;
 
+alter table public.subscriptions alter column cancel_at_period_end set default false;
+
 alter table public.subscriptions alter column id set default gen_random_uuid();
 
 alter table public.subscriptions alter column updated_at set default now();
-
-alter table public.subscriptions alter column cancel_at_period_end set default false;
 
 alter table public.sunday_reminders_sent alter column sent_at set default now();
 
@@ -2437,25 +3256,25 @@ alter table public.weekly_plan_items alter column sort_order set default 0;
 
 alter table public.weekly_plan_items alter column is_friday_world set default false;
 
-alter table public.weekly_plans alter column id set default extensions.uuid_generate_v4();
-
-alter table public.weekly_plans alter column child_interests set default '{}'::jsonb;
+alter table public.weekly_plans alter column created_at set default now();
 
 alter table public.weekly_plans alter column version set default 1;
 
 alter table public.weekly_plans alter column updated_at set default now();
 
-alter table public.weekly_plans alter column created_at set default now();
-
 alter table public.weekly_plans alter column status set default 'draft'::text;
 
-alter table public.world_missions alter column created_at set default now();
+alter table public.weekly_plans alter column child_interests set default '{}'::jsonb;
 
-alter table public.world_missions alter column id set default extensions.uuid_generate_v4();
+alter table public.weekly_plans alter column id set default extensions.uuid_generate_v4();
 
 alter table public.world_missions alter column is_template set default false;
 
+alter table public.world_missions alter column created_at set default now();
+
 alter table public.world_missions alter column points set default 10;
+
+alter table public.world_missions alter column id set default extensions.uuid_generate_v4();
 
 alter table public.activities add constraint activities_extra_disciplines_len CHECK ((cardinality(extra_disciplines) <= 8));
 
@@ -2548,6 +3367,86 @@ alter table public.community_events add constraint community_events_title_check 
 alter table public.community_events add constraint community_events_url_check CHECK (((url IS NULL) OR (url ~ '^https://'::text)));
 
 alter table public.community_events add constraint community_events_venue_check CHECK ((char_length(venue) <= 200));
+
+alter table public.crm_activities add constraint crm_activities_check CHECK (((oportunidade_id IS NOT NULL) OR (organizacao_id IS NOT NULL)));
+
+alter table public.crm_activities add constraint crm_activities_check1 CHECK (((tipo <> 'nota'::text) OR (resultado IS NULL)));
+
+alter table public.crm_activities add constraint crm_activities_nota_check CHECK (((nota IS NULL) OR (char_length(nota) <= 500)));
+
+alter table public.crm_activities add constraint crm_activities_pkey PRIMARY KEY (id);
+
+alter table public.crm_activities add constraint crm_activities_resultado_check CHECK ((resultado = ANY (ARRAY['sem_resposta'::text, 'devolvido'::text, 'pessoa_saiu'::text, 'interessada'::text, 'pediu_info'::text, 'reuniao_marcada'::text, 'combinamos'::text, 'publicou'::text, 'agora_nao'::text, 'sem_interesse'::text, 'nao_contactar'::text])));
+
+alter table public.crm_activities add constraint crm_activities_tipo_check CHECK ((tipo = ANY (ARRAY['mensagem'::text, 'email'::text, 'chamada'::text, 'reuniao'::text, 'publicacao_deles'::text, 'nota'::text])));
+
+alter table public.crm_digest_runs add constraint crm_digest_runs_pkey PRIMARY KEY (semana);
+
+alter table public.crm_lists add constraint crm_lists_chave_check CHECK ((chave ~ '^[a-z0-9_]{1,60}$'::text));
+
+alter table public.crm_lists add constraint crm_lists_lista_chave_key UNIQUE (lista, chave);
+
+alter table public.crm_lists add constraint crm_lists_lista_check CHECK ((lista = ANY (ARRAY['motivo_nao_avancar'::text, 'origem'::text, 'tipo_oportunidade'::text, 'prazo'::text])));
+
+alter table public.crm_lists add constraint crm_lists_pkey PRIMARY KEY (id);
+
+alter table public.crm_lists add constraint crm_lists_rotulo_check CHECK (((char_length(rotulo) >= 1) AND (char_length(rotulo) <= 120)));
+
+alter table public.crm_opportunities add constraint crm_opportunities_combinado_check CHECK (((combinado IS NULL) OR (char_length(combinado) <= 500)));
+
+alter table public.crm_opportunities add constraint crm_opportunities_fase_check CHECK ((fase = ANY (ARRAY['identificada'::text, 'em_contacto'::text, 'em_conversa'::text, 'combinado'::text, 'ativa'::text, 'em_pausa'::text, 'nao_avancar'::text])));
+
+alter table public.crm_opportunities add constraint crm_opportunities_pkey PRIMARY KEY (id);
+
+alter table public.crm_opportunities add constraint crm_opportunities_proxima_acao_check CHECK (((proxima_acao IS NULL) OR (char_length(proxima_acao) <= 200)));
+
+alter table public.crm_organizations add constraint crm_organizations_alcance_check CHECK (((alcance IS NULL) OR (alcance >= 0)));
+
+alter table public.crm_organizations add constraint crm_organizations_canal_check CHECK ((canal = ANY (ARRAY['instagram'::text, 'facebook'::text, 'whatsapp'::text, 'youtube'::text, 'site'::text, 'email'::text, 'presencial'::text])));
+
+alter table public.crm_organizations add constraint crm_organizations_encaixe_check CHECK (((encaixe >= 1) AND (encaixe <= 3)));
+
+alter table public.crm_organizations add constraint crm_organizations_estado_check CHECK ((estado = ANY (ARRAY['por_contactar'::text, 'em_relacao'::text, 'parceiro_ativo'::text, 'ex_parceiro'::text, 'nao_contactar'::text])));
+
+alter table public.crm_organizations add constraint crm_organizations_ligacao_check CHECK (((ligacao IS NULL) OR (char_length(ligacao) <= 500)));
+
+alter table public.crm_organizations add constraint crm_organizations_nome_check CHECK (((char_length(btrim(nome)) >= 1) AND (char_length(btrim(nome)) <= 200)));
+
+alter table public.crm_organizations add constraint crm_organizations_notas_check CHECK (((notas IS NULL) OR (char_length(notas) <= 4000)));
+
+alter table public.crm_organizations add constraint crm_organizations_pais_check CHECK ((pais = ANY (ARRAY['PT'::text, 'BR'::text, 'outro'::text])));
+
+alter table public.crm_organizations add constraint crm_organizations_pkey PRIMARY KEY (id);
+
+alter table public.crm_organizations add constraint crm_organizations_prioridade_check CHECK ((prioridade = ANY (ARRAY['A'::text, 'B'::text, 'C'::text])));
+
+alter table public.crm_organizations add constraint crm_organizations_produto_check CHECK ((produto = ANY (ARRAY['nexseed'::text, 'financinhas'::text, 'ambos'::text])));
+
+alter table public.crm_organizations add constraint crm_organizations_publico_check CHECK ((publico <@ ARRAY['ensino_domestico'::text, 'afterschooling'::text, 'financinhas'::text]));
+
+alter table public.crm_organizations add constraint crm_organizations_tipo_check CHECK ((tipo = ANY (ARRAY['comunidade_ensino_domestico'::text, 'grupo_online'::text, 'criadora_conteudo'::text, 'associacao'::text, 'escola_projeto_educativo'::text, 'literacia_financeira'::text, 'media_podcast'::text, 'parceiro_institucional'::text, 'marca'::text, 'pessoa'::text])));
+
+alter table public.crm_people add constraint crm_people_base_legal_check CHECK ((base_legal = ANY (ARRAY['interesse_legitimo_b2b'::text, 'consentimento'::text])));
+
+alter table public.crm_people add constraint crm_people_contacto_check CHECK (((contacto IS NULL) OR (char_length(contacto) <= 300)));
+
+alter table public.crm_people add constraint crm_people_estado_check CHECK ((estado = ANY (ARRAY['ativa'::text, 'saiu'::text, 'contacto_invalido'::text])));
+
+alter table public.crm_people add constraint crm_people_nome_check CHECK (((char_length(btrim(nome)) >= 1) AND (char_length(btrim(nome)) <= 200)));
+
+alter table public.crm_people add constraint crm_people_papel_check CHECK ((papel = ANY (ARRAY['decide'::text, 'divulga'::text, 'contacto'::text])));
+
+alter table public.crm_people add constraint crm_people_pkey PRIMARY KEY (id);
+
+alter table public.crm_people add constraint crm_people_sem_org_consentimento CHECK (((organizacao_id IS NOT NULL) OR ((base_legal = 'consentimento'::text) AND (consentimento_em IS NOT NULL))));
+
+alter table public.crm_tasks add constraint crm_tasks_check CHECK (((oportunidade_id IS NOT NULL) OR (organizacao_id IS NOT NULL)));
+
+alter table public.crm_tasks add constraint crm_tasks_o_que_check CHECK (((char_length(o_que) >= 1) AND (char_length(o_que) <= 200)));
+
+alter table public.crm_tasks add constraint crm_tasks_origem_check CHECK (((origem = 'manual'::text) OR (origem ~~ 'regra:%'::text)));
+
+alter table public.crm_tasks add constraint crm_tasks_pkey PRIMARY KEY (id);
 
 alter table public.curriculum_contents add constraint curriculum_contents_discipline_check CHECK ((discipline = ANY (ARRAY['portugues'::text, 'matematica'::text, 'estudo_do_meio'::text, 'artes_visuais'::text, 'formacao_pessoal_social'::text])));
 
@@ -2833,6 +3732,16 @@ alter table public.program_feedback add constraint program_feedback_round_check 
 
 alter table public.projects add constraint projects_pkey PRIMARY KEY (id);
 
+alter table public.referral_codes add constraint referral_codes_channel_check CHECK ((channel = ANY (ARRAY['instagram'::text, 'facebook'::text, 'whatsapp'::text, 'youtube'::text, 'site'::text, 'email'::text, 'presencial'::text, 'parceiro'::text, 'imprensa'::text, 'outro'::text])));
+
+alter table public.referral_codes add constraint referral_codes_code_check CHECK ((code ~ '^[A-Z0-9_-]{2,32}$'::text));
+
+alter table public.referral_codes add constraint referral_codes_code_key UNIQUE (code);
+
+alter table public.referral_codes add constraint referral_codes_pkey PRIMARY KEY (id);
+
+alter table public.referral_codes add constraint referral_codes_stripe_promotion_code_check CHECK (((stripe_promotion_code IS NULL) OR (stripe_promotion_code ~ '^[A-Za-z0-9_-]{1,64}$'::text)));
+
 alter table public.reward_redemptions add constraint reward_redemptions_pkey PRIMARY KEY (id);
 
 alter table public.reward_redemptions add constraint reward_redemptions_points_spent_check CHECK ((points_spent > 0));
@@ -2914,6 +3823,38 @@ alter table public.community_events add constraint community_events_municipality
 alter table public.community_events add constraint community_events_reviewed_by_fkey FOREIGN KEY (reviewed_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 
 alter table public.community_events add constraint community_events_submitted_by_fkey FOREIGN KEY (submitted_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+
+alter table public.crm_activities add constraint crm_activities_autor_fkey FOREIGN KEY (autor) REFERENCES auth.users(id) ON DELETE SET NULL;
+
+alter table public.crm_activities add constraint crm_activities_oportunidade_id_fkey FOREIGN KEY (oportunidade_id) REFERENCES crm_opportunities(id) ON DELETE CASCADE;
+
+alter table public.crm_activities add constraint crm_activities_organizacao_id_fkey FOREIGN KEY (organizacao_id) REFERENCES crm_organizations(id) ON DELETE CASCADE;
+
+alter table public.crm_activities add constraint crm_activities_pessoa_id_fkey FOREIGN KEY (pessoa_id) REFERENCES crm_people(id) ON DELETE SET NULL;
+
+alter table public.crm_activities add constraint crm_activities_substitui_fkey FOREIGN KEY (substitui) REFERENCES crm_activities(id) ON DELETE SET NULL;
+
+alter table public.crm_opportunities add constraint crm_opportunities_organizacao_id_fkey FOREIGN KEY (organizacao_id) REFERENCES crm_organizations(id) ON DELETE CASCADE;
+
+alter table public.crm_opportunities add constraint crm_opportunities_origin_code_id_fkey FOREIGN KEY (origin_code_id) REFERENCES referral_codes(id) ON DELETE SET NULL;
+
+alter table public.crm_opportunities add constraint crm_opportunities_responsavel_fkey FOREIGN KEY (responsavel) REFERENCES auth.users(id) ON DELETE SET NULL;
+
+alter table public.crm_organizations add constraint crm_organizations_importado_por_fkey FOREIGN KEY (importado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+
+alter table public.crm_organizations add constraint crm_organizations_responsavel_fkey FOREIGN KEY (responsavel) REFERENCES auth.users(id) ON DELETE SET NULL;
+
+alter table public.crm_people add constraint crm_people_organizacao_id_fkey FOREIGN KEY (organizacao_id) REFERENCES crm_organizations(id) ON DELETE CASCADE;
+
+alter table public.crm_tasks add constraint crm_tasks_atividade_id_fkey FOREIGN KEY (atividade_id) REFERENCES crm_activities(id) ON DELETE SET NULL;
+
+alter table public.crm_tasks add constraint crm_tasks_oportunidade_id_fkey FOREIGN KEY (oportunidade_id) REFERENCES crm_opportunities(id) ON DELETE CASCADE;
+
+alter table public.crm_tasks add constraint crm_tasks_organizacao_id_fkey FOREIGN KEY (organizacao_id) REFERENCES crm_organizations(id) ON DELETE CASCADE;
+
+alter table public.crm_tasks add constraint crm_tasks_pessoa_id_fkey FOREIGN KEY (pessoa_id) REFERENCES crm_people(id) ON DELETE SET NULL;
+
+alter table public.crm_tasks add constraint crm_tasks_responsavel_fkey FOREIGN KEY (responsavel) REFERENCES auth.users(id) ON DELETE SET NULL;
 
 alter table public.curriculum_coverage add constraint curriculum_coverage_activity_id_fkey FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE;
 
@@ -3043,9 +3984,9 @@ alter table public.literacy_progress add constraint literacy_progress_child_id_f
 
 alter table public.methodology_activities add constraint methodology_activities_methodology_id_fkey FOREIGN KEY (methodology_id) REFERENCES methodologies(id) ON DELETE CASCADE;
 
-alter table public.methodology_compatibility add constraint methodology_compatibility_methodology_b_id_fkey FOREIGN KEY (methodology_b_id) REFERENCES methodologies(id) ON DELETE CASCADE;
-
 alter table public.methodology_compatibility add constraint methodology_compatibility_methodology_a_id_fkey FOREIGN KEY (methodology_a_id) REFERENCES methodologies(id) ON DELETE CASCADE;
+
+alter table public.methodology_compatibility add constraint methodology_compatibility_methodology_b_id_fkey FOREIGN KEY (methodology_b_id) REFERENCES methodologies(id) ON DELETE CASCADE;
 
 alter table public.methodology_principles add constraint methodology_principles_methodology_id_fkey FOREIGN KEY (methodology_id) REFERENCES methodologies(id) ON DELETE CASCADE;
 
@@ -3070,6 +4011,10 @@ alter table public.program_feedback add constraint program_feedback_submitted_by
 alter table public.projects add constraint projects_child_id_fkey FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE;
 
 alter table public.projects add constraint projects_family_id_fkey FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE;
+
+alter table public.referral_codes add constraint referral_codes_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+
+alter table public.referral_codes add constraint referral_codes_crm_org_fk FOREIGN KEY (crm_org_id) REFERENCES crm_organizations(id) ON DELETE SET NULL;
 
 alter table public.reward_redemptions add constraint reward_redemptions_child_id_fkey FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE;
 
@@ -3134,6 +4079,28 @@ CREATE INDEX community_events_reviewed_by_idx ON public.community_events USING b
 CREATE INDEX community_events_status_idx ON public.community_events USING btree (status, ends_at, recurrence_until);
 
 CREATE INDEX community_events_submitted_by_idx ON public.community_events USING btree (submitted_by);
+
+CREATE INDEX crm_acts_opp_idx ON public.crm_activities USING btree (oportunidade_id, ocorreu_em DESC);
+
+CREATE INDEX crm_acts_org_idx ON public.crm_activities USING btree (organizacao_id, ocorreu_em DESC);
+
+CREATE INDEX crm_opps_fase_idx ON public.crm_opportunities USING btree (fase);
+
+CREATE INDEX crm_opps_org_idx ON public.crm_opportunities USING btree (organizacao_id);
+
+CREATE INDEX crm_opps_prox_idx ON public.crm_opportunities USING btree (proxima_acao_em);
+
+CREATE INDEX crm_opps_resp_idx ON public.crm_opportunities USING btree (responsavel);
+
+CREATE INDEX crm_orgs_nome_trgm ON public.crm_organizations USING gin (forum_unaccent(lower(nome)) extensions.gin_trgm_ops);
+
+CREATE INDEX crm_people_org_idx ON public.crm_people USING btree (organizacao_id);
+
+CREATE INDEX crm_tasks_open_idx ON public.crm_tasks USING btree (prazo) WHERE ((feita_em IS NULL) AND (cancelada_em IS NULL));
+
+CREATE INDEX crm_tasks_opp_idx ON public.crm_tasks USING btree (oportunidade_id);
+
+CREATE INDEX families_signup_source_idx ON public.families USING btree (signup_source) WHERE (signup_source IS NOT NULL);
 
 CREATE INDEX family_event_settings_municipality_code_idx ON public.family_event_settings USING btree (municipality_code);
 
@@ -3305,6 +4272,24 @@ CREATE TRIGGER calendar_feeds_before_update BEFORE UPDATE ON public.calendar_fee
 
 CREATE TRIGGER community_events_guard BEFORE UPDATE ON public.community_events FOR EACH ROW EXECUTE FUNCTION community_events_guard();
 
+CREATE TRIGGER crm_activities_bi BEFORE INSERT ON public.crm_activities FOR EACH ROW EXECUTE FUNCTION crm_activities_before_insert();
+
+CREATE TRIGGER crm_activities_no_change BEFORE DELETE OR UPDATE ON public.crm_activities FOR EACH ROW EXECUTE FUNCTION crm_activities_immutable();
+
+CREATE TRIGGER crm_opps_ad AFTER DELETE ON public.crm_opportunities FOR EACH ROW EXECUTE FUNCTION crm_opps_after_delete();
+
+CREATE TRIGGER crm_opps_ai AFTER INSERT OR UPDATE ON public.crm_opportunities FOR EACH ROW EXECUTE FUNCTION crm_opps_after();
+
+CREATE TRIGGER crm_opps_bi BEFORE INSERT OR UPDATE ON public.crm_opportunities FOR EACH ROW EXECUTE FUNCTION crm_opps_before();
+
+CREATE TRIGGER crm_orgs_bi BEFORE INSERT OR UPDATE ON public.crm_organizations FOR EACH ROW EXECUTE FUNCTION crm_orgs_before();
+
+CREATE TRIGGER crm_tasks_sync AFTER INSERT OR DELETE OR UPDATE ON public.crm_tasks FOR EACH ROW EXECUTE FUNCTION crm_tasks_after();
+
+CREATE TRIGGER families_signup_source_ins BEFORE INSERT ON public.families FOR EACH ROW EXECUTE FUNCTION families_set_signup_source();
+
+CREATE TRIGGER families_signup_source_upd BEFORE UPDATE OF signup_source ON public.families FOR EACH ROW EXECUTE FUNCTION families_keep_signup_source();
+
 CREATE TRIGGER forum_posts_after_insert AFTER INSERT ON public.forum_posts FOR EACH ROW EXECUTE FUNCTION forum_after_write();
 
 CREATE TRIGGER forum_posts_before_update BEFORE UPDATE ON public.forum_posts FOR EACH ROW EXECUTE FUNCTION forum_posts_before_update();
@@ -3360,6 +4345,20 @@ alter table public.child_milestones enable row level security;
 alter table public.children enable row level security;
 
 alter table public.community_events enable row level security;
+
+alter table public.crm_activities enable row level security;
+
+alter table public.crm_digest_runs enable row level security;
+
+alter table public.crm_lists enable row level security;
+
+alter table public.crm_opportunities enable row level security;
+
+alter table public.crm_organizations enable row level security;
+
+alter table public.crm_people enable row level security;
+
+alter table public.crm_tasks enable row level security;
 
 alter table public.curriculum_contents enable row level security;
 
@@ -3459,6 +4458,8 @@ alter table public.program_feedback enable row level security;
 
 alter table public.projects enable row level security;
 
+alter table public.referral_codes enable row level security;
+
 alter table public.reward_redemptions enable row level security;
 
 alter table public.subscriptions enable row level security;
@@ -3528,6 +4529,54 @@ create policy ce_insert on public.community_events as permissive for INSERT to a
 create policy ce_select on public.community_events as permissive for SELECT to authenticated using (((status = ANY (ARRAY['publicado'::text, 'cancelado'::text])) OR (submitted_by = ( SELECT auth.uid() AS uid)) OR ( SELECT is_team_admin() AS is_team_admin)));
 
 create policy ce_update on public.community_events as permissive for UPDATE to authenticated using (((submitted_by = ( SELECT auth.uid() AS uid)) OR ( SELECT is_team_admin() AS is_team_admin))) with check (((submitted_by = ( SELECT auth.uid() AS uid)) OR ( SELECT is_team_admin() AS is_team_admin)));
+
+create policy crm_activities_team_insert on public.crm_activities as permissive for INSERT to authenticated with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_activities_team_select on public.crm_activities as permissive for SELECT to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_digest_runs_team_insert on public.crm_digest_runs as permissive for INSERT to authenticated with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_digest_runs_team_select on public.crm_digest_runs as permissive for SELECT to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_lists_team_delete on public.crm_lists as permissive for DELETE to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_lists_team_insert on public.crm_lists as permissive for INSERT to authenticated with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_lists_team_select on public.crm_lists as permissive for SELECT to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_lists_team_update on public.crm_lists as permissive for UPDATE to authenticated using (( SELECT is_team_admin() AS is_team_admin)) with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_opportunities_team_delete on public.crm_opportunities as permissive for DELETE to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_opportunities_team_insert on public.crm_opportunities as permissive for INSERT to authenticated with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_opportunities_team_select on public.crm_opportunities as permissive for SELECT to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_opportunities_team_update on public.crm_opportunities as permissive for UPDATE to authenticated using (( SELECT is_team_admin() AS is_team_admin)) with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_organizations_team_delete on public.crm_organizations as permissive for DELETE to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_organizations_team_insert on public.crm_organizations as permissive for INSERT to authenticated with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_organizations_team_select on public.crm_organizations as permissive for SELECT to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_organizations_team_update on public.crm_organizations as permissive for UPDATE to authenticated using (( SELECT is_team_admin() AS is_team_admin)) with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_people_team_delete on public.crm_people as permissive for DELETE to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_people_team_insert on public.crm_people as permissive for INSERT to authenticated with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_people_team_select on public.crm_people as permissive for SELECT to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_people_team_update on public.crm_people as permissive for UPDATE to authenticated using (( SELECT is_team_admin() AS is_team_admin)) with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_tasks_team_delete on public.crm_tasks as permissive for DELETE to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_tasks_team_insert on public.crm_tasks as permissive for INSERT to authenticated with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_tasks_team_select on public.crm_tasks as permissive for SELECT to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy crm_tasks_team_update on public.crm_tasks as permissive for UPDATE to authenticated using (( SELECT is_team_admin() AS is_team_admin)) with check (( SELECT is_team_admin() AS is_team_admin));
 
 create policy curriculum_contents_read_all on public.curriculum_contents as permissive for SELECT to authenticated using (true);
 
@@ -3719,6 +4768,14 @@ create policy program_feedback_read on public.program_feedback as permissive for
 
 create policy projects_family on public.projects as permissive for ALL to public using ((family_id = ( SELECT my_family_id() AS my_family_id)));
 
+create policy referral_codes_team_delete on public.referral_codes as permissive for DELETE to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy referral_codes_team_insert on public.referral_codes as permissive for INSERT to authenticated with check (( SELECT is_team_admin() AS is_team_admin));
+
+create policy referral_codes_team_select on public.referral_codes as permissive for SELECT to authenticated using (( SELECT is_team_admin() AS is_team_admin));
+
+create policy referral_codes_team_update on public.referral_codes as permissive for UPDATE to authenticated using (( SELECT is_team_admin() AS is_team_admin)) with check (( SELECT is_team_admin() AS is_team_admin));
+
 create policy family_reward_redemptions on public.reward_redemptions as permissive for ALL to public using ((child_id IN ( SELECT children.id
    FROM children
   WHERE (children.family_id = ( SELECT my_family_id() AS my_family_id))))) with check ((child_id IN ( SELECT children.id
@@ -3770,6 +4827,20 @@ revoke all on public.child_milestones from public, anon, authenticated;
 revoke all on public.children from public, anon, authenticated;
 
 revoke all on public.community_events from public, anon, authenticated;
+
+revoke all on public.crm_activities from public, anon, authenticated;
+
+revoke all on public.crm_digest_runs from public, anon, authenticated;
+
+revoke all on public.crm_lists from public, anon, authenticated;
+
+revoke all on public.crm_opportunities from public, anon, authenticated;
+
+revoke all on public.crm_organizations from public, anon, authenticated;
+
+revoke all on public.crm_people from public, anon, authenticated;
+
+revoke all on public.crm_tasks from public, anon, authenticated;
 
 revoke all on public.curriculum_contents from public, anon, authenticated;
 
@@ -3869,6 +4940,8 @@ revoke all on public.program_feedback from public, anon, authenticated;
 
 revoke all on public.projects from public, anon, authenticated;
 
+revoke all on public.referral_codes from public, anon, authenticated;
+
 revoke all on public.reward_redemptions from public, anon, authenticated;
 
 revoke all on public.subscriptions from public, anon, authenticated;
@@ -3954,6 +5027,34 @@ grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.community_events to authenticated;
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.community_events to service_role;
+
+grant INSERT, SELECT, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_activities to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_activities to service_role;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_digest_runs to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_digest_runs to service_role;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_lists to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_lists to service_role;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_opportunities to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_opportunities to service_role;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_organizations to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_organizations to service_role;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_people to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_people to service_role;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_tasks to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.crm_tasks to service_role;
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.curriculum_contents to anon;
 
@@ -4235,6 +5336,10 @@ grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.projects to service_role;
 
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.referral_codes to authenticated;
+
+grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.referral_codes to service_role;
+
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.reward_redemptions to anon;
 
 grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN on public.reward_redemptions to authenticated;
@@ -4295,6 +5400,56 @@ revoke all on function calendar_feeds_before_update() from public, anon, authent
 
 revoke all on function community_events_guard() from public, anon, authenticated; grant execute on function community_events_guard() to public; grant execute on function community_events_guard() to anon; grant execute on function community_events_guard() to authenticated; grant execute on function community_events_guard() to service_role;
 
+revoke all on function crm_activities_before_insert() from public, anon, authenticated; grant execute on function crm_activities_before_insert() to service_role;
+
+revoke all on function crm_activities_immutable() from public, anon, authenticated; grant execute on function crm_activities_immutable() to public; grant execute on function crm_activities_immutable() to anon; grant execute on function crm_activities_immutable() to authenticated; grant execute on function crm_activities_immutable() to service_role;
+
+revoke all on function crm_add_business_days(date,integer) from public, anon, authenticated; grant execute on function crm_add_business_days(date,integer) to public; grant execute on function crm_add_business_days(date,integer) to anon; grant execute on function crm_add_business_days(date,integer) to authenticated; grant execute on function crm_add_business_days(date,integer) to service_role;
+
+revoke all on function crm_complete_task(uuid,text,date) from public, anon, authenticated; grant execute on function crm_complete_task(uuid,text,date) to authenticated; grant execute on function crm_complete_task(uuid,text,date) to service_role;
+
+revoke all on function crm_delete_person(uuid) from public, anon, authenticated; grant execute on function crm_delete_person(uuid) to authenticated; grant execute on function crm_delete_person(uuid) to service_role;
+
+revoke all on function crm_digest_claim(date) from public, anon, authenticated; grant execute on function crm_digest_claim(date) to service_role;
+
+revoke all on function crm_easter(integer) from public, anon, authenticated; grant execute on function crm_easter(integer) to public; grant execute on function crm_easter(integer) to anon; grant execute on function crm_easter(integer) to authenticated; grant execute on function crm_easter(integer) to service_role;
+
+revoke all on function crm_import_check(jsonb) from public, anon, authenticated; grant execute on function crm_import_check(jsonb) to public; grant execute on function crm_import_check(jsonb) to anon; grant execute on function crm_import_check(jsonb) to authenticated; grant execute on function crm_import_check(jsonb) to service_role;
+
+revoke all on function crm_import_commit(jsonb,uuid) from public, anon, authenticated; grant execute on function crm_import_commit(jsonb,uuid) to authenticated; grant execute on function crm_import_commit(jsonb,uuid) to service_role;
+
+revoke all on function crm_import_preview(jsonb) from public, anon, authenticated; grant execute on function crm_import_preview(jsonb) to authenticated; grant execute on function crm_import_preview(jsonb) to service_role;
+
+revoke all on function crm_is_holiday(date) from public, anon, authenticated; grant execute on function crm_is_holiday(date) to public; grant execute on function crm_is_holiday(date) to anon; grant execute on function crm_is_holiday(date) to authenticated; grant execute on function crm_is_holiday(date) to service_role;
+
+revoke all on function crm_log_activity(uuid,text,text,text,uuid,jsonb,timestamp with time zone,uuid) from public, anon, authenticated; grant execute on function crm_log_activity(uuid,text,text,text,uuid,jsonb,timestamp with time zone,uuid) to authenticated; grant execute on function crm_log_activity(uuid,text,text,text,uuid,jsonb,timestamp with time zone,uuid) to service_role;
+
+revoke all on function crm_norm_link(text) from public, anon, authenticated; grant execute on function crm_norm_link(text) to public; grant execute on function crm_norm_link(text) to anon; grant execute on function crm_norm_link(text) to authenticated; grant execute on function crm_norm_link(text) to service_role;
+
+revoke all on function crm_norm_nome(text) from public, anon, authenticated; grant execute on function crm_norm_nome(text) to public; grant execute on function crm_norm_nome(text) to anon; grant execute on function crm_norm_nome(text) to authenticated; grant execute on function crm_norm_nome(text) to service_role;
+
+revoke all on function crm_opps_after() from public, anon, authenticated; grant execute on function crm_opps_after() to public; grant execute on function crm_opps_after() to anon; grant execute on function crm_opps_after() to authenticated; grant execute on function crm_opps_after() to service_role;
+
+revoke all on function crm_opps_after_delete() from public, anon, authenticated; grant execute on function crm_opps_after_delete() to public; grant execute on function crm_opps_after_delete() to anon; grant execute on function crm_opps_after_delete() to authenticated; grant execute on function crm_opps_after_delete() to service_role;
+
+revoke all on function crm_opps_before() from public, anon, authenticated; grant execute on function crm_opps_before() to public; grant execute on function crm_opps_before() to anon; grant execute on function crm_opps_before() to authenticated; grant execute on function crm_opps_before() to service_role;
+
+revoke all on function crm_orgs_before() from public, anon, authenticated; grant execute on function crm_orgs_before() to public; grant execute on function crm_orgs_before() to anon; grant execute on function crm_orgs_before() to authenticated; grant execute on function crm_orgs_before() to service_role;
+
+revoke all on function crm_prazo(text) from public, anon, authenticated; grant execute on function crm_prazo(text) to public; grant execute on function crm_prazo(text) to anon; grant execute on function crm_prazo(text) to authenticated; grant execute on function crm_prazo(text) to service_role;
+
+revoke all on function crm_refresh_org_state(uuid) from public, anon, authenticated; grant execute on function crm_refresh_org_state(uuid) to authenticated; grant execute on function crm_refresh_org_state(uuid) to service_role;
+
+revoke all on function crm_sync_next_action(uuid) from public, anon, authenticated; grant execute on function crm_sync_next_action(uuid) to authenticated; grant execute on function crm_sync_next_action(uuid) to service_role;
+
+revoke all on function crm_tasks_after() from public, anon, authenticated; grant execute on function crm_tasks_after() to public; grant execute on function crm_tasks_after() to anon; grant execute on function crm_tasks_after() to authenticated; grant execute on function crm_tasks_after() to service_role;
+
+revoke all on function crm_today() from public, anon, authenticated; grant execute on function crm_today() to public; grant execute on function crm_today() to anon; grant execute on function crm_today() to authenticated; grant execute on function crm_today() to service_role;
+
+revoke all on function families_keep_signup_source() from public, anon, authenticated; grant execute on function families_keep_signup_source() to service_role;
+
+revoke all on function families_set_signup_source() from public, anon, authenticated; grant execute on function families_set_signup_source() to service_role;
+
 revoke all on function family_plan() from public, anon, authenticated; grant execute on function family_plan() to authenticated; grant execute on function family_plan() to service_role;
 
 revoke all on function fin_feedback_answers_valid(text,jsonb) from public, anon, authenticated; grant execute on function fin_feedback_answers_valid(text,jsonb) to authenticated; grant execute on function fin_feedback_answers_valid(text,jsonb) to service_role;
@@ -4353,6 +5508,8 @@ revoke all on function my_family_id() from public, anon, authenticated; grant ex
 
 revoke all on function my_last_survey_at() from public, anon, authenticated; grant execute on function my_last_survey_at() to authenticated; grant execute on function my_last_survey_at() to service_role;
 
+revoke all on function origin_code_stats(uuid[],timestamp with time zone) from public, anon, authenticated; grant execute on function origin_code_stats(uuid[],timestamp with time zone) to authenticated; grant execute on function origin_code_stats(uuid[],timestamp with time zone) to service_role;
+
 revoke all on function program_answers_valid(integer,jsonb) from public, anon, authenticated; grant execute on function program_answers_valid(integer,jsonb) to authenticated; grant execute on function program_answers_valid(integer,jsonb) to service_role;
 
 revoke all on function program_family_code(uuid) from public, anon, authenticated; grant execute on function program_family_code(uuid) to authenticated; grant execute on function program_family_code(uuid) to service_role;
@@ -4366,6 +5523,8 @@ revoke all on function retention_candidates(integer) from public, anon, authenti
 revoke all on function set_financinhas_enabled(boolean) from public, anon, authenticated; grant execute on function set_financinhas_enabled(boolean) to authenticated; grant execute on function set_financinhas_enabled(boolean) to service_role;
 
 revoke all on function set_plan_item_titles(jsonb) from public, anon, authenticated; grant execute on function set_plan_item_titles(jsonb) to authenticated; grant execute on function set_plan_item_titles(jsonb) to service_role;
+
+revoke all on function team_mfa_ok() from public, anon, authenticated; grant execute on function team_mfa_ok() to authenticated; grant execute on function team_mfa_ok() to service_role;
 
 revoke all on function trial_days() from public, anon, authenticated; grant execute on function trial_days() to authenticated; grant execute on function trial_days() to service_role;
 

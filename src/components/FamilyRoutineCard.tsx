@@ -12,14 +12,24 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useToast } from "@/hooks/use-toast";
 import InfoTip from "@/components/InfoTip";
 import { useFamilyRoutine } from "@/hooks/useFamilyRoutine";
-import { DAY_MODE_LABELS, DEFAULT_ROUTINE, OUTING_LABELS, routineOutings, routineSummary, type DayMode, type OutingPart, type WeekRoutine } from "@/lib/familyRoutine";
+import { Input } from "@/components/ui/input";
+import {
+  DAY_MODE_LABELS, DEFAULT_ROUTINE, DEFAULT_SUMMER, OUTING_LABELS, SUMMER_FACTOR_LABELS, routineOutings, routineSummary,
+  type DayMode, type OutingPart, type SummerRule, type WeekRoutine,
+} from "@/lib/familyRoutine";
 
 const DAYS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta"];
 const MODES: DayMode[] = ["full", "short", "free", "off"];
 const OUTING_PARTS: OutingPart[] = ["none", "morning", "afternoon", "day"];
+const SUMMER_FACTORS: SummerRule["factor"][] = [0.66, 0.5];
+
+// P-04: as datas do verão guardam-se sem ano (MM-DD); o campo de data mostra-as neste ano
+const YEAR = new Date().getFullYear();
+const toDateInput = (md: string) => `${YEAR}-${md}`;
+const fromDateInput = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v.slice(5) : null);
 
 export default function FamilyRoutineCard() {
-  const { routine, available, isLoading, save, reset } = useFamilyRoutine();
+  const { routine, available, summerAvailable, isLoading, save, reset } = useFamilyRoutine();
   const { toast } = useToast();
   const current = routine ?? DEFAULT_ROUTINE;
 
@@ -28,7 +38,7 @@ export default function FamilyRoutineCard() {
   const noStudy = draft.days.every((d) => d === "off");
 
   const openDialog = () => {
-    setDraft({ days: [...current.days], outing: current.outing, outings: routineOutings(current), hours: current.hours === true });
+    setDraft({ days: [...current.days], outing: current.outing, outings: routineOutings(current), hours: current.hours === true, summer: current.summer ?? null });
     setOpen(true);
   };
   const setDay = (i: number, mode: DayMode) =>
@@ -44,6 +54,8 @@ export default function FamilyRoutineCard() {
       return { ...d, outings, outing: outings[4] === "day" };
     });
   const draftOutings = routineOutings(draft);
+  const setSummer = (patch: Partial<SummerRule> | null) =>
+    setDraft((d) => ({ ...d, summer: patch === null ? null : { ...(d.summer ?? DEFAULT_SUMMER), ...patch } }));
 
   const onSave = async () => {
     try {
@@ -51,7 +63,7 @@ export default function FamilyRoutineCard() {
       setOpen(false);
       toast({ title: "Semana guardada", description: "Os próximos planos seguem os vossos dias." });
     } catch (e) {
-      const msg = e instanceof Error && e.message.startsWith("A opção das horas") ? e.message : "Tenta outra vez daqui a pouco.";
+      const msg = e instanceof Error && /^(A opção das horas|O verão)/.test(e.message) ? e.message : "Tenta outra vez daqui a pouco.";
       toast({ title: "Não foi possível guardar tudo", description: msg, variant: "destructive" });
     }
   };
@@ -142,6 +154,51 @@ export default function FamilyRoutineCard() {
                 </p>
               </div>
             </div>
+
+            {summerAvailable && (
+              <div className="flex items-start gap-3">
+                <Switch
+                  id="routine-summer" checked={!!draft.summer}
+                  onCheckedChange={(v) => setSummer(v ? {} : null)}
+                />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Label htmlFor="routine-summer">No verão, menos tempo?</Label>
+                  <p className="text-xs text-muted-foreground">
+                    Entre estas datas, cada criança tem menos atividades por dia. Repete-se todos os anos.
+                  </p>
+                  {draft.summer && (
+                    <>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="summer-from" className="w-5 text-xs">De</Label>
+                          <Input
+                            id="summer-from" type="date" className="h-9 w-[9.5rem]"
+                            value={toDateInput(draft.summer.from)}
+                            onChange={(e) => { const md = fromDateInput(e.target.value); if (md) setSummer({ from: md }); }}
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="summer-to" className="w-5 text-xs">a</Label>
+                          <Input
+                            id="summer-to" type="date" className="h-9 w-[9.5rem]"
+                            value={toDateInput(draft.summer.to)}
+                            onChange={(e) => { const md = fromDateInput(e.target.value); if (md) setSummer({ to: md }); }}
+                          />
+                        </div>
+                      </div>
+                      <Select value={String(draft.summer.factor)} onValueChange={(v) => setSummer({ factor: Number(v) as SummerRule["factor"] })}>
+                        <SelectTrigger aria-label="Quanto menos no verão" className="h-9 w-full sm:w-[14rem]"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {SUMMER_FACTORS.map((f) => (
+                            <SelectItem key={f} value={String(f)}>{SUMMER_FACTOR_LABELS[f]}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
 
             <p className="text-xs text-muted-foreground" aria-live="polite">
               {noStudy ? "Escolham pelo menos um dia de estudo." : `Fica assim: ${routineSummary(draft)}.`}

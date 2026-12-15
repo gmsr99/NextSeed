@@ -1,0 +1,131 @@
+[
+ {
+  "child_id": "c2",
+  "day_of_week": 1,
+  "time_slot": "09:30-10:05",
+  "discipline": "language",
+  "title": "Linguagem — Histórias de animais",
+  "description": "Ouve uma história sobre animais. Conta a história com as tuas palavras usando dedoches. Que personagem gostavas de ser?",
+  "materials": [
+   "livro de histórias",
+   "dedoches ou bonecos"
+  ],
+  "is_friday_world": false,
+  "sort_order": 0
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 1,
+  "time_slot": "10:05-10:40",
+  "discipline": "math",
+  "title": "Números — Contar animaiss",
+  "description": "Conta objetos relacionados com animais até 10. Agrupa por cor ou tamanho. Qual grupo tem mais?",
+  "materials": [
+   "objetos pequenos (botões, pedras)",
+   "tabuleiro de contagem (opcional)"
+  ],
+  "is_friday_world": false,
+  "sort_order": 1
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 1,
+  "time_slot": "10:55-11:30",
+  "discipline": "expression",
+  "title": "Expressão Criativa — animais em Arte",
+  "description": "Pinta, recorta ou modela algo inspirado em animais. Conta o que fizeste.",
+  "materials": [
+   "tintas de dedos ou lápis de cera",
+   "barro ou massa de modelar",
+   "papel A3"
+  ],
+  "is_friday_world": false,
+  "sort_order": 2
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 1,
+  "time_slot": "14:30-15:05",
+  "discipline": "world",
+  "title": "Se houver tempo · Descoberta — animais no mundo",
+  "description": "Saiam à procura de coisas relacionadas com animais. Tira fotografias ou faz um desenho do que encontraste.",
+  "materials": [
+   "telemóvel para fotos (opcional)",
+   "papel e lápis"
+  ],
+  "is_friday_world": false,
+  "sort_order": 3
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 2,
+  "time_slot": "09:30-12:30",
+  "discipline": "world_visit",
+  "title": "Ver Mundo — Museu",
+  "description": "Atividade: Museu. C2 vai explorar com os olhos bem abertos!",
+  "materials": [
+   "mochila",
+   "lanche",
+   "brinquedo favorito"
+  ],
+  "is_friday_world": true,
+  "sort_order": 0
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 2,
+  "time_slot": "14:30-15:05",
+  "discipline": "world",
+  "title": "Se houver tempo · Descoberta — animais no mundo",
+  "description": "Saiam à procura de coisas relacionadas com animais. Tira fotografias ou faz um desenho do que encontraste.",
+  "materials": [
+   "telemóvel para fotos (opcional)",
+   "papel e lápis"
+  ],
+  "is_friday_world": false,
+  "sort_order": 3
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 4,
+  "time_slot": "09:30-10:05",
+  "discipline": "language",
+  "title": "Linguagem — Histórias de animais",
+  "description": "Ouve uma história sobre animais. Conta a história com as tuas palavras usando dedoches. Que personagem gostavas de ser?",
+  "materials": [
+   "livro de histórias",
+   "dedoches ou bonecos"
+  ],
+  "is_friday_world": false,
+  "sort_order": 0
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 4,
+  "time_slot": "10:05-10:40",
+  "discipline": "math",
+  "title": "Números — Contar animaiss",
+  "description": "Conta objetos relacionados com animais até 10. Agrupa por cor ou tamanho. Qual grupo tem mais?",
+  "materials": [
+   "objetos pequenos (botões, pedras)",
+   "tabuleiro de contagem (opcional)"
+  ],
+  "is_friday_world": false,
+  "sort_order": 1
+ },
+ {
+  "child_id": "c2",
+  "day_of_week": 5,
+  "time_slot": "09:30-12:00",
+  "discipline": "world_visit",
+  "title": "Ver Mundo — Museu",
+  "description": "Atividade: Museu. C2 vai explorar com os olhos bem abertos!",
+  "materials": [
+   "mochila",
+   "lanche",
+   "brinquedo favorito"
+  ],
+  "is_friday_world": true,
+  "sort_order": 0
+ }
+]

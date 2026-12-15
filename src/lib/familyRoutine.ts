@@ -26,6 +26,55 @@ export interface WeekRoutine {
   outings?: OutingPart[];
   /** P-27: mostrar horas no horário (por omissão, não: só a ordem e a duração) */
   hours?: boolean;
+  /** P-04: no verão, menos tempo (family_week_routines.summer, migração 060). Null = desligado. */
+  summer?: SummerRule | null;
+}
+
+/** P-04: entre duas datas do ano (MM-DD, inclusive), os blocos de cada criança descem por este fator. */
+export interface SummerRule {
+  from: string;
+  to: string;
+  /** 0.66 = menos um terço; 0.5 = menos metade */
+  factor: 0.66 | 0.5;
+}
+
+export const DEFAULT_SUMMER: SummerRule = { from: "06-15", to: "09-15", factor: 0.66 };
+
+export const SUMMER_FACTOR_LABELS: Record<SummerRule["factor"], string> = {
+  0.66: "Menos um terço",
+  0.5: "Menos metade",
+};
+
+const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const validMonthDay = (v: unknown): v is string => {
+  if (typeof v !== "string" || !/^\d{2}-\d{2}$/.test(v)) return false;
+  const [m, d] = v.split("-").map(Number);
+  return m >= 1 && m <= 12 && d >= 1 && d <= DAYS_IN_MONTH[m - 1];
+};
+
+/** Lê o verão guardado; qualquer formato inválido = sem verão (o plano fica como sem ele). */
+export function normalizeSummer(v: unknown): SummerRule | null {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const { from, to, factor } = v as { from?: unknown; to?: unknown; factor?: unknown };
+  if (!validMonthDay(from) || !validMonthDay(to)) return null;
+  if (factor !== 0.66 && factor !== 0.5) return null;
+  return { from, to, factor };
+}
+
+/**
+ * O fator do verão num dia da semana (dayIndex 0 = segunda), ou null fora do
+ * verão. As datas são inclusive; um intervalo que passa o fim do ano (ex.:
+ * 11-01 a 02-28) também funciona.
+ */
+export function summerFactor(r: WeekRoutine | null | undefined, weekStart: string, dayIndex: number): number | null {
+  const s = normalizeSummer(r?.summer);
+  if (!s) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(weekStart);
+  if (!m) return null;
+  const date = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + dayIndex));
+  const md = `${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+  const inside = s.from <= s.to ? md >= s.from && md <= s.to : md >= s.from || md <= s.to;
+  return inside ? s.factor : null;
 }
 
 /** P-31: sem configuração, segunda a sexta sem Ver Mundo (cada família escolhe). */
@@ -64,7 +113,14 @@ const SHORT_DAY_CUTOFF = "10:42";
 const FREE_DAY_KEEP = new Set(["ritual", "lunch", "reading"]);
 
 /** Lê o que vem da base de dados; qualquer valor estranho volta ao de sempre. */
-export function normalizeRoutine(days: unknown, outing: unknown, scheduleMode?: unknown): WeekRoutine {
+export function normalizeRoutine(days: unknown, outing: unknown, scheduleMode?: unknown, summer?: unknown): WeekRoutine {
+  const r = normalizeRoutineDays(days, outing, scheduleMode);
+  // P-04: só aparece quando a família ligou o verão (as rotinas de antes ficam iguais)
+  const s = normalizeSummer(summer);
+  return s ? { ...r, summer: s } : r;
+}
+
+function normalizeRoutineDays(days: unknown, outing: unknown, scheduleMode?: unknown): WeekRoutine {
   const valid = (d: unknown): d is DayMode => d === "full" || d === "short" || d === "free" || d === "off";
   const validPart = (o: unknown): o is OutingPart => o === "none" || o === "morning" || o === "afternoon" || o === "day";
   const fridayWorld = typeof outing === "boolean" ? outing : false;
@@ -156,8 +212,24 @@ export function studyDays(r: WeekRoutine | null | undefined): number[] {
   return [1, 2, 3, 4, 5].filter((d) => (r ? r.days[d - 1] !== "off" : true));
 }
 
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const monthDayLabel = (md: string) => `${Number(md.slice(3))} ${MONTHS[Number(md.slice(0, 2)) - 1]}`;
+
+/** P-04: "no verão (15 jun a 15 set), menos um terço"; vazio se desligado. */
+export function summerSummary(r: WeekRoutine | null | undefined): string {
+  const s = normalizeSummer(r?.summer);
+  if (!s) return "";
+  return `no verão (${monthDayLabel(s.from)} a ${monthDayLabel(s.to)}), ${SUMMER_FACTOR_LABELS[s.factor].toLowerCase()}`;
+}
+
 /** Resumo curto: "Segunda a quinta, sexta curta, sem saída". */
 export function routineSummary(r: WeekRoutine | null | undefined): string {
+  const base = routineDaysSummary(r);
+  const summer = summerSummary(r);
+  return summer ? `${base}; ${summer}` : base;
+}
+
+function routineDaysSummary(r: WeekRoutine | null | undefined): string {
   if (isDefaultRoutine(r)) return "Segunda a sexta, sem Ver Mundo";
   const rt = r!;
   const full = rt.days.map((d, i) => (d === "full" ? i : -1)).filter((i) => i >= 0);
@@ -200,7 +272,12 @@ interface RoutineItem {
  *   entram os blocos da Ver Mundo: o dia todo, como a sexta de sempre (com o
  *   registo e o encerramento); meio dia, só o bloco da saída.
  */
-export function applyWeekRoutine<T extends RoutineItem>(items: T[], r: WeekRoutine | null | undefined): T[] {
+export function applyWeekRoutine<T extends RoutineItem>(
+  items: T[],
+  r: WeekRoutine | null | undefined,
+  /** P-04: blocos que o dia curto não corta pela hora (crianças com tempo próprio: corta-os applyChildTime) */
+  keepOnShort?: (i: T) => boolean,
+): T[] {
   const days = r?.days ?? DEFAULT_ROUTINE.days;
   const o = routineOutings(r);
   const visitTemplate = items.filter((i) => i.day_of_week === 5);
@@ -223,7 +300,7 @@ export function applyWeekRoutine<T extends RoutineItem>(items: T[], r: WeekRouti
     if (part === "day") return false;
     if (part === "morning" && start < MORNING_END) return false;
     if (part === "afternoon" && start >= AFTERNOON_START) return false;
-    if (mode === "short") return start < SHORT_DAY_CUTOFF;
+    if (mode === "short") return start < SHORT_DAY_CUTOFF || !!keepOnShort?.(i);
     if (mode === "free") return FREE_DAY_KEEP.has(i.discipline);
     return true;
   });

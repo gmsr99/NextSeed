@@ -1,6 +1,6 @@
 import type { Child, FamilyMethodology } from "./types";
 import type { GeneratedPlanItem } from "./planGenerator";
-import { DISCIPLINE_LABELS, DAY_LABELS, getAlignedPreSchoolSlots } from "./planGenerator";
+import { DISCIPLINE_LABELS, DAY_LABELS, EXTRA_DISCIPLINES, EXTRA_DISCIPLINE_PRESCHOOL, EXTRA_SLOT, getAlignedPreSchoolSlots } from "./planGenerator";
 import { GC_DISCIPLINE_LABELS } from "./gcConstants";
 import { buildMethodologyContext } from "./methodologyContext";
 import { callGemini } from "./geminiCall";
@@ -10,7 +10,10 @@ import { assignFormats } from "./activityFormats";
 import { preschoolGuidance } from "./methodologyRoles";
 import { applyPortfolioHints, splitPortfolio, withPortfolio, DEFAULT_HINTS } from "./portfolioHints";
 import { applyWeekRoutine, renumberEpisodes, type WeekRoutine } from "./familyRoutine";
-import { dropReadingDay, isOptionalSlot, markOptional, targetMinutes } from "./essentialPlan";
+import {
+  activityMinutes, applyChildTime, childDailyMinutes, childTimeLimits, coreForChildTime, dropReadingDay,
+  isOptionalSlot, keepOnShortDay, markOptional, type DailyMinutes,
+} from "./essentialPlan";
 import { fillMissing, joinBySlot, joinHasIssues, slotId, type AiActivity, type JoinReport } from "./planJoin";
 import { assignManualTopics, followsTopic, offTopicSlots, topicPromptLines } from "./manualTopics";
 
@@ -77,17 +80,27 @@ interface SkeletonItem {
   is_friday_world: boolean;
   sort_order: number;
   episode?: number;
+  /** P-04: bloco a mais, só para quem escolheu 3 h por dia */
+  extra?: boolean;
 }
 
 /** A semana usada no último esqueleto (para marcar os blocos opcionais no pedido) */
 let essentialRoutine: WeekRoutine | null = null;
+/** P-04: no último esqueleto, que blocos contam todos (crianças com tempo próprio) */
+let essentialCore: ((i: { child_id?: string; day_of_week: number }) => boolean) | undefined;
+/** P-04: os minutos por dia de cada criança no último esqueleto (só o número vai à IA) */
+let essentialMinutes = new Map<string, DailyMinutes | null>();
 
-function buildSkeleton(children: Child[], routine: WeekRoutine | null = null): SkeletonItem[] {
+function buildSkeleton(children: Child[], routine: WeekRoutine | null = null, weekStart: string | null = null): SkeletonItem[] {
+  // P-04: o tempo de cada criança (blocos por dia, verão); sem escolha, como antes
+  const limits = childTimeLimits(children, routine, weekStart);
   // P-18: a semana da família (dias sem estudo, dias curtos, sexta sem saída)
   // P-27: plano essencial (a leitura de terça sai; a tarde fica "se houver tempo")
-  const skeleton = dropReadingDay(applyWeekRoutine(buildFullSkeleton(children), routine), routine);
+  const skeleton = dropReadingDay(applyChildTime(applyWeekRoutine(buildFullSkeleton(children), routine, keepOnShortDay(limits)), limits), routine);
   renumberEpisodes(skeleton);
   essentialRoutine = routine;
+  essentialCore = limits.size ? coreForChildTime(limits) : undefined;
+  essentialMinutes = new Map(children.map((c) => [c.id, childDailyMinutes(c)]));
   return skeleton;
 }
 
@@ -117,6 +130,12 @@ function buildFullSkeleton(children: Child[]): SkeletonItem[] {
             sort_order: s.sort,
             episode: (s as { episode?: number }).episode,
           });
+        });
+        skeleton.push({
+          child_id: child.id, child_name: child.name, school_year: child.school_year,
+          day_of_week: dayIdx + 1, time_slot: EXTRA_SLOT, discipline: EXTRA_DISCIPLINES[dayIdx],
+          discipline_label: DISCIPLINE_LABELS[EXTRA_DISCIPLINES[dayIdx]] ?? EXTRA_DISCIPLINES[dayIdx],
+          is_friday_world: false, sort_order: day.length, extra: true,
         });
       });
       // Sexta-feira — 3 blocos variáveis
@@ -163,6 +182,11 @@ function buildFullSkeleton(children: Child[]): SkeletonItem[] {
             });
           });
         }
+        skeleton.push({
+          child_id: child.id, child_name: child.name, school_year: child.school_year,
+          day_of_week: d + 1, time_slot: EXTRA_SLOT, discipline: EXTRA_DISCIPLINE_PRESCHOOL,
+          discipline_label: DISCIPLINE_LABELS[EXTRA_DISCIPLINE_PRESCHOOL], is_friday_world: false, sort_order: 4, extra: true,
+        });
       }
       skeleton.push({
         child_id: child.id, child_name: child.name, school_year: child.school_year,
@@ -249,8 +273,9 @@ function buildPrompt(
     const mode = modes[idx] ? ` | MODO: ${MODE_LABEL[modes[idx]!]}` : "";
     const format = formats[idx] ? ` | FORMATO: ${formats[idx]}` : "";
     // P-27: duração pela idade; a tarde é opcional
-    const optional = isOptionalSlot(item, essentialRoutine);
-    const minutes = item.is_friday_world || item.episode ? "" : optional ? " | SE HOUVER TEMPO" : ` | ~${targetMinutes(item.school_year)} min`;
+    const optional = isOptionalSlot(item, essentialRoutine, essentialCore);
+    // P-04: com tempo próprio, os minutos de cada atividade vêm da escolha da família
+    const minutes = item.is_friday_world || item.episode ? "" : optional ? " | SE HOUVER TEMPO" : ` | ~${activityMinutes(item.school_year, essentialMinutes.get(item.child_id) ?? null)} min`;
     // T-26: cada bloco leva um id e a chave da disciplina; a resposta junta-se por eles
     return `${idx + 1}. [${slotId(idx)}] ${item.child_name} | ${day} | ${item.time_slot} | ${item.discipline_label} (${item.discipline})${ep}${mode}${format}${minutes}`;
   }).join("\n");
@@ -463,7 +488,7 @@ export async function regenerateActivity(
 
 ## REGRAS
 1. Mantém a disciplina (${disciplineLabel}); muda o FORMATO da atividade — se era jogo propõe escrita, observação, experiência, construção… nunca uma variação da mesma.
-1b. Duração: cabe em cerca de ${targetMinutes(child.school_year)} minutos, contando com arrumar. ${SIMPLICITY_RULE}
+1b. Duração: cabe em cerca de ${activityMinutes(child.school_year, childDailyMinutes(child))} minutos, contando com arrumar. ${SIMPLICITY_RULE}
 2. Usa os interesses apenas para tematizar, nunca como objetivo.
 3. Título específico e criativo, máx. 8 palavras. Descrição CURTA: "Objetivo: …", depois máx. 2 frases diretas com passos concretos, e no fim "Para explicar: …". Materiais: máx. 4 itens que já existem em casa; nada para imprimir, recortar ou fabricar antes.
 3b. ${GOAL_RULE}
@@ -528,7 +553,7 @@ export async function generateWithGemini(
   // O modelo recebe pseudónimos em vez de nomes (P-03). Os ids mantêm-se.
   const aiChildren = withAiLabels(children);
   const realNames = children.map((c) => c.name);
-  const skeleton = buildSkeleton(aiChildren, routine);
+  const skeleton = buildSkeleton(aiChildren, routine, weekStart);
   if (skeleton.length === 0) throw new Error("A vossa semana não tem dias de estudo. Ajustem em \"A nossa semana\".");
   // P-54: nas disciplinas com manual, cada bloco segue o tema do índice dessa semana, pela ordem
   const manualTopics = assignManualTopics(skeleton, gcProgressByChild);
@@ -627,7 +652,7 @@ export async function generateWithGemini(
       is_friday_world: s.is_friday_world,
       sort_order: s.sort_order,
     };
-  }))), hints), routine);
+  }))), hints), routine, essentialCore);
 }
 
 export type PlanJoinReport = JoinReport & {

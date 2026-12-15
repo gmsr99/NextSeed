@@ -7,6 +7,11 @@ import type { Child } from "@/lib/types";
 type NewChild = Omit<Child, "id" | "created_at" | "updated_at">;
 type UpdateChild = Partial<Omit<Child, "id" | "created_at" | "updated_at" | "family_id">> & { id: string };
 
+/** P-04: o tempo de estudo (children.daily_minutes) chega com a migração 060. */
+type WithMinutes<T> = T & { daily_minutes?: number | null };
+const MINUTES_LATER = "O tempo de estudo por dia fica disponível depois de uma atualização da base de dados. O resto ficou guardado.";
+const missingMinutes = (e: { message?: string } | null) => !!e && /daily_minutes/.test(e.message ?? "");
+
 export function useChildren() {
   const queryClient = useQueryClient();
   const { family } = useAuth();
@@ -26,12 +31,21 @@ export function useChildren() {
   });
 
   const createChild = useMutation({
-    mutationFn: async (input: NewChild) => {
-      const { data, error } = await supabase
+    mutationFn: async (input: WithMinutes<NewChild>) => {
+      let { data, error } = await supabase
         .from("children")
         .insert(input)
         .select()
         .single();
+      // P-04: antes da migração 060, grava sem o tempo de estudo
+      if (missingMinutes(error) && "daily_minutes" in input) {
+        const { daily_minutes, ...rest } = input;
+        ({ data, error } = await supabase.from("children").insert(rest).select().single());
+        if (!error && daily_minutes != null) {
+          queryClient.invalidateQueries({ queryKey: ["children", family?.id] });
+          throw new Error(MINUTES_LATER);
+        }
+      }
       if (error) throw error;
       return data as Child;
     },
@@ -39,13 +53,22 @@ export function useChildren() {
   });
 
   const updateChild = useMutation({
-    mutationFn: async ({ id, ...input }: UpdateChild) => {
-      const { data, error } = await supabase
+    mutationFn: async ({ id, ...input }: WithMinutes<UpdateChild>) => {
+      let { data, error } = await supabase
         .from("children")
         .update(input)
         .eq("id", id)
         .select()
         .single();
+      // P-04: antes da migração 060, grava sem o tempo de estudo
+      if (missingMinutes(error) && "daily_minutes" in input) {
+        const { daily_minutes, ...rest } = input;
+        ({ data, error } = await supabase.from("children").update(rest).eq("id", id).select().single());
+        if (!error && daily_minutes != null) {
+          queryClient.invalidateQueries({ queryKey: ["children", family?.id] });
+          throw new Error(MINUTES_LATER);
+        }
+      }
       if (error) throw error;
       return data as Child;
     },

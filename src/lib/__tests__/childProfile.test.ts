@@ -21,6 +21,12 @@ describe("ficha da criança por espaço (I-45, revisão)", () => {
   it("no espaço NexSeed grava a ficha toda, como antes", () => {
     expect(childUpdate(form, "nexseed")).toMatchObject({ curriculum: "Nacional", manuals: "Alfa", school: null, learning_pace: "Calmo", interests: ["Arte"] });
   });
+  it("P-04: o tempo de estudo grava-se no espaço NexSeed; vazio = sem escolha; antes da 060 não se envia", () => {
+    expect(childUpdate({ ...form, dailyMinutes: "30" }, "nexseed")).toMatchObject({ daily_minutes: 30 });
+    expect(childUpdate({ ...form, dailyMinutes: "" }, "nexseed")).toMatchObject({ daily_minutes: null });
+    expect(childUpdate(form, "nexseed")).not.toHaveProperty("daily_minutes");
+    expect(childUpdate({ ...form, dailyMinutes: "30" }, "financinhas")).not.toHaveProperty("daily_minutes");
+  });
   it("anos escolares: os do CHECK e o valor antigo da criança", () => {
     expect(schoolYearOptions("2º ano")).not.toContain("Pré-escolar");
     expect(schoolYearOptions("Pré-escolar")[0]).toBe("Pré-escolar");

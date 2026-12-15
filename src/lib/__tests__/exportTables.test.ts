@@ -61,4 +61,12 @@ describe("exportação de dados (T-32)", () => {
       expect(e?.filter.kind, t).not.toBe("rls");
     }
   });
+
+  it("P-04: as colunas novas (children.daily_minutes, family_week_routines.summer) saem pelas tabelas de sempre", () => {
+    for (const t of ["children", "family_week_routines"]) {
+      const e = EXPORT_TABLES.find((x) => x.table === t);
+      expect(e, t).toBeDefined();
+      expect(e?.select ?? "*", t).toBe("*");
+    }
+  });
 });

@@ -571,7 +571,7 @@ export default function WeeklyPlanner() {
       }
       console.warn("AI falhou:", msg);
       setGeneratingStep("A usar templates locais...");
-      const items = generateWeeklyPlan(children, childInterests, fridayActivity, weeklyReadingTheme, weekRoutine);
+      const items = generateWeeklyPlan(children, childInterests, fridayActivity, weeklyReadingTheme, weekRoutine, format(weekStart, "yyyy-MM-dd"));
       setPlanItems(items);
       setManualWeek(manualWeekByChild);
       setStep("preview");
