@@ -329,6 +329,27 @@ begin
   end loop;
 end $$;
 
+-- 5b. I-67 (062): a função que apaga o último "Vi isto" só serve à própria família.
+-- Outra família, a equipa e anon tentam apagar o registo semeado de A: recusados.
+do $$
+declare papel text; alvo uuid;
+begin
+  if to_regprocedure('public.mission_mastery_undo_last(uuid)') is null then return; end if;
+  select id::uuid into alvo from semente where t = 'mission_mastery_events';
+  foreach papel in array array['anon','B','E'] loop
+    begin
+      perform pg_temp.como(papel);
+      perform public.mission_mastery_undo_last(alvo);
+      execute 'reset role';
+      insert into resultado values ('mission_mastery_undo_last', papel, 'execute', false, 'apagou');
+    exception when insufficient_privilege then
+      execute 'reset role';
+      insert into resultado values ('mission_mastery_undo_last', papel, 'execute', true, 'recusado');
+    end;
+  end loop;
+  insert into resultado values ('mission_mastery_undo_last', '-', 'continua', exists (select 1 from public.mission_mastery_events where id = alvo), 'o registo de A continua');
+end $$;
+
 -- 6. O membro convidado não vê a outra família; a equipa não vê crianças nem planos
 select pg_temp.como('M');
 select pg_temp.check((select count(*) from public.children where family_id = (select fb from pg_temp.ids)) = 0, 'membro vê crianças de outra família');
