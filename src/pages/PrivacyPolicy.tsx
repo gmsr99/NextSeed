@@ -87,6 +87,7 @@ export default function PrivacyPolicy() {
             "Pedimos só o necessário. Não precisas de pôr o nome completo; o primeiro nome ou uma alcunha chegam.",
             "As fotos ficam num espaço privado da família. Só os adultos da tua conta as veem; não são públicas nem indexadas.",
             "Os relatórios e o portefólio são gerados no teu próprio browser.",
+            "Nas Missões do Mundo, podes registar o que viste a criança fazer em cada missão (com ajuda, com uma dica, sozinha ou a ensinar alguém), com a data e, se quiseres, uma nota curta. Estes registos servem só para acompanhares o caminho da criança e sugerir a missão seguinte. Só os adultos da tua família os veem; a equipa NexSeed não os lê e não são enviados para nenhum serviço de inteligência artificial. Entram na exportação dos teus dados e são apagados quando apagas a criança ou a conta.",
             "Quando a criança crescer, pode pedir-nos para apagar o que foi registado sobre ela. Tratamos esse pedido como tratamos o teu.",
           ]}
         />
