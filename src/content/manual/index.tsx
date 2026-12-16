@@ -280,14 +280,14 @@ export const MANUAL_SECTIONS: ManualSection[] = [
     title: "Missões do Mundo",
     icon: Globe,
     summary: "Tarefas da vida prática que a criança vai fazendo cada vez mais sozinha, sem pontos nem prémios.",
-    keywords: ["missões", "mundo", "vida prática", "tarefas", "autonomia", "qualidades", "recompensas", "prémios", "pontos", "passos", "vi isto", "jardim", "sozinho"],
+    keywords: ["missões", "mundo", "vida prática", "tarefas", "autonomia", "qualidades", "recompensas", "prémios", "pontos", "passos", "vi isto", "jardim", "sozinho", "foi engano", "corrigir", "apagar"],
     blocks: [
       { type: "p", text: "As [Missões do Mundo](/world-missions) trazem a aprendizagem para a vida prática: pôr a mesa, regar as plantas, ajudar a fazer o jantar. Cada missão trabalha qualidades como a responsabilidade, a autonomia ou o cuidado." },
       { type: "h", text: "Como funciona" },
       { type: "ol", items: [
         "Escolham uma missão à medida da idade e do espaço que têm.",
         "No fim, a criança diz o que aprendeu e como se sentiu: uma pequena reflexão que vale muito.",
-        "Cada missão tem quatro passos: **Com ajuda**, **Com uma dica**, **Sozinho** e **Ensino alguém**. Quando virem a criança fazer com menos ajuda, toquem em **Vi isto** no cartão da missão. O passo sobe um de cada vez e nunca desce. Podem juntar uma nota curta, que fica só para a vossa família e não vai para a IA.",
+        "Cada missão tem quatro passos: **Com ajuda**, **Com uma dica**, **Sozinho** e **Ensino alguém**. Quando virem a criança fazer com menos ajuda, toquem em **Vi isto** no cartão da missão. O passo sobe um de cada vez e não desce. Se tocarem por engano, abram **Vi isto** e, em \"O que já viram\", toquem em **Foi engano** no último registo: durante 7 dias, apaga esse registo (e a nota) e o passo volta ao anterior. Podem juntar uma nota curta, que fica só para a vossa família e não vai para a IA.",
         "Concluir uma missão não sobe o passo: conta o que viram a criança fazer. As missões feitas antes desta mudança começam em \"Com ajuda\".",
         "Quando a criança chega ao **Sozinho**, a app sugere a próxima missão da mesma qualidade e um momento para celebrar. Se quiserem, guardam-no nos Marcos da criança.",
         "Em **O caminho de…** está o jardim das qualidades: cada missão que a criança já faz sem ajuda é uma planta. O título (Explorador do Espaço, Guardião da Casa, Cuidador da Família, Construtor do Mundo) sobe com as missões que ela já faz sozinha.",
