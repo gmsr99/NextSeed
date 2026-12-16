@@ -6,7 +6,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { parseISO, differenceInCalendarWeeks, format } from "date-fns";
 import { pt } from "date-fns/locale";
 import { motion } from "framer-motion";
-import { BarChart3, FileDown, BookOpen, FolderOpen, ImageIcon, Activity, TrendingUp, Award, Loader2, Star } from "lucide-react";
+import { BarChart3, FileDown, BookOpen, FolderOpen, ImageIcon, Activity, TrendingUp, Award, Loader2, Star, School, ChevronRight } from "lucide-react";
+import { Link } from "react-router";
 import AppLayout from "@/components/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -292,6 +293,20 @@ export default function Reports() {
             Para imprimir (compacto)
           </Button>
         </div>
+
+        {/* R-19 (noite 10): caminho para os documentos para a escola */}
+        <Link
+          to="/documentos-escola"
+          data-testid="cartao-documentos-escola"
+          className="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 hover:bg-primary/10 transition-colors"
+        >
+          <School className="h-6 w-6 text-primary shrink-0" aria-hidden />
+          <span className="flex-1">
+            <span className="block font-semibold">Documentos para a escola</span>
+            <span className="block text-sm text-muted-foreground">Relatório do período e projeto educativo, prontos a rever e assinar.</span>
+          </span>
+          <ChevronRight className="h-5 w-5 text-muted-foreground shrink-0" aria-hidden />
+        </Link>
 
         {/* Selectors */}
         <motion.div initial="hidden" animate="visible" custom={0} variants={fadeUp} className="flex flex-wrap gap-3">

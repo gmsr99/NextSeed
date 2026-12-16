@@ -30,7 +30,7 @@ describe("I-55 · estrutura", () => {
     expect(activeMain("/settings")).toBeNull();
   });
   it("separadores: Registo, Ideias para a semana e Comunidade (Fórum só quando se pode usar)", () => {
-    expect(sectionFor("/portfolio", { forumOn: false })?.tabs.map((t) => t.label)).toEqual(["Diário", "Portefólio", "Relatórios"]);
+    expect(sectionFor("/portfolio", { forumOn: false })?.tabs.map((t) => t.label)).toEqual(["Diário", "Portefólio", "Relatórios", "Documentos para a escola"]);
     expect(sectionFor("/creative-engine", { forumOn: false })?.back?.url).toBe("/weekly-planner");
     expect(sectionFor("/calendar", { forumOn: false })).toBeNull();
     expect(sectionFor("/calendar", { forumOn: true })?.tabs.map((t) => t.label)).toEqual(["Fórum", "Agenda"]);

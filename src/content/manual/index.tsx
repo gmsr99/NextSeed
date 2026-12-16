@@ -1,6 +1,6 @@
 import {
   Rocket, CalendarCheck, ListChecks, BookHeart, FlaskConical,
-  BarChart3, Map, Globe, Users, HelpCircle, BookOpen, Layers, MessagesSquare,
+  BarChart3, Map, Globe, Users, HelpCircle, BookOpen, Layers, MessagesSquare, School,
 } from "lucide-react";
 import type { ComponentType } from "react";
 import { FinancinhasIcon } from "@/components/spaces/FinancinhasMark";
@@ -48,7 +48,7 @@ export const MANUAL_SECTIONS: ManualSection[] = [
         "**Hoje**: o que cada criança tem hoje. Marquem o que já fizeram e abram \"Ver o dia\" para o detalhe.",
         "**Semana**: o plano da semana (gerar, ajustar, imprimir, enviar). Lá dentro estão as **Ideias para a semana**: Projetos, Ideias rápidas e Missões do Mundo.",
         "**Ano**: o Rumo do ano, com o que falta dar e o que já deram.",
-        "**Registo**: o Diário, o Portefólio e os Relatórios, em separadores.",
+        "**Registo**: o Diário, o Portefólio, os Relatórios e os Documentos para a escola, em separadores.",
         "**Comunidade**: a Agenda do que acontece perto de vós e, quando abrir, o Fórum.",
       ] },
       { type: "p", text: "No círculo com as vossas iniciais (no canto) ficam as Crianças, as Metodologias, as Extracurriculares, as Definições e a Ajuda. O **Para ti** está no fim da barra (no telemóvel, nesse mesmo menu)." },
@@ -200,6 +200,29 @@ export const MANUAL_SECTIONS: ManualSection[] = [
       { type: "p", text: "Em Portugal, o ensino doméstico e o ensino individual são legais e estão enquadrados na lei. As crianças estão matriculadas numa **escola de referência** (a 'escola-âncora'), e há momentos de **avaliação** — habitualmente provas e a entrega de evidências do trabalho realizado." },
       { type: "p", text: "Os relatórios e o portfólio da NexSeed servem precisamente para esses momentos: mostram, de forma estruturada e com evidências, que o currículo está a ser cumprido." },
       { type: "callout", text: "⚠️ Esta secção descreve o enquadramento geral e será revista e atualizada com informação legal verificada antes do lançamento. Confirmem sempre os requisitos específicos junto da vossa escola-âncora e da legislação em vigor, que pode mudar." },
+    ],
+  },
+  {
+    // R-19 (noite 10): a página abriu a todas as famílias
+    slug: "documentos-escola",
+    title: "Documentos para a escola",
+    icon: School,
+    summary: "O relatório do período e o projeto educativo, escritos a partir do que já registaram, para reverem e assinarem.",
+    keywords: ["documentos", "escola", "relatório do período", "projeto educativo", "matrícula", "agrupamento", "tutor", "assinar", "pdf", "rascunho", "período", "fim do período"],
+    blocks: [
+      { type: "p", text: "Em [Documentos para a escola](/documentos-escola) preparam os dois documentos que a escola costuma pedir: o **relatório do período**, para entregar com o portefólio, e o **projeto educativo**, que segue com a matrícula. Também chegam lá a partir dos Relatórios." },
+      { type: "h", text: "Como funciona" },
+      { type: "ol", items: [
+        "**Ficha da família**: preencham uma vez por criança o nome completo, o agrupamento, a escola, o professor-tutor (se já foi indicado) e quem assina. Estes dados aparecem na capa e na assinatura.",
+        "**Preparar o rascunho**: a app junta o que registaram no período (as notas do portefólio, as aprendizagens que marcaram, os manuais, os marcos e as atividades fora de casa) e propõe um texto, área a área.",
+        "**Rever**: o texto é vosso. Reescrevam o que quiserem. O que aparece entre [parênteses retos] é para completarem com as vossas palavras.",
+        "**Fotos**: nenhuma entra sem a escolherem, uma a uma. Podem escolher também a da capa.",
+        "**Descarregar o PDF**, ler com calma, assinar e entregar.",
+      ] },
+      { type: "p", text: "O projeto educativo segue a mesma ideia: a app propõe as secções que a escola espera (o currículo, as Aprendizagens Essenciais e a Cidadania e Desenvolvimento) e vocês ajustam ao vosso projeto." },
+      { type: "h", text: "Onde fica o rascunho" },
+      { type: "p", text: "A ficha e os rascunhos ficam **só neste aparelho e neste navegador**: não vão para a base de dados nem para ninguém. Noutro computador ou telemóvel começam do zero. Se usarem um computador partilhado, carreguem em \"Apagar os rascunhos deste aparelho\" quando acabarem. Os registos da app (Diário, portefólio, aprendizagens) não mudam." },
+      { type: "callout", text: "A app ajuda a escrever, mas quem conhece a criança são vocês. Leiam o documento até ao fim antes de assinar e confirmem com a escola o que ela pede." },
     ],
   },
   {
