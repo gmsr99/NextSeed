@@ -30,6 +30,7 @@ export const EXPORT_TABLES: ExportTable[] = [
   fam("family_members"), fam("children"), fam("weekly_plans"), rls("weekly_plan_items"),
   fam("activities"), fam("projects"), fam("curriculum_coverage"), fam("child_milestones"),
   fam("extracurricular_activities"), fam("calendar_events"), fam("world_missions"), rls("mission_completions"),
+  fam("mission_mastery"), fam("mission_mastery_events"),
   fam("mission_rewards"), rls("reward_redemptions"), rls("literacy_progress"), rls("child_content_progress"),
   fam("child_manuals"), fam("family_calendars"), fam("family_methodologies"), fam("family_week_routines"),
   fam("family_traditions"), fam("pilot_features"), fam("family_notification_prefs"), fam("family_event_settings"),
