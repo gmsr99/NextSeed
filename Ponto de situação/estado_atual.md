@@ -3,6 +3,9 @@
 
 O que falta fazer está em `BACKLOG.md`. Este ficheiro descreve o que **existe**.
 
+## Noite 10 (16 dez) · I-67 "Foi engano", no ramo (por publicar); 062 por aplicar
+- **Ramo `feat/i-67-foi-engano`, à espera do OK para merge e para a 062:** em "O que já viram" (janela do "Vi isto"), só o último registo de cada missão tem "Foi engano", durante 7 dias; confirmar apaga o registo e a nota e o passo volta ao anterior. Migração 062 (`062_missoes_foi_engano.sql`): função `mission_mastery_undo_last`, security definer, só da própria família, só o último, 7 dias. Testada (db:test duas vezes, reversão, matriz 150, teste 220), **não aplicada**. Doc 04 (Retificação) antes. Spec `docs/specs/I-67.md`. V-225 a V-227. Relatório `docs/RELATORIO_NOITE10_2026-12-17.md` (no ramo do R-19).
+
 ## Noite 9 (16 dez) · I-29 versão completa, publicado; 061 aplicada a 16 dez, 09:47
 - **Publicado (merge `7698388`, 16 dez; migração 061 aplicada na produção a 16 dez, 09:47, depois do ensaio em begin…rollback; `export-family-data` publicada a partir do main, versão 10, com as tabelas novas):** Missões do Mundo com passos de mestria por missão e criança (1 Com ajuda, 2 Com uma dica, 3 Sozinho, 4 Ensino alguém), só com "Vi isto" do adulto; próxima missão no Sozinho; jardim das 8 qualidades; "Mostrar à criança" em `/missoes/jardim`; títulos por mestria; "Guardar como Marco". Regras em `src/lib/missionMastery.ts`; dados em `src/hooks/useMissionMastery.ts`. `points_earned` deixou de ser lido e escrito.
 - **Migração 061 (`061_missoes_mestria.sql`), aplicada:** `mission_mastery` e `mission_mastery_events`, RLS por família, gatilho que só aceita o passo seguinte. Confirmado depois: RLS ligada nas duas tabelas, 1 + 2 políticas e o gatilho `mission_mastery_events_apply`. Doc 04 atualizado a 16 dez; parágrafo da Política no rascunho `chore/textos-legais`. `scripts/db-test/prod_schema.sql` atualizado da produção depois da 061.
