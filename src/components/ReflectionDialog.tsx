@@ -27,6 +27,8 @@ interface ReflectionDialogProps {
   defaultChildId?: string;
   /** Ponte I-29: título novo do caminho se esta missão o fizer atingir. */
   titleAfter?: (childId: string, missionId: string) => PathStep | null;
+  /** I-29 (versão completa): concluir não sobe o passo; lembra o "Vi isto". */
+  masteryHint?: boolean;
 }
 
 export function ReflectionDialog({
@@ -37,6 +39,7 @@ export function ReflectionDialog({
   children,
   defaultChildId,
   titleAfter,
+  masteryHint,
 }: ReflectionDialogProps) {
   const [step, setStep] = useState<"reflect" | "done">("reflect");
   const [selectedChild, setSelectedChild] = useState(defaultChildId ?? children[0]?.id ?? "");
@@ -201,10 +204,21 @@ export function ReflectionDialog({
                 transition={{ delay: 0.3 }}
                 className="bg-primary/10 rounded-2xl p-4 text-left"
               >
-                <p className="text-xs font-semibold text-foreground">Para celebrar juntos</p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  "Lembras-te de quando precisavas de ajuda para isto? Hoje fizeste-o tu."
-                </p>
+                {masteryHint ? (
+                  <>
+                    <p className="text-xs font-semibold text-foreground">E agora?</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Quando virem a criança fazer esta missão com menos ajuda, toquem em "Vi isto" no cartão dela.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-xs font-semibold text-foreground">Para celebrar juntos</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      "Lembras-te de quando precisavas de ajuda para isto? Hoje fizeste-o tu."
+                    </p>
+                  </>
+                )}
               </motion.div>
 
               <button

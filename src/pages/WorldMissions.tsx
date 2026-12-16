@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/AppLayout";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -15,6 +16,14 @@ import { useWorldMissions } from "@/hooks/useWorldMissions";
 import { PATH_STEPS, distinctMissions, nextStep, stepAfterCompleting, stepFor } from "@/lib/missionPath";
 import { useChildren } from "@/hooks/useChildren";
 import { ReflectionDialog } from "@/components/ReflectionDialog";
+import { useMissionMastery } from "@/hooks/useMissionMastery";
+import { useChildMilestones } from "@/hooks/useChildMilestones";
+import {
+  MASTERY_STEPS, type MasteryLevel, garden, levelsFor, milestoneTitle, nextTitleByMastery,
+  stepInfo, suggestNext, titleAfterObserving, titleByMastery, SOZINHO,
+} from "@/lib/missionMastery";
+import { MasteryDialog, type ObserveResult } from "@/components/missions/MasteryDialog";
+import { QualityGarden, GardenLegend } from "@/components/missions/QualityGarden";
 import { toast } from "@/hooks/use-toast";
 import { Clock, Users, Home, TreePine, CheckCircle2, ChevronRight } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,7 +33,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 // Ponte até janeiro (29 nov): o caminho de títulos volta, a subir com missões
 // diferentes feitas e conversadas (src/lib/missionPath.ts), sem números.
 // As tabelas mission_rewards e reward_redemptions ficam na BD, sem uso.
+// Versão completa (I-29, spec docs/specs/I-29_mestria.md): com a migração 061,
+// cada missão tem passos de mestria confirmados pelo adulto ("Vi isto"), a
+// próxima missão sugerida, o jardim das qualidades e títulos por mestria
+// (src/lib/missionMastery.ts). Sem a 061, a página fica como a ponte.
 const NOTICE_KEY = "nexseed:missoes-sem-premios-visto";
+const MASTERY_NOTICE_KEY = "nexseed:missoes-mestria-visto";
 
 // ─── Filter chip ──────────────────────────────────────────────
 const FilterChip = ({
@@ -54,13 +68,20 @@ const MissionCard = ({
   index,
   completed,
   onStart,
+  mastery,
+  onObserve,
 }: {
   mission: Mission;
   index: number;
   completed: boolean;
   onStart: (m: Mission) => void;
+  /** I-29: passo atual e próxima missão sugerida (só com a migração 061). */
+  mastery?: { level: MasteryLevel; next: Mission | null };
+  onObserve?: (m: Mission) => void;
 }) => (
   <motion.div
+    id={`missao-${mission.id}`}
+    data-testid={`missao-${mission.id}`}
     initial={{ opacity: 0, y: 16 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.35, delay: index * 0.04 }}
@@ -120,6 +141,35 @@ const MissionCard = ({
       ))}
     </div>
 
+    {/* I-29: passos de mestria */}
+    {mastery && (
+      <div className="space-y-2">
+        <ol className="grid grid-cols-4 gap-1" aria-label={`Passos: ${stepInfo(mastery.level)?.label ?? "ainda por começar"}`}>
+          {MASTERY_STEPS.map((s) => (
+            <li
+              key={s.level}
+              className={`rounded-lg px-1 py-1 text-center text-[10px] leading-tight border ${
+                s.level <= mastery.level ? "bg-primary/10 border-primary/30 text-foreground font-medium" : "border-border text-muted-foreground"
+              }`}
+            >
+              {s.label}
+            </li>
+          ))}
+        </ol>
+        {mastery.level >= SOZINHO && mastery.next && (
+          <p className="text-xs text-muted-foreground">A seguir: {mastery.next.icon} {mastery.next.name}</p>
+        )}
+        {mastery.level < 4 && onObserve && (
+          <button
+            onClick={() => onObserve(mission)}
+            className="w-full rounded-xl py-1.5 text-sm font-semibold border border-primary/40 text-primary hover:bg-primary/5"
+          >
+            👀 Vi isto
+          </button>
+        )}
+      </div>
+    )}
+
     {/* CTA */}
     <button
       onClick={() => onStart(mission)}
@@ -166,6 +216,48 @@ export default function WorldMissions() {
 
   const { completeMission, isMissionCompleted, state } = useWorldMissions(effectiveChildId);
   const childFirstName = children.find((c) => c.id === effectiveChildId)?.name.split(" ")[0] ?? "";
+  const navigate = useNavigate();
+
+  // I-29 (versão completa): passos de mestria, se a migração 061 existir
+  const mastery = useMissionMastery();
+  const masteryOn = mastery.available;
+  const { createMilestone } = useChildMilestones(effectiveChildId);
+  const [observing, setObserving] = useState<Mission | null>(null);
+  const levels = useMemo(() => levelsFor(
+    mastery.rows.filter((r) => r.child_id === effectiveChildId),
+    state.completed.map((c) => c.missionId),
+  ), [mastery.rows, effectiveChildId, state.completed]);
+  const beds = useMemo(() => garden(levels), [levels]);
+  const levelOf = (id: string): MasteryLevel => levels.get(id) ?? 0;
+
+  const observe = async (level: MasteryLevel, note: string): Promise<ObserveResult> => {
+    const m = observing!;
+    const title = titleAfterObserving(levels, m.id, level);
+    await mastery.observe.mutateAsync({ childId: effectiveChildId, missionId: m.id, level, note });
+    const after = new Map(levels); after.set(m.id, level);
+    return { level, title, next: level >= SOZINHO ? suggestNext(m, after) : null };
+  };
+  const saveMilestone = async (level: MasteryLevel) => {
+    const m = observing!;
+    await createMilestone.mutateAsync({
+      child_id: effectiveChildId,
+      date: new Date().toISOString().slice(0, 10),
+      title: milestoneTitle(m, level),
+      category: "aprendizagem",
+    });
+  };
+  const openMission = (m: Mission) => {
+    setSelectedAge("all"); setSelectedType("all"); setSelectedMode("all");
+    setTimeout(() => document.getElementById(`missao-${m.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+  };
+
+  const [showMasteryNotice, setShowMasteryNotice] = useState(() => {
+    try { return localStorage.getItem(MASTERY_NOTICE_KEY) !== "1"; } catch { return true; }
+  });
+  const dismissMasteryNotice = () => {
+    setShowMasteryNotice(false);
+    try { localStorage.setItem(MASTERY_NOTICE_KEY, "1"); } catch { /* volta a aparecer */ }
+  };
 
   const [showNotice, setShowNotice] = useState(() => {
     try { return localStorage.getItem(NOTICE_KEY) !== "1"; } catch { return true; }
@@ -188,10 +280,13 @@ export default function WorldMissions() {
     return out;
   }, [state.completed]);
   const distinct = distinctMissions(state.completed);
-  const step = stepFor(distinct);
-  const upcoming = nextStep(distinct);
+  // Com a 061, o título sobe pela mestria observada (missões no Sozinho ou mais);
+  // sem ela, como na ponte (missões diferentes feitas e conversadas).
+  const step = masteryOn ? titleByMastery(levels) : stepFor(distinct);
+  const upcoming = masteryOn ? nextTitleByMastery(levels) : nextStep(distinct);
+  const stepIndex = PATH_STEPS.findIndex((s) => s.id === step.id);
   const titleAfter = (childId: string, missionId: string) =>
-    childId === effectiveChildId ? stepAfterCompleting(state.completed, missionId) : null;
+    !masteryOn && childId === effectiveChildId ? stepAfterCompleting(state.completed, missionId) : null;
 
   const qualities = useMemo(
     () => Array.from(new Set(doneMissions.flatMap((m) => m.benefits))),
@@ -297,7 +392,7 @@ export default function WorldMissions() {
                 </div>
                 <div className="flex items-center gap-1 overflow-x-auto pb-1">
                   {PATH_STEPS.map((s, i) => {
-                    const reached = distinct >= s.minMissions;
+                    const reached = i <= stepIndex;
                     return (
                       <div key={s.id} className="flex items-center gap-1 shrink-0">
                         <div className={`flex flex-col items-center gap-1 px-3 py-2 rounded-xl border text-center transition-all ${reached ? "bg-white/70 border-white/60 shadow-sm" : "bg-white/20 border-white/20 opacity-50"}`}>
@@ -309,12 +404,37 @@ export default function WorldMissions() {
                     );
                   })}
                 </div>
+                {masteryOn ? (
+                  <p className="text-sm text-muted-foreground">
+                    {upcoming
+                      ? `O próximo é ${upcoming.name}: chega-se lá quando mais missões passam a ser feitas sem ajuda.`
+                      : "Chegou ao fim deste caminho. Agora, ensinar uma missão a alguém faz crescer árvores no jardim."}
+                  </p>
+                ) : (
                 <p className="text-sm text-muted-foreground">
                   {upcoming
                     ? `O próximo é ${upcoming.name}: chega-se lá experimentando missões novas e conversando sobre elas.`
                     : "Chegou ao fim deste caminho. Em janeiro, cada missão passa a ter os seus passos: com ajuda, com uma dica, sozinho, ensino alguém."}
                 </p>
+                )}
 
+                {masteryOn && (
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">O jardim das qualidades</p>
+                      <button
+                        onClick={() => navigate(`/missoes/jardim?crianca=${effectiveChildId}`)}
+                        className="text-sm font-semibold rounded-xl px-3 py-1.5 bg-white/80 border border-white hover:bg-white"
+                      >
+                        ⭐ Mostrar à criança
+                      </button>
+                    </div>
+                    <QualityGarden beds={beds} />
+                    <GardenLegend />
+                  </div>
+                )}
+
+                {!masteryOn && (
                 <div className="space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Qualidades que está a cultivar
@@ -334,7 +454,9 @@ export default function WorldMissions() {
                   )}
                 </div>
 
-                {doneMissions.length > 0 && (
+                )}
+
+                {!masteryOn && doneMissions.length > 0 && (
                   <div className="space-y-2">
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       Missões que já fez
@@ -357,6 +479,23 @@ export default function WorldMissions() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* ── I-29: nota única sobre os passos de mestria ── */}
+        {masteryOn && showMasteryNotice && (
+          <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4 flex gap-3 items-start">
+            <span className="text-xl">👀</span>
+            <div className="flex-1 text-sm space-y-1">
+              <p className="font-semibold text-foreground">Cada missão tem agora quatro passos</p>
+              <p className="text-muted-foreground">
+                Com ajuda, com uma dica, sozinho e ensino alguém. O passo só sobe quando tocam em "Vi isto", depois de verem a criança fazer.
+                As missões já feitas começam em "Com ajuda". Quando a criança faz uma missão sozinha, nasce uma planta no jardim.
+              </p>
+            </div>
+            <button onClick={dismissMasteryNotice} className="text-xs text-muted-foreground hover:text-foreground shrink-0">
+              Percebi
+            </button>
+          </div>
+        )}
 
         {/* ── Nota única sobre a mudança (sem pontos nem prémios) ── */}
         {showNotice && (
@@ -454,6 +593,8 @@ export default function WorldMissions() {
                       index={i}
                       completed={isMissionCompleted(mission.id)}
                       onStart={setActiveMission}
+                      mastery={masteryOn && effectiveChildId ? { level: levelOf(mission.id), next: suggestNext(mission, levels) } : undefined}
+                      onObserve={setObserving}
                     />
                   ))}
                 </div>
@@ -493,6 +634,20 @@ export default function WorldMissions() {
         }}
         children={children}
         titleAfter={titleAfter}
+        masteryHint={masteryOn}
+      />
+
+      {/* ── I-29: "Vi isto" ── */}
+      <MasteryDialog
+        mission={observing}
+        open={!!observing}
+        onClose={() => setObserving(null)}
+        childName={childFirstName}
+        level={observing ? levelOf(observing.id) : 0}
+        history={observing ? mastery.events.filter((e) => e.child_id === effectiveChildId && e.mission_id === observing.id) : []}
+        onObserve={observe}
+        onSaveMilestone={saveMilestone}
+        onOpenMission={openMission}
       />
     </AppLayout>
   );
