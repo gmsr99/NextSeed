@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 import { NavLink } from "@/components/NavLink";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 import NexSeedLogo from "@/components/NexSeedLogo";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";

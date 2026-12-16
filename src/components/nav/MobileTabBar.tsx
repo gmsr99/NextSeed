@@ -1,5 +1,5 @@
 // I-55 · Barra inferior (telemóvel): as cinco entradas, sempre à mão do polegar.
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import { MAIN_ICON } from "@/components/nav/navIcons";
 import { useForumAccess, useForumUnreadCount } from "@/hooks/useForum";
 import { MAIN_NAV, activeMain, comunidadeUrl } from "@/lib/navV2";

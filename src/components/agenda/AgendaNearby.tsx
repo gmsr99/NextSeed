@@ -3,7 +3,7 @@
 // O território escolhido aqui não vai para o servidor; guardar o concelho é opcional.
 // "Usar a minha localização" calcula o concelho no aparelho e as coordenadas não saem dele.
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ChevronDown, Inbox, LocateFixed, Loader2, Plus, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import InfoTip from "@/components/InfoTip";

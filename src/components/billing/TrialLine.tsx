@@ -1,7 +1,7 @@
 // I-58 · Linha discreta no Início durante a semana de experiência: "Semana de
 // experiência: faltam N dias". Só com a faturação ligada (hoje desligada).
 // Nada a vermelho, nada de contagens grandes.
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useEntitlements } from "@/hooks/useEntitlements";
 import { useTrial } from "@/hooks/useTrial";
 import { trialDay, trialLineText } from "@/lib/billing/conversion";

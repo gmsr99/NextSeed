@@ -2,7 +2,7 @@
 // app_config.team_mfa_required está ligada, quem é da equipa tem de fazer o
 // segundo passo (aal2). A BD exige o mesmo (is_team_admin(), migração 059).
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { KeyRound, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { cleanTotpCode, mfaGate } from "@/lib/mfa";

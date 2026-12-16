@@ -1,7 +1,7 @@
 // I-47 · Abrir uma conversa: espaço, título, texto, "É uma pergunta" e, em
 // "Perto de nós", a região.
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";

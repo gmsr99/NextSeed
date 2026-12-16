@@ -2,7 +2,7 @@
 // (sem Supabase nem layout).
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 import type { ReactNode } from "react";
 
 const state = { isAdmin: true, lidas: new Set<string>() };

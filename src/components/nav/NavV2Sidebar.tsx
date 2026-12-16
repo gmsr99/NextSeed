@@ -1,6 +1,6 @@
 // I-55 · Barra lateral curta (computador): as cinco entradas, o Para ti e o
 // menu do perfil. Sem grupos nem subtítulos.
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import { HeartHandshake } from "lucide-react";
 import NexSeedLogo from "@/components/NexSeedLogo";
 import ProfileMenu from "@/components/nav/ProfileMenu";

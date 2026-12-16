@@ -55,6 +55,32 @@ Colunas como nas entradas anteriores: Autor `Elton Malta (Claude Code)`, Coautor
 | 2026-12-16 | `0d4fe67` | I-29 versão completa: passos de mestria, jardim e títulos | feat |
 | 2026-12-16 | (ver `git log`: "docs: noite 9") | Noite 9: relatório, backlog, testes V-215 a V-219, SYNC (doc 04 e Política) | docs |
 
+### Noite 8 (15–16 dez) · P-17 Horas do plano e T-34 Versões maiores (nos ramos, sem merge)
+
+Sessão `ee4633df-8ac1-4a43-ad98-fd1980015f9b`. Trabalho aprovado por: `Elton, 15 dez 2026, no chat, "noite 8" (sem merge, sem migrações nem edge functions até ao OK)`. Os merges esperam pelo OK do Elton no chat; a coluna "Aprovado por" dos merges fica para essa altura. Não há migração (a 061 continua livre).
+
+- **Backlog (Doc), linha P-17 (missão "Plano à medida de cada criança"), coluna Estado, substituir "Depende de P-04" por:** `Feito no ramo feat/p-17-horas-do-plano, à espera do OK para merge (noite 8, 16 dez), sem migração: no modo "horas", as horas seguem a idade e o tempo de cada criança; em "A nossa semana", "Horas fixas (opcional)" põe uma atividade a uma hora, nos dias escolhidos. A metodologia fica de fora (precisa do P-15). Spec docs/specs/P-17.md; relatório docs/RELATORIO_NOITE8_2026-12-16.md. V-210 a V-213`
+- **Backlog (Doc), linha T-34 (missão "Qualidade técnica e telemóvel"), coluna Estado, substituir "Por fazer (antes de 31 jan 2027)" por:** `Feito no ramo chore/t-34-versoes-maiores, à espera do OK para merge (noite 8, 16 dez): vitest 4, vite 7 e react-router 7, um commit de cada; os 4 alertas saíram da allowlist e o npm audit --audit-level=high passa sem exceções. Nada muda para as famílias. Relatório docs/RELATORIO_NOITE8_2026-12-16.md. V-214`
+- **Backlog (Doc), "Última atualização":** `16 de dezembro de 2026 (noite 8: P-17 e T-34 nos ramos, à espera do OK)`.
+- **Testes NexSeed (Doc), linhas novas V-210, V-211, V-212, V-213 (P-17) e V-214 (T-34):** o texto das linhas do `TESTES.md`. Nota no topo dessas linhas: `Só depois do merge de cada ramo (antes disso não aparecem em nexseed.pt).`
+- **Doc 04 (RGPD):** não muda. As horas fixas são da família (guardadas em `family_week_routines.days`, que já está no registo de tratamentos, no export e no apagamento) e não vão ao Gemini. Nada novo sobre as crianças.
+
+#### Sheet de proveniência (ramo feat/p-17-horas-do-plano, ainda sem merge)
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-16 | `069cce7c18` | Spec do P-17: o que o P-27 e o P-04 já resolvem e a versão mais pequena | P-17 (docs/specs/P-17.md) | docs | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | `52ea1b34ce` | Horas pela idade e hora fixa: regras (planHours) e 19 testes | P-17 | feat | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | `003aad9f10` | Horas fixas em "A nossa semana", horas no Planeador e nos PDF, e2e para o CI, capturas | P-17 | feat | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | `47e3387ea4` | e2e do P-04: o campo "De" do verão pelo nome exato (CI verde) | P-17 | test | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | (ver `git log`: "docs: noite 8") | Relatório da noite 8, backlog, testes, SYNC | P-17, T-34 | docs | `Elton, 15 dez 2026, no chat, "noite 8"` |
+
+#### Sheet de proveniência (ramo chore/t-34-versoes-maiores, ainda sem merge)
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-16 | `77e05b61d6` | vitest 4 (sai o tinypool vulnerável); tipos do Node explícitos | T-34 | chore | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | `cafbe7dc1c` | vite 7 (PWA, plugin do React e lovable-tagger compatíveis) | T-34 | chore | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | `3e85cd448e` | react-router: future flags da v7 (guia de migração) | T-34 | chore | `Elton, 15 dez 2026, no chat, "noite 8"` |
+| 2026-12-16 | `761a09cb2b` | react-router 7 (pacote react-router) e allowlist do audit vazia | T-34 | chore | `Elton, 15 dez 2026, no chat, "noite 8"` |
 
 ### R-19 (13 dez) · Documentos para a escola
 
@@ -262,6 +288,22 @@ Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Trabalho aprovado por: `Elton, 1
 | 2026-12-15 | `870dfbc63d` | Verão em "A nossa semana" cabe no telemóvel; capturas | P-04 | fix | `Elton, 14 dez 2026, no chat, "noite 7"` |
 | 2026-12-15 | `f56ab1e1ff` | e2e do P-04: o resumo do verão aparece em dois sítios (CI verde) | P-04 | test | `Elton, 14 dez 2026, no chat, "noite 7"` |
 | 2026-12-15 | (ver `git log`: "docs: noite 7") | Relatório da noite 7, backlog, testes, SYNC | P-04 | docs | `Elton, 14 dez 2026, no chat, "noite 7"` |
+
+### Noite 7b (15 dez) · P-04 publicado e 060 aplicada
+
+Sessão `c516263e-65d1-4966-a00d-3edaa930f964`. Aprovado por: `Elton, 15 dez 2026, 00:59, no chat ("Tens o meu ok")`.
+
+- **Backlog (Doc), linha P-04, coluna Estado, substituir "Feito no ramo feat/p-04-tempo-por-crianca, à espera do OK para merge e para a 060 (noite 7, 15 dez)" por:** `Publicado (merge do PR #2, 15 dez) e 060 aplicada a 15 dez (noite 7 e 7b)`.
+- **Backlog (Doc), "Última atualização":** `15 de dezembro de 2026 (noite 7b: P-04 publicado, 060 aplicada)`.
+- **Testes NexSeed (Doc), V-206 e V-207, nota:** `15 dez: passaram com a conta de demonstração (C1/C2) em nexseed.pt; falta o Elton confirmar na conta dele.` Tirar das linhas V-206 a V-209 a nota "Só depois do merge e da migração 060".
+
+#### Sheet de proveniência
+| Data | Commit | Descrição | Spec | Tipo | Aprovado por |
+|---|---|---|---|---|---|
+| 2026-12-15 | `7605b6bd8e` | Merge: P-04 tempo de estudo por criança e verão com menos tempo (PR #2) | P-04 (docs/specs/P-04_minutos_inverno_verao.md) | merge | `Elton, 15 dez 2026, 00:59, no chat ("Tens o meu ok")` |
+| 2026-12-15 | (sem commit) | Migração 060 aplicada na produção às 01:15, a partir do main, depois do ensaio em begin…rollback | P-04 | migração | `Elton, 15 dez 2026, 00:59, no chat ("Tens o meu ok")` |
+| 2026-12-15 | `dbabc45` | Snapshot do esquema e tipos depois da 060 (ramo chore/snapshot-060, sem merge) | P-04 | chore | `Elton, 15 dez 2026, 00:59, no chat ("Tens o meu ok")`; merge à espera do OK |
+| 2026-12-15 | (ver `git log`: "docs: noite 7b") | Relatório 7b, backlog, estado atual, SYNC | P-04 | docs | `Elton, 15 dez 2026, 00:59, no chat ("Tens o meu ok")` |
 
 ## Aplicado
 

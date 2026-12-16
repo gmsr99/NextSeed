@@ -2,7 +2,7 @@
 // regenerar, cada um a dizer o que muda no plano. Os manuais nunca são
 // obrigatórios para um plano bom. Dispensa-se de vez com "Fechar".
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { BookOpen, RefreshCw, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";

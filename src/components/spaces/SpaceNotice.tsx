@@ -1,6 +1,6 @@
 // I-45: mensagem curta quando a guarda de navegação muda de espaço.
 import { useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import { useToast } from "@/hooks/use-toast";
 
 export type SpaceRedirectState = { spaceRedirect?: "sem_nexseed" | "sem_financinhas" };

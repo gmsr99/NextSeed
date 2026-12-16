@@ -524,6 +524,7 @@ export type Database = {
           birth_date: string
           created_at: string | null
           curriculum: string | null
+          daily_minutes: number | null
           family_id: string
           id: string
           interests: string[] | null
@@ -540,6 +541,7 @@ export type Database = {
           birth_date: string
           created_at?: string | null
           curriculum?: string | null
+          daily_minutes?: number | null
           family_id: string
           id?: string
           interests?: string[] | null
@@ -555,6 +557,7 @@ export type Database = {
           birth_date?: string
           created_at?: string | null
           curriculum?: string | null
+          daily_minutes?: number | null
           family_id?: string
           id?: string
           interests?: string[] | null
@@ -1648,6 +1651,7 @@ export type Database = {
           family_id: string
           outing: boolean
           schedule_mode: string
+          summer: Json | null
           updated_at: string
         }
         ComputedFields: never
@@ -1656,6 +1660,7 @@ export type Database = {
           family_id: string
           outing?: boolean
           schedule_mode?: string
+          summer?: Json | null
           updated_at?: string
         }
         Update: {
@@ -1663,6 +1668,7 @@ export type Database = {
           family_id?: string
           outing?: boolean
           schedule_mode?: string
+          summer?: Json | null
           updated_at?: string
         }
         Relationships: [

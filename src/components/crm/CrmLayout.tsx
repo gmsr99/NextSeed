@@ -1,6 +1,6 @@
 // I-56 · Moldura das páginas do CRM: separadores e o botão do registo rápido.
 import { useState } from "react";
-import { Navigate, NavLink } from "react-router-dom";
+import { Navigate, NavLink } from "react-router";
 import { Loader2, Plus } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { useCrmEnabled } from "@/hooks/useCrm";

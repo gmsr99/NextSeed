@@ -1,7 +1,7 @@
 // I-47 · Nome de quem escreveu. Tocar mostra a apresentação e as conversas
 // dessa pessoa; nunca a família, as crianças ou o resto da conta.
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useForumProfile } from "@/hooks/useForum";

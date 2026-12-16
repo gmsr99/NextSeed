@@ -1,6 +1,6 @@
 // I-55 · Atalhos curtos (/semana, /ano, /registo, /comunidade…) e páginas
 // cortadas da navegação. Nenhum endereço antigo deixa de funcionar.
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router";
 import { useForumAccess } from "@/hooks/useForum";
 import { useNavV2 } from "@/hooks/useNavV2";
 import { CUT_REDIRECTS, aliasTarget } from "@/lib/navV2";

@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { planItemCount } from "@/lib/planItems";
 import FirstPlanInvites from "@/components/onboarding/FirstPlanInvites";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router";
 import { GeminiError } from "@/lib/geminiCall";
 import ConversionCard from "@/components/billing/ConversionCard";
 import IdeasForWeekLink from "@/components/nav/IdeasForWeekLink";
@@ -778,7 +778,7 @@ export default function WeeklyPlanner() {
     if (include.folha) {
       const { default: WeekSheetPDFComp } = await import("@/components/pdf/WeekSheetPDF");
       out.push({ kind: "folha", name: `nexseed-folha-${day}.pdf`, blob: await pdf(
-        <WeekSheetPDFComp children={children} planItems={planItems} weekStart={weekStart} familyName={familyName} hours={showsHours(routine)} />
+        <WeekSheetPDFComp children={children} planItems={planItems} weekStart={weekStart} familyName={familyName} hours={showsHours(routine)} routine={planRoutine} />
       ).toBlob() });
     }
 
@@ -820,7 +820,7 @@ export default function WeeklyPlanner() {
   const handleDownloadCompact = async () => {
     const { default: WeekSheetPDFComp } = await import("@/components/pdf/WeekSheetPDF");
     const blob = await pdf(
-      <WeekSheetPDFComp children={children} planItems={planItems} weekStart={weekStart} familyName={family?.name ?? ""} hours={showsHours(routine)} />
+      <WeekSheetPDFComp children={children} planItems={planItems} weekStart={weekStart} familyName={family?.name ?? ""} hours={showsHours(routine)} routine={planRoutine} />
     ).toBlob();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -1026,6 +1026,7 @@ export default function WeeklyPlanner() {
               regeneratingKey={regeneratingKey}
               hours={showsHours(routine)}
               manualWeek={manualWeek}
+              routine={planRoutine}
               fixedItems={getFixedScheduleBlocks(children, planRoutine).map((b) =>
                 tradition && b.title === "Ritual de Chegada" ? { ...b, title: "Orações e liturgia" } : b)}
             />

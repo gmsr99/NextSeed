@@ -1,6 +1,6 @@
 // I-45: o invólucro da rota atual para quem está fora do AppLayout (menu de
 // ajuda flutuante, visitas guiadas). Dentro do AppLayout usa-se useCurrentShell().
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 import { useSpaces } from "@/contexts/SpacesContext";
 import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
 import { shellFor, type Space } from "@/lib/spaces";

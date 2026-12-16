@@ -3,6 +3,8 @@ import ActivityDetailDialog from "./ActivityDetailDialog";
 import { planLabelForChild } from "@/lib/childDisciplines";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { slotText, childDailyMinutes } from "@/lib/essentialPlan";
+import { childDayHours, timeLabel } from "@/lib/planHours";
+import type { WeekRoutine } from "@/lib/familyRoutine";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -113,6 +115,8 @@ interface PlanPreviewProps {
   fixedItems?: GeneratedPlanItem[];
   /** P-47: páginas ou lição de cada manual nesta semana, por criança */
   manualWeek?: ManualWeek;
+  /** P-17: a semana da família, para as horas fixas (e as horas sugeridas no modo horas) */
+  routine?: WeekRoutine | null;
 }
 
 interface ChildViewProps {
@@ -124,10 +128,11 @@ interface ChildViewProps {
   regeneratingKey?: string | null;
   hours?: boolean;
   fixedItems?: GeneratedPlanItem[];
+  routine?: WeekRoutine | null;
 }
 
 // Per-child view (existing)
-function ChildView({ child, planItems, onRegenerateItem, regeneratingKey, hours = false, fixedItems = [], onOpenItem }: ChildViewProps) {
+function ChildView({ child, planItems, onRegenerateItem, regeneratingKey, hours = false, fixedItems = [], onOpenItem, routine = null }: ChildViewProps) {
   const childItems = planItems.filter((i) => i.child_id === child.id);
   const childFixed = fixedItems.filter((i) => i.child_id === child.id);
   return (
@@ -140,7 +145,10 @@ function ChildView({ child, planItems, onRegenerateItem, regeneratingKey, hours 
         if (dayItems.length === 0) return null;
         // V-23: os blocos fixos aparecem entre as atividades, pela hora
         const dayFixed = childFixed.filter((i) => i.day_of_week === day);
-        const merged = [...dayItems, ...dayFixed].sort((a, b) => a.time_slot.localeCompare(b.time_slot) || a.sort_order - b.sort_order);
+        const sorted = [...dayItems, ...dayFixed].sort((a, b) => a.time_slot.localeCompare(b.time_slot) || a.sort_order - b.sort_order);
+        // P-17: horas pela idade (modo horas) e horas fixas da família; sem nada disto, como antes
+        const dayHours = childDayHours(child, day, sorted, routine, hours);
+        const merged = dayHours ? dayHours.order : sorted;
         return (
           <Card key={day} className="border-border/60" data-testid={`plano-dia-${day}`}>
             <CardHeader className="pb-2">
@@ -153,7 +161,7 @@ function ChildView({ child, planItems, onRegenerateItem, regeneratingKey, hours 
                 if (item.is_fixed) {
                   return (
                     <div key={`f${idx}`} className="flex gap-3 rounded-lg bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground">
-                      <div className="w-24 shrink-0">{hours ? item.time_slot : ""}</div>
+                      <div className="w-24 shrink-0">{hours ? timeLabel(dayHours?.hours.get(item), true, item.time_slot) : ""}</div>
                       <div className="flex-1">{item.title}</div>
                     </div>
                   );
@@ -166,8 +174,8 @@ function ChildView({ child, planItems, onRegenerateItem, regeneratingKey, hours 
                     className="flex gap-3 rounded-xl p-3"
                     style={{ backgroundColor: color + "22", borderLeft: `3px solid ${color}` }}
                   >
-                    <div className="text-xs text-muted-foreground w-24 shrink-0 pt-0.5">
-                      {slotText(item, child.school_year, hours, childDailyMinutes(child))}
+                    <div className="text-xs text-muted-foreground w-24 shrink-0 pt-0.5" data-testid="hora-atividade">
+                      {timeLabel(dayHours?.hours.get(item), hours, slotText(item, child.school_year, hours, childDailyMinutes(child)))}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
@@ -219,7 +227,7 @@ function ChildView({ child, planItems, onRegenerateItem, regeneratingKey, hours 
 }
 
 // Family unified view — all children by day, color-coded per child
-function FamilyView({ children, planItems, hours = false, onOpenItem }: { children: Child[]; planItems: GeneratedPlanItem[]; hours?: boolean; onOpenItem?: (item: GeneratedPlanItem) => void }) {
+function FamilyView({ children, planItems, hours = false, onOpenItem, routine = null }: { children: Child[]; planItems: GeneratedPlanItem[]; hours?: boolean; onOpenItem?: (item: GeneratedPlanItem) => void; routine?: WeekRoutine | null }) {
   const childColorMap = new Map(children.map((c, i) => [c.id, CHILD_COLORS[i % CHILD_COLORS.length]]));
   const childNameMap = new Map(children.map((c) => [c.id, c.name.split(" ")[0]]));
 
@@ -246,6 +254,13 @@ function FamilyView({ children, planItems, hours = false, onOpenItem }: { childr
           .filter((i) => i.day_of_week === day)
           .sort((a, b) => a.time_slot.localeCompare(b.time_slot) || a.sort_order - b.sort_order);
         if (dayItems.length === 0) return null;
+
+        // P-17: na vista da família fica a grelha de sempre; as horas fixas aparecem em cada atividade
+        const pinned = new Map<GeneratedPlanItem, string>();
+        for (const c of children) {
+          const dh = childDayHours(c, day, dayItems, routine, false);
+          dh?.hours.forEach((h, it) => { if (h.pinned) pinned.set(it, timeLabel(h, false, "")); });
+        }
 
         // Group by time_slot
         const bySlot = new Map<string, GeneratedPlanItem[]>();
@@ -286,6 +301,9 @@ function FamilyView({ children, planItems, hours = false, onOpenItem }: { childr
                             <span className="text-xs" style={{ color: col.text + "99" }}>
                               {planLabelForChild(item.discipline, itemChild, DISCIPLINE_LABELS)}
                             </span>
+                            {pinned.has(item) && (
+                              <span className="text-xs font-medium" style={{ color: col.text }} data-testid="hora-fixa">{pinned.get(item)}</span>
+                            )}
                           </div>
                           <button type="button" onClick={() => onOpenItem?.(item)} aria-haspopup="dialog" aria-label={`Ver o detalhe de ${item.title}`}
                             className="text-left text-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">{item.title}</button>
@@ -303,7 +321,7 @@ function FamilyView({ children, planItems, hours = false, onOpenItem }: { childr
   );
 }
 
-export function PlanPreview({ children, planItems, weekTheme, onRegenerateItem, regeneratingKey, hours = false, fixedItems = [], manualWeek = {} }: PlanPreviewProps) {
+export function PlanPreview({ children, planItems, weekTheme, onRegenerateItem, regeneratingKey, hours = false, fixedItems = [], manualWeek = {}, routine = null }: PlanPreviewProps) {
   const showFamilyTab = children.length > 1;
   // P-51: detalhe da atividade
   const [open, setOpen] = useState<GeneratedPlanItem | null>(null);
@@ -337,7 +355,7 @@ export function PlanPreview({ children, planItems, weekTheme, onRegenerateItem, 
 
       {showFamilyTab && (
         <TabsContent value="familia">
-          <FamilyView children={children} planItems={planItems} hours={hours} onOpenItem={setOpen} />
+          <FamilyView children={children} planItems={planItems} hours={hours} onOpenItem={setOpen} routine={routine} />
         </TabsContent>
       )}
 
@@ -351,6 +369,7 @@ export function PlanPreview({ children, planItems, weekTheme, onRegenerateItem, 
             hours={hours}
             fixedItems={fixedItems}
             onOpenItem={setOpen}
+            routine={routine}
           />
         </TabsContent>
       ))}

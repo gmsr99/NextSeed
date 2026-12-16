@@ -1,6 +1,6 @@
 // src/components/calendar/DayPanel.tsx
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { format, parseISO } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { Plus, X } from 'lucide-react';

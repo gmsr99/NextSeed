@@ -69,7 +69,7 @@ test("P-04: C1 com 30 min e o verão ligado (gravam na base de dados)", async ({
   await page.getByRole("button", { name: "Ajustar a semana" }).click();
   const semana = page.getByRole("dialog", { name: "A nossa semana" });
   await semana.getByRole("switch", { name: "No verão, menos tempo?" }).click();
-  await expect(semana.getByLabel("De")).toHaveValue(/-06-15$/);
+  await expect(semana.getByLabel("De", { exact: true })).toHaveValue(/-06-15$/);
   await expect(semana.getByLabel("a", { exact: true })).toHaveValue(/-09-15$/);
   await semana.getByRole("button", { name: "Guardar" }).click();
   await expect(semana).toBeHidden();
