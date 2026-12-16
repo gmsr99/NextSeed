@@ -21,6 +21,40 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### Noite 9 (16 dez) · I-29 Missões do Mundo com mestria (versão completa), por publicar
+
+Sessão `e82521d3-6673-492d-ab6c-117d3e942c49`. Ramo `feat/i-29-missoes-mestria`, sem merge. Migração 061 por aplicar: **só depois do doc 04 e do OK do Elton**. Relatório: `docs/RELATORIO_NOITE9_2026-12-17.md`.
+
+> **Aplicado a 16 dez (sessão com os conectores Google):** Doc Backlog, linha I-29 e "Última atualização"; doc 04, linha nova na §3 (base de conhecimento do projeto); Política de Privacidade, parágrafo acrescentado ao rascunho no ramo `chore/textos-legais` (`d445cb2`), que continua à espera da revisão jurídica. **Falta:** Testes V-215 a V-219 (depois do merge) e as linhas do Sheet de proveniência (no merge, com o "Aprovado por"; o Sheet está parado nas entradas de 11 dez, por isso as noites 7 e 8 entram ao mesmo tempo).
+
+- **Doc NexSeed | Backlog**, missão "A criança autora do seu percurso", linha I-29, coluna Estado: substituir o fim `Por aprovar` por `Versão completa feita a 16 dez (noite 9), no ramo feat/i-29-missoes-mestria, por publicar: passos de mestria 1–4 por missão e criança, só com "Vi isto" do adulto (um de cada vez, nunca desce, nota opcional); próxima missão sugerida no Sozinho; jardim das 8 qualidades e "Mostrar à criança"; títulos por mestria; momento de celebrar e "Guardar como Marco". Migração 061 (a 042 deixou de servir), testada e por aplicar; sem ela, a página fica como a ponte. V-215 a V-219. Doc 04 e Política de Privacidade antes da 061 na produção. À espera do OK do Elton (merge e migração)`.
+- **Doc NexSeed | Backlog**, "Última atualização": 16 de dezembro de 2026 (noite 9: I-29 versão completa feita no ramo, à espera do doc 04 e do OK).
+- **Doc Testes NexSeed**, na parte dos testes, uma caixa por linha, por esta ordem: V-215, V-216, V-217, V-218, V-219 (texto igual ao do `TESTES.md`). Só depois do merge e da migração 061.
+- **Missões do Gil (Doc), entrada nova "I-29 · migração 061 (só depois do OK do Elton)":** `Não aplicar antes de o Elton atualizar o doc 04 e dar o OK no chat. Depois: a partir do main, npm run db:test -- supabase/migrations/061_missoes_mestria.sql; na produção, ensaio em begin; … rollback;, depois begin; … commit;; confirmar as tabelas mission_mastery e mission_mastery_events com RLS ligada e 1 + 2 políticas; npm run db:snapshot e npm run db:types. Só acrescenta duas tabelas e um gatilho; reversão em supabase/rollback/061_missoes_mestria.sql (apaga o que os adultos registaram).`
+
+#### Doc 04 (RGPD), para o Elton colar quando rever · I-29 versão completa (16 dez) · obrigatório antes da 061 na produção
+- **Tratamento novo: "Passos de mestria das Missões do Mundo".** O adulto regista, por missão e por criança, o que viu a criança fazer: com ajuda, com uma dica, sozinha ou a ensinar alguém, com a data e uma nota opcional (até 280 caracteres). **São dados sobre o desenvolvimento de menores** (autonomia em tarefas da vida prática), escritos pelo adulto da família.
+- **Finalidade:** acompanhar em família o que a criança já faz sozinha, sugerir a missão seguinte e mostrar-lhe o caminho (o jardim das qualidades). Sem avaliação, pontuação, classificação ou comparação entre crianças; não entra em relatórios para a escola, a não ser que o adulto guarde um momento como Marco (escolha dele, como hoje).
+- **Base de licitude:** a mesma das restantes funcionalidades da conta (execução do serviço pedido pela família, que exerce as responsabilidades parentais). Rever com o jurista (Q-04) se os dados de desenvolvimento pedem consentimento explícito.
+- **Minimização:** só o passo (1 a 4), a missão (identificador do catálogo), a data e, se o adulto quiser, uma nota curta. Nada é obrigatório. Nenhuma observação é criada automaticamente (as missões feitas antes começam no passo 1, deduzido, sem registo novo). Os pontos antigos (`points_earned`) deixam de ser lidos.
+- **IA:** nada destes dados vai ao Gemini, nem a nota do adulto. Não há IA nesta funcionalidade.
+- **Acesso:** só os adultos da família (RLS por família, `my_family_id()`). A equipa NexSeed não lê estas tabelas. A criança não tem conta: vê o jardim no ecrã do adulto ("Mostrar à criança"), uma criança de cada vez.
+- **Conservação e apagamento:** enquanto a conta existir. Apagar a criança ou a conta apaga tudo em cascata (testado: `supabase/tests/160_apagamento_cascata.test.sql` e `210_missoes_mestria.test.sql`).
+- **Portabilidade:** as duas tabelas (`mission_mastery`, `mission_mastery_events`) entram no "Exportar os meus dados" (`export-family-data`; teste `exportTables.test.ts`). A função `export-family-data` lê a lista nova só quando for publicada a partir do `main` (fazer junto com a migração).
+- **Retificação:** a app não deixa apagar nem baixar um passo ("nunca desce", por desenho pedagógico). Uma correção faz-se por pedido à equipa (SQL com OK explícito) ou apagando a criança. Decidir se basta, ou se a família deve poder corrigir sozinha (pergunta ao Elton e ao jurista).
+- **Segurança:** a app só escreve um "Vi isto" de cada vez; a base de dados recusa saltos, descidas e escrita para crianças de outra família.
+
+#### Política de Privacidade, para o Elton colar quando rever · I-29 (16 dez)
+- Na secção dos dados das crianças, acrescentar: `Nas Missões do Mundo, podes registar o que viste a criança fazer em cada missão (com ajuda, com uma dica, sozinha ou a ensinar alguém), com a data e, se quiseres, uma nota curta. Estes registos servem só para acompanhares o caminho da criança e sugerir a missão seguinte. Só os adultos da tua família os veem; a equipa NexSeed não os lê e não são enviados para nenhum serviço de inteligência artificial. Entram na exportação dos teus dados e são apagados quando apagas a criança ou a conta.`
+
+#### Sheet de proveniência (noite 9)
+Colunas como nas entradas anteriores: Autor `Elton Malta (Claude Code)`, Coautoria IA `sim`, Modelo `Claude Opus 5.5`, Sessão `e82521d3-6673-492d-ab6c-117d3e942c49`, Spec `I-29 (docs/specs/I-29_mestria.md)`. Aprovado por: vazio (o merge espera pelo OK do Elton).
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-16 | `9eac329` | I-29: migração 061 dos passos de mestria (por aplicar) | feat |
+| 2026-12-16 | `0d4fe67` | I-29 versão completa: passos de mestria, jardim e títulos | feat |
+| 2026-12-16 | (ver `git log`: "docs: noite 9") | Noite 9: relatório, backlog, testes V-215 a V-219, SYNC (doc 04 e Política) | docs |
+
 ### Noite 8 (15–16 dez) · P-17 Horas do plano e T-34 Versões maiores (nos ramos, sem merge)
 
 Sessão `ee4633df-8ac1-4a43-ad98-fd1980015f9b`. Trabalho aprovado por: `Elton, 15 dez 2026, no chat, "noite 8" (sem merge, sem migrações nem edge functions até ao OK)`. Os merges esperam pelo OK do Elton no chat; a coluna "Aprovado por" dos merges fica para essa altura. Não há migração (a 061 continua livre).

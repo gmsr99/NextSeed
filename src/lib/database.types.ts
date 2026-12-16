@@ -2918,6 +2918,92 @@ export type Database = {
           },
         ]
       }
+      mission_mastery: {
+        Row: {
+          child_id: string
+          family_id: string
+          level: number
+          mission_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          child_id: string
+          family_id: string
+          level: number
+          mission_id: string
+          updated_at?: string
+        }
+        Update: {
+          child_id?: string
+          family_id?: string
+          level?: number
+          mission_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mission_mastery_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "children"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mission_mastery_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mission_mastery_events: {
+        Row: {
+          child_id: string
+          family_id: string
+          id: string
+          level: number
+          mission_id: string
+          note: string | null
+          observed_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          child_id: string
+          family_id: string
+          id?: string
+          level: number
+          mission_id: string
+          note?: string | null
+          observed_at?: string
+        }
+        Update: {
+          child_id?: string
+          family_id?: string
+          id?: string
+          level?: number
+          mission_id?: string
+          note?: string | null
+          observed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mission_mastery_events_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "children"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mission_mastery_events_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mission_rewards: {
         Row: {
           created_at: string

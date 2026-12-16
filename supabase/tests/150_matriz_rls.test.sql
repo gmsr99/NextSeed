@@ -42,6 +42,8 @@ insert into catalogo (t, classe, equipa_le, membro_ve) values
   ('sunday_reminders_sent','familia',false,true), ('weekly_plan_items','familia',false,true), ('weekly_plans','familia',false,true),
   ('world_missions','familia',false,true),
   ('child_content_progress','familia',false,true),
+  -- I-29 (061): passos de mestria por criança; a equipa não lê
+  ('mission_mastery','familia',false,true), ('mission_mastery_events','familia',false,true),
   -- dados de uma pessoa
   ('calendar_feeds','pessoal',false,false), ('para_ti_leituras_lidas','pessoal',false,false), ('user_spaces','pessoal',false,true),
   ('feedback_answers','pessoal',true,false), ('feedback_submissions','pessoal',true,false), ('feedback_trigger_state','pessoal',false,false),

@@ -40,6 +40,7 @@ const Financinhas = lazyWithReload(() => import("./pages/Financinhas"));
 const DigitalLiteracy   = lazyWithReload(() => import("./pages/DigitalLiteracy"));
 const WorldMissions     = lazyWithReload(() => import("./pages/WorldMissions"));
 const ChildWeek         = lazyWithReload(() => import("./pages/ChildWeek"));
+const ChildGarden       = lazyWithReload(() => import("./pages/ChildGarden"));
 const Extracurricular   = lazyWithReload(() => import("./pages/Extracurricular"));
 const AcceptInvite      = lazyWithReload(() => import("./pages/AcceptInvite"));
 const Metodologias      = lazyWithReload(() => import("./pages/Metodologias"));
@@ -290,6 +291,7 @@ function AppRoutes() {
         <Route path="/onboarding"     element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
         <Route path="/world-missions" element={<ProtectedRoute><WorldMissions /></ProtectedRoute>} />
         <Route path="/semana-da-crianca" element={<ProtectedRoute><ChildWeek /></ProtectedRoute>} />
+        <Route path="/missoes/jardim" element={<ProtectedRoute><ChildGarden /></ProtectedRoute>} />
         <Route path="/extracurricular"element={<ProtectedRoute><Extracurricular /></ProtectedRoute>} />
         <Route path="/admin/feedback" element={<ProtectedRoute><AdminFeedback /></ProtectedRoute>} />
         {/* I-04: planos e pagamento (só a equipa enquanto billing_enabled = false) */}
