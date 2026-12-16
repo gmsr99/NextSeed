@@ -3,9 +3,9 @@
 
 O que falta fazer está em `BACKLOG.md`. Este ficheiro descreve o que **existe**.
 
-## Noite 9 (16 dez) · I-29 versão completa, por publicar
-- **Ramo `feat/i-29-missoes-mestria` (sem merge):** Missões do Mundo com passos de mestria por missão e criança (1 Com ajuda, 2 Com uma dica, 3 Sozinho, 4 Ensino alguém), só com "Vi isto" do adulto; próxima missão no Sozinho; jardim das 8 qualidades; "Mostrar à criança" em `/missoes/jardim`; títulos por mestria; "Guardar como Marco". Regras em `src/lib/missionMastery.ts`; dados em `src/hooks/useMissionMastery.ts`. `points_earned` deixou de ser lido e escrito.
-- **Migração 061 (`061_missoes_mestria.sql`), por aplicar:** `mission_mastery` e `mission_mastery_events`, RLS por família, gatilho que só aceita o passo seguinte. Só depois do doc 04 e do OK do Elton. Sem ela, a página fica como a ponte de 29 nov.
+## Noite 9 (16 dez) · I-29 versão completa, publicado; 061 aplicada a 16 dez, 09:47
+- **Publicado (merge `7698388`, 16 dez; migração 061 aplicada na produção a 16 dez, 09:47, depois do ensaio em begin…rollback; `export-family-data` publicada a partir do main, versão 10, com as tabelas novas):** Missões do Mundo com passos de mestria por missão e criança (1 Com ajuda, 2 Com uma dica, 3 Sozinho, 4 Ensino alguém), só com "Vi isto" do adulto; próxima missão no Sozinho; jardim das 8 qualidades; "Mostrar à criança" em `/missoes/jardim`; títulos por mestria; "Guardar como Marco". Regras em `src/lib/missionMastery.ts`; dados em `src/hooks/useMissionMastery.ts`. `points_earned` deixou de ser lido e escrito.
+- **Migração 061 (`061_missoes_mestria.sql`), aplicada:** `mission_mastery` e `mission_mastery_events`, RLS por família, gatilho que só aceita o passo seguinte. Confirmado depois: RLS ligada nas duas tabelas, 1 + 2 políticas e o gatilho `mission_mastery_events_apply`. Doc 04 atualizado a 16 dez; parágrafo da Política no rascunho `chore/textos-legais`. `scripts/db-test/prod_schema.sql` atualizado da produção depois da 061.
 - Spec `docs/specs/I-29_mestria.md`; relatório `docs/RELATORIO_NOITE9_2026-12-17.md`.
 
 ## Noite 7 (14–15 dez) · P-04, publicado; 060 aplicada a 15 dez, 01:15
