@@ -3,6 +3,11 @@
 
 O que falta fazer está em `BACKLOG.md`. Este ficheiro descreve o que **existe**.
 
+## Noite 9 (16 dez) · I-29 versão completa, por publicar
+- **Ramo `feat/i-29-missoes-mestria` (sem merge):** Missões do Mundo com passos de mestria por missão e criança (1 Com ajuda, 2 Com uma dica, 3 Sozinho, 4 Ensino alguém), só com "Vi isto" do adulto; próxima missão no Sozinho; jardim das 8 qualidades; "Mostrar à criança" em `/missoes/jardim`; títulos por mestria; "Guardar como Marco". Regras em `src/lib/missionMastery.ts`; dados em `src/hooks/useMissionMastery.ts`. `points_earned` deixou de ser lido e escrito.
+- **Migração 061 (`061_missoes_mestria.sql`), por aplicar:** `mission_mastery` e `mission_mastery_events`, RLS por família, gatilho que só aceita o passo seguinte. Só depois do doc 04 e do OK do Elton. Sem ela, a página fica como a ponte de 29 nov.
+- Spec `docs/specs/I-29_mestria.md`; relatório `docs/RELATORIO_NOITE9_2026-12-17.md`.
+
 ## Noite 7 (14–15 dez) · P-04, por publicar
 - **Ramo `feat/p-04-tempo-por-crianca` (PR aberto, sem merge):** tempo de estudo por criança (`children.daily_minutes`: 30, 60, 120, 180 ou nada) e verão com menos tempo (`family_week_routines.summer`). Regras em `src/lib/essentialPlan.ts` (`childTimeLimits`, `applyChildTime`, `activityMinutes`, `blocksPerDay`) e `src/lib/familyRoutine.ts` (`normalizeSummer`, `summerFactor`); o gerador com e sem IA aplica-as; sem escolha e sem verão, o plano e o pedido à IA ficam iguais (referências em `src/lib/__tests__/__snapshots__/p04/`). Migração **060** testada (`supabase/tests/200_tempo_por_crianca.test.sql`, reversão em `supabase/rollback/`), **não aplicada na produção**: espera pelo OK do Elton. Sem a 060, os campos novos ficam escondidos e a app funciona como antes.
 - `scripts/db-test/prod_schema.sql` e `src/lib/database.types.ts` atualizados da produção a 14 dez (depois da 057 a 059).
