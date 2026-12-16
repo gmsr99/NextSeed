@@ -35,7 +35,8 @@ Colunas como nas entradas anteriores: Autor `Elton Malta (Claude Code)`, Coautor
 | Data | Commit | Descrição | Tipo |
 |---|---|---|---|
 | 2026-12-16 | `acbab5d` | R-19: Documentos para a escola abertos a todas as famílias (acesso, menu, cartão, apagar rascunhos, Manual) | feat |
-| 2026-12-16 | (ver `git log`: "docs: noite 10, R-19") | Noite 10: backlog, testes V-220 a V-224, spec, SYNC (doc 04) e relatório | docs |
+| 2026-12-16 | `ad55605` | Noite 10: backlog, testes V-220 a V-224, spec, SYNC (doc 04) | docs |
+| 2026-12-16 | (ver `git log`: "docs: relatório da noite 10") | Relatório da noite 10 (R-19 e I-67), com o resultado do CI dos dois ramos | docs |
 
 ### Noite 9 (16 dez) · I-29 Missões do Mundo com mestria (versão completa), por publicar
 
