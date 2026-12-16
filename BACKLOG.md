@@ -1,6 +1,6 @@
 # NexSeed: backlog de produto e desenvolvimento
 
-Última atualização: 16 de dezembro de 2026 (noite 9: I-29 versão completa feita no ramo, à espera do doc 04 e do OK)
+Última atualização: 16 de dezembro de 2026 (noite 10: R-19 aberto a todas as famílias e I-67 "Foi engano", nos ramos, à espera do OK)
 
 Espelho em Google Docs: [NexSeed | Backlog](https://docs.google.com/document/d/1wXtLr3gHcJ5vKpuQ9a0mkORafchokye2dOJDw0dN_Cw/edit). Este ficheiro e o Doc têm o mesmo conteúdo; ver as regras de sincronização em `CLAUDE.md`.
 
@@ -74,7 +74,7 @@ Elton: responde na coluna Resposta, quando puderes. Não tem de ser tudo de uma 
 
 | ID | Item | Origem e porquê | Imp./Urg. | Esforço | Estado |
 |---|---|---|---|---|---|
-| R-19 | Documentos para a escola: relatório do período (identificação completa, uma secção por área com as Aprendizagens Essenciais, Cidadania e Desenvolvimento, fotos à escolha) e projeto educativo, gerados a partir dos registos e revistos pela família | Elton, 13 dez: missão prioritária. O relatório atual é só uma compilação. Spec `docs/specs/R-19_documentos_escola.md` | A/A | M | Fase a publicada a 14 dez (só equipa, `/documentos-escola`, sem IA), com as lições do 1.º relatório real; fase b (BD e IA) por decidir |
+| R-19 | Documentos para a escola: relatório do período (identificação completa, uma secção por área com as Aprendizagens Essenciais, Cidadania e Desenvolvimento, fotos à escolha) e projeto educativo, gerados a partir dos registos e revistos pela família | Elton, 13 dez: missão prioritária. O relatório atual é só uma compilação. Spec `docs/specs/R-19_documentos_escola.md` | A/A | M | Fase a publicada a 14 dez (só equipa, `/documentos-escola`, sem IA), com as lições do 1.º relatório real. **Fase a aberta a todas as famílias no ramo `feat/r-19-abrir-documentos` (noite 10, 16 dez), à espera do OK para merge:** mesma regra dos Relatórios (plano Família; com a faturação desligada, todas), entrada no Registo e cartão nos Relatórios, "Apagar os rascunhos deste aparelho", secção no Manual. V-220 a V-224. Fase b (BD e IA) por decidir |
 | R-01 | Testar portefólio e relatório trimestral com uma família, na entrega real à escola | Docs 08 (Bloco 3) | A/A | M | Elton |
 | R-02 | Corrigir o que o R-01 revelar | Depende do R-01 | A/A | M | Por fazer |
 | R-03 | Validar a secção "relatórios" do Manual (está como rascunho) | Auditoria (FASE 2.3) | A/A | S | Aguarda Elton |

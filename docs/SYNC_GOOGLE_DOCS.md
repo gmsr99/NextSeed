@@ -21,6 +21,22 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### Noite 10 (16 dez) · R-19 Documentos para a escola para todas as famílias (no ramo, sem merge)
+
+Ramo `feat/r-19-abrir-documentos`, sem merge (regra da noite 10: merge só com o OK do Elton no chat). Sem migração nem edge functions. Relatório: `docs/RELATORIO_NOITE10_2026-12-17.md`.
+
+- **Doc NexSeed | Backlog**, missão onde está o R-19, linha R-19, coluna Estado: substituir `fase b (BD e IA) por decidir` por `Fase a aberta a todas as famílias no ramo feat/r-19-abrir-documentos (noite 10, 16 dez), à espera do OK para merge: mesma regra dos Relatórios (plano Família; com a faturação desligada, todas), entrada no Registo e cartão nos Relatórios, "Apagar os rascunhos deste aparelho", secção no Manual. V-220 a V-224. Fase b (BD e IA) por decidir`.
+- **Doc NexSeed | Backlog**, "Última atualização": `16 de dezembro de 2026 (noite 10: R-19 aberto a todas as famílias e I-67 "Foi engano", nos ramos, à espera do OK)`.
+- **Doc Testes NexSeed**, na parte dos testes, uma caixa por linha: V-220, V-221, V-222, V-223, V-224 (texto igual ao do `TESTES.md`). Nota no topo: `Só depois do merge do R-19 (antes disso, a página só abre à equipa).`
+- **Doc 04 (RGPD)**, no tratamento "Documentos para a escola" (ou linha nova, se ainda não existir): `Documentos para a escola (R-19, aberto a todas as famílias): a ficha da família (nome completo do aluno, agrupamento, escola, turma, professor-tutor, nome do responsável, localidade) e os rascunhos dos documentos ficam no aparelho (localStorage do navegador); não vão à base de dados da NexSeed nem a terceiros, e nada vai à IA. A família apaga-os na própria página ("Apagar os rascunhos deste aparelho"), ou limpando os dados do navegador. Não entram no "Exportar os meus dados" porque não estão no servidor. Num computador partilhado, a página avisa para os apagar. Os PDF descarregados ficam com a família.`
+
+#### Sheet de proveniência (ramo feat/r-19-abrir-documentos, ainda sem merge)
+Colunas como nas entradas anteriores: Autor `Elton Malta (Claude Code)`, Coautoria IA `sim`, Modelo `Claude Opus 5.5`, Sessão `noite 10 (16 dez 2026)`, Spec `R-19 (docs/specs/R-19_documentos_escola.md)`. Aprovado por: vazio (o merge espera pelo OK do Elton).
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-16 | `acbab5d` | R-19: Documentos para a escola abertos a todas as famílias (acesso, menu, cartão, apagar rascunhos, Manual) | feat |
+| 2026-12-16 | (ver `git log`: "docs: noite 10, R-19") | Noite 10: backlog, testes V-220 a V-224, spec, SYNC (doc 04) e relatório | docs |
+
 ### Noite 9 (16 dez) · I-29 Missões do Mundo com mestria (versão completa), por publicar
 
 Sessão `e82521d3-6673-492d-ab6c-117d3e942c49`. Ramo `feat/i-29-missoes-mestria`, sem merge. Migração 061 por aplicar: **só depois do doc 04 e do OK do Elton**. Relatório: `docs/RELATORIO_NOITE9_2026-12-17.md`.
