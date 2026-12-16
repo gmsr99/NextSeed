@@ -4,7 +4,7 @@
 // Uma criança de cada vez, sem números, pontos, "faltam N" nem comparação.
 // Só lê: não grava nada.
 import { useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
