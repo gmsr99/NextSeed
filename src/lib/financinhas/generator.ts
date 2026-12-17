@@ -11,7 +11,7 @@
 
 import {
   BLOCKS, DISCOVERY_MODES, FLOOR_BY_TIER, NOTEBOOK_BY_TIER, PIGGY_BANKS, VICTORIES,
-  modeByCode, skillByCode, themeByNumber, trackSession, type Tier,
+  hasWeeklyChallenge, jarIntro, jarName, jarsFor, modeByCode, skillByCode, themeByNumber, trackSession, type Tier,
 } from "./catalog.ts";
 import type { LessonPlan } from "./engine.ts";
 
@@ -29,7 +29,7 @@ export interface GenerationContext {
   situation?: string;
   /** Pedido extra do adulto (opcional). */
   extra?: string;
-  /** Incluir o Desafio da Semana. */
+  /** Incluir o Desafio da Semana (ignorado aos 5–6: I-64). */
   withChallenge?: boolean;
   characterMode: CharacterMode;
 }
@@ -118,6 +118,14 @@ export function buildGenerationPrompt(ctx: GenerationContext, correction?: strin
   const allowed = [...plan.skills, ...plan.reinforce].join(", ");
   const nSlides = SLIDES_BY_TIER[tier];
   const young = tier === "5-6";
+  // I-64: só os frascos que já existem nesta sessão (no ciclo, todos os do escalão)
+  const jars = jarsFor(tier, plan.trackSession);
+  const hasRocket = jars.some((j) => j.emoji === "🚀");
+  const missing = PIGGY_BANKS.filter((p) => !jars.includes(p));
+  const jarLine = jars.length
+    ? `- Os mealheiros da criança nesta fase: ${jars.map((p) => `${p.emoji} ${jarName(p, tier)}`).join(" · ")}.${hasRocket ? " O 🚀 é comprar os meios para criar valor (materiais, sementes, ingredientes), nunca aplicar dinheiro." : ""}${missing.length ? ` Ainda não há ${missing.map((p) => p.emoji).join(" nem ")}: não os menciones.` : ""} ${FLOOR_BY_TIER[tier]} Caderninho em papel: ${NOTEBOOK_BY_TIER[tier]}`
+    : `- Ainda não há mealheiros (nascem na sessão 2): as moedas ficam numa só caixinha. Não menciones frascos nem mealheiros.`;
+  const born = jarIntro(tier, plan.trackSession);
 
   const characters = ctx.characterMode === "original"
     ? `Se o interesse for uma personagem ou marca conhecida, usa-a pelo nome verdadeiro e descreve o aspeto com detalhe (cores, formas, atitude), fiel ao original. Proibido "a lembrar", "parecido com", "inspirado em".`
@@ -133,7 +141,9 @@ export function buildGenerationPrompt(ctx: GenerationContext, correction?: strin
       ? `QUIZ (7–8): 5 perguntas: 3 de escolha múltipla com 3 opções e 1 certa ("answer" = o texto exato da opção certa) e 2 de reflexão sem resposta certa ("options" vazio, "answer" = "resposta livre").`
       : "";
 
-  const challenge = ctx.withChallenge
+  const challenge = !hasWeeklyChallenge(tier)
+    ? `DESAFIO DA SEMANA: aos 5–6 anos não há. "challenge" vem SEMPRE vazio. A semana é o ritual dos frascos e, quando houver ocasião, esta história.`
+    : ctx.withChallenge
     ? `DESAFIO DA SEMANA: inclui em "challenge" um pequeno projeto que vive fora da apresentação e atravessa a semana (pode ligar-se à semanada seguinte).`
     : `DESAFIO DA SEMANA: "challenge" vem vazio, a não ser que o tema peça mesmo um projeto.`;
 
@@ -145,7 +155,7 @@ export function buildGenerationPrompt(ctx: GenerationContext, correction?: strin
     `- O dinheiro é ferramenta, chave, escolha e consequência do valor criado. Nunca medo, culpa, castigo, escassez ou "quem tem mais vale mais".`,
     `- Valor antes do dinheiro. A vitória é sempre interna (compreensão, calma, orgulho, alívio, riso, gratidão, laço), nunca só o objeto comprado. Final sempre positivo.`,
     `- Usamos o dinheiro para coisas boas; nunca compramos o que faz mal a nós ou aos outros.`,
-    `- Os quatro mealheiros da criança: ${PIGGY_BANKS.map((p) => `${p.emoji} ${young ? p.nameYoung : p.name}`).join(" · ")}. O 🚀 é comprar os meios para criar valor (materiais, sementes, ingredientes), nunca aplicar dinheiro. ${FLOOR_BY_TIER[tier]} Caderninho em papel: ${NOTEBOOK_BY_TIER[tier]}`,
+    jarLine,
     `- A semanada nunca é prémio nem castigo.`,
     `- Contas: explícitas e visuais (moedas grandes, somas passo a passo, balança, caderninho). Verifica a aritmética duas vezes, por dois caminhos.${young ? " Aos 5–6 só se contam moedas." : ""}`,
     ``,
@@ -154,6 +164,7 @@ export function buildGenerationPrompt(ctx: GenerationContext, correction?: strin
     session
       ? `- Trilho de Iniciação, sessão ${session.number} de 12 · ${session.phase}: "${session.title}". ${session.idea}\n- Para este escalão: ${session.byTier[tier]}\n- Atividade de referência da sessão (usa-a como primeira atividade): ${session.activity}${session.notes?.length ? `\n- Notas obrigatórias: ${session.notes.join(" ")}` : ""}`
       : `- Tema ${theme?.number} (${theme ? BLOCKS[theme.block] : ""}): "${topic.title}". ${topic.idea}${plan.moduleWeek > 1 ? `\n- Módulo: semana ${plan.moduleWeek} de 3, com o mesmo protagonista; a história continua a anterior e a personagem cresce.` : ""}`,
+    born ? `- Novo nesta sessão: ${born} Mostra-o na história e numa das atividades.` : "",
     `- Skills a trabalhar (a primeira é a principal):\n${skillLines}`,
     `- Protagonista (fictício): ${plan.protagonist}. Descreve-lhe um aspeto fixo e simples em "protagonist_look" (cabelo, roupa, um objeto) para ficar igual em todos os slides.`,
     `- Universo (interesse atual da criança): ${ctx.interest.trim() || "livre: escolhe algo do quotidiano de uma criança desta idade"}.`,
@@ -248,6 +259,11 @@ export function validateGenerated(g: GeneratedLesson, plan: LessonPlan, strict =
   const bad = childText.match(FORBIDDEN);
   if (bad) problems.push(`Aparece um termo proibido ("${bad[0]}"): reescreve sem produtos financeiros nem termos técnicos.`);
   if (/\bMD\s?[1-8]\b/.test(childText)) problems.push("Aparece um código interno (MD…) no texto.");
+  // I-64: o 🚀 só existe a partir dos 7–8, com a S10. (O ❤️ não se valida aqui:
+  // também é um coração de decoração; o pedido ao modelo já diz para não o usar como frasco.)
+  const active = jarsFor(plan.tier, plan.trackSession);
+  const absent = PIGGY_BANKS.filter((p) => p.emoji === "🚀" && !active.includes(p) && childText.includes(p.emoji));
+  if (absent.length) problems.push(`Aparece um mealheiro que ainda não existe nesta fase (${absent.map((p) => p.emoji).join(" ")}): usa só ${active.map((p) => p.emoji).join(" ") || "uma caixinha, sem mealheiros"}.`);
   return problems;
 }
 
@@ -363,7 +379,9 @@ export function adultGuideMarkdown(g: GeneratedLesson, plan: LessonPlan): string
   const session = plan.trackSession ? trackSession(plan.trackSession) : null;
   return [
     g.adult_before ? `**Antes da sessão**\n${g.adult_before}` : "",
-    session?.notes?.length ? `**Desta sessão do trilho**\n${session.notes.map((n) => `- ${n}`).join("\n")}` : "",
+    session?.notes?.length || jarIntro(plan.tier, plan.trackSession)
+      ? `**Desta sessão do trilho**\n${[...(session?.notes ?? []), jarIntro(plan.tier, plan.trackSession) ?? ""].filter(Boolean).map((n) => `- ${n}`).join("\n")}`
+      : "",
     g.adult_opening ? `**Abertura (1–2 min)**\n${g.adult_opening}` : "",
     `**Durante e depois**\n${[...g.adult_tips, ...ADULT_ALWAYS].map((t) => `- ${t}`).join("\n")}`,
   ].filter(Boolean).join("\n\n");
@@ -413,8 +431,10 @@ export interface AssembledLesson {
   trimmed: boolean;
 }
 
-export function assembleLesson(g: GeneratedLesson, ctx: GenerationContext, date: string): AssembledLesson {
+export function assembleLesson(g0: GeneratedLesson, ctx: GenerationContext, date: string): AssembledLesson {
   const { plan } = ctx;
+  // I-64: aos 5–6 não há Desafio da Semana, mesmo que o modelo o escreva
+  const g = hasWeeklyChallenge(plan.tier) ? g0 : { ...g0, challenge: "" };
   const nb = buildNotebookPrompt(g, plan, ctx.characterMode);
   const quiz = quizMarkdown(g, plan.tier);
   const acts = activitiesMarkdown(g);

@@ -71,7 +71,7 @@ export default function FinancinhasWeekPDF({ entries, weekStart }: { entries: Fi
           </View>
           <View style={S.ritual}>
             <Text style={S.ritualT}>
-              Primeiro, o ritual de 5 minutos: entregar a semanada em moedas pequenas e repartir pelos quatro mealheiros,
+              Primeiro, o ritual de 5 minutos: entregar a semanada em moedas pequenas e repartir pelos mealheiros que ela já tem,
               com o chão do Gastar sempre lá. A semanada nunca é prémio nem castigo. A apresentação gera-se com o prompt que
               está na app (Plano Semanal ou Financinhas) e vê-se com um adulto.
             </Text>

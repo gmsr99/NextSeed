@@ -231,7 +231,9 @@ describe("gerador: pedido ao modelo", () => {
     expect(p).toContain("5–6 anos");
     expect(p).toContain("exatamente 7 slides");
     expect(p).toContain("FALADAS");
-    expect(p).toContain("Inventar");
+    // I-64: aos 5–6 só 🐷 e 🎯 nesta fase, e nunca o 🚀
+    expect(p).toContain("🐷 Gastar · 🎯 Poupar");
+    expect(p).not.toContain("Inventar");
     expect(p).toMatch(/Não uses nomes de marcas/);
   });
   it("modo original pede fidelidade às personagens", () => {
@@ -291,8 +293,8 @@ describe("gerador: validação e montagem", () => {
     expect(validateGenerated(bad, plan).join(" ")).toMatch(/termo proibido/);
     expect(validateGenerated(fakeGenerated(13), plan)).toEqual([]);
   });
-  it("o mealheiro Investir não é termo proibido", () => {
-    const plan = baseCtx("7-8").plan;
+  it("o mealheiro Investir não é termo proibido (a partir da S10, I-64)", () => {
+    const plan = { ...baseCtx("7-8").plan, trackSession: 10 };
     const ok = fakeGenerated(13, { slides: fakeGenerated(13).slides.map((s, i) => (i === 2 ? { ...s, text: "Pôs uma moeda no 🚀 Investir para comprar sementes." } : s)) });
     expect(validateGenerated(ok, plan)).toEqual([]);
   });

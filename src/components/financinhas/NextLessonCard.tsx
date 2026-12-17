@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Sparkles } from "lucide-react";
-import { SKILLS, modeByCode, skillByCode, themeByNumber, trackSession } from "@/lib/financinhas/catalog";
+import { NO_CHALLENGE_5_6, SKILLS, hasWeeklyChallenge, modeByCode, skillByCode, themeByNumber, trackSession } from "@/lib/financinhas/catalog";
 import type { LessonPlan } from "@/lib/financinhas/engine";
 import type { FinLesson } from "@/lib/types";
 import LessonView from "./LessonView";
@@ -128,12 +128,16 @@ export default function NextLessonCard({
           <Label htmlFor="fin-extra">Pedido especial (opcional)</Label>
           <Input id="fin-extra" value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="ex.: versão mais curta; incluir a irmã mais nova" />
         </div>
-        <div className="flex items-center gap-3">
-          <Switch id="fin-challenge" checked={withChallenge} onCheckedChange={setWithChallenge} />
-          <Label htmlFor="fin-challenge" className="font-normal">Incluir um Desafio da Semana (projeto que atravessa a semana)</Label>
-        </div>
+        {hasWeeklyChallenge(plan.tier) ? (
+          <div className="flex items-center gap-3">
+            <Switch id="fin-challenge" checked={withChallenge} onCheckedChange={setWithChallenge} />
+            <Label htmlFor="fin-challenge" className="font-normal">Incluir um Desafio da Semana (projeto que atravessa a semana)</Label>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground" data-testid="fin-sem-desafio">{NO_CHALLENGE_5_6}</p>
+        )}
 
-        <Button disabled={generating} onClick={() => onGenerate({ plan, interest, situation, extra, withChallenge })}>
+        <Button disabled={generating} onClick={() => onGenerate({ plan, interest, situation, extra, withChallenge: hasWeeklyChallenge(plan.tier) && withChallenge })}>
           {generating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
           {generating ? "A preparar a aula (pode demorar um minuto)…" : "Gerar a aula"}
         </Button>
