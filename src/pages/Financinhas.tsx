@@ -103,7 +103,7 @@ function ChildPanel({ child, age, tier, fin, familyNames }: { child: Child; age:
   }
 
   const handleGenerate = (r: GenerateRequest) => fin.createLesson.mutate(
-    { childId: child.id, ctx: { plan: r.plan, interest: r.interest, situation: r.situation, extra: r.extra, withChallenge: r.withChallenge, characterMode: profile.character_mode } },
+    { childId: child.id, ctx: { plan: r.plan, interest: r.interest, situation: r.situation, extra: r.extra, withChallenge: r.withChallenge, characterMode: profile.character_mode, familyNames } },
     { onSuccess: () => toast({ title: "Aula pronta", description: "Revê-a antes de a dares." }), onError: onError("Não foi possível gerar a aula") },
   );
   const markGiven = (id: string, date: string) => fin.markGiven.mutate({ id, date }, {

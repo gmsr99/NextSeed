@@ -122,7 +122,7 @@ export default function NextLessonCard({
         <div className="space-y-1.5">
           <Label htmlFor="fin-situation">Situação real desta semana (opcional)</Label>
           <Textarea id="fin-situation" rows={2} maxLength={500} value={situation} onChange={(e) => setSituation(e.target.value)} placeholder="ex.: pediu um brinquedo no supermercado; quer juntar para uma bicicleta" />
-          <p className="text-xs text-muted-foreground">Quanto mais real, mais forte a ligação. Não escrevas nomes de pessoas: este texto vai para a IA.</p>
+          <p className="text-xs text-muted-foreground">Escrevam sem nomes: a história inventa os seus.</p>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="fin-extra">Pedido especial (opcional)</Label>

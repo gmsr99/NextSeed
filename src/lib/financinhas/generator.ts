@@ -32,6 +32,40 @@ export interface GenerationContext {
   /** Incluir o Desafio da Semana (ignorado aos 5–6: I-64). */
   withChallenge?: boolean;
   characterMode: CharacterMode;
+  /**
+   * Nomes das crianças da família. Saem do interesse, da situação e do pedido
+   * antes de o texto ir para a IA (relatório de segurança de 17 dez, M2).
+   */
+  familyNames?: string[];
+}
+
+// ─── Sem nomes no texto livre (M2) ──────────────────────────────────────────
+
+export const NAME_PLACEHOLDER = "a criança";
+const NAME_PARTICLES = new Set(["de", "da", "do", "das", "dos", "e"]);
+const foldName = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const MARK = "\u0000";
+// Artigo ou contração antes do nome: "a Ana" → "a criança", "do Rui" → "da criança"
+const BEFORE_NAME: Record<string, string> = { o: "a", a: "a", da: "da", do: "da", na: "na", no: "na", ao: "à", "à": "à", pela: "pela", pelo: "pela" };
+
+/**
+ * Troca no texto os nomes das crianças da família (e cada parte do nome) por
+ * "a criança", sem contar maiúsculas nem acentos. Nomes seguidos ("Ana e Rui"
+ * fica "a criança e a criança"; "Ana Sofia" fica "a criança") contam como um.
+ */
+export function withoutNames(text: string, names: string[] = []): string {
+  if (!text) return text;
+  const parts = new Set(
+    names.flatMap((n) => n.split(/[\s-]+/)).map(foldName).filter((p) => p.length >= 2 && !NAME_PARTICLES.has(p)),
+  );
+  if (parts.size === 0) return text;
+  const marked = text
+    .replace(/[\p{L}\p{M}]+/gu, (w) => (parts.has(foldName(w)) ? MARK : w))
+    .replace(new RegExp(`${MARK}(?:[\\s\\-]+${MARK})*`, "g"), MARK);
+  return marked
+    .replace(new RegExp(`(^|[^\\p{L}\\p{M}])(o|a|da|do|na|no|ao|à|pela|pelo)\\s+${MARK}`, "giu"),
+      (_m, pre: string, art: string) => `${pre}${BEFORE_NAME[art.toLowerCase()]} criança`)
+    .split(MARK).join(NAME_PLACEHOLDER);
 }
 
 // ─── Resposta do modelo ─────────────────────────────────────────────────────
@@ -102,7 +136,14 @@ function lessonTopic(plan: LessonPlan): { title: string; idea: string } {
 }
 
 /** Texto do pedido ao Gemini. Exportado para testes e para depuração. */
-export function buildGenerationPrompt(ctx: GenerationContext, correction?: string): string {
+export function buildGenerationPrompt(ctx0: GenerationContext, correction?: string): string {
+  // M2: os nomes das crianças da família nunca seguem no texto livre
+  const ctx: GenerationContext = {
+    ...ctx0,
+    interest: withoutNames(ctx0.interest, ctx0.familyNames),
+    situation: ctx0.situation && withoutNames(ctx0.situation, ctx0.familyNames),
+    extra: ctx0.extra && withoutNames(ctx0.extra, ctx0.familyNames),
+  };
   const { plan } = ctx;
   const tier = plan.tier;
   const topic = lessonTopic(plan);

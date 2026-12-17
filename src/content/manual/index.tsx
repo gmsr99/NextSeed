@@ -340,7 +340,7 @@ export const MANUAL_SECTIONS: ManualSection[] = [
         "Depois da sessão 12 passam ao **ciclo semanal**: a app escolhe o tema pelas competências mais frágeis e pelo que a criança está a viver.",
       ]},
       { type: "callout", text: "A app é tua, não da criança: ela não tem conta, pontos nem ecrã, e o caderninho fica em papel. A semanada nunca é prémio nem castigo." },
-      { type: "p", text: "Para a IA vai só a idade aproximada (o escalão), o interesse e a situação que escreveres. Nunca o nome nem a data de nascimento. Não escrevas nomes de pessoas na situação da semana." },
+      { type: "p", text: "Para a IA vai só a idade aproximada (o escalão), o interesse e a situação que escreveres. Nunca o nome nem a data de nascimento. Escrevam sem nomes na situação da semana: a história inventa os seus. Se escaparem os nomes das crianças da família, a app troca-os por \"a criança\" antes de enviar." },
     ],
   },
   {
