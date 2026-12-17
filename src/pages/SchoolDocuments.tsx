@@ -3,12 +3,14 @@
 // regra de acesso dos Relatórios (lib/schoolDocs/access.ts). Sem IA e sem tabela nova: a app propõe
 // o texto a partir dos registos (portefólio, Aprendizagens Essenciais, manuais,
 // marcos, atividades fora de casa), a família reescreve, escolhe as fotos e
-// descarrega o PDF. A ficha e os rascunhos ficam neste navegador.
+// descarrega o PDF. A ficha e os rascunhos ficam neste navegador ou, com a
+// migração 063 (fase b, spec R-19_faseb.md), na conta da família, com
+// gravação automática (hooks/useSchoolDocStore.ts). Nada vai à IA.
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { AlertTriangle, FileDown, FileText, Image as ImageIcon, Loader2, RotateCcw, School, Smartphone, Sprout, Star, Trash2 } from "lucide-react";
+import { AlertTriangle, Check, Cloud, CloudOff, FileDown, FileText, Image as ImageIcon, Loader2, RotateCcw, School, Smartphone, Sprout, Star, Trash2 } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,11 +34,11 @@ import { supabase } from "@/lib/supabase";
 import { YEAR_MAP } from "@/lib/gcConstants";
 import { track } from "@/lib/analytics";
 import {
-  academicYearOf, areaEvidence, composeProject, composeReport, hasTodo, photoCandidates, type ContentIn, type ProgressIn,
+  academicYearOf, areaEvidence, composeProject, composeReport, hasTodo, photoCandidates, upgradePhotoRefs, type ContentIn, type ProgressIn,
 } from "@/lib/schoolDocs/compose";
-import {
-  clearFamilyDrafts, clearProject, clearReport, loadProject, loadReport, loadSheet, saveProject, saveReport, saveSheet,
-} from "@/lib/schoolDocs/storage";
+import { clearFamilyDrafts, deviceDocs, markResolved, type DeviceDoc } from "@/lib/schoolDocs/storage";
+import { devicePending, docLabel, whenLabel } from "@/lib/schoolDocs/accountStore";
+import { useSchoolDocStore, type SchoolDocStore } from "@/hooks/useSchoolDocStore";
 import {
   PROJECT_SECTIONS, REPORT_AREAS, REPORT_TEXT_SECTIONS, type ProjectDraft, type ReportDraft, type SchoolSheet,
 } from "@/lib/schoolDocs/types";
@@ -133,8 +135,11 @@ export default function SchoolDocuments() {
     if (!childId && children.length) setChildId(children[0].id);
   }, [children, childId]);
   const child = children.find((c) => c.id === childId) ?? null;
+  const childIds = useMemo(() => children.map((c) => c.id), [children]);
+  const store = useSchoolDocStore(childIds);
+  const reload = () => setDraftsEpoch((n) => n + 1);
 
-  if (team.isLoading || childrenLoading || (ent.billingEnabled && ent.loading)) {
+  if (team.isLoading || childrenLoading || (ent.billingEnabled && ent.loading) || store.mode === "loading") {
     return <AppLayout><div className="p-10 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div></AppLayout>;
   }
   if (!canUseSchoolDocs({ isTeam: team.isAdmin, billingEnabled: ent.billingEnabled, plan: ent.plan })) {
@@ -182,20 +187,27 @@ export default function SchoolDocuments() {
           )}
         </div>
 
+        {store.mode === "account" && <SaveIndicator status={store.status} at={store.lastSavedAt} />}
+
+        {store.mode === "account" && (
+          <DeviceToAccount key={draftsEpoch} store={store} childIds={childIds} childName={(id) => children.find((c) => c.id === id)?.name ?? "criança"} onChanged={reload} />
+        )}
+
         {!child ? (
           <p className="text-muted-foreground">Ainda não há crianças registadas.</p>
         ) : (
-          <ChildDocs key={`${child.id}:${draftsEpoch}`} child={child} />
+          <ChildDocs key={`${child.id}:${draftsEpoch}`} child={child} store={store} />
         )}
 
-        <DeviceDrafts childIds={children.map((c) => c.id)} onCleared={() => setDraftsEpoch((n) => n + 1)} />
+        {store.mode === "account" && <AccountDocs store={store} onDeleted={reload} />}
+        <DeviceDrafts childIds={childIds} account={store.mode === "account"} onCleared={reload} />
       </motion.div>
     </AppLayout>
   );
 }
 
 // R-19 (noite 10): os rascunhos ficam no aparelho; a família pode apagá-los aqui.
-function DeviceDrafts({ childIds, onCleared }: { childIds: string[]; onCleared: () => void }) {
+function DeviceDrafts({ childIds, account, onCleared }: { childIds: string[]; account: boolean; onCleared: () => void }) {
   const [confirm, setConfirm] = useState(false);
   const [done, setDone] = useState<number | null>(null);
   return (
@@ -203,8 +215,17 @@ function DeviceDrafts({ childIds, onCleared }: { childIds: string[]; onCleared: 
       <div className="flex items-start gap-2">
         <Smartphone className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
         <div className="text-sm space-y-1">
-          <h2 id="rascunhos-aparelho" className="font-semibold">Os rascunhos ficam só neste aparelho e neste navegador.</h2>
-          <p className="text-muted-foreground">A ficha e os textos não vão para a base de dados da NexSeed nem para ninguém. Noutro aparelho, começam do zero. Num computador partilhado, apaguem-nos quando acabarem.</p>
+          {account ? (
+            <>
+              <h2 id="rascunhos-aparelho" className="font-semibold">Rascunhos antigos neste aparelho</h2>
+              <p className="text-muted-foreground">Antes de os documentos ficarem na conta, a ficha e os rascunhos ficavam no navegador. Se já não precisarem deles (por exemplo, num computador partilhado), podem apagá-los daqui. Os documentos da conta não mudam.</p>
+            </>
+          ) : (
+            <>
+              <h2 id="rascunhos-aparelho" className="font-semibold">Os rascunhos ficam só neste aparelho e neste navegador.</h2>
+              <p className="text-muted-foreground">A ficha e os textos não vão para a base de dados da NexSeed nem para ninguém. Noutro aparelho, começam do zero. Num computador partilhado, apaguem-nos quando acabarem.</p>
+            </>
+          )}
         </div>
       </div>
       {done !== null && !confirm && (
@@ -216,7 +237,7 @@ function DeviceDrafts({ childIds, onCleared }: { childIds: string[]; onCleared: 
         </Button>
       ) : (
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Confirmar">
-          <span className="text-sm">Apagar a ficha e os rascunhos de todas as crianças, neste aparelho? Não dá para desfazer. Os registos da app não mudam.</span>
+          <span className="text-sm">Apagar a ficha e os rascunhos de todas as crianças, neste aparelho? Não dá para desfazer. Os registos da app{account ? " e os documentos da conta" : ""} não mudam.</span>
           <Button variant="outline" size="sm" onClick={() => setConfirm(false)}>Cancelar</Button>
           <Button variant="destructive" size="sm" onClick={() => { setDone(clearFamilyDrafts(childIds)); setConfirm(false); onCleared(); }}>Apagar</Button>
         </div>
@@ -225,16 +246,131 @@ function DeviceDrafts({ childIds, onCleared }: { childIds: string[]; onCleared: 
   );
 }
 
+// R-19 fase b: estado da gravação na conta.
+function SaveIndicator({ status, at }: { status: SchoolDocStore["status"]; at: string | null }) {
+  const hora = at ? new Date(at).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) : null;
+  return (
+    <p className="text-sm text-muted-foreground flex items-center gap-1.5" role="status" aria-live="polite" data-testid="docs-gravacao">
+      {status === "saving" && <><Loader2 className="h-4 w-4 animate-spin" /> A guardar…</>}
+      {status === "saved" && <><Check className="h-4 w-4 text-emerald-600" /> Guardado{hora ? ` às ${hora}` : ""}</>}
+      {status === "error" && <span className="text-amber-800 flex items-center gap-1.5"><CloudOff className="h-4 w-4" /> Não foi possível guardar. Tentamos outra vez daqui a pouco.</span>}
+      {status === "idle" && <><Cloud className="h-4 w-4" /> Guardado na conta da família: abre noutro aparelho e qualquer adulto da família pode continuar.</>}
+    </p>
+  );
+}
+
+// R-19 fase b: rascunhos que já estavam no aparelho. Nunca se sobrepõe nada sem perguntar.
+function DeviceToAccount({ store, childIds, childName, onChanged }: {
+  store: SchoolDocStore; childIds: string[]; childName: (id: string) => string; onChanged: () => void;
+}) {
+  const [hidden, setHidden] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [, setTick] = useState(0);
+  const pending = devicePending(deviceDocs(childIds), store.accountDocs);
+
+  // Iguais nos dois sítios: não há nada a perguntar
+  useEffect(() => {
+    if (pending.same.length) { pending.same.forEach((d) => markResolved(d)); setTick((n) => n + 1); }
+  }, [pending.same.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (hidden || (!pending.onlyDevice.length && !pending.conflicts.length)) return null;
+
+  const act = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setFailed(false);
+    try { await fn(); onChanged(); } catch { setFailed(true); } finally { setBusy(false); setTick((n) => n + 1); }
+  };
+  const toAccount = (docs: DeviceDoc[]) => act(async () => {
+    for (const d of docs) { await store.saveNow(d.ref, d.data); markResolved(d); }
+  });
+  const keepAccount = (d: DeviceDoc) => act(async () => { markResolved(d); });
+
+  return (
+    <section className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-3" aria-labelledby="aparelho-conta" data-testid="aparelho-para-conta">
+      <div className="flex items-start gap-2">
+        <Smartphone className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
+        <div className="text-sm space-y-1">
+          <h2 id="aparelho-conta" className="font-semibold">Há rascunhos neste aparelho que ainda não estão na conta</h2>
+          <p className="text-muted-foreground">Agora os documentos ficam na conta da família. Vocês decidem o que passa para lá; nada é substituído sem perguntar.</p>
+        </div>
+      </div>
+      {pending.onlyDevice.length > 0 && (
+        <div className="space-y-2">
+          <ul className="text-sm list-disc pl-5 text-muted-foreground">
+            {pending.onlyDevice.map((d) => <li key={`${d.ref.kind}:${d.ref.childId}:${d.ref.period}`}>{docLabel(d.ref, childName(d.ref.childId))} · neste aparelho: {whenLabel(d.savedAt)}</li>)}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" disabled={busy} onClick={() => toAccount(pending.onlyDevice)} className="gap-2">
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Cloud className="h-4 w-4" />} Guardar na conta o que está neste aparelho
+            </Button>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => setHidden(true)}>Agora não</Button>
+          </div>
+        </div>
+      )}
+      {pending.conflicts.map(({ device: d, account: a }) => (
+        <div key={`${d.ref.kind}:${d.ref.childId}:${d.ref.period}`} className="rounded-md border bg-background p-3 space-y-2 text-sm" data-testid="conflito-documento">
+          <p className="font-medium">{docLabel(d.ref, childName(d.ref.childId))}</p>
+          <p className="text-muted-foreground">Há duas versões diferentes. Neste aparelho: {whenLabel(d.savedAt)}. Na conta: {whenLabel(a.updatedAt)}.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => toAccount([d])}>Guardar o deste aparelho na conta</Button>
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => keepAccount(d)}>Ficar com o da conta</Button>
+          </div>
+        </div>
+      ))}
+      {pending.conflicts.length > 0 && !pending.onlyDevice.length && (
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => setHidden(true)}>Decidir depois</Button>
+      )}
+      {failed && <p className="text-sm text-amber-800" role="alert">Não foi possível guardar na conta. Os rascunhos continuam neste aparelho; tentem outra vez.</p>}
+    </section>
+  );
+}
+
+// R-19 fase b: apagar da conta a ficha e os rascunhos desta família.
+function AccountDocs({ store, onDeleted }: { store: SchoolDocStore; onDeleted: () => void }) {
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<"ok" | "erro" | null>(null);
+  return (
+    <section className="rounded-lg border bg-muted/30 p-4 space-y-3" aria-labelledby="documentos-conta" data-testid="documentos-conta">
+      <div className="flex items-start gap-2">
+        <Cloud className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
+        <div className="text-sm space-y-1">
+          <h2 id="documentos-conta" className="font-semibold">Os documentos ficam na conta da família.</h2>
+          <p className="text-muted-foreground">Só a vossa família os vê. Não vão para a IA nem para ninguém, entram no "Exportar os meus dados" e são apagados com a conta.</p>
+        </div>
+      </div>
+      {done && !confirm && (
+        <p className={`text-sm ${done === "ok" ? "text-emerald-700" : "text-amber-800"}`} role="status">
+          {done === "ok" ? "Os documentos foram apagados da conta." : "Não foi possível apagar. Tentem outra vez."}
+        </p>
+      )}
+      {!confirm ? (
+        <Button variant="outline" size="sm" className="gap-2" onClick={() => { setConfirm(true); setDone(null); }}>
+          <Trash2 className="h-4 w-4" /> Apagar estes documentos
+        </Button>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Confirmar">
+          <span className="text-sm">Apagar da conta a ficha e os rascunhos de todas as crianças? Não dá para desfazer. Os registos da app e os PDF já descarregados não mudam.</span>
+          <Button variant="outline" size="sm" disabled={busy} onClick={() => setConfirm(false)}>Cancelar</Button>
+          <Button variant="destructive" size="sm" disabled={busy} onClick={async () => {
+            setBusy(true);
+            try { await store.deleteAll(); setDone("ok"); onDeleted(); } catch { setDone("erro"); } finally { setBusy(false); setConfirm(false); }
+          }}>Apagar</Button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 type ChildRow = ReturnType<typeof useChildren>["children"][number];
 
-function ChildDocs({ child }: { child: ChildRow }) {
-  const [sheet, setSheetState] = useState<SchoolSheet>(() => loadSheet(child.id));
+function ChildDocs({ child, store }: { child: ChildRow; store: SchoolDocStore }) {
+  const [sheet, setSheetState] = useState<SchoolSheet>(() => store.loadSheet(child.id));
   const setSheet = (patch: Partial<SchoolSheet>) => {
-    setSheetState((s) => {
-      const next = { ...s, ...patch };
-      saveSheet(child.id, next);
-      return next;
-    });
+    const next = { ...sheet, ...patch };
+    setSheetState(next);
+    store.saveSheet(child.id, next);
   };
   const sheetMissing = !sheet.agrupamento.trim() || !sheet.escola.trim() || !sheet.responsavelNome.trim();
   const [tab, setTab] = useState(sheetMissing ? "ficha" : "relatorio");
@@ -252,7 +388,7 @@ function ChildDocs({ child }: { child: ChildRow }) {
         <Card>
           <CardHeader><CardTitle className="text-lg">Ficha para os documentos de {child.name}</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">Preenche uma vez. Estes dados aparecem na capa e na assinatura dos dois documentos e ficam guardados só neste navegador.</p>
+            <p className="text-sm text-muted-foreground">Preenche uma vez. Estes dados aparecem na capa e na assinatura dos dois documentos e ficam guardados {store.mode === "account" ? "na conta da família (só a vossa família os vê)" : "só neste navegador"}.</p>
             <div className="grid sm:grid-cols-2 gap-4">
               {SHEET_FIELDS.map((f) => (
                 <div key={f.key} className="space-y-1.5">
@@ -271,11 +407,11 @@ function ChildDocs({ child }: { child: ChildRow }) {
       </TabsContent>
 
       <TabsContent value="relatorio" className="mt-4">
-        <ReportTab child={child} sheet={sheet} sheetMissing={sheetMissing} goSheet={() => setTab("ficha")} />
+        <ReportTab child={child} store={store} sheet={sheet} sheetMissing={sheetMissing} goSheet={() => setTab("ficha")} />
       </TabsContent>
 
       <TabsContent value="projeto" className="mt-4">
-        <ProjectTab child={child} sheet={sheet} sheetMissing={sheetMissing} goSheet={() => setTab("ficha")} />
+        <ProjectTab child={child} store={store} sheet={sheet} sheetMissing={sheetMissing} goSheet={() => setTab("ficha")} />
       </TabsContent>
     </Tabs>
   );
@@ -333,7 +469,7 @@ function useChildSources(child: ChildRow) {
 
 // ── Relatório ───────────────────────────────────────────────────────────────
 
-function ReportTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; sheet: SchoolSheet; sheetMissing: boolean; goSheet: () => void }) {
+function ReportTab({ child, store, sheet, sheetMissing, goSheet }: { child: ChildRow; store: SchoolDocStore; sheet: SchoolSheet; sheetMissing: boolean; goSheet: () => void }) {
   const today = new Date().toISOString().slice(0, 10);
   const presets = useMemo(() => periodPresets(today), [today]);
   const [presetId, setPresetId] = useState(defaultPreset(today));
@@ -342,7 +478,7 @@ function ReportTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; s
   const [start, setStart] = useState(preset.start);
   const [end, setEnd] = useState(preset.end);
   const src = useChildSources(child);
-  const [draft, setDraftState] = useState<ReportDraft | null>(() => loadReport(child.id, preset.start, preset.end));
+  const [draft, setDraftState] = useState<ReportDraft | null>(() => store.loadReport(child.id, preset.start, preset.end));
   const [exporting, setExporting] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -352,21 +488,19 @@ function ReportTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; s
     setPeriodLabel(p.label);
     setStart(p.start);
     setEnd(p.end);
-    setDraftState(loadReport(child.id, p.start, p.end));
+    setDraftState(store.loadReport(child.id, p.start, p.end));
   };
 
   const setDraft = (fn: (d: ReportDraft) => ReportDraft) => {
-    setDraftState((d) => {
-      if (!d) return d;
-      const next = fn(d);
-      saveReport(child.id, next);
-      return next;
-    });
+    if (!draft) return;
+    const next = fn(draft);
+    setDraftState(next);
+    store.saveReport(child.id, next);
   };
 
   const compose = () => {
     const d = composeReport({ child, ...src, periodLabel, startDate: start, endDate: end }, sheet);
-    saveReport(child.id, d);
+    store.saveReport(child.id, d);
     setDraftState(d);
     setConfirmReset(false);
   };
@@ -376,6 +510,14 @@ function ReportTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; s
     [src.contents, src.progress, src.manuals, draft?.startDate, draft?.endDate, start, end],
   );
   const candidates = useMemo(() => photoCandidates(src.activities, draft?.startDate ?? start, draft?.endDate ?? end), [src.activities, draft?.startDate, draft?.endDate, start, end]);
+
+  // Fase b: as fotos escolhidas antes ("<atividade>:<índice>") passam a caminho no bucket
+  useEffect(() => {
+    if (!draft || !candidates.length) return;
+    const up = upgradePhotoRefs(draft, candidates);
+    if (up) { setDraftState(up); store.saveReport(child.id, up); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [candidates, draft?.selectedPhotos, draft?.coverPhoto]);
 
   const todoCount = draft
     ? [...Object.values(draft.texts), ...REPORT_AREAS.filter((a) => !draft.hiddenAreas.includes(a.key)).map((a) => draft.areas[a.key])].filter(hasTodo).length
@@ -446,7 +588,7 @@ function ReportTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; s
               <>
                 <span className="text-sm text-muted-foreground self-center">Perdes o que escreveste neste relatório.</span>
                 <Button variant="outline" onClick={() => setConfirmReset(false)}>Cancelar</Button>
-                <Button variant="destructive" onClick={() => { clearReport(child.id, draft.startDate, draft.endDate); compose(); }}>Recomeçar</Button>
+                <Button variant="destructive" onClick={() => { store.clearReport(child.id, draft.startDate, draft.endDate); compose(); }}>Recomeçar</Button>
               </>
             )}
           </div>
@@ -456,7 +598,7 @@ function ReportTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; s
       {draft && (
         <>
           <p className="text-sm text-muted-foreground">
-            O texto entre [parênteses retos] é para vocês completarem. Tudo o resto vem das notas do portefólio e do registo das aprendizagens: reescrevam à vontade, o relatório é vosso. Guardamos cada alteração neste navegador.
+            O texto entre [parênteses retos] é para vocês completarem. Tudo o resto vem das notas do portefólio e do registo das aprendizagens: reescrevam à vontade, o relatório é vosso. Guardamos cada alteração {store.mode === "account" ? "na conta da família" : "neste navegador"}.
           </p>
 
           <TextBlock label="Introdução" value={draft.texts.introducao} onChange={(v) => setDraft((d) => ({ ...d, texts: { ...d.texts, introducao: v } }))} rows={5} />
@@ -560,26 +702,24 @@ function ReportTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; s
 
 // ── Projeto educativo ───────────────────────────────────────────────────────
 
-function ProjectTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; sheet: SchoolSheet; sheetMissing: boolean; goSheet: () => void }) {
+function ProjectTab({ child, store, sheet, sheetMissing, goSheet }: { child: ChildRow; store: SchoolDocStore; sheet: SchoolSheet; sheetMissing: boolean; goSheet: () => void }) {
   const today = new Date().toISOString().slice(0, 10);
   const [ano, setAno] = useState(academicYearOf(today));
   const src = useChildSources(child);
-  const [draft, setDraftState] = useState<ProjectDraft | null>(() => loadProject(child.id, academicYearOf(today)));
+  const [draft, setDraftState] = useState<ProjectDraft | null>(() => store.loadProject(child.id, academicYearOf(today)));
   const [exporting, setExporting] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
   const setDraft = (fn: (d: ProjectDraft) => ProjectDraft) => {
-    setDraftState((d) => {
-      if (!d) return d;
-      const next = fn(d);
-      saveProject(child.id, next);
-      return next;
-    });
+    if (!draft) return;
+    const next = fn(draft);
+    setDraftState(next);
+    store.saveProject(child.id, next);
   };
 
   const compose = () => {
     const d = composeProject({ child, manuals: src.manuals, extras: src.extras, methodologies: src.methodologies, anoLetivo: ano }, sheet);
-    saveProject(child.id, d);
+    store.saveProject(child.id, d);
     setDraftState(d);
     setConfirmReset(false);
   };
@@ -611,7 +751,7 @@ function ProjectTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; 
         <CardContent className="p-4 flex flex-wrap gap-3 items-end">
           <div className="space-y-1.5">
             <Label>Ano letivo</Label>
-            <Input value={ano} onChange={(e) => { setAno(e.target.value); setDraftState(loadProject(child.id, e.target.value)); }} className="w-36" />
+            <Input value={ano} onChange={(e) => { setAno(e.target.value); setDraftState(store.loadProject(child.id, e.target.value)); }} className="w-36" />
           </div>
           <p className="text-sm text-muted-foreground flex-1 min-w-[200px]">A escola pede-o com a matrícula. Segue o Decreto-Lei n.º 70/2021: currículo, Aprendizagens Essenciais e Cidadania e Desenvolvimento.</p>
           {!draft && <Button onClick={compose} className="gap-2"><FileText className="h-4 w-4" /> Preparar o rascunho</Button>}
@@ -619,7 +759,7 @@ function ProjectTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; 
           {draft && confirmReset && (
             <>
               <Button variant="outline" onClick={() => setConfirmReset(false)}>Cancelar</Button>
-              <Button variant="destructive" onClick={() => { clearProject(child.id, draft.anoLetivo); compose(); }}>Recomeçar (perdes o que escreveste)</Button>
+              <Button variant="destructive" onClick={() => { store.clearProject(child.id, draft.anoLetivo); compose(); }}>Recomeçar (perdes o que escreveste)</Button>
             </>
           )}
         </CardContent>

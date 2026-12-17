@@ -21,6 +21,25 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### Noite 11 (17 dez) · M1 · R-19 fase b: documentos para a escola guardados na conta (no ramo, sem merge)
+
+Ramo `feat/r-19-guardar-na-conta` (a partir de `feat/r-19-abrir-documentos`; atualizado com o `main` depois do merge da noite 10, `b54d0a9`), sem merge (regra da noite 11: sem merge, sem migrações na produção, sem edge functions). Migração 063 testada e **não aplicada**. Sem IA. Relatório: `docs/RELATORIO_NOITE11_2026-12-18.md`.
+
+**Ordem obrigatória:** 1) doc 04 (linha abaixo); 2) merge do `feat/r-19-guardar-na-conta` (o `feat/r-19-abrir-documentos` já entrou no `main` a 17 dez, 01:01); 3) migração 063. Sem a 063, a página continua como hoje (aparelho).
+
+- **Doc NexSeed | Backlog**, missão onde está o R-19, linha R-19, coluna Estado: acrescentar no fim, antes de "Fase b (BD e IA) por decidir" (que sai): `Fase b sem IA (guardar na conta) no ramo feat/r-19-guardar-na-conta (noite 11, 17 dez), à espera do OK para merge e da migração 063 (não aplicada): tabela school_documents com RLS por família, no export e apagada em cascata; gravação automática com "Guardado"; "Guardar na conta o que está neste aparelho" e escolha com as duas datas quando há duas versões; fotos só por caminho; "Apagar estes documentos". Sem a 063 a página fica como hoje. Spec docs/specs/R-19_faseb.md. V-228 a V-232. IA para a redação continua por decidir (Q-03)`.
+- **Doc NexSeed | Backlog**, "Última atualização": `17 de dezembro de 2026 (noite 11: R-19 fase b guardar na conta e I-64 Financinhas por idades, nos ramos, à espera do OK)`.
+- **Doc Testes NexSeed**, na parte dos testes, uma caixa por linha: V-228, V-229, V-230, V-231, V-232 (texto igual ao do `TESTES.md`). Nota no topo: `Só depois do merge do R-19 fase b e da migração 063.`
+- **Doc 04 (RGPD)**, no tratamento "Documentos para a escola": **substituir** a linha da noite 10 (a que diz que a ficha e os rascunhos "ficam no aparelho") por: `Documentos para a escola (R-19, fase b): a ficha da família (nome completo do aluno, agrupamento, escola, turma, professor-tutor, nome do responsável, localidade, frase de fecho) e os rascunhos do relatório do período e do projeto educativo ficam na conta da família, na tabela school_documents (Supabase, UE), com RLS por família: só os adultos da família os leem, criam, alteram e apagam; a equipa não os lê. Das fotos guardam-se só os caminhos das que a família escolheu (as imagens já estão no bucket privado). Entram no "Exportar os meus dados" e são apagados em cascata com a criança ou com a conta; a família pode apagá-los na página ("Apagar estes documentos"). Nada vai para a IA nem para terceiros. Os rascunhos antigos que estavam no navegador só passam para a conta quando um adulto escolhe; os que ficarem no aparelho apagam-se com "Apagar os rascunhos deste aparelho". Base legal e prazo: os da conta (enquanto a conta existir). Os PDF descarregados ficam com a família.` **Tem de entrar antes da 063 na produção.**
+- **Missões do Gil**, linha nova (só depois do OK do Elton ao merge e à 063): `Migração 063 (R-19 fase b, documentos para a escola na conta): aplicar a partir do main, depois do merge do feat/r-19-guardar-na-conta e da linha do doc 04. Antes: begin; <063>; rollback; na produção. Depois: confirmar a tabela school_documents, RLS ligada e as 4 políticas school_documents_*_family; npm run db:snapshot e npm run db:types; registar no estado_atual.md. Aditiva; a reversão (supabase/rollback/063_documentos_escola.sql) apaga os documentos guardados: só com OK e backup.`
+
+#### Sheet de proveniência (ramo feat/r-19-guardar-na-conta, ainda sem merge)
+Colunas como nas entradas anteriores: Autor `Elton Malta (Claude Code)`, Coautoria IA `sim`, Modelo `Claude Opus 5.5`, Sessão `noite 11 (17 dez 2026)`, Spec `R-19 (docs/specs/R-19_faseb.md)`. Aprovado por: vazio (o merge espera pelo OK do Elton).
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-17 | `2e25ccc` | R-19 fase b: documentos para a escola guardados na conta (migração 063 por aplicar, ponte para o aparelho, gravação automática, rascunhos do aparelho, fotos por caminho, apagar) | feat |
+| 2026-12-17 | (ver `git log`: "docs: noite 11, R-19 fase b") | Noite 11: backlog, testes V-228 a V-232, spec, SYNC (doc 04, Missões do Gil) | docs |
+
 ### Noite 10 (16 dez) · R-19 Documentos para a escola para todas as famílias (no ramo, sem merge)
 
 Ramo `feat/r-19-abrir-documentos`, sem merge (regra da noite 10: merge só com o OK do Elton no chat). Sem migração nem edge functions. Relatório: `docs/RELATORIO_NOITE10_2026-12-17.md`.
