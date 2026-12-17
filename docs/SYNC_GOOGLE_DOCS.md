@@ -21,6 +21,22 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### Revisão de segurança (17 dez) · correções no ramo `fix/seguranca-relatorio-17dez` (sem merge)
+
+Correções do `docs/RELATORIO_SEGURANCA_2026-12-17.md` (A2, M1, M2, B1, B2). Sem merge, migração 064 **não aplicada**, `generate-weekly-plan` **não publicada**: tudo à espera do OK do Elton no chat, por esta ordem: merge, 064, função.
+
+- **Doc Testes NexSeed**, na parte dos testes, uma caixa por linha: V-237, V-238, V-239, V-240 (texto igual ao do `TESTES.md`). Nota no topo: `V-237 e V-238 só depois do merge e da migração 064; V-240 só depois de publicada a generate-weekly-plan.`
+
+#### Sheet de proveniência (ramo fix/seguranca-relatorio-17dez, ainda sem merge)
+Colunas como nas entradas anteriores: Autor `Elton Malta (Claude Code)`, Coautoria IA `sim`, Modelo `Claude Opus 5.5`, Sessão `revisão de segurança (17 dez 2026)`, Spec `relatório de segurança 17 dez (docs/RELATORIO_SEGURANCA_2026-12-17.md)`, com o ponto na descrição. Aprovado por: vazio (o merge espera pelo OK do Elton).
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-17 | `9e2488f` | A2: Financinhas só liga para a equipa e para o piloto (migração 064 por aplicar; interruptor escondido a quem não pode ligar) | fix |
+| 2026-12-17 | `c6fc5b8` | M1: limites da função de IA (prompt até 57 000 caracteres, quota por omissão 40; limites nos campos da Financinhas) | fix |
+| 2026-12-17 | `5e88d24` | M2: nomes das crianças da família trocados por "a criança" no texto livre da Financinhas | fix |
+| 2026-12-17 | `016d9b5` | B1 e B2: registos do Gemini sem texto; quota sem exceção | fix |
+| 2026-12-17 | (este commit) | Documentação: estado_atual (acesso à Financinhas, team_admins), V-237 a V-240 | docs |
+
 ### Noite 11 (17 dez) · M1 · R-19 fase b: documentos para a escola guardados na conta (no ramo, sem merge)
 
 Ramo `feat/r-19-guardar-na-conta` (a partir de `feat/r-19-abrir-documentos`; atualizado com o `main` depois do merge da noite 10, `b54d0a9`), sem merge (regra da noite 11: sem merge, sem migrações na produção, sem edge functions). Migração 063 testada e **não aplicada**. Sem IA. Relatório: `docs/RELATORIO_NOITE11_2026-12-18.md`.
