@@ -2,6 +2,7 @@
 // com uma nota opcional que fica só para a família (nunca vai à IA). Ao chegar
 // ao Sozinho ou ao Ensino alguém, sugere um momento de celebrar, a próxima
 // missão e guardar como Marco. Sem pontos, prémios, "faltam N" nem comparação.
+// I-67: em "O que já viram", o último registo tem "Foi engano" durante 7 dias.
 import { useState } from "react";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
@@ -11,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { Mission } from "@/lib/worldMissionsContent";
 import type { PathStep } from "@/lib/missionPath";
 import {
-  CELEBRATE_PROMPT, MASTERY_STEPS, type MasteryLevel, nextObservation, shouldCelebrate, stepInfo,
+  CELEBRATE_PROMPT, MASTERY_STEPS, type MasteryLevel, nextObservation, shouldCelebrate, stepInfo, undoTargetLabel,
 } from "@/lib/missionMastery";
 import type { MasteryEvent } from "@/hooks/useMissionMastery";
 
@@ -28,17 +29,23 @@ interface Props {
   onObserve: (level: MasteryLevel, note: string) => Promise<ObserveResult>;
   onSaveMilestone: (level: MasteryLevel) => Promise<void>;
   onOpenMission: (m: Mission) => void;
+  /** I-67: o registo que ainda se pode apagar (o último, 7 dias), e o passo a que se volta */
+  undoable?: MasteryEvent | null;
+  undoTo?: MasteryLevel;
+  onUndo?: (ev: MasteryEvent) => Promise<void>;
 }
 
-export function MasteryDialog({ mission, childName, level, history, open, onClose, onObserve, onSaveMilestone, onOpenMission }: Props) {
+export function MasteryDialog({ mission, childName, level, history, open, onClose, onObserve, onSaveMilestone, onOpenMission, undoable = null, undoTo = 0, onUndo }: Props) {
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
   const [done, setDone] = useState<ObserveResult | null>(null);
   const [milestone, setMilestone] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [undo, setUndo] = useState<"idle" | "confirm" | "deleting" | "error" | "deleted">("idle");
+  const [undoneTo, setUndoneTo] = useState<MasteryLevel>(0);
 
   const close = () => {
-    setNote(""); setSaving(false); setError(false); setDone(null); setMilestone("idle");
+    setNote(""); setSaving(false); setError(false); setDone(null); setMilestone("idle"); setUndo("idle");
     onClose();
   };
 
@@ -58,6 +65,13 @@ export function MasteryDialog({ mission, childName, level, history, open, onClos
     } finally {
       setSaving(false);
     }
+  };
+
+  const confirmUndo = async () => {
+    if (!undoable || !onUndo) return;
+    const to = undoTo;
+    setUndo("deleting");
+    try { await onUndo(undoable); setUndoneTo(to); setUndo("deleted"); } catch { setUndo("error"); }
   };
 
   const saveMilestone = async () => {
@@ -113,23 +127,60 @@ export function MasteryDialog({ mission, childName, level, history, open, onClos
                   <Button variant="outline" className="flex-1" onClick={close}>Agora não</Button>
                   <Button className="flex-1" onClick={save} disabled={saving}>{saving ? "A guardar…" : "Vi isto"}</Button>
                 </div>
-                <p className="text-[11px] text-muted-foreground text-center">Um passo de cada vez. O que viram fica guardado e não volta atrás.</p>
+                <p className="text-[11px] text-muted-foreground text-center">Um passo de cada vez. Se tocarem por engano, podem apagar o último registo nos 7 dias seguintes.</p>
               </>
             ) : (
               <p className="text-sm text-muted-foreground text-center">{who} já ensina esta missão a alguém. É o último passo.</p>
             )}
 
+            {undo === "deleted" && (
+              <p className="text-sm text-emerald-700" role="status">Registo apagado. O passo voltou a {undoTargetLabel(undoneTo)}.</p>
+            )}
+
             {history.length > 0 && (
-              <div className="space-y-1.5 border-t border-border pt-3">
+              <div className="space-y-1.5 border-t border-border pt-3" data-testid="o-que-ja-viram">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">O que já viram</p>
                 <ul className="space-y-1">
-                  {history.map((h) => (
-                    <li key={h.id} className="text-xs text-muted-foreground">
-                      {format(new Date(h.observed_at), "d MMM yyyy", { locale: pt })} · {stepInfo(h.level as MasteryLevel)?.label}
-                      {h.note ? <span className="text-foreground"> · {h.note}</span> : null}
-                    </li>
-                  ))}
+                  {history.map((h) => {
+                    const canUndo = !!onUndo && undoable?.id === h.id;
+                    return (
+                      <li key={h.id} className="text-xs text-muted-foreground">
+                        <div className="flex items-start justify-between gap-2">
+                          <span>
+                            {format(new Date(h.observed_at), "d MMM yyyy", { locale: pt })} · {stepInfo(h.level as MasteryLevel)?.label}
+                            {h.note ? <span className="text-foreground"> · {h.note}</span> : null}
+                          </span>
+                          {canUndo && undo !== "confirm" && undo !== "deleting" && (
+                            <button
+                              type="button"
+                              onClick={() => setUndo("confirm")}
+                              className="shrink-0 text-xs font-medium text-primary underline-offset-2 hover:underline"
+                            >
+                              Foi engano
+                            </button>
+                          )}
+                        </div>
+                        {canUndo && (undo === "confirm" || undo === "deleting") && (
+                          <div
+                            ref={(el) => el?.scrollIntoView?.({ block: "nearest", behavior: "smooth" })}
+                            className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2 text-foreground"
+                            role="group"
+                            aria-label="Confirmar Foi engano"
+                          >
+                            <p className="text-sm">Apagar este registo? O passo volta a {undoTargetLabel(undoTo)}.{h.note ? " A nota também é apagada." : ""}</p>
+                            <div className="flex gap-2">
+                              <Button size="sm" variant="outline" className="flex-1" onClick={() => setUndo("idle")} disabled={undo === "deleting"}>Cancelar</Button>
+                              <Button size="sm" variant="destructive" className="flex-1" onClick={confirmUndo} disabled={undo === "deleting"}>
+                                {undo === "deleting" ? "A apagar…" : "Apagar"}
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
+                {undo === "error" && <p className="text-sm text-destructive">Não foi possível apagar. Tentem outra vez daqui a pouco.</p>}
               </div>
             )}
           </>

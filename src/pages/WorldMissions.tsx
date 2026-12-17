@@ -16,11 +16,13 @@ import { useWorldMissions } from "@/hooks/useWorldMissions";
 import { PATH_STEPS, distinctMissions, nextStep, stepAfterCompleting, stepFor } from "@/lib/missionPath";
 import { useChildren } from "@/hooks/useChildren";
 import { ReflectionDialog } from "@/components/ReflectionDialog";
-import { useMissionMastery } from "@/hooks/useMissionMastery";
+import { useMissionMastery, type MasteryEvent } from "@/hooks/useMissionMastery";
+import { useAuth } from "@/contexts/AuthContext";
 import { useChildMilestones } from "@/hooks/useChildMilestones";
 import {
   MASTERY_STEPS, type MasteryLevel, garden, levelsFor, milestoneTitle, nextTitleByMastery,
   stepInfo, suggestNext, titleAfterObserving, titleByMastery, SOZINHO,
+  levelAfterUndo, undoableEvent,
 } from "@/lib/missionMastery";
 import { MasteryDialog, type ObserveResult } from "@/components/missions/MasteryDialog";
 import { QualityGarden, GardenLegend } from "@/components/missions/QualityGarden";
@@ -76,7 +78,7 @@ const MissionCard = ({
   completed: boolean;
   onStart: (m: Mission) => void;
   /** I-29: passo atual e próxima missão sugerida (só com a migração 061). */
-  mastery?: { level: MasteryLevel; next: Mission | null };
+  mastery?: { level: MasteryLevel; next: Mission | null; canUndo?: boolean };
   onObserve?: (m: Mission) => void;
 }) => (
   <motion.div
@@ -167,6 +169,15 @@ const MissionCard = ({
             👀 Vi isto
           </button>
         )}
+        {/* I-67: no último passo, a janela abre para se poder corrigir um engano */}
+        {mastery.level >= 4 && mastery.canUndo && onObserve && (
+          <button
+            onClick={() => onObserve(mission)}
+            className="w-full rounded-xl py-1.5 text-sm font-medium text-muted-foreground border border-border hover:bg-muted/50"
+          >
+            O que já viram
+          </button>
+        )}
       </div>
     )}
 
@@ -229,6 +240,16 @@ export default function WorldMissions() {
   ), [mastery.rows, effectiveChildId, state.completed]);
   const beds = useMemo(() => garden(levels), [levels]);
   const levelOf = (id: string): MasteryLevel => levels.get(id) ?? 0;
+
+  // I-67: "Foi engano" no último registo de cada missão (7 dias)
+  const { family } = useAuth();
+  const historyOf = (missionId: string) => mastery.events.filter((e) => e.child_id === effectiveChildId && e.mission_id === missionId);
+  const undoableOf = (missionId: string) => undoableEvent(historyOf(missionId), { familyId: family?.id, currentLevel: levelOf(missionId) });
+  const undoToOf = (missionId: string, ev: MasteryEvent | null): MasteryLevel =>
+    ev ? levelAfterUndo(ev.level, state.completed.some((c) => c.missionId === missionId)) : levelOf(missionId);
+  const undoObservation = async (ev: MasteryEvent) => {
+    await mastery.undo.mutateAsync(ev.id);
+  };
 
   const observe = async (level: MasteryLevel, note: string): Promise<ObserveResult> => {
     const m = observing!;
@@ -593,7 +614,7 @@ export default function WorldMissions() {
                       index={i}
                       completed={isMissionCompleted(mission.id)}
                       onStart={setActiveMission}
-                      mastery={masteryOn && effectiveChildId ? { level: levelOf(mission.id), next: suggestNext(mission, levels) } : undefined}
+                      mastery={masteryOn && effectiveChildId ? { level: levelOf(mission.id), next: suggestNext(mission, levels), canUndo: !!undoableOf(mission.id) } : undefined}
                       onObserve={setObserving}
                     />
                   ))}
@@ -644,7 +665,10 @@ export default function WorldMissions() {
         onClose={() => setObserving(null)}
         childName={childFirstName}
         level={observing ? levelOf(observing.id) : 0}
-        history={observing ? mastery.events.filter((e) => e.child_id === effectiveChildId && e.mission_id === observing.id) : []}
+        history={observing ? historyOf(observing.id) : []}
+        undoable={observing ? undoableOf(observing.id) : null}
+        undoTo={observing ? undoToOf(observing.id, undoableOf(observing.id)) : 0}
+        onUndo={undoObservation}
         onObserve={observe}
         onSaveMilestone={saveMilestone}
         onOpenMission={openMission}

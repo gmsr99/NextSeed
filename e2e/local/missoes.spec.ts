@@ -106,3 +106,54 @@ test("I-29: no telemóvel, o jardim e o Vi isto cabem sem deslizar para o lado",
   const larga2 = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   expect(larga2).toBe(false);
 });
+
+// I-67 (migração 062) · "Foi engano": a seguir ao primeiro teste, a C1 está no
+// Sozinho em "Preparar a Mesa". Só o último registo tem "Foi engano"; apagar
+// volta o passo a "Com uma dica" e a vista atualiza sem recarregar.
+test("I-67: Foi engano apaga só o último Vi isto e o passo volta ao anterior", async ({ page }) => {
+  const erros: string[] = [];
+  page.on("pageerror", (e) => erros.push(e.message));
+  await entrar(page);
+  await page.goto("/world-missions", { waitUntil: "domcontentloaded" });
+  await escolherCrianca(page, "C1");
+  const card = page.getByTestId("missao-m03");
+  await expect(passos(page)).toHaveAttribute("aria-label", "Passos: Sozinho", { timeout: 20_000 });
+
+  await card.getByRole("button", { name: /Vi isto/ }).click();
+  const dlg = page.getByRole("dialog");
+  const historico = dlg.getByTestId("o-que-ja-viram");
+  await expect(historico.getByRole("listitem")).toHaveCount(3);
+  // Só um "Foi engano", e é no registo do Sozinho
+  await expect(historico.getByRole("button", { name: "Foi engano" })).toHaveCount(1);
+  await expect(historico.getByRole("listitem").filter({ hasText: "Sozinho" }).getByRole("button", { name: "Foi engano" })).toBeVisible();
+
+  // Cancelar não apaga nada
+  await historico.getByRole("button", { name: "Foi engano" }).click();
+  const confirmar = dlg.getByRole("group", { name: "Confirmar Foi engano" });
+  await expect(confirmar).toContainText("Apagar este registo? O passo volta a «Com uma dica».");
+  await confirmar.getByRole("button", { name: "Cancelar" }).click();
+  await expect(historico.getByRole("listitem")).toHaveCount(3);
+
+  // Apagar: o registo sai, o passo volta e tudo atualiza sem recarregar
+  await historico.getByRole("button", { name: "Foi engano" }).click();
+  await dlg.getByRole("group", { name: "Confirmar Foi engano" }).getByRole("button", { name: "Apagar" }).click();
+  await expect(dlg.getByRole("status")).toHaveText("Registo apagado. O passo voltou a «Com uma dica».");
+  await expect(historico.getByRole("listitem")).toHaveCount(2);
+  await expect(historico).not.toContainText("Sozinho");
+  // O registo anterior passa a ser o último (e tem a nota)
+  await expect(historico.getByRole("listitem").filter({ hasText: "Com uma dica" })).toContainText("Só precisou de uma dica para os copos.");
+  await expect(historico.getByRole("listitem").filter({ hasText: "Com uma dica" }).getByRole("button", { name: "Foi engano" })).toBeVisible();
+  await expect(dlg).toContainText("Vi C1");
+  await dlg.getByRole("button", { name: "Agora não" }).click();
+
+  await expect(passos(page)).toHaveAttribute("aria-label", "Passos: Com uma dica");
+  await expect(card).not.toContainText("A seguir:");
+  await page.getByRole("button", { name: /O caminho de C1/ }).click();
+  await expect(page.getByTestId("jardim").getByRole("region", { name: "Responsabilidade" })).not.toContainText("Preparar a Mesa");
+
+  // A C2 não mudou
+  await escolherCrianca(page, "C2");
+  await expect(passos(page)).toHaveAttribute("aria-label", "Passos: ainda por começar");
+
+  expect(erros).toEqual([]);
+});
