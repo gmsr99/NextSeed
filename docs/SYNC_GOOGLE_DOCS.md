@@ -57,6 +57,21 @@ Colunas como nas entradas anteriores: Autor `Elton Malta (Claude Code)`, Coautor
 | 2026-12-17 | (ver `git log`: "feat(financinhas): frascos por idade") | I-64: 5–6 sem Desafio da Semana; frascos que entram aos poucos (jarsFor), no ritual, nas sessões, no prompt e na validação | feat |
 | 2026-12-17 | (ver `git log`: "docs: noite 11, I-64") | Noite 11: backlog (I-64, Q-28), testes V-233 a V-236, spec, SYNC | docs |
 
+### Noite 11 (17 dez) · M3 e fecho · passagem para a conta nova (ramo chore/passagem-conta-nova, sem merge)
+
+Só documentação: `docs/PASSAGEM_CONTA_NOVA.md` e `docs/RELATORIO_NOITE11_2026-12-18.md`. As entradas das missões 1 e 2 desta noite estão nos ramos respetivos (secções "Noite 11 · M1" em `feat/r-19-guardar-na-conta` e "Noite 11 · M2" em `feat/i-64-financinhas-idades`); ao juntar os ramos, ficam as três secções no topo, por esta ordem: M1, M2, M3.
+
+- **Backlog, Testes, doc 04, Missões do Gil:** nada novo neste ramo.
+- **Nota para o Doc NexSeed | Backlog (introdução):** `A partir de 18 dez 2026 o projeto passa para outra conta Claude. O ponto de partida da sessão nova é docs/PASSAGEM_CONTA_NOVA.md no GitHub.`
+
+#### Sheet de proveniência (ramo chore/passagem-conta-nova, ainda sem merge)
+Colunas como nas entradas anteriores: Autor `Elton Malta (Claude Code)`, Coautoria IA `sim`, Modelo `Claude Opus 5.5`, Sessão `noite 11 (17 dez 2026)`, Tipo `docs`, Spec `—` (passagem de conta). Aprovado por: vazio (o merge espera pelo OK do Elton). Commits: o commit de documentação deste ramo e, nos outros ramos, `2e25ccc`, `3405935`, `61e6166` (R-19 fase b) e `a8e841e`, `2e083ee` (I-64).
+
+#### Publicado no GitHub (fecho da noite 11)
+- `feat/r-19-guardar-na-conta` em `61e6166`: CI dos commits de trabalho (`2e25ccc`, `3405935`) verde; o do merge do main (`61e6166`) também verde (testes, segurança, e2e-equipa).
+- `feat/i-64-financinhas-idades` em `2e083ee`: CI verde.
+- `chore/passagem-conta-nova`: CI verde em `91470be` (o commit seguinte só acerta esta linha).
+
 ### Noite 10 (16 dez) · R-19 Documentos para a escola para todas as famílias (no ramo, sem merge)
 
 Ramo `feat/r-19-abrir-documentos`, sem merge (regra da noite 10: merge só com o OK do Elton no chat). Sem migração nem edge functions. Relatório: `docs/RELATORIO_NOITE10_2026-12-17.md`.
