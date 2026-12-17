@@ -21,6 +21,8 @@ grant select on fam to authenticated;
 select pg_temp.check((select not financinhas_enabled from public.families where user_id = '00000000-0000-4000-8000-0000000000a5'), 'família nova começa sem Financinhas');
 
 -- O membro C5 (não responsável) liga a Financinhas da família
+-- (desde a 064, ligar pede o convite de piloto ou a equipa: ver 240_financinhas_so_equipa)
+insert into public.pilot_features (family_id, feature) select id, 'financinhas' from fam where user_id = '00000000-0000-4000-8000-0000000000a5';
 select pg_temp.como('00000000-0000-4000-8000-0000000000c5');
 select pg_temp.check(public.set_financinhas_enabled(true), 'membro liga');
 -- e escolhe só a Financinhas

@@ -4,6 +4,8 @@ import { createContext, useCallback, useContext, useMemo, type ReactNode } from 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
+import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
+import { usePilotFeature } from "@/hooks/usePilotFeature";
 import { resolveSpaces, type ResolvedSpaces, type Space } from "@/lib/spaces";
 
 interface SpacesValue extends ResolvedSpaces {
@@ -16,6 +18,11 @@ interface SpacesValue extends ResolvedSpaces {
   setSpaces: (spaces: Space[]) => Promise<void>;
   rememberSpace: (space: Space) => void;
   setFamilyFinancinhas: (on: boolean) => Promise<void>;
+  /**
+   * Pode ligar a Financinhas da família (migração 064): já está ligada, é da
+   * equipa ou a família tem o convite de piloto. Desligar é sempre possível.
+   */
+  canEnableFinancinhas: boolean;
   saving: boolean;
 }
 
@@ -24,6 +31,8 @@ const SpacesContext = createContext<SpacesValue | null>(null);
 export function SpacesProvider({ children }: { children: ReactNode }) {
   const { user, family, reloadFamily } = useAuth();
   const qc = useQueryClient();
+  const team = useIsTeamAdmin();
+  const pilot = usePilotFeature("financinhas");
   const key = ["user-spaces", user?.id];
 
   const { data, isLoading } = useQuery({
@@ -97,6 +106,7 @@ export function SpacesProvider({ children }: { children: ReactNode }) {
     setSpaces,
     rememberSpace,
     setFamilyFinancinhas: async (on: boolean) => { await famMutation.mutateAsync(on); },
+    canEnableFinancinhas: resolved.familyFinancinhas || team.isAdmin || pilot.invited,
     saving: upsert.isPending || famMutation.isPending,
   };
   return <SpacesContext.Provider value={value}>{children}</SpacesContext.Provider>;

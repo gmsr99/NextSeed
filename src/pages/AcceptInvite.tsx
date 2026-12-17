@@ -155,7 +155,7 @@ export default function AcceptInvite() {
       <div className="min-h-screen bg-background px-4 py-10">
         <div className="mx-auto max-w-2xl space-y-4">
           <p className="flex items-center gap-2 text-sm text-muted-foreground"><CheckCircle2 className="h-4 w-4 text-accent" /> Bem-vindo(a) à família!</p>
-          <SpacesChoice initial={spaces.familyFinancinhas ? "ambas" : "nexseed"} busy={savingSpaces} onConfirm={chooseSpaces} confirmLabel="Entrar" />
+          <SpacesChoice initial={spaces.familyFinancinhas ? "ambas" : "nexseed"} busy={savingSpaces} onConfirm={chooseSpaces} confirmLabel="Entrar" allowFinancinhas={spaces.canEnableFinancinhas} />
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
       </div>

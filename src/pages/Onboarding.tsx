@@ -193,7 +193,7 @@ export default function Onboarding() {
     return (
       <div className="min-h-screen bg-background">
         <main className="w-full max-w-2xl mx-auto px-4 py-10">
-          <SpacesChoice busy={busy} onConfirm={chooseSpaces} />
+          <SpacesChoice busy={busy} onConfirm={chooseSpaces} allowFinancinhas={spaces.canEnableFinancinhas} />
         </main>
       </div>
     );

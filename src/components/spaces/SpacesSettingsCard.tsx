@@ -1,5 +1,7 @@
 // I-45: Definições › "O que uso na app". Cada adulto escolhe os seus espaços;
-// qualquer adulto liga ou desliga a Financinhas para a família.
+// qualquer adulto desliga a Financinhas para a família; ligar só a equipa ou
+// uma família do piloto (migração 064). A quem não pode ligar, a Financinhas
+// nem aparece aqui.
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { LayoutGrid } from "lucide-react";
@@ -24,6 +26,9 @@ export default function SpacesSettingsCard() {
 
   if (!s.available) return null;
 
+  // Sem a Financinhas ligada e sem poder ligá-la: só a NexSeed, sem interruptor
+  const showFinancinhas = s.familyFinancinhas || s.canEnableFinancinhas;
+  const options = showFinancinhas ? OPTIONS : OPTIONS.filter((o) => o.id !== "financinhas");
   const chosen = new Set(s.chosen);
   const toggle = async (id: Space, on: boolean) => {
     const next = SPACE_ORDER.filter((x) => (x === id ? on : chosen.has(x)));
@@ -62,7 +67,7 @@ export default function SpacesSettingsCard() {
       </div>
 
       <div className="space-y-3">
-        {OPTIONS.map((o) => {
+        {options.map((o) => {
           const disabled = s.saving || (o.id === "financinhas" && !s.familyFinancinhas);
           return (
             <div key={o.id} className="flex items-start gap-3">
@@ -87,6 +92,7 @@ export default function SpacesSettingsCard() {
         )}
       </div>
 
+      {showFinancinhas && (
       <div className="rounded-lg border border-border/60 p-4 space-y-2">
         <div className="flex items-center justify-between gap-4">
           <Label htmlFor="family-financinhas" className="flex items-center gap-1 font-medium">
@@ -117,6 +123,7 @@ export default function SpacesSettingsCard() {
           </div>
         )}
       </div>
+      )}
     </section>
   );
 }

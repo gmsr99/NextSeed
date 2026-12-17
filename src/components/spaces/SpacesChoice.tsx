@@ -16,13 +16,17 @@ const OPTIONS: { id: SpacesPick; title: string; text: string; icon: ComponentTyp
     text: "Tudo. Passam de uma para a outra com um seletor no topo." },
 ];
 
-export default function SpacesChoice({ initial = "nexseed", busy = false, onConfirm, confirmLabel = "Continuar" }: {
+export default function SpacesChoice({ initial = "nexseed", busy = false, onConfirm, confirmLabel = "Continuar", allowFinancinhas = true }: {
   initial?: SpacesPick;
   busy?: boolean;
   onConfirm: (pick: SpacesPick) => void;
   confirmLabel?: string;
+  /** Migração 064: sem a Financinhas ligada e sem poder ligá-la, só a NexSeed */
+  allowFinancinhas?: boolean;
 }) {
+  const options = allowFinancinhas ? OPTIONS : OPTIONS.filter((o) => o.id === "nexseed");
   const [pick, setPick] = useState<SpacesPick>(initial);
+  const chosenPick: SpacesPick = allowFinancinhas ? pick : "nexseed";
   return (
     <div className="space-y-6">
       <div className="space-y-2">
@@ -35,12 +39,12 @@ export default function SpacesChoice({ initial = "nexseed", busy = false, onConf
         <p className="text-muted-foreground">Cada adulto da família escolhe o que vê.</p>
       </div>
       <div role="radiogroup" aria-label="O que querem usar" className="grid gap-3">
-        {OPTIONS.map((o) => (
+        {options.map((o) => (
           <button
-            key={o.id} type="button" role="radio" aria-checked={pick === o.id} onClick={() => setPick(o.id)}
+            key={o.id} type="button" role="radio" aria-checked={chosenPick === o.id} onClick={() => setPick(o.id)}
             className={cn(
               "flex items-start gap-3 rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              pick === o.id ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50",
+              chosenPick === o.id ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50",
             )}
           >
             {o.id === "financinhas" ? (
@@ -56,7 +60,7 @@ export default function SpacesChoice({ initial = "nexseed", busy = false, onConf
         ))}
       </div>
       <div className="flex justify-end">
-        <Button size="lg" disabled={busy} onClick={() => onConfirm(pick)}>
+        <Button size="lg" disabled={busy} onClick={() => onConfirm(chosenPick)}>
           {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{confirmLabel}
         </Button>
       </div>
