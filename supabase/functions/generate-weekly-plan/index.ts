@@ -97,11 +97,10 @@ Deno.serve(withCors(async (req) => {
   if (quotaErr) {
     // Sem sessão (chave pública) a função de quota é recusada: não passa
     if (quotaErr.code === "42501") return json({ error: "Sessão em falta.", code: "session" }, 401);
-    // Só a ausência da migração 044 (função inexistente) deixa seguir sem quota
-    if (quotaErr.code !== "PGRST202" && quotaErr.code !== "42883") {
-      console.error("quota:", quotaErr.code);
-      return json({ error: "Não foi possível confirmar a conta. Tentem outra vez.", code: "other" }, 503);
-    }
+    // Qualquer outro erro da quota (incluindo a função não existir) não passa:
+    // a 044 está aplicada (relatório de segurança de 17 dez, B2)
+    console.error("quota:", quotaErr.code);
+    return json({ error: "Não foi possível confirmar a conta. Tentem outra vez.", code: "other" }, 503);
   } else if (quota && quota.ok === false) {
     if (quota.reason === "sem_familia") return json({ error: "Sem família associada a esta conta.", code: "other" }, 403);
     return json({
@@ -165,7 +164,8 @@ Deno.serve(withCors(async (req) => {
       const st = failureStatus(res.status, tried);
       const code = st === 429 ? "quota" : st === 503 || st >= 500 ? "busy" : "other";
       const status = code === "quota" ? 429 : code === "busy" ? 503 : 502;
-      console.error("Gemini", res.status, tried.join(" "), raw.slice(0, 300));
+      // Só o estado, o nosso código e os modelos tentados: nunca o texto (B1)
+      console.error("Gemini", res.status, code, tried.join(" "));
       return json({
         error: `Gemini ${res.status}`, code,
         ...(Number.isFinite(retry) ? { retryAfter: retry } : {}),
