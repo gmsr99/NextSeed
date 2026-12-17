@@ -38,6 +38,8 @@ export const EXPORT_TABLES: ExportTable[] = [
   fam("fin_profiles"), fam("fin_lessons"), fam("fin_signals"), fam("fin_skill_events"), fam("fin_rituals"), fam("fin_snapshots"),
   fam("billing_customers"), fam("subscriptions"), fam("program_enrollments"), fam("program_feedback"),
   fam("fin_feedback_responses"), fam("family_trials"),
+  // R-19 fase b (063): ficha e rascunhos dos documentos para a escola
+  fam("school_documents"),
   own("user_spaces"), own("feedback_submissions"), own("feedback_answers"), own("feedback_trigger_state"),
   own("para_ti_leituras_lidas"), own("fin_feedback_state", "user_id", "key, shown_at"),
   // Endereços da agenda: sem o hash do token

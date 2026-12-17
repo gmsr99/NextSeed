@@ -1,8 +1,9 @@
 // R-19 · Documentos para a escola: relatório do período e projeto educativo.
 // Tipos partilhados pela página, pelo compositor de rascunhos e pelos PDFs.
 //
-// Nada disto vai para o servidor nem para a IA: a ficha e os rascunhos ficam
-// no navegador da família (localStorage) até haver tabela própria (fase b).
+// Nada disto vai para a IA. A ficha e os rascunhos ficam no navegador da
+// família (localStorage) ou, com a migração 063, na conta (school_documents,
+// só a família lê). Das fotos guardam-se só os caminhos.
 
 /** Ficha que a família preenche uma vez por criança. */
 export interface SchoolSheet {
@@ -64,8 +65,10 @@ export interface AreaEvidence {
 }
 
 export interface PhotoCandidate {
-  /** Identificador estável: activityId + índice da foto */
+  /** Identificador estável: o caminho da foto no bucket privado (fase b); "<atividade>:<índice>" se não houver caminho */
   id: string;
+  /** Identificador antigo (fase a), para passar as escolhas já feitas a caminho */
+  legacyId?: string;
   url: string;
   caption: string;
   date: string;

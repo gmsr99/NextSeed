@@ -44,6 +44,8 @@ insert into catalogo (t, classe, equipa_le, membro_ve) values
   ('child_content_progress','familia',false,true),
   -- I-29 (061): passos de mestria por criança; a equipa não lê
   ('mission_mastery','familia',false,true), ('mission_mastery_events','familia',false,true),
+  -- R-19 fase b (063): ficha e rascunhos dos documentos para a escola; a equipa não lê
+  ('school_documents','familia',false,true),
   -- dados de uma pessoa
   ('calendar_feeds','pessoal',false,false), ('para_ti_leituras_lidas','pessoal',false,false), ('user_spaces','pessoal',false,true),
   ('feedback_answers','pessoal',true,false), ('feedback_submissions','pessoal',true,false), ('feedback_trigger_state','pessoal',false,false),

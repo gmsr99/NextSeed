@@ -218,6 +218,33 @@ export function areaEvidence(input: Pick<ReportInput, "contents" | "progress" | 
 
 // ── Fotografias candidatas ──────────────────────────────────────────────────
 
+/**
+ * R-19 fase b: o caminho da foto no bucket privado, a partir do endereço
+ * assinado (…/activity-photos/<caminho>?token=…). É isto que se guarda na
+ * conta, nunca a imagem nem o endereço. Null se não for uma foto do bucket.
+ */
+export function photoPath(url: string): string | null {
+  const marker = "/activity-photos/";
+  const i = url.indexOf(marker);
+  if (i === -1) return null;
+  const raw = url.slice(i + marker.length).split(/[?#]/)[0];
+  try { return decodeURIComponent(raw) || null; } catch { return raw || null; }
+}
+
+/**
+ * As escolhas antigas guardavam "<atividade>:<índice>". Passam a caminho,
+ * para a conta só ter caminhos. Devolve null se não houver nada a mudar.
+ */
+export function upgradePhotoRefs<T extends { selectedPhotos: string[]; coverPhoto: string | null }>(draft: T, candidates: PhotoCandidate[]): T | null {
+  const byLegacy = new Map(candidates.filter((c) => c.legacyId && c.legacyId !== c.id).map((c) => [c.legacyId!, c.id]));
+  if (!byLegacy.size) return null;
+  const up = (id: string) => byLegacy.get(id) ?? id;
+  const selected = [...new Set(draft.selectedPhotos.map(up))];
+  const cover = draft.coverPhoto ? up(draft.coverPhoto) : null;
+  if (selected.join("|") === draft.selectedPhotos.join("|") && cover === draft.coverPhoto) return null;
+  return { ...draft, selectedPhotos: selected, coverPhoto: cover };
+}
+
 export function photoCandidates(activities: ActivityIn[], start: string, end: string): PhotoCandidate[] {
   const out: PhotoCandidate[] = [];
   for (const a of activities) {
@@ -225,7 +252,8 @@ export function photoCandidates(activities: ActivityIn[], start: string, end: st
     const area = activityAreas(a)[0];
     if (!area) continue;
     (a.photos ?? []).forEach((url, i) => {
-      out.push({ id: `${a.id}:${i}`, url, caption: photoCaption(a.title, a.activity_date), date: a.activity_date, area });
+      const legacyId = `${a.id}:${i}`;
+      out.push({ id: photoPath(url) ?? legacyId, legacyId, url, caption: photoCaption(a.title, a.activity_date), date: a.activity_date, area });
     });
   }
   return out.sort((x, y) => x.date.localeCompare(y.date));
