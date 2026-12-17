@@ -117,16 +117,16 @@ export default function NextLessonCard({
 
         <div className="space-y-1.5">
           <Label htmlFor="fin-interest">Universo: o interesse do momento</Label>
-          <Input id="fin-interest" value={interest} onChange={(e) => setInterest(e.target.value)} placeholder="ex.: dinossauros, futebol, LEGO" />
+          <Input id="fin-interest" maxLength={80} value={interest} onChange={(e) => setInterest(e.target.value)} placeholder="ex.: dinossauros, futebol, LEGO" />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="fin-situation">Situação real desta semana (opcional)</Label>
-          <Textarea id="fin-situation" rows={2} value={situation} onChange={(e) => setSituation(e.target.value)} placeholder="ex.: pediu um brinquedo no supermercado; quer juntar para uma bicicleta" />
+          <Textarea id="fin-situation" rows={2} maxLength={500} value={situation} onChange={(e) => setSituation(e.target.value)} placeholder="ex.: pediu um brinquedo no supermercado; quer juntar para uma bicicleta" />
           <p className="text-xs text-muted-foreground">Quanto mais real, mais forte a ligação. Não escrevas nomes de pessoas: este texto vai para a IA.</p>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="fin-extra">Pedido especial (opcional)</Label>
-          <Input id="fin-extra" value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="ex.: versão mais curta; incluir a irmã mais nova" />
+          <Input id="fin-extra" maxLength={200} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="ex.: versão mais curta; incluir a irmã mais nova" />
         </div>
         {hasWeeklyChallenge(plan.tier) ? (
           <div className="flex items-center gap-3">

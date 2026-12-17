@@ -12,10 +12,15 @@ import { withCors } from "../_shared/cors.ts";
 // no corpo, para o chamador garantir o formato exato da resposta.
 
 // Modelo e recurso (P-37, T-30): supabase/functions/_shared/geminiChain.ts
-const MAX_PROMPT_CHARS = 80_000;
+// Relatório de segurança de 17 dez (M1): o maior prompt medido é o do plano
+// com 2 crianças, manuais e temas do manual (P-54): 43 124 caracteres (o caso
+// extremo, o ano inteiro "em progresso", dá 48 771; a Financinhas no máximo
+// 7 722). Limite = 43 124 + 30%, arredondado para cima.
+const MAX_PROMPT_CHARS = 57_000;
 // T-18 (3 dez): pedidos à IA por família e por dia (plano, regenerações e
-// Financinhas). Protege a quota do Gemini de todas as famílias.
-const DAILY_LIMIT = Number(Deno.env.get("AI_DAILY_LIMIT") ?? 300);
+// Financinhas). Protege a quota do Gemini de todas as famílias. 40 por omissão
+// (M1, 17 dez): chega para gerar e ajustar o plano e as aulas de uma semana.
+const DAILY_LIMIT = Number(Deno.env.get("AI_DAILY_LIMIT") ?? 40);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
