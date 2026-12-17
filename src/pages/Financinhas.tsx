@@ -15,7 +15,7 @@ import { FinancinhasBadge } from "@/components/spaces/FinancinhasMark";
 import { useToast } from "@/hooks/use-toast";
 import { useChildren } from "@/hooks/useChildren";
 import { useFinancinhas } from "@/hooks/useFinancinhas";
-import { ageOn, formatEuros, planNextLesson, tierForAge, type EngineLesson } from "@/lib/financinhas/engine";
+import { ageOn, formatEuros, jarsSession, planNextLesson, tierForAge, type EngineLesson } from "@/lib/financinhas/engine";
 import { currentLevels, lastEventBySkill } from "@/lib/financinhas/levels";
 import { weekStart } from "@/lib/financinhas/ritual";
 import { TRACK_SESSIONS, type Tier } from "@/lib/financinhas/catalog";
@@ -231,12 +231,12 @@ function ChildPanel({ child, age, tier, fin, familyNames }: { child: Child; age:
                 <Card>
                   <CardHeader>
                     <CardTitle>Ritual da semanada</CardTitle>
-                    <CardDescription>Os quatro mealheiros, o chão e o caderninho nascem na S2. Se já deres dinheiro esta semana, é uma semana de observação: pouco, numa só caixinha, sem regras nem correções.</CardDescription>
+                    <CardDescription>Os mealheiros ({tier === "5-6" ? "aos 5–6, primeiro só o 🐷 e o 🎯" : "🐷, 🎯 e ❤️; o 🚀 nasce na S10"}), o chão e o caderninho nascem na S2. Se já deres dinheiro esta semana, é uma semana de observação: pouco, numa só caixinha, sem regras nem correções.</CardDescription>
                   </CardHeader>
                 </Card>
               ) : (
                 <RitualCard
-                  tier={tier} weekday={profile.ritual_weekday} allowanceCents={profile.allowance_cents}
+                  tier={tier} jarsSession={jarsSession(profile.stage, lessons as EngineLesson[])} weekday={profile.ritual_weekday} allowanceCents={profile.allowance_cents}
                   weekStart={week} current={currentRitual} previous={previousRitual}
                   ritualSignals={pendingSignals.filter((x) => x.origin === "ritual")}
                   saving={fin.saveRitual.isPending}

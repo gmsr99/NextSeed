@@ -333,9 +333,9 @@ export const MANUAL_SECTIONS: ManualSection[] = [
       { type: "ol", items: [
         "Começas com o **Trilho de Iniciação**: 12 sessões por ordem, uma por semana. Tu só escolhes o universo da história (o interesse do momento).",
         "A app gera a aula: o texto para colares no Gemini Notebook ou no NotebookLM (que faz a apresentação ilustrada), o quiz, as atividades e o guia para ti. Revês tudo antes de mostrares à criança.",
-        "A partir da sessão 2 há quatro mealheiros (🐷 Gastar, 🎯 Poupar, ❤️ Dar, 🚀 Investir), o chão do 🐷 e um caderninho em papel. Todas as semanas, no mesmo dia, fazem o ritual da semanada e registas em 30 segundos.",
+        "A partir da sessão 2 há mealheiros, o chão do 🐷 e um caderninho em papel. Os frascos entram aos poucos: aos 5–6 anos, primeiro 🐷 Gastar e 🎯 Poupar, e o ❤️ Dar mais tarde no trilho; aos 7–8 e aos 9–12, 🐷, 🎯 e ❤️ na sessão 2 e o 🚀 Investir (comprar os meios para criar valor) na sessão 10. Aos 5–6 não há Desafio da Semana: a semana é o ritual dos frascos e, quando houver ocasião, uma história. Todas as semanas, no mesmo dia, fazem o ritual da semanada e registas em 30 segundos.",
         "Se também usam a NexSeed, no [Plano Semanal](/weekly-planner) aparece o cartão **Financinhas desta semana**: o dia da semanada de cada criança e a aula por dar, com o botão **Copiar o prompt**. Em **Descarregar PDFs** sai também o guia do adulto, o quiz e as atividades dessa aula. A aula prepara-se sempre na página Financinhas.",
-        "Em **Kit de arranque (PDF)**, no topo da página, estão as etiquetas dos quatro frascos e da linha do chão, o Mapa de Moedas (5–6 anos), a Página da Semana (7–8 anos), a folha do sonho e a ficha da fotografia inicial, para imprimir.",
+        "Em **Kit de arranque (PDF)**, no topo da página, estão as etiquetas dos frascos (usem só os que a criança já tem) e da linha do chão, o Mapa de Moedas (5–6 anos), a Página da Semana (7–8 anos), a folha do sonho e a ficha da fotografia inicial, para imprimir.",
         "Nos dias seguintes, em **O que observar**, confirmas o que viste acontecer. É isso, e só isso, que faz subir as competências.",
         "Depois da sessão 12 passam ao **ciclo semanal**: a app escolhe o tema pelas competências mais frágeis e pelo que a criança está a viver.",
       ]},

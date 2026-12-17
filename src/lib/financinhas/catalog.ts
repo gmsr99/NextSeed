@@ -132,7 +132,7 @@ export const BLOCKS: Record<Theme["block"], string> = {
 
 export const THEMES: Theme[] = [
   { number: 1, block: "A", title: "Dinheiro como ferramenta e chave", primary: "CP", skills: ["CP", "GP1"], idea: "O dinheiro é uma chave que abre portas, primeiro as das necessidades; ganham-se chaves ajudando pessoas.", status: "parcial" },
-  { number: 2, block: "A", title: "Gerir a semanada", primary: "GP1", skills: ["GP1", "GP5", "GP3", "RH2"], idea: "A semanada é dela: cada moeda tem uma casa nos quatro mealheiros, e o chão do 🐷 fica sempre.", status: "coberto" },
+  { number: 2, block: "A", title: "Gerir a semanada", primary: "GP1", skills: ["GP1", "GP5", "GP3", "RH2"], idea: "A semanada é dela: cada moeda tem uma casa nos mealheiros, e o chão do 🐷 fica sempre.", status: "coberto" },
   { number: 3, block: "B", title: "Desejo vs necessidade", primary: "DC2", skills: ["DC2"], idea: "Distinguir o que é preciso do que apetece, sem tratar o \"apetece-me\" como coisa má.", status: "coberto" },
   { number: 4, block: "B", title: "Desejo vs sonho", primary: "DC3", skills: ["DC3", "AD2"], idea: "O desejo quer já; o sonho aguenta a espera e sobrevive a ela.", status: "coberto" },
   { number: 5, block: "B", title: "Autocontrolo e impulsos", primary: "AD1", skills: ["AD1", "AD3"], idea: "O impulso não é inimigo: é um aviso a que se responde devagar.", status: "coberto" },
@@ -192,11 +192,11 @@ export const TRACK_SESSIONS: TrackSession[] = [
   },
   {
     number: 2, phase: "I · Fundação", title: "A semanada é tua", themes: [2], skills: ["GP1", "GP5", "GP3", "RH2"], mode: "MD1",
-    idea: "Nascem os quatro mealheiros (🐷 Gastar · 🎯 Poupar · ❤️ Dar · 🚀 Investir), o chão do 🐷 e o caderninho. As quatro portas: gastar agora · guardar para o sonho · dar a alguém · fazer uma coisa acontecer.",
+    idea: "Nascem os mealheiros desta idade (I-64: os frascos entram aos poucos, ver jarsFor), o chão do 🐷 e o caderninho. Cada frasco é uma porta: gastar agora · guardar para o sonho · dar a alguém.",
     byTier: {
-      "5-6": "Quatro frascos, quatro moedinhas, uma linha pintada no 🐷. O 🚀 chama-se \"Inventar\". Caderninho = Mapa de Moedas.",
-      "7-8": "Os quatro nomes verdadeiros; o chão são 50 cêntimos que ficam. Caderninho = Página da Semana.",
-      "9-12": "Mesada; a criança decide a divisão (ex.: 50/30/10/10) e calcula o próprio fundo. Caderninho = Livro.",
+      "5-6": "Dois frascos, 🐷 Gastar e 🎯 Poupar, duas moedinhas, uma linha pintada no 🐷. O ❤️ Dar chega mais tarde, e o 🚀 só aos 7 anos. Caderninho = Mapa de Moedas.",
+      "7-8": "Três mealheiros com os nomes verdadeiros (🐷 Gastar, 🎯 Poupar, ❤️ Dar); o 🚀 Investir nasce na S10. O chão são 50 cêntimos que ficam. Caderninho = Página da Semana.",
+      "9-12": "Mesada; a criança decide a divisão pelos três mealheiros (ex.: 60/30/10) e calcula o próprio fundo; o 🚀 Investir nasce na S10. Caderninho = Livro.",
     },
     activity: "Montar tudo e fazer o ritual da semanada pela primeira vez. A partir daqui não pára.",
     notes: [
@@ -341,20 +341,82 @@ export const SNAPSHOT_QUESTIONS: SnapshotQuestion[] = [
 
 // ─── Ritual da semanada (5 minutos) ─────────────────────────────────────────
 
-export const RITUAL_STEPS = [
-  "Entregar a semanada em moedas pequenas.",
-  "Distribuir pela regra das cartas: uma moeda de cada vez, sempre pela ordem 🐷 🎯 ❤️ 🚀. O que sobrar vai para onde ela escolher, e diz porquê.",
-  "Contar cada mealheiro.",
-  "Escrever a página do caderninho (o adulto está presente e calado; nunca escreve nem corrige).",
-  "Uma pergunta só, do adulto. Por exemplo: \"o que é que quase compraste e não compraste?\"",
-];
+export type JarEmoji = "🐷" | "🎯" | "❤️" | "🚀";
+export interface PiggyBank { emoji: JarEmoji; name: string; nameYoung: string; what: string }
 
-export const PIGGY_BANKS = [
+export const PIGGY_BANKS: PiggyBank[] = [
   { emoji: "🐷", name: "Gastar", nameYoung: "Gastar", what: "Necessidades e desejos do agora, sem descer do chão." },
   { emoji: "🎯", name: "Poupar", nameYoung: "Poupar", what: "O sonho, com alvo e prazo. Abre quando a meta é atingida." },
   { emoji: "❤️", name: "Dar", nameYoung: "Dar", what: "Oferecer, ajudar, contribuir. Abre uma vez por mês ou na ocasião; ela escolhe a quem." },
   { emoji: "🚀", name: "Investir", nameYoung: "Inventar", what: "Os meios para criar valor (materiais, sementes, ingredientes). Abre quando ela tem uma ideia." },
 ];
+
+// ─── Frascos por idade (I-64, decisões D-041 de 15 dez 2026) ───────────────
+// Os frascos entram aos poucos. Esta tabela é a ÚNICA fonte: o ritual, as
+// sessões do trilho, o prompt do gerador e a validação usam jarsFor.
+// Sessão do trilho em que cada frasco nasce; null = não existe neste escalão.
+//   5–6: só 🐷 e 🎯 na S2; ❤️ depois (S9: proposta a confirmar pelo Elton);
+//        🚀 nunca (só a partir dos 7–8).
+//   7–8 e 9–12: 🐷 🎯 ❤️ na S2; 🚀 com a S10 (9–12: interpretação a confirmar).
+export const JAR_START: Record<Tier, Record<JarEmoji, number | null>> = {
+  "5-6": { "🐷": 2, "🎯": 2, "❤️": 9, "🚀": null },
+  "7-8": { "🐷": 2, "🎯": 2, "❤️": 2, "🚀": 10 },
+  "9-12": { "🐷": 2, "🎯": 2, "❤️": 2, "🚀": 10 },
+};
+
+/**
+ * Frascos ativos para um escalão e uma sessão do trilho (pela ordem da regra
+ * das cartas). `session` null = ciclo semanal (trilho acabado): todos os do
+ * escalão. Antes da S2 não há frascos (semana de observação).
+ */
+export function jarsFor(tier: Tier, session: number | null): PiggyBank[] {
+  const start = JAR_START[tier];
+  return PIGGY_BANKS.filter((p) => {
+    const s = start[p.emoji];
+    return s !== null && (session === null || session >= s);
+  });
+}
+
+/** Frascos que nascem nesta sessão (para a aula e o guia do adulto). */
+export function jarsBornAt(tier: Tier, session: number | null): PiggyBank[] {
+  if (session === null) return [];
+  return PIGGY_BANKS.filter((p) => JAR_START[tier][p.emoji] === session);
+}
+
+/** Nome do frasco para o escalão. */
+export const jarName = (p: PiggyBank, tier: Tier) => (tier === "5-6" ? p.nameYoung : p.name);
+
+/** Os 5 passos do ritual, com a regra das cartas só com os frascos ativos. */
+export function ritualSteps(jars: PiggyBank[]): string[] {
+  const order = jars.map((j) => j.emoji).join(" ");
+  return [
+    "Entregar a semanada em moedas pequenas.",
+    jars.length
+      ? `Distribuir pela regra das cartas: uma moeda de cada vez, sempre pela ordem ${order}. O que sobrar vai para onde ela escolher, e diz porquê.`
+      : "Ainda não há frascos (nascem na sessão 2): as moedas ficam numa só caixinha, sem regras nem correções.",
+    jars.length > 1 ? "Contar cada mealheiro." : "Contar as moedas.",
+    "Escrever a página do caderninho (o adulto está presente e calado; nunca escreve nem corrige).",
+    "Uma pergunta só, do adulto. Por exemplo: \"o que é que quase compraste e não compraste?\"",
+  ];
+}
+
+/** Os passos com todos os frascos (compatibilidade; preferir ritualSteps(jarsFor(...))). */
+export const RITUAL_STEPS = ritualSteps(PIGGY_BANKS);
+
+/** O que dizer ao adulto (e ao gerador) quando nasce um frasco nesta sessão. */
+export function jarIntro(tier: Tier, session: number | null): string | null {
+  const born = jarsBornAt(tier, session);
+  if (!born.length || session === 2) return null; // a S2 já é a sessão dos mealheiros
+  return born.map((p) => p.emoji === "🚀"
+    ? `Nasce o 🚀 ${jarName(p, tier)}: guardar para comprar os meios de criar valor (materiais, sementes, ingredientes), nunca aplicar dinheiro.`
+    : p.emoji === "❤️"
+      ? `Nasce o ❤️ ${jarName(p, tier)}: uma parte da semanada para oferecer ou ajudar alguém que ela escolhe.`
+      : `Nasce o ${p.emoji} ${jarName(p, tier)}.`).join(" ");
+}
+
+/** I-64: aos 5–6 não há Desafio da Semana. */
+export const hasWeeklyChallenge = (tier: Tier) => tier !== "5-6";
+export const NO_CHALLENGE_5_6 = "Aos 5–6 anos não há Desafio da Semana: a semana é o ritual dos frascos e, quando houver ocasião, uma história.";
 
 /** O chão do 🐷 por escalão (FIN_CUR_04 §9.3). */
 export const FLOOR_BY_TIER: Record<Tier, string> = {

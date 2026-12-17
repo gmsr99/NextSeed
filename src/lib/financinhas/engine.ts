@@ -334,3 +334,15 @@ export function planNextLesson(input: PlanInput): LessonPlan {
     moduleWeek: 1, reasons, trackComplete: false,
   };
 }
+
+// ─── Frascos ativos (I-64) ──────────────────────────────────────────────────
+
+/**
+ * A sessão do trilho que conta para os frascos ativos (catalog.jarsFor): a
+ * última sessão já dada. No ciclo semanal devolve null (todos os frascos do
+ * escalão). Sem nenhuma sessão dada, 0 (ainda não há frascos).
+ */
+export function jarsSession(stage: Stage, lessons: Pick<EngineLesson, "status" | "track_session">[]): number | null {
+  if (stage === "ciclo") return null;
+  return lessons.reduce((m, l) => (l.status === "dada" && l.track_session ? Math.max(m, l.track_session) : m), 0);
+}

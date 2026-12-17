@@ -39,7 +39,7 @@ export default function FinancinhasWeekCard({ sessions, names }: { sessions: Wee
               <span className="font-normal text-muted-foreground">· no dia da semanada ({s.weekdayLabel})</span>
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Primeiro o ritual de 5 minutos (os quatro mealheiros), depois a sessão.
+              Primeiro o ritual de 5 minutos (os mealheiros), depois a sessão.
               {!s.inPlanDays && " É ao fim de semana, por isso não entra no horário."}
             </p>
             {s.lesson ? (

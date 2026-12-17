@@ -40,6 +40,23 @@ Colunas como nas entradas anteriores: Autor `Elton Malta (Claude Code)`, Coautor
 | 2026-12-17 | `2e25ccc` | R-19 fase b: documentos para a escola guardados na conta (migração 063 por aplicar, ponte para o aparelho, gravação automática, rascunhos do aparelho, fotos por caminho, apagar) | feat |
 | 2026-12-17 | (ver `git log`: "docs: noite 11, R-19 fase b") | Noite 11: backlog, testes V-228 a V-232, spec, SYNC (doc 04, Missões do Gil) | docs |
 
+### Noite 11 (17 dez) · M2 · I-64 Financinhas por idades (no ramo, sem merge)
+
+Ramo `feat/i-64-financinhas-idades` (a partir do `main`), sem merge (regra da noite 11). Sem migração nem edge functions. Decisões D-041 (Elton, 15 dez). Spec `docs/specs/I-64.md`.
+
+- **Doc NexSeed | Backlog**, "Perguntas à espera de resposta", linha nova a seguir à Q-26: `| Q-28 | Financinhas por idades (I-64): (1) aos 5–6, em que sessão do trilho entra o ❤️ Dar? Proponho a S9 ("Já tenho que chegue", cuja atividade é escolher 3 coisas para dar ou vender); a alternativa é a S10 ("Eu sei criar", fazer uma prenda). (2) "🚀 só a partir dos 7–8, com a S10" vale também para os 9–12? Fiz assim (antes, aos 9–12, a S2 já tinha o 🚀). | O trilho não diz quando entra o ❤️ aos 5–6. Está no ramo feat/i-64-financinhas-idades; mudar é uma linha | |`
+- **Doc NexSeed | Backlog**, missão "Financinhas", linha nova no topo da tabela: `| I-64 | Financinhas por idades: aos 5–6 sem Desafio da Semana (a semana é o ritual dos frascos e uma história quando há ocasião); frascos que entram aos poucos (5–6 começa com 🐷 e 🎯, o ❤️ depois, o 🚀 só a partir dos 7–8 com a S10), decididos por uma só função usada pelo ritual, pelas sessões, pelo prompt e pela validação | Decisões D-041, aprovadas pelo Elton a 15 dez. Spec docs/specs/I-64.md | A/M | S | No ramo feat/i-64-financinhas-idades (noite 11, 17 dez), à espera do OK para merge. Sem migração. V-233 a V-236. Q-28 |`
+- **Doc NexSeed | Backlog**, "Última atualização": a mesma da M1 (`17 de dezembro de 2026 (noite 11: …)`).
+- **Doc Testes NexSeed**, na parte dos testes, uma caixa por linha: V-233, V-234, V-235, V-236 (texto igual ao do `TESTES.md`). Nota no topo: `Só depois do merge do I-64.`
+- **Doc 04 (RGPD):** nada a mudar (ao Gemini vai o mesmo de antes: escalão, interesse, situação escrita pelo adulto e o plano do motor; agora com menos frascos).
+
+#### Sheet de proveniência (ramo feat/i-64-financinhas-idades, ainda sem merge)
+Colunas como nas entradas anteriores: Autor `Elton Malta (Claude Code)`, Coautoria IA `sim`, Modelo `Claude Opus 5.5`, Sessão `noite 11 (17 dez 2026)`, Spec `I-64 (docs/specs/I-64.md)`. Aprovado por: vazio (o merge espera pelo OK do Elton).
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-17 | (ver `git log`: "feat(financinhas): frascos por idade") | I-64: 5–6 sem Desafio da Semana; frascos que entram aos poucos (jarsFor), no ritual, nas sessões, no prompt e na validação | feat |
+| 2026-12-17 | (ver `git log`: "docs: noite 11, I-64") | Noite 11: backlog (I-64, Q-28), testes V-233 a V-236, spec, SYNC | docs |
+
 ### Noite 10 (16 dez) · R-19 Documentos para a escola para todas as famílias (no ramo, sem merge)
 
 Ramo `feat/r-19-abrir-documentos`, sem merge (regra da noite 10: merge só com o OK do Elton no chat). Sem migração nem edge functions. Relatório: `docs/RELATORIO_NOITE10_2026-12-17.md`.

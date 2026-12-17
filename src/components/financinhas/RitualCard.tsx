@@ -6,16 +6,18 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown, Loader2 } from "lucide-react";
-import { FLOOR_BY_TIER, NOTEBOOK_BY_TIER, PIGGY_BANKS, RITUAL_STEPS, type Tier } from "@/lib/financinhas/catalog";
+import { FLOOR_BY_TIER, NOTEBOOK_BY_TIER, jarName, jarsFor, ritualSteps, type Tier } from "@/lib/financinhas/catalog";
 import { formatEuros } from "@/lib/financinhas/engine";
 import { floorPending, type RitualEntry } from "@/lib/financinhas/ritual";
 import type { FinRitual, FinSignal } from "@/lib/types";
 import { WEEKDAYS, parseEuros } from "./StartProfileCard";
 
 export default function RitualCard({
-  tier, weekday, allowanceCents, weekStart, current, previous, ritualSignals = [], saving, onSave,
+  tier, jarsSession = null, weekday, allowanceCents, weekStart, current, previous, ritualSignals = [], saving, onSave,
 }: {
   tier: Tier;
+  /** I-64: a última sessão do trilho dada (null no ciclo semanal): decide os frascos ativos. */
+  jarsSession?: number | null;
   weekday: number;
   allowanceCents: number | null;
   weekStart: string;
@@ -27,6 +29,7 @@ export default function RitualCard({
   onSave: (e: RitualEntry) => void;
 }) {
   const young = tier === "5-6";
+  const jars = jarsFor(tier, jarsSession);
   const [amount, setAmount] = useState("");
   const [choice, setChoice] = useState("");
   const [floorUsed, setFloorUsed] = useState(false);
@@ -60,10 +63,13 @@ export default function RitualCard({
         <Collapsible>
           <CollapsibleTrigger className="flex items-center gap-1 text-sm font-medium text-primary">Os 5 passos e os mealheiros <ChevronDown className="h-4 w-4" /></CollapsibleTrigger>
           <CollapsibleContent className="pt-3 space-y-3 text-sm">
-            <ol className="list-decimal pl-5 space-y-1">{RITUAL_STEPS.map((s) => <li key={s}>{s}</li>)}</ol>
-            <ul className="space-y-1">
-              {PIGGY_BANKS.map((p) => <li key={p.emoji}>{p.emoji} <strong>{young ? p.nameYoung : p.name}</strong>: {p.what}</li>)}
-            </ul>
+            <ol className="list-decimal pl-5 space-y-1">{ritualSteps(jars).map((s) => <li key={s}>{s}</li>)}</ol>
+            {jars.length > 0 && (
+              <ul className="space-y-1" data-testid="fin-frascos">
+                {jars.map((p) => <li key={p.emoji}>{p.emoji} <strong>{jarName(p, tier)}</strong>: {p.what}</li>)}
+              </ul>
+            )}
+            {tier === "5-6" && <p className="text-muted-foreground">Aos 5–6 anos os frascos entram aos poucos: primeiro 🐷 e 🎯, o ❤️ mais tarde no trilho. O 🚀 só a partir dos 7 anos.</p>}
             <p><strong>O chão:</strong> {FLOOR_BY_TIER[tier]}</p>
             <p><strong>Caderninho (em papel, é dela):</strong> {NOTEBOOK_BY_TIER[tier]}</p>
           </CollapsibleContent>
