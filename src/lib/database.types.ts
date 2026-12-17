@@ -3821,6 +3821,7 @@ export type Database = {
       funnel_metrics: { Args: { p_days?: number }; Returns: Json }
       has_feature: { Args: { p_feature: string }; Returns: boolean }
       is_team_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      mission_mastery_undo_last: { Args: { p_event_id: string }; Returns: number }
       my_family_id: { Args: Record<PropertyKey, never>; Returns: string }
       my_last_survey_at: { Args: Record<PropertyKey, never>; Returns: string }
       origin_code_stats: {

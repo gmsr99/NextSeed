@@ -147,6 +147,42 @@ export function titleAfterObserving(
   return a.id !== b.id ? b : null;
 }
 
+// ─── I-67 · "Foi engano" (migração 062) ─────────────────────────────────────
+// Só o último registo de cada missão, com 7 dias ou menos, da própria família.
+// A base de dados volta a verificar tudo (mission_mastery_undo_last).
+
+export const UNDO_DAYS = 7;
+
+export interface UndoCandidate { id: string; family_id?: string | null; child_id: string; mission_id: string; level: number; observed_at: string }
+
+/** O registo que ainda se pode apagar, numa missão de uma criança (ou null). */
+export function undoableEvent<T extends UndoCandidate>(
+  history: T[],
+  opts: { familyId: string | null | undefined; now?: Date; currentLevel?: number },
+): T | null {
+  if (!opts.familyId || history.length === 0) return null;
+  // Cada "Vi isto" sobe exatamente um passo: o último é o de passo mais alto
+  const last = history.reduce((a, b) => (b.level > a.level ? b : a));
+  if (opts.currentLevel !== undefined && last.level !== opts.currentLevel) return null;
+  if (last.family_id && last.family_id !== opts.familyId) return null;
+  const now = (opts.now ?? new Date()).getTime();
+  const age = now - new Date(last.observed_at).getTime();
+  // Um registo "do futuro" (relógio do aparelho atrasado) conta como acabado de fazer
+  if (age > UNDO_DAYS * 24 * 3600_000) return null;
+  return last;
+}
+
+/** O passo depois de apagar o registo de um passo: o anterior, ou o 1 deduzido se a missão foi concluída. */
+export function levelAfterUndo(eventLevel: number, completed: boolean): MasteryLevel {
+  const prev = Math.max(0, Math.min(MAX_LEVEL, eventLevel - 1));
+  return prev === 0 ? (completed ? 1 : 0) : (prev as MasteryLevel);
+}
+
+/** "O passo volta a …" na confirmação. */
+export function undoTargetLabel(level: MasteryLevel): string {
+  return level === 0 ? "ainda por começar" : `«${stepInfo(level)!.label}»`;
+}
+
 /** Momento de celebrar sugerido ao adulto: ao chegar ao Sozinho ou ao Ensino alguém. */
 export function shouldCelebrate(level: MasteryLevel): boolean {
   return level >= SOZINHO;

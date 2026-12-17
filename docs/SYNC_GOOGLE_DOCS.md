@@ -23,9 +23,9 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ### Noite 11 (17 dez) · M1 · R-19 fase b: documentos para a escola guardados na conta (no ramo, sem merge)
 
-Ramo `feat/r-19-guardar-na-conta` (a partir de `feat/r-19-abrir-documentos`), sem merge (regra da noite 11: sem merge, sem migrações na produção, sem edge functions). Migração 063 testada e **não aplicada**. Sem IA. Relatório: `docs/RELATORIO_NOITE11_2026-12-18.md`.
+Ramo `feat/r-19-guardar-na-conta` (a partir de `feat/r-19-abrir-documentos`; atualizado com o `main` depois do merge da noite 10, `b54d0a9`), sem merge (regra da noite 11: sem merge, sem migrações na produção, sem edge functions). Migração 063 testada e **não aplicada**. Sem IA. Relatório: `docs/RELATORIO_NOITE11_2026-12-18.md`.
 
-**Ordem obrigatória:** 1) doc 04 (linha abaixo); 2) merge do `feat/r-19-abrir-documentos`; 3) merge do `feat/r-19-guardar-na-conta`; 4) migração 063. Sem a 063, a página continua como hoje (aparelho).
+**Ordem obrigatória:** 1) doc 04 (linha abaixo); 2) merge do `feat/r-19-guardar-na-conta` (o `feat/r-19-abrir-documentos` já entrou no `main` a 17 dez, 01:01); 3) migração 063. Sem a 063, a página continua como hoje (aparelho).
 
 - **Doc NexSeed | Backlog**, missão onde está o R-19, linha R-19, coluna Estado: acrescentar no fim, antes de "Fase b (BD e IA) por decidir" (que sai): `Fase b sem IA (guardar na conta) no ramo feat/r-19-guardar-na-conta (noite 11, 17 dez), à espera do OK para merge e da migração 063 (não aplicada): tabela school_documents com RLS por família, no export e apagada em cascata; gravação automática com "Guardado"; "Guardar na conta o que está neste aparelho" e escolha com as duas datas quando há duas versões; fotos só por caminho; "Apagar estes documentos". Sem a 063 a página fica como hoje. Spec docs/specs/R-19_faseb.md. V-228 a V-232. IA para a redação continua por decidir (Q-03)`.
 - **Doc NexSeed | Backlog**, "Última atualização": `17 de dezembro de 2026 (noite 11: R-19 fase b guardar na conta e I-64 Financinhas por idades, nos ramos, à espera do OK)`.
@@ -56,6 +56,25 @@ Colunas como nas entradas anteriores: Autor `Elton Malta (Claude Code)`, Coautor
 | 2026-12-16 | `acbab5d` | R-19: Documentos para a escola abertos a todas as famílias (acesso, menu, cartão, apagar rascunhos, Manual) | feat |
 | 2026-12-16 | `ad55605` | Noite 10: backlog, testes V-220 a V-224, spec, SYNC (doc 04) | docs |
 | 2026-12-16 | (ver `git log`: "docs: relatório da noite 10") | Relatório da noite 10 (R-19 e I-67), com o resultado do CI dos dois ramos | docs |
+
+### Noite 10 (16 dez) · I-67 "Foi engano" no último "Vi isto" (no ramo, sem merge; 062 por aplicar)
+
+Ramo `feat/i-67-foi-engano`, sem merge. Migração 062 por aplicar: **só depois do doc 04 (linha "Retificação" do I-29) e do OK do Elton**. Merge e 062 juntos. Relatório: `docs/RELATORIO_NOITE10_2026-12-17.md`.
+
+- **Doc NexSeed | Backlog**, missão "A criança autora do seu percurso", linha nova a seguir à I-29: `| I-67 | "Foi engano" no último "Vi isto" (peça do I-29): em "O que já viram", só o último registo de cada missão tem "Foi engano" durante 7 dias; confirmar apaga esse registo (e a nota) e o passo volta ao anterior. Qualquer adulto da família pode; nada fica guardado do registo apagado. Fora disso, o passo continua a nunca descer | Elton, 16 dez: direito de retificação feito pela própria família (pergunta da noite 9). Spec docs/specs/I-67.md | A/M | S | Feito no ramo feat/i-67-foi-engano (noite 10, 16 dez), à espera do OK: migração 062 (testada e por aplicar) e janela do "Vi isto". Doc 04 antes da 062 na produção; merge e 062 juntos. V-225 a V-227 |`
+- **Doc NexSeed | Backlog**, "Última atualização": `16 de dezembro de 2026 (noite 10: R-19 aberto a todas as famílias e I-67 "Foi engano", nos ramos, à espera do OK)`.
+- **Doc Testes NexSeed**, uma caixa por linha: V-225, V-226, V-227 (texto igual ao do `TESTES.md`). Nota no topo: `Só depois do merge do I-67 e da migração 062.`
+- **Doc 04 (RGPD), tratamento "Passos de mestria das Missões do Mundo" (I-29), linha "Retificação" — tem de entrar ANTES da 062 na produção.** Substituir o texto atual por: `Retificação: a família apaga o último registo nos 7 dias seguintes ("Foi engano", em "O que já viram"): o registo e a nota saem da base de dados e o passo volta ao anterior; nada fica guardado do registo apagado (só nas cópias de segurança, até expirarem). Qualquer adulto da família o pode fazer; a equipa não. Fora disso (registos mais antigos ou que não são o último), por pedido à equipa ou apagando a criança. A base de dados verifica a família, o "último" e os 7 dias (migração 062, função mission_mastery_undo_last).` Na linha "Portabilidade", acrescentar: `Um registo apagado com "Foi engano" deixa de aparecer no export.`
+- **Política de Privacidade (rascunho `chore/textos-legais`)**, no parágrafo das Missões do Mundo (I-29), acrescentar no fim: `Se registares um passo por engano, podes apagar o último registo de cada missão nos 7 dias seguintes; esse registo e a nota são apagados.`
+- **Missões do Gil (Doc), entrada nova "I-67 · migração 062 (só depois do OK do Elton)":** `Não aplicar antes de o Elton atualizar o doc 04 (Retificação do I-29) e dar o OK no chat. Depois, a partir do main: npm run db:test -- supabase/migrations/062_missoes_foi_engano.sql; na produção, ensaio em begin; … rollback;, depois begin; … commit;; confirmar a função mission_mastery_undo_last (security definer, search_path fixo, execute só para authenticated, não anon); npm run db:snapshot e npm run db:types. Só acrescenta uma função; reversão em supabase/rollback/062_missoes_foi_engano.sql (não apaga dados). Não há edge function a publicar.`
+
+#### Sheet de proveniência (ramo feat/i-67-foi-engano, ainda sem merge)
+Colunas como nas entradas anteriores: Autor `Elton Malta (Claude Code)`, Coautoria IA `sim`, Modelo `Claude Opus 5.5`, Sessão `noite 10 (16 dez 2026)`, Spec `I-67 (docs/specs/I-67.md)`. Aprovado por: vazio (o merge espera pelo OK do Elton).
+| Data | Commit | Descrição | Tipo |
+|---|---|---|---|
+| 2026-12-16 | `6ac8dfa` | I-67: migração 062, "Foi engano" no último "Vi isto" (por aplicar) | feat |
+| 2026-12-16 | `14dd189` | I-67: "Foi engano" na janela do "Vi isto" | feat |
+| 2026-12-16 | (ver `git log`: "docs: noite 10, I-67") | Noite 10: backlog, testes V-225 a V-227, SYNC (doc 04) | docs |
 
 ### Noite 9 (16 dez) · I-29 Missões do Mundo com mestria (versão completa), por publicar
 
