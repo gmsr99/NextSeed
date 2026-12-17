@@ -1,6 +1,6 @@
 # R-19 · Documentos para a escola: relatório do período e projeto educativo
 
-Pedido do Elton (13 dez 2026), missão prioritária. Estado: **fase a em código, por publicar** (ramo `feat/documentos-escola`). A publicação e a fase b esperam pelo OK do Elton.
+Pedido do Elton (13 dez 2026), missão prioritária. Estado: fase a publicada a 14 dez, só para a equipa. **Aberta a todas as famílias no ramo `feat/r-19-abrir-documentos` (noite 10, 16 dez), à espera do OK para merge** (secção "Abrir às famílias", no fim). A fase b espera pelo OK do Elton.
 
 ## Problema
 O relatório atual (`TrimesterReportPDF`) é uma compilação de atividades. Não identifica o agrupamento, não tem estrutura de relatório e o texto não prevalece. A escola pede também um projeto educativo na matrícula, sem dar orientação. As famílias escrevem os dois documentos do zero, todos os períodos.
@@ -50,3 +50,11 @@ Feito à mão para a família F-01 (C1, 2.º ano), a partir dos dados da app. O 
 - **Data da assinatura:** a do fim do período, não a do dia em que se gera o PDF.
 - **Paragrafação:** um só estilo de parágrafo (justificado, mesmo espaçamento), sem linhas em branco soltas. Cor de destaque verde da app (não castanho).
 - **Projeto educativo:** a referência real segue Identificação → Enquadramento → Perfil (interesses, pontos fortes, competências a desenvolver, estilo de aprendizagem) → Objetivos gerais e específicos (académicos, pessoais e sociais, expressivos, projetos) → Currículo (tabela) → Projetos estruturantes e atividades regulares → Metodologias → Tempo e espaço → Recursos → Avaliação → Articulação. O modelo ganhou a secção "Projetos e atividades regulares" e os pontos fortes e competências no perfil.
+
+## Abrir às famílias (noite 10, 16 dez 2026)
+- **Acesso:** a mesma regra dos Relatórios (`src/lib/schoolDocs/access.ts`): funcionalidade `relatorios`, plano Família. Com a faturação desligada (hoje), todas as famílias entram; a equipa entra sempre. Quem não tem acesso vê o convite dos Relatórios (o mesmo título e texto), sem "Agora não", para nunca ficar um ecrã vazio.
+- **Onde se encontra:** "Documentos para a escola" no grupo Registo (navegação nova, `navV2.ts`, ao lado de Relatórios e com a mesma funcionalidade) e na barra antiga (Registar & Provar); nos Relatórios, um cartão que leva à página.
+- **Rascunhos no aparelho:** a página diz "Os rascunhos ficam só neste aparelho e neste navegador." e tem "Apagar os rascunhos deste aparelho", com confirmação na própria página. Apaga só as chaves `nexseed:docs-escola:v1:*` das crianças desta família (`clearFamilyDrafts`); as de outra família no mesmo navegador e as outras chaves da app ficam.
+- **Manual:** secção "Documentos para a escola" no `/ajuda`.
+- **Sem IA nem envio para fora:** a página não chama nenhuma edge function (confirmado no browser: 0 pedidos a `/functions/v1/`, 0 pedidos fora do Supabase da app). Lê do Supabase da família as atividades, as aprendizagens, os manuais, os marcos e as fotos (URLs assinadas). O evento de analytics leva só o tipo de documento (`escola_relatorio` ou `projeto_educativo`); antes levava o nome do período, que é texto livre.
+- **Critérios de aceitação 1 a 5:** confirmados no browser com a conta de demonstração e dados fictícios (relatório no noite 10).

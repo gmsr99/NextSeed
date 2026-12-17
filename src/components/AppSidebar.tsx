@@ -17,6 +17,7 @@ import {
   MessageSquareText,
   HeartHandshake,
   MessagesSquare,
+  School,
 } from "lucide-react";
 import { useMemo } from "react";
 import { NavLink } from "@/components/NavLink";
@@ -68,6 +69,8 @@ const registarItems: NavItem[] = [
   { title: "Diário",     url: "/activities", icon: FlaskConical },
   { title: "Portfólio",  url: "/portfolio",  icon: FileImage },
   { title: "Relatórios", url: "/reports",    icon: BarChart3 },
+  // R-19 (noite 10): aberto a todas as famílias, com a regra dos Relatórios
+  { title: "Documentos para a escola", url: "/documentos-escola", icon: School },
 ];
 
 const sistemaItems: NavItem[] = [

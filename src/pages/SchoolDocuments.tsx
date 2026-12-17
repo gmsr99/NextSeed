@@ -1,5 +1,6 @@
 // R-19 · Documentos para a escola: relatório do período e projeto educativo.
-// Fase a (13 dez 2026): só a equipa vê. Sem IA e sem tabela nova: a app propõe
+// Fase a (13 dez 2026), aberta a todas as famílias a 16 dez (noite 10), com a
+// regra de acesso dos Relatórios (lib/schoolDocs/access.ts). Sem IA e sem tabela nova: a app propõe
 // o texto a partir dos registos (portefólio, Aprendizagens Essenciais, manuais,
 // marcos, atividades fora de casa), a família reescreve, escolhe as fotos e
 // descarrega o PDF. A ficha e os rascunhos ficam neste navegador.
@@ -7,7 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { AlertTriangle, FileDown, FileText, Image as ImageIcon, Loader2, RotateCcw, School, Star } from "lucide-react";
+import { AlertTriangle, FileDown, FileText, Image as ImageIcon, Loader2, RotateCcw, School, Smartphone, Sprout, Star, Trash2 } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,6 +25,9 @@ import { useChildManuals } from "@/hooks/useChildManuals";
 import { useExtracurricular } from "@/hooks/useExtracurricular";
 import { useFamilyMethodologies } from "@/hooks/useMethodologies";
 import { useIsTeamAdmin } from "@/hooks/useIsTeamAdmin";
+import { useEntitlements } from "@/hooks/useEntitlements";
+import { canUseSchoolDocs } from "@/lib/schoolDocs/access";
+import { CONVERSION_TEXT } from "@/lib/billing/conversion";
 import { supabase } from "@/lib/supabase";
 import { YEAR_MAP } from "@/lib/gcConstants";
 import { track } from "@/lib/analytics";
@@ -31,7 +35,7 @@ import {
   academicYearOf, areaEvidence, composeProject, composeReport, hasTodo, photoCandidates, type ContentIn, type ProgressIn,
 } from "@/lib/schoolDocs/compose";
 import {
-  clearProject, clearReport, loadProject, loadReport, loadSheet, saveProject, saveReport, saveSheet,
+  clearFamilyDrafts, clearProject, clearReport, loadProject, loadReport, loadSheet, saveProject, saveReport, saveSheet,
 } from "@/lib/schoolDocs/storage";
 import {
   PROJECT_SECTIONS, REPORT_AREAS, REPORT_TEXT_SECTIONS, type ProjectDraft, type ReportDraft, type SchoolSheet,
@@ -120,23 +124,39 @@ const SHEET_FIELDS: { key: keyof SchoolSheet; label: string; placeholder: string
 
 export default function SchoolDocuments() {
   const team = useIsTeamAdmin();
+  const ent = useEntitlements();
   const { children, isLoading: childrenLoading } = useChildren();
+  // Muda depois de apagar os rascunhos: volta a montar os separadores, já vazios
+  const [draftsEpoch, setDraftsEpoch] = useState(0);
   const [childId, setChildId] = useState<string>("");
   useEffect(() => {
     if (!childId && children.length) setChildId(children[0].id);
   }, [children, childId]);
   const child = children.find((c) => c.id === childId) ?? null;
 
-  if (team.isLoading || childrenLoading) {
+  if (team.isLoading || childrenLoading || (ent.billingEnabled && ent.loading)) {
     return <AppLayout><div className="p-10 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div></AppLayout>;
   }
-  if (!team.isAdmin) {
+  if (!canUseSchoolDocs({ isTeam: team.isAdmin, billingEnabled: ent.billingEnabled, plan: ent.plan })) {
+    const t = CONVERSION_TEXT.relatorios;
     return (
       <AppLayout>
-        <div className="max-w-2xl mx-auto py-16 text-center space-y-3">
-          <School className="h-10 w-10 mx-auto text-primary" />
-          <h1 className="text-2xl font-heading font-bold">Documentos para a escola</h1>
-          <p className="text-muted-foreground">Estamos a preparar esta página. Entretanto, o relatório continua disponível em <Link to="/reports" className="underline">Relatórios</Link>.</p>
+        <div className="max-w-2xl mx-auto py-12 space-y-5" data-testid="docs-escola-convite">
+          <h1 className="text-3xl font-heading font-bold flex items-center gap-2"><School className="h-7 w-7 text-primary" /> Documentos para a escola</h1>
+          <p className="text-muted-foreground">O relatório do período e o projeto educativo, escritos a partir do que já registaram, prontos a rever e assinar.</p>
+          <section className="rounded-2xl border border-primary/30 bg-primary/5 p-4 space-y-2" aria-labelledby="docs-convite-titulo">
+            <div className="flex items-start gap-3">
+              <Sprout className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <div className="space-y-2">
+                <h2 id="docs-convite-titulo" className="font-semibold">{t.title}</h2>
+                <p className="text-sm text-muted-foreground">{t.body}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" asChild><Link to="/planos">Ver o plano Família</Link></Button>
+                  <Button size="sm" variant="ghost" asChild><Link to="/activities">Voltar ao Diário</Link></Button>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </AppLayout>
     );
@@ -165,10 +185,43 @@ export default function SchoolDocuments() {
         {!child ? (
           <p className="text-muted-foreground">Ainda não há crianças registadas.</p>
         ) : (
-          <ChildDocs key={child.id} child={child} />
+          <ChildDocs key={`${child.id}:${draftsEpoch}`} child={child} />
         )}
+
+        <DeviceDrafts childIds={children.map((c) => c.id)} onCleared={() => setDraftsEpoch((n) => n + 1)} />
       </motion.div>
     </AppLayout>
+  );
+}
+
+// R-19 (noite 10): os rascunhos ficam no aparelho; a família pode apagá-los aqui.
+function DeviceDrafts({ childIds, onCleared }: { childIds: string[]; onCleared: () => void }) {
+  const [confirm, setConfirm] = useState(false);
+  const [done, setDone] = useState<number | null>(null);
+  return (
+    <section className="rounded-lg border bg-muted/30 p-4 space-y-3" aria-labelledby="rascunhos-aparelho" data-testid="rascunhos-aparelho">
+      <div className="flex items-start gap-2">
+        <Smartphone className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
+        <div className="text-sm space-y-1">
+          <h2 id="rascunhos-aparelho" className="font-semibold">Os rascunhos ficam só neste aparelho e neste navegador.</h2>
+          <p className="text-muted-foreground">A ficha e os textos não vão para a base de dados da NexSeed nem para ninguém. Noutro aparelho, começam do zero. Num computador partilhado, apaguem-nos quando acabarem.</p>
+        </div>
+      </div>
+      {done !== null && !confirm && (
+        <p className="text-sm text-emerald-700" role="status">{done === 0 ? "Não havia rascunhos neste aparelho." : "Os rascunhos deste aparelho foram apagados."}</p>
+      )}
+      {!confirm ? (
+        <Button variant="outline" size="sm" className="gap-2" onClick={() => { setConfirm(true); setDone(null); }}>
+          <Trash2 className="h-4 w-4" /> Apagar os rascunhos deste aparelho
+        </Button>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Confirmar">
+          <span className="text-sm">Apagar a ficha e os rascunhos de todas as crianças, neste aparelho? Não dá para desfazer. Os registos da app não mudam.</span>
+          <Button variant="outline" size="sm" onClick={() => setConfirm(false)}>Cancelar</Button>
+          <Button variant="destructive" size="sm" onClick={() => { setDone(clearFamilyDrafts(childIds)); setConfirm(false); onCleared(); }}>Apagar</Button>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -188,10 +241,11 @@ function ChildDocs({ child }: { child: ChildRow }) {
 
   return (
     <Tabs value={tab} onValueChange={setTab}>
-      <TabsList className="grid grid-cols-3 w-full sm:w-auto">
-        <TabsTrigger value="ficha">Ficha da família</TabsTrigger>
-        <TabsTrigger value="relatorio">Relatório do período</TabsTrigger>
-        <TabsTrigger value="projeto">Projeto educativo</TabsTrigger>
+      {/* No telemóvel os nomes partem em duas linhas, em vez de se sobreporem (noite 10) */}
+      <TabsList className="grid grid-cols-3 w-full sm:w-auto h-auto">
+        <TabsTrigger value="ficha" className="whitespace-normal leading-tight text-xs sm:text-sm py-1.5">Ficha da família</TabsTrigger>
+        <TabsTrigger value="relatorio" className="whitespace-normal leading-tight text-xs sm:text-sm py-1.5">Relatório do período</TabsTrigger>
+        <TabsTrigger value="projeto" className="whitespace-normal leading-tight text-xs sm:text-sm py-1.5">Projeto educativo</TabsTrigger>
       </TabsList>
 
       <TabsContent value="ficha" className="mt-4">
@@ -202,14 +256,14 @@ function ChildDocs({ child }: { child: ChildRow }) {
             <div className="grid sm:grid-cols-2 gap-4">
               {SHEET_FIELDS.map((f) => (
                 <div key={f.key} className="space-y-1.5">
-                  <Label>{f.label}</Label>
-                  <Input value={sheet[f.key]} placeholder={f.placeholder} onChange={(e) => setSheet({ [f.key]: e.target.value })} />
+                  <Label htmlFor={`ficha-${f.key}`}>{f.label}</Label>
+                  <Input id={`ficha-${f.key}`} value={sheet[f.key]} placeholder={f.placeholder} onChange={(e) => setSheet({ [f.key]: e.target.value })} />
                 </div>
               ))}
             </div>
             <div className="space-y-1.5">
-              <Label>Frase de fecho (opcional)</Label>
-              <Input value={sheet.fraseFinal} placeholder="Uma frase vossa, que fecha o documento" onChange={(e) => setSheet({ fraseFinal: e.target.value })} />
+              <Label htmlFor="ficha-fraseFinal">Frase de fecho (opcional)</Label>
+              <Input id="ficha-fraseFinal" value={sheet.fraseFinal} placeholder="Uma frase vossa, que fecha o documento" onChange={(e) => setSheet({ fraseFinal: e.target.value })} />
             </div>
             <div className="flex justify-end"><Button onClick={() => setTab("relatorio")}>Continuar para o relatório</Button></div>
           </CardContent>
@@ -356,7 +410,8 @@ function ReportTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; s
         />,
       ).toBlob();
       await download(blob, `Relatorio_${slug(draft.periodLabel)}_${slug(sheet.studentFullName || child.name)}.pdf`);
-      track("report_generated", { period: `escola_${draft.periodLabel}` });
+      // Só o tipo: o nome do período é texto livre da família
+      track("report_generated", { period: "escola_relatorio" });
     } finally {
       setExporting(false);
     }
@@ -450,7 +505,7 @@ function ReportTab({ child, sheet, sheetMissing, goSheet }: { child: ChildRow; s
                   <h3 className="font-heading font-bold text-lg flex items-center gap-2"><ImageIcon className="h-5 w-5" /> Fotografias</h3>
                   <p className="text-sm text-muted-foreground">Desligadas por defeito. Se as quiserem no relatório, escolham uma a uma. A estrela põe a foto na capa.</p>
                 </div>
-                <Switch checked={draft.includePhotos} onCheckedChange={(on) => setDraft((d) => ({ ...d, includePhotos: on }))} />
+                <Switch aria-label="Incluir fotografias" checked={draft.includePhotos} onCheckedChange={(on) => setDraft((d) => ({ ...d, includePhotos: on }))} />
               </div>
               {draft.includePhotos && (
                 candidates.length === 0 ? (

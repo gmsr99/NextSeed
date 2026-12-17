@@ -41,7 +41,7 @@ export const MAIN_NAV: MainEntry[] = [
     match: ["/roteiro-anual", "/learning-areas", "/curriculum", "/ano"],
     hint: "O Rumo do ano: o que falta dar, semana a semana.", feature: "rumo_do_ano" },
   { id: "registo", label: "Registo", url: "/activities",
-    match: ["/activities", "/portfolio", "/reports", "/registo"],
+    match: ["/activities", "/portfolio", "/reports", "/documentos-escola", "/registo"],
     hint: "O Diário do que fizeram, o portefólio e os relatórios para a escola." },
   { id: "comunidade", label: "Comunidade", url: "/calendar",
     match: ["/calendar", "/forum", "/agenda", "/comunidade"],
@@ -66,11 +66,13 @@ export interface Section { id: string; title: string; tabs: SectionTab[]; back?:
 
 /** Separadores de cada grupo (as páginas continuam as mesmas, agora lado a lado). */
 export function sectionFor(pathname: string, opts: { forumOn: boolean }): Section | null {
-  if (["/activities", "/portfolio", "/reports"].some((b) => under(pathname, b))) {
+  if (["/activities", "/portfolio", "/reports", "/documentos-escola"].some((b) => under(pathname, b))) {
     return { id: "registo", title: "Registo", tabs: [
       { label: "Diário", url: "/activities" },
       { label: "Portefólio", url: "/portfolio", feature: "portefolio" },
       { label: "Relatórios", url: "/reports", feature: "relatorios" },
+      // R-19 (noite 10): mesma regra de acesso dos Relatórios
+      { label: "Documentos para a escola", url: "/documentos-escola", feature: "relatorios" },
     ] };
   }
   if (["/projects", "/creative-engine", "/world-missions"].some((b) => under(pathname, b))) {

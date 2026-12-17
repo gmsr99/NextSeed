@@ -38,3 +38,26 @@ export const clearReport = (childId: string, start: string, end: string) => loca
 export const loadProject = (childId: string, ano: string) => read<ProjectDraft>(projectKey(childId, ano));
 export const saveProject = (childId: string, d: ProjectDraft) => write(projectKey(childId, d.anoLetivo), d);
 export const clearProject = (childId: string, ano: string) => localStorage.removeItem(projectKey(childId, ano));
+
+/** Chaves dos rascunhos desta família neste aparelho (as das suas crianças). */
+export function familyDraftKeys(childIds: string[], storage: Pick<Storage, "length" | "key"> = localStorage): string[] {
+  const ids = new Set(childIds);
+  const keys: string[] = [];
+  for (let i = 0; i < storage.length; i++) {
+    const k = storage.key(i);
+    if (!k || !k.startsWith(`${PREFIX}:`)) continue;
+    // nexseed:docs-escola:v1:<tipo>:<childId>[:…]
+    const childId = k.slice(PREFIX.length + 1).split(":")[1];
+    if (childId && ids.has(childId)) keys.push(k);
+  }
+  return keys;
+}
+
+/** "Apagar os rascunhos deste aparelho": só as chaves das crianças desta família. Devolve quantas apagou. */
+export function clearFamilyDrafts(childIds: string[], storage: Storage = localStorage): number {
+  const keys = familyDraftKeys(childIds, storage);
+  for (const k of keys) {
+    try { storage.removeItem(k); } catch { /* ignorar */ }
+  }
+  return keys.length;
+}
