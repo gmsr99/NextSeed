@@ -32,9 +32,9 @@ Só documentação: `docs/PASSAGEM_CONTA_NOVA.md` e `docs/RELATORIO_NOITE11_2026
 Colunas como nas entradas anteriores: Autor `Elton Malta (Claude Code)`, Coautoria IA `sim`, Modelo `Claude Opus 5.5`, Sessão `noite 11 (17 dez 2026)`, Tipo `docs`, Spec `—` (passagem de conta). Aprovado por: vazio (o merge espera pelo OK do Elton). Commits: o commit de documentação deste ramo e, nos outros ramos, `2e25ccc`, `3405935`, `61e6166` (R-19 fase b) e `a8e841e`, `2e083ee` (I-64).
 
 #### Publicado no GitHub (fecho da noite 11)
-- `feat/r-19-guardar-na-conta` em `61e6166`: CI dos commits de trabalho (`2e25ccc`, `3405935`) verde; o do merge do main (`61e6166`) estava a correr à hora do fecho (ver o separador Actions).
+- `feat/r-19-guardar-na-conta` em `61e6166`: CI dos commits de trabalho (`2e25ccc`, `3405935`) verde; o do merge do main (`61e6166`) também verde (testes, segurança, e2e-equipa).
 - `feat/i-64-financinhas-idades` em `2e083ee`: CI verde.
-- `chore/passagem-conta-nova`: este commit.
+- `chore/passagem-conta-nova`: CI verde em `91470be` (o commit seguinte só acerta esta linha).
 
 ### Noite 10 (16 dez) · R-19 Documentos para a escola para todas as famílias (no ramo, sem merge)
 

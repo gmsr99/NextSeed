@@ -18,7 +18,7 @@ R-19 fase b (documentos guardados na conta) · I-64 Financinhas por idades · pa
    A app só fala à criança dos frascos que ela já tem: no ritual, na aula gerada e no guia do adulto.
 
 **Os ramos (todos no GitHub, nenhum no main):**
-- `feat/r-19-guardar-na-conta`: R-19 fase b, com a migração 063 testada e **não aplicada**. CI verde nos commits de trabalho (testes, segurança, base de dados e o teste ponta a ponta da equipa contra uma base de dados verdadeira com a 063). O estado do último commit está no fim do relatório.
+- `feat/r-19-guardar-na-conta`: R-19 fase b, com a migração 063 testada e **não aplicada**. CI verde em todos os commits, incluindo o último (`61e6166`): testes, segurança, base de dados e o teste ponta a ponta da equipa contra uma base de dados verdadeira com a 063.
 - `feat/i-64-financinhas-idades`: I-64, sem migração. CI verde.
 - `chore/passagem-conta-nova`: `docs/PASSAGEM_CONTA_NOVA.md` e este relatório.
 
