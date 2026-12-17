@@ -1,6 +1,6 @@
 # R-19 · Documentos para a escola: relatório do período e projeto educativo
 
-Pedido do Elton (13 dez 2026), missão prioritária. Estado: fase a publicada a 14 dez, só para a equipa. **Aberta a todas as famílias no ramo `feat/r-19-abrir-documentos` (noite 10, 16 dez), à espera do OK para merge** (secção "Abrir às famílias", no fim). A fase b espera pelo OK do Elton.
+Pedido do Elton (13 dez 2026), missão prioritária. Estado: fase a publicada a 14 dez, só para a equipa. **Aberta a todas as famílias no ramo `feat/r-19-abrir-documentos` (noite 10, 16 dez), à espera do OK para merge** (secção "Abrir às famílias", no fim). A fase b sem IA (guardar na conta, migração 063) está no ramo `feat/r-19-guardar-na-conta` (noite 11, 17 dez): ver `docs/specs/R-19_faseb.md`. A IA para a redação continua por decidir.
 
 ## Problema
 O relatório atual (`TrimesterReportPDF`) é uma compilação de atividades. Não identifica o agrupamento, não tem estrutura de relatório e o texto não prevalece. A escola pede também um projeto educativo na matrícula, sem dar orientação. As famílias escrevem os dois documentos do zero, todos os períodos.
