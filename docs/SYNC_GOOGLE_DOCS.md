@@ -21,6 +21,14 @@ Cada entrada diz em que documento, onde (linha, coluna ou secção) e o texto ex
 
 ## Por aplicar
 
+### 18 dez · T-37 Ícone no ecrã inicial do iPhone (ramo fix/t-37-icone-iphone)
+
+Pedido do Elton no chat (18 dez, 09:43): ao guardar o site no ecrã inicial do iPhone aparecia o desenho antigo (folha verde em fundo bege, cortada), e não o logótipo do site. O `favicon.ico` ainda era o da Lovable.
+
+- **Doc NexSeed | Backlog**, Ideias sem data (ou a missão técnica da semana), linha nova: `| T-37 | Ícone do ecrã inicial e favicon com o logótipo NexSeed (rebento branco em fundo dourado) | Elton, 18 dez: no iPhone aparecia o desenho antigo | Média/Média | S | No ramo fix/t-37-icone-iphone |` (confirmar que o T-37 está livre no Doc).
+- **Doc Testes NexSeed**, linha nova: `| V-237 | iPhone, Safari, nexseed.pt | Apagar o atalho antigo do ecrã inicial; abrir nexseed.pt no Safari › Partilhar › Adicionar ao ecrã principal | O ícone é o rebento branco em fundo dourado, igual ao logótipo do site, sem bordas bege (T-37) | |`
+- **Sheet de proveniência**, depois do merge: `T-37 | fix: ícone do ecrã inicial e favicon | Elton (chat, 18 dez 2026) | 18 dez 2026`.
+
 ### Noite 11 (17 dez) · M1 · R-19 fase b: documentos para a escola guardados na conta (no ramo, sem merge)
 
 Ramo `feat/r-19-guardar-na-conta` (a partir de `feat/r-19-abrir-documentos`; atualizado com o `main` depois do merge da noite 10, `b54d0a9`), sem merge (regra da noite 11: sem merge, sem migrações na produção, sem edge functions). Migração 063 testada e **não aplicada**. Sem IA. Relatório: `docs/RELATORIO_NOITE11_2026-12-18.md`.

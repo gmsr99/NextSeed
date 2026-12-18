@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => ({
     // automática do service worker. Offline real fica fora de scope.
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["nexseed-icon.png", "apple-touch-icon.png"],
+      includeAssets: ["favicon.ico", "favicon.svg", "apple-touch-icon.png"],
       manifest: {
         name: "NexSeed",
         short_name: "NexSeed",
@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => ({
         icons: [
           { src: "/pwa-192.png", sizes: "192x192", type: "image/png" },
           { src: "/pwa-512.png", sizes: "512x512", type: "image/png" },
-          { src: "/pwa-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "/pwa-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
       workbox: {
